@@ -54,6 +54,12 @@ a.src{color:var(--acc);text-decoration:none;background:var(--card);display:inlin
 .chtag{font:600 13px "Barlow Condensed",sans-serif;color:var(--acc);letter-spacing:.04em}
 .got{margin-left:auto;border:1px solid var(--line);background:none;color:var(--mute);border-radius:999px;padding:5px 12px;font-size:15px;font-weight:600;min-height:36px;cursor:pointer}
 .got.on{background:var(--ok);border-color:var(--ok);color:#fff}
+.star{border:1px solid var(--line);background:none;color:var(--mute);border-radius:999px;padding:4px 11px;font:600 15px "Barlow Condensed",sans-serif;min-height:36px;cursor:pointer;white-space:nowrap}
+.star.on{background:var(--hl);border-color:var(--hl);color:#16233a}
+.star:focus-visible{outline:3px solid var(--hl);outline-offset:2px}
+.deckbar .star{flex:none}
+.code{width:100%;min-height:88px;font:13px/1.4 ui-monospace,Menlo,monospace;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--paper);color:var(--ink);word-break:break-all;resize:vertical}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}.row2 .btn{font-size:17px;min-height:48px}
 .lbl{font-size:14px;color:var(--mute);letter-spacing:.06em;text-transform:uppercase;font-weight:600}
 .empty{color:var(--mute);text-align:center;padding:30px 10px}
 /* flashcards */
@@ -113,7 +119,7 @@ a.src{color:var(--acc);text-decoration:none;background:var(--card);display:inlin
   </section>
   <section class="view" id="v-flash">
     <div class="chips" id="flashChips"></div>
-    <div class="deckbar"><span class="lbl" id="fCount"></span><div class="bar"><i id="fBar"></i></div></div>
+    <div class="deckbar"><span class="lbl" id="fCount"></span><div class="bar"><i id="fBar"></i></div><button class="star" id="fStar" aria-pressed="false">☆ Star</button></div>
     <div class="flip" id="flip" role="button" tabindex="0" aria-label="Flip card"><div class="in"><div class="face fr"><span class="chtag ch" id="fCh"></span><div class="q" id="fQ"></div><span class="tip">TAP TO FLIP</span></div><div class="face bk"><span class="chtag ch" id="fCh2"></span><div class="a" id="fA"></div><span class="tip" id="fSrc"></span></div></div></div>
     <div class="actions" id="fAct"><button class="btn again" id="fAgain">Again</button><button class="btn know" id="fKnow">Got it</button></div>
     <div id="fDone" class="card" hidden></div>
@@ -139,8 +145,15 @@ a.src{color:var(--acc);text-decoration:none;background:var(--card);display:inlin
   </section>
   <section class="view" id="v-prog">
     <h2>Your progress</h2>
-    <p class="foot" style="margin-top:0">Saved on this device. Study cards count when you tap “Got it”, flashcards when you mark them known, and the quiz keeps your best score per topic.</p>
+    <p class="foot" style="margin-top:0">Saved automatically on this device. Study cards count when you tap “Got it”, flashcards when you mark them known, and the quiz keeps your best score per topic. Tap ☆ on any card to save it to your Starred deck.</p>
     <div id="progList"></div>
+    <div class="card" id="moveCard" style="margin-top:14px">
+      <h3>Move your progress to another device</h3>
+      <p style="margin:4px 0 0">Your progress lives in this browser only. To carry it to your iPhone, iPad or Mac: tap <b>Copy my code</b>, send it to yourself (text, email or Notes), then on the other device paste it below and tap <b>Load code</b>. Loading adds to what is already there; nothing is erased.</p>
+      <textarea class="code" id="pCode" placeholder="Paste a progress code here" aria-label="Progress code" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea>
+      <div class="row2"><button class="btn" id="pCopy">Copy my code</button><button class="btn ghost" id="pLoad">Load code</button></div>
+      <p class="lbl" id="pMsg" style="margin:8px 0 0;min-height:1.2em" role="status"></p>
+    </div>
     <button class="btn ghost" id="reset" style="width:100%;margin-top:14px">Reset all progress</button>
     <div class="foot"><b>Sources:</b> Aviation Instructor's Handbook FAA-H-8083-9B (2020); 14 CFR Part 61 Subparts A and H (1-1-2025 edition). Tap any source tag (like “AIH 3-11 ↗”) to open that chapter of the FAA's handbook on faa.gov at that exact page, or the rule on eCFR. The AIM covers flight operations, not instruction, so the regulations here come from Part 61.</div>
   </section>
@@ -469,10 +482,13 @@ const $ = s => document.querySelector(s), esc = s => s.replace(/[&<>]/g, c => ({
 const chName = id => (CH.find(c => c.id === id) || {}).t, chNum = id => (CH.find(c => c.id === id) || {}).n;
 const chLabel = id => (id === "far" ? "FAR 61" : "Ch " + chNum(id)) + " · " + chName(id);
 // ---------- storage ----------
-let S = { cards: {}, flash: {}, best: {} };
+let S = { cards: {}, flash: {}, best: {}, star: {} };
 try { S = Object.assign(S, JSON.parse(localStorage.getItem("foiStudy") || "{}")); } catch (e) {}
+if (!S.star || typeof S.star !== "object") S.star = {};
 const save = () => { try { localStorage.setItem("foiStudy", JSON.stringify(S)); } catch (e) {} ring(); };
 const cardKey = c => c[0] + "|" + c[1], flashKey = f => f[0] + "|" + f[1];
+const starTxt = on => on ? "★ Starred" : "☆ Star";
+function toggleStar(k) { if (S.star[k]) delete S.star[k]; else S.star[k] = 1; save(); return !!S.star[k]; }
 function ring() {
   const tot = CARDS.length + FLASH.length, done = CARDS.filter(c => S.cards[cardKey(c)]).length + FLASH.filter(f => S.flash[flashKey(f)]).length;
   const p = tot ? done / tot : 0; $("#ringArc").style.strokeDashoffset = 113.1 * (1 - p); $("#ringTxt").textContent = Math.round(p * 100) + "%";
@@ -516,26 +532,26 @@ const SHORT = { c1: "Risk", c2: "Behavior", c3: "Learning", c4: "Communication",
 const topicList = [{ v: "all", t: "All" }].concat(CH.map(c => ({ v: c.id, t: c.id === "far" ? "FAR 61" : c.n + " · " + SHORT[c.id] })));
 // ---------- study ----------
 let sCh = "all";
-chips($("#studyChips"), topicList, "all", v => { sCh = v; renderStudy(); });
+chips($("#studyChips"), topicList.concat([{ v: "starred", t: "★ Starred" }]), "all", v => { sCh = v; renderStudy(); });
 $("#q").oninput = renderStudy;
 function renderStudy() {
   const q = $("#q").value.trim().toLowerCase();
-  const list = CARDS.filter(c => (sCh === "all" || c[0] === sCh) && (!q || (c[1] + " " + c[2] + " " + c[3]).toLowerCase().replace(/<[^>]+>/g, "").includes(q)));
+  const list = CARDS.filter(c => (sCh === "all" || c[0] === sCh || (sCh === "starred" && S.star["c:" + cardKey(c)])) && (!q || (c[1] + " " + c[2] + " " + c[3]).toLowerCase().replace(/<[^>]+>/g, "").includes(q)));
   let html = "", last = "";
   list.forEach(c => {
     if (c[0] !== last && !q) { last = c[0]; html += `<h2 style="margin:16px 0 8px">${c[0] === "far" ? "FAR Part 61" : "Chapter " + chNum(c[0])}: ${chName(c[0]).replace("FAR Part 61 ", "")}</h2>`; }
-    const k = cardKey(c), on = S.cards[k];
-    html += `<article class="card"><h3>${c[1]}</h3>${c[2]}<div class="meta">${q ? `<span class="chtag">${chLabel(c[0])}</span>` : ""}${srcLinks(c[3])}<button class="got${on ? " on" : ""}" data-k="${esc(k)}">${on ? "✓ Got it" : "Got it?"}</button></div></article>`;
+    const k = cardKey(c), on = S.cards[k], st = !!S.star["c:" + k];
+    html += `<article class="card"><h3>${c[1]}</h3>${c[2]}<div class="meta">${q ? `<span class="chtag">${chLabel(c[0])}</span>` : ""}${srcLinks(c[3])}<button class="got${on ? " on" : ""}" data-k="${esc(k)}">${on ? "✓ Got it" : "Got it?"}</button><button class="star${st ? " on" : ""}" data-s="${esc("c:" + k)}" aria-pressed="${st}">${starTxt(st)}</button></div></article>`;
   });
-  $("#studyList").innerHTML = html || `<p class="empty">Nothing found for “${esc(q)}”.</p>`;
+  $("#studyList").innerHTML = html || (sCh === "starred" && !q ? `<p class="empty">No starred study cards yet. Tap ☆ Star on any card to save it here.</p>` : `<p class="empty">Nothing found for “${esc(q)}”.</p>`);
 }
-$("#studyList").onclick = e => { const b = e.target.closest(".got"); if (!b) return; const k = b.dataset.k; S.cards[k] = !S.cards[k]; if (!S.cards[k]) delete S.cards[k]; b.classList.toggle("on", !!S.cards[k]); b.textContent = S.cards[k] ? "✓ Got it" : "Got it?"; b.classList.add("pop"); setTimeout(() => b.classList.remove("pop"), 400); save(); };
+$("#studyList").onclick = e => { const sb = e.target.closest(".star"); if (sb) { const on = toggleStar(sb.dataset.s); sb.classList.toggle("on", on); sb.setAttribute("aria-pressed", on); sb.textContent = starTxt(on); return; } const b = e.target.closest(".got"); if (!b) return; const k = b.dataset.k; S.cards[k] = !S.cards[k]; if (!S.cards[k]) delete S.cards[k]; b.classList.toggle("on", !!S.cards[k]); b.textContent = S.cards[k] ? "✓ Got it" : "Got it?"; b.classList.add("pop"); setTimeout(() => b.classList.remove("pop"), 400); save(); };
 // ---------- flashcards ----------
 let fCh = "all", deck = [], fTotal = 0;
-chips($("#flashChips"), topicList.concat([{ v: "review", t: "★ Not known yet" }]), "all", v => { fCh = v; newDeck(); });
+chips($("#flashChips"), topicList.concat([{ v: "review", t: "Not known yet" }, { v: "starred", t: "★ Starred" }]), "all", v => { fCh = v; newDeck(); });
 const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0;[a[i], a[j]] = [a[j], a[i]]; } return a; };
 function newDeck() {
-  deck = shuffle(FLASH.filter(f => fCh === "all" || f[0] === fCh || (fCh === "review" && !S.flash[flashKey(f)])));
+  deck = shuffle(FLASH.filter(f => fCh === "all" || f[0] === fCh || (fCh === "review" && !S.flash[flashKey(f)]) || (fCh === "starred" && S.star["f:" + flashKey(f)])));
   fTotal = deck.length; $("#fDone").hidden = true; $("#fAct").hidden = false; $("#flip").hidden = false; nextCard();
 }
 function nextCard() {
@@ -543,12 +559,14 @@ function nextCard() {
   $("#fCount").textContent = (fTotal - deck.length) + " / " + fTotal; $("#fBar").style.width = (fTotal ? (fTotal - deck.length) / fTotal * 100 : 0) + "%";
   if (!deck.length) {
     $("#flip").hidden = true; $("#fAct").hidden = true; const d = $("#fDone"); d.hidden = false;
-    d.innerHTML = fTotal ? `<h3>Deck done 🎉</h3><p>Every card in this deck was marked “Got it”.</p><button class="btn" onclick="newDeck()" style="width:100%">Go again</button>` : `<h3>Nothing here</h3><p>You already know every card in this deck. Pick another topic.</p>`;
+    d.innerHTML = fTotal ? `<h3>Deck done 🎉</h3><p>Every card in this deck was marked “Got it”.</p><button class="btn" onclick="newDeck()" style="width:100%">Go again</button>` : (fCh === "starred" ? `<h3>No starred flashcards yet</h3><p>Tap ☆ Star above any flashcard to save it to this deck.</p>` : `<h3>Nothing here</h3><p>You already know every card in this deck. Pick another topic.</p>`);
     return;
   }
-  const f = deck[0];
+  const f = deck[0]; drawStar();
   setTimeout(() => { $("#fQ").textContent = f[1]; $("#fA").textContent = f[2]; $("#fSrc").innerHTML = srcLinks(f[3]); $("#fCh").textContent = $("#fCh2").textContent = f[0] === "far" ? "FAR 61" : "CH " + chNum(f[0]); }, fl.classList.contains("back") ? 0 : 0);
 }
+function drawStar() { const f = deck[0], b = $("#fStar"); b.hidden = !f; if (!f) return; const on = !!S.star["f:" + flashKey(f)]; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); b.textContent = starTxt(on); }
+$("#fStar").onclick = () => { const f = deck[0]; if (!f) return; toggleStar("f:" + flashKey(f)); drawStar(); };
 const flip = () => $("#flip").classList.toggle("back");
 $("#flip").onclick = e => { if (!e.target.closest("a")) flip(); }; $("#flip").onkeydown = e => { if (e.key === " " || e.key === "Enter") { e.preventDefault(); flip(); } };
 function answer(known) {
@@ -611,9 +629,29 @@ function renderProg() {
     const cs = CARDS.filter(x => x[0] === c.id), fs = FLASH.filter(x => x[0] === c.id);
     const d = cs.filter(x => S.cards[cardKey(x)]).length + fs.filter(x => S.flash[flashKey(x)]).length, t = cs.length + fs.length, p = t ? d / t * 100 : 0;
     return `<div class="card prow"><b style="background:none">${c.id === "far" ? "FAR 61" : c.n + ". " + c.t}</b><span class="lbl">${d}/${t}${S.best[c.id] != null ? " · quiz best " + S.best[c.id] + "%" : ""}</span><div class="bar"><i style="width:${p}%"></i></div></div>`;
-  }).join("") + (S.best.all != null ? `<p class="lbl">Best all-topics quiz: ${S.best.all}%</p>` : "");
+  }).join("") + (S.best.all != null ? `<p class="lbl">Best all-topics quiz: ${S.best.all}%</p>` : "") + (() => { const sc = CARDS.filter(c => S.star["c:" + cardKey(c)]).length, sf = FLASH.filter(f => S.star["f:" + flashKey(f)]).length; return `<p class="lbl">Starred: ${sc} study card${sc === 1 ? "" : "s"} · ${sf} flashcard${sf === 1 ? "" : "s"}</p>`; })();
 }
-$("#reset").onclick = () => { if (confirm("Reset all saved progress on this device?")) { S = { cards: {}, flash: {}, best: {} }; save(); renderProg(); renderStudy(); } };
+$("#reset").onclick = () => { if (confirm("Reset all saved progress on this device, including your stars?")) { S = { cards: {}, flash: {}, best: {}, star: {} }; save(); renderProg(); renderStudy(); newDeck(); } };
+// ---------- move progress between devices ----------
+const pMsg = t => { $("#pMsg").textContent = t; };
+function progCode() { const j = JSON.stringify({ v: 1, cards: S.cards, flash: S.flash, best: S.best, star: S.star }); return "FOI1-" + btoa(unescape(encodeURIComponent(j))); }
+$("#pCopy").onclick = async () => {
+  const code = progCode(), ta = $("#pCode"); ta.value = code;
+  try { await navigator.clipboard.writeText(code); pMsg("Copied. Paste it into a text or note to yourself, then load it on your other device."); }
+  catch (e) { ta.focus(); ta.select(); pMsg("The code is in the box above and selected. Copy it (Cmd+C, or tap and hold, then Copy)."); }
+};
+$("#pLoad").onclick = () => {
+  const raw = $("#pCode").value.replace(/\s+/g, "");
+  if (!raw) { pMsg("Paste a progress code into the box first."); return; }
+  let d; try { if (!raw.startsWith("FOI1-")) throw 0; d = JSON.parse(decodeURIComponent(escape(atob(raw.slice(5))))); } catch (e) { pMsg("That code didn't work. Make sure you copied the whole thing (it starts with FOI1-)."); return; }
+  const obj = x => x && typeof x === "object" && !Array.isArray(x) ? x : {};
+  const before = Object.keys(S.cards).length + Object.keys(S.flash).length + Object.keys(S.star).length;
+  Object.assign(S.cards, obj(d.cards)); Object.assign(S.flash, obj(d.flash)); Object.assign(S.star, obj(d.star));
+  Object.entries(obj(d.best)).forEach(([k, v]) => { v = +v; if (v >= 0 && v <= 100 && (S.best[k] == null || v > S.best[k])) S.best[k] = v; });
+  save(); renderProg(); renderStudy(); newDeck(); $("#pCode").value = "";
+  const added = Object.keys(S.cards).length + Object.keys(S.flash).length + Object.keys(S.star).length - before;
+  pMsg("Loaded. " + (added > 0 ? added + " new items added to this device." : "Everything in that code was already here."));
+};
 renderStudy(); newDeck(); ring();
 </script>
 </body>
