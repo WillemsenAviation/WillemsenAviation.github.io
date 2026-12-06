@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pitot-Static Lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a flight instructor at the whiteboard: clear, practical, no fluff.
+   IDEA: a cutaway of the real system, side by side with the instrument panel it feeds.
+   PICTURE: animated schematic (pitot tube in the airstream, static port, lines, instrument insides) above three working gauges.
+   COLOUR and TYPE: night instrument panel (charcoal, white markings), pitot air orange, static air cyan, blockage red; Barlow Condensed like panel placards.
+   LAYOUT: schematic + gauges on the left, controls and live explanation on the right; stacks on a phone. */
+:root{color-scheme:dark;--bg:#14171b;--panel:#1d2127;--panel2:#252a31;--line:#323943;--ink:#eef2f6;--mute:#a3afbd;--pit:#ff9a3c;--sta:#3cc8ff;--bad:#ff4d3d;--ok:#5fe08a;--warn:#ffd24a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;margin:0;line-height:1.05;text-wrap:balance}
+h1{font-size:clamp(32px,4.4vw,48px);font-weight:700}
+h2{font-size:22px;font-weight:600;margin-bottom:8px}
+.top{padding:20px max(3vw,14px) 6px;display:flex;flex-wrap:wrap;gap:6px 24px;align-items:baseline}
+.top p{margin:0;color:var(--mute);max-width:70ch}
+.wrap{display:grid;grid-template-columns:minmax(0,1fr) 360px;grid-template-rows:auto 1fr;align-items:start;gap:16px;padding:10px max(3vw,14px) 28px;max-width:1500px}
+@media(max-width:980px){.wrap{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px}
+.schem{padding:0;overflow:hidden}
+.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+#sch,#sch2{display:block;width:100%;height:auto}#sch2{display:none}
+@media(max-width:700px){#sch2{display:block;order:2}.schem>div:first-child{display:flex;flex-direction:column}}
+.hint{font-size:14px;color:var(--mute);padding:8px 14px;border-top:1px solid var(--line)}
+.gauges{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;grid-column:1;grid-row:1;position:sticky;top:0;z-index:5;align-self:start;background:var(--bg);padding:8px 0;box-shadow:0 10px 14px -10px #000c}
+.wrap>main{grid-column:1;grid-row:2;align-self:start}.wrap>aside{grid-column:2;grid-row:1/span 2;align-self:start}
+@media(max-width:980px){.wrap{grid-template-rows:auto}.wrap>aside{grid-column:1;grid-row:3}}
+.g{background:#0d0f12;border:1px solid var(--line);border-radius:12px;padding:6px 8px;text-align:center;line-height:1.3}
+.g svg{width:100%;max-width:190px;height:auto;display:block;margin:0 auto}
+.g .nm{font:600 17px "Barlow Condensed",sans-serif;letter-spacing:.02em;white-space:nowrap}.g .sm{display:none}
+.g .rd{font-size:14px;color:var(--mute)} .g .rd b{color:var(--ink);font-weight:600;white-space:nowrap}
+.g .rd .er{color:var(--bad)} .g .rd .okk{color:var(--ok)}
+@media(max-width:520px){.g .lg{display:none}.g .sm{display:inline}.g{padding:4px 3px}.g svg{max-width:112px}.gauges{gap:6px;padding:6px 0}.g .nm{font-size:14px}.g .rd{font-size:13px}}
+.side{display:flex;flex-direction:column;gap:14px}
+label.sl{display:block;margin:10px 0 2px;font-size:15px}
+label.sl b{float:right;font-weight:600;white-space:nowrap}
+input[type=range]{width:100%;height:32px;accent-color:var(--sta)}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+button{font:500 15px Barlow,sans-serif;color:var(--ink);background:var(--panel2);border:1px solid var(--line);border-radius:8px;min-height:44px;padding:6px 10px;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:2px solid var(--warn);outline-offset:2px}
+button.on{background:#2f4f63;border-color:var(--sta)}
+.fails{display:grid;gap:6px}
+.fails button{text-align:left;display:flex;gap:10px;align-items:center}
+.fails button.on{background:#5a2420;border-color:var(--bad)}
+.fails i{width:12px;height:12px;border-radius:50%;flex:none;background:var(--line)}
+.fails button[data-f=none].on{background:#1f4a30;border-color:var(--ok)}.fails button[data-f=none].on i{background:var(--ok);box-shadow:0 0 8px var(--ok)}
+.fails .on i{background:var(--bad);box-shadow:0 0 8px var(--bad)}
+.tog{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}
+.tog button.on{background:#3d3a1c;border-color:var(--warn)}
+.tog .full{grid-column:1/-1}
+.row2{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.row2 button{flex:1}
+#live{font-size:16px} #live p{margin:6px 0}
+#live .big{font:600 20px "Barlow Condensed",sans-serif;color:var(--warn)}
+#info h3{font-size:22px;color:var(--sta);margin-bottom:4px}
+#info p{margin:6px 0} #info ul{margin:6px 0;padding-left:20px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.chips button{min-height:36px;font-size:14px;padding:4px 10px}
+.chips button.on{background:#183a4b;border-color:var(--sta)}
+.howlead{color:var(--mute);margin:4px 0 10px;max-width:80ch}
+.howbar{display:flex;flex-wrap:wrap;gap:8px 16px;justify-content:space-between;margin-bottom:10px}
+.tabs{display:flex;flex-wrap:wrap;gap:6px}.tabs button.on{background:#2f4f63;border-color:var(--sta)}
+#howC{display:block;width:100%;height:auto;background:#0d0f12;border:1px solid var(--line);border-radius:12px}
+.howtxt{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:12px}
+.howtxt div{background:var(--panel2);border-radius:10px;padding:12px 14px}.howtxt h3{font-size:20px;color:var(--warn);margin-bottom:4px}.howtxt p{margin:6px 0}
+@media(max-width:900px){.howtxt{grid-template-columns:minmax(0,1fr)}}
+.ref{padding:0 max(3vw,14px) 24px;max-width:1500px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+th{font:600 16px "Barlow Condensed",sans-serif;color:var(--mute)}
+td:first-child{font-weight:600}
+.src{font-size:13px;color:var(--mute);margin-top:8px}
+svg text{font-family:"Barlow Condensed",Barlow,sans-serif}
+.hot{cursor:pointer}.hot:hover>.hl,.hot.sel>.hl{stroke:var(--warn);stroke-width:3}
+@media(prefers-reduced-motion:reduce){.anim{display:none}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute);font-weight:400}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="top">
+  <h1>Pitot-Static Lab</h1>
+  <p>Fly the airplane, block a port, and watch what the airspeed indicator, altimeter and VSI do. Tap any part of the drawing to learn how it works.</p>
+</header>
+
+<div class="wrap">
+  <div class="gauges" id="gauges">
+      <div class="g"><div class="nm">Airspeed</div><svg id="gA" viewBox="0 0 220 220"></svg><div class="rd" id="rA"></div></div>
+      <div class="g"><div class="nm">Altimeter</div><svg id="gL" viewBox="0 0 220 220"></svg><div class="rd" id="rL"></div></div>
+      <div class="g"><div class="nm"><span class="lg">Vertical speed</span><span class="sm">VSI</span></div><svg id="gV" viewBox="0 0 220 220"></svg><div class="rd" id="rV"></div></div>
+    </div>
+  <main>
+    <div class="card schem">
+      <div><svg id="sch2" viewBox="560 0 440 560" aria-hidden="true"><use href="#scene"/></svg><svg id="sch" viewBox="0 0 1000 560" role="img" aria-label="Animated pitot-static system: pitot tube, static port, alternate static source, and the insides of the airspeed indicator, altimeter and vertical speed indicator"></svg></div>
+      <div class="hint">Orange = pitot (ram) air, airspeed indicator only. Blue = static air, all three instruments. Dots move when air flows in or out of a line.</div>
+    </div>
+  </main>
+
+  <aside class="side">
+    <div class="card">
+      <h2>Fly the airplane</h2>
+      <div class="seg" id="vsBtns"><button data-v="-800">Descend</button><button data-v="0" class="on">Level</button><button data-v="800">Climb</button></div>
+      <label class="sl" for="vs">Vertical speed (actual) <b id="vsV"></b></label><input id="vs" type="range" min="-1500" max="1500" step="100" value="0">
+      <label class="sl" for="ias">Airspeed (actual, indicated) <b id="iasV"></b></label><input id="ias" type="range" min="45" max="160" step="1" value="100">
+      <label class="sl" for="kol">Altimeter setting (Kollsman window) <b id="kolV"></b></label><input id="kol" type="range" min="28.90" max="30.90" step="0.01" value="30.12">
+      <div class="row2"><button id="kolSet">Set local 30.12</button><button id="tScale">Time ×4</button><button id="reset">Reset</button></div>
+    </div>
+    <div class="card">
+      <h2>Blockages</h2>
+      <div class="fails" id="fails">
+        <button data-f="none" class="on"><i></i>No blockage</button>
+        <button data-f="ram"><i></i>Pitot inlet blocked, drain open</button>
+        <button data-f="pd"><i></i>Pitot inlet and drain blocked</button>
+        <button data-f="st"><i></i>Static port blocked</button>
+        <button data-f="all"><i></i>Pitot and static both blocked</button>
+        <button data-f="ice"><i></i>Fly into icing (visible moisture, below freezing)</button>
+      </div>
+      <div class="tog">
+        <button id="heat">Pitot heat</button><button id="alt">Alternate static</button>
+        <button id="glass" class="full">Break the VSI glass (last resort)</button>
+      </div>
+    </div>
+    <div class="card" id="live" aria-live="polite"></div>
+    <div class="card" id="info"></div>
+  </aside>
+</div>
+
+<section class="ref" id="how">
+  <div class="card">
+    <h2 style="font-size:30px">How each instrument works</h2>
+    <p class="howlead">A slow-motion look inside, driven by the same airplane you are flying above. Dots are air molecules; orange dots are the <b>extra</b> pressure that moves the needle (exaggerated so you can see it).</p>
+    <div class="howbar">
+      <div class="tabs" id="howTabs"><button data-t="asi" class="on">Airspeed indicator</button><button data-t="alt">Altimeter</button><button data-t="vsi">VSI</button></div>
+      <div class="tabs" id="howFly"><button data-a="dn">Descend</button><button data-a="lv">Level</button><button data-a="up">Climb</button><button data-a="slow">−10 kt</button><button data-a="fast">+10 kt</button></div>
+    </div>
+    <canvas id="howC"></canvas>
+    <div id="howTxt" class="howtxt"></div>
+  </div>
+</section>
+
+<section class="ref">
+  <div class="card">
+    <h2>What each blockage does</h2>
+    <table class="stack">
+      <thead><tr><th>Blockage</th><th>Airspeed indicator</th><th>Altimeter</th><th>VSI</th><th>What to do</th></tr></thead>
+      <tbody>
+        <tr><td>Pitot inlet blocked, drain open</td><td>Drops to zero</td><td>Normal</td><td>Normal</td><td>Pitot heat on; fly known pitch and power</td></tr>
+        <tr><td>Pitot inlet and drain blocked</td><td>Acts like an altimeter: higher in a climb, lower in a descent, no change in level flight</td><td>Normal</td><td>Normal</td><td>Pitot heat on; don't chase the airspeed</td></tr>
+        <tr><td>Static port blocked</td><td>Low in a climb, high in a descent</td><td>Frozen at the blockage altitude</td><td>Zero</td><td>Alternate static; last resort break the VSI glass</td></tr>
+        <tr><td>Pitot and static both blocked</td><td>Frozen</td><td>Frozen</td><td>Zero</td><td>Alternate static, pitot heat, pitch and power</td></tr>
+        <tr><td>Alternate static (cabin air)</td><td>Reads a little high</td><td>Reads a little high</td><td>Brief climb, then normal</td><td>Use the POH correction table</td></tr>
+        <tr><td>VSI glass broken</td><td>Reads a little high</td><td>Reads a little high</td><td>Reversed</td><td>Ignore the VSI; use the altimeter trend</td></tr>
+      </tbody>
+    </table>
+    <p class="src">Sources: Pilot's Handbook of Aeronautical Knowledge (FAA-H-8083-25C) chapter 8; Airplane Flying Handbook (FAA-H-8083-3C) figure 18-10; Instrument Flying Handbook (FAA-H-8083-15B). Airspeed markings shown are typical of a Cessna 172; use your POH. A teaching model: sizes of errors are realistic, not exact.</p>
+  </div>
+</section>
+
+<script>
+{
+const $ = id => document.getElementById(id), NS = "http://www.w3.org/2000/svg";
+const el = (tag, at, parent) => { const e = document.createElementNS(NS, tag); for (const k in at) e.setAttribute(k, at[k]); if (parent) parent.appendChild(e); return e; };
+const fmt = n => (Math.round(n) || 0).toLocaleString("en-US");
+
+// ---------------- atmosphere ----------------
+const P0 = 29.92, RHO0 = 0.0023769, LOCAL = 30.12;
+const pStd = pa => P0 * Math.pow(Math.max(0.05, 1 - 6.8756e-6 * pa), 5.2559);
+const paOf = p => (1 - Math.pow(p / P0, 1 / 5.2559)) / 6.8756e-6;
+const sig = pa => Math.pow(Math.max(0.05, 1 - 6.8756e-6 * pa), 4.2559);
+const qOf = kias => 0.5 * RHO0 * (kias * 1.68781) ** 2 / 70.726;          // dynamic pressure, in. Hg
+const iasOf = dq => Math.sqrt(Math.max(0, dq) * 70.726 * 2 / RHO0) / 1.68781;
+const dpdh = pa => -P0 * 5.2559 * 6.8756e-6 * Math.pow(Math.max(0.05, 1 - 6.8756e-6 * pa), 4.2559);   // in. Hg per ft
+const ambient = h => pStd(h - (LOCAL - P0) * 1000);
+
+// ---------------- state ----------------
+const S = { h: 5500, vs: 0, vsT: 0, ias: 100, iasT: 100, kol: 30.12, fail: "none", heat: false, alt: false, glass: false, ice: 0, ts: 1, info: "pitot" };
+const L = { pt: 0, ps: 0, pc: 0, dpt: 0, dps: 0, dleak: 0 };
+function initLines() { const p = ambient(S.h); L.ps = p; L.pc = p; L.pt = p + qOf(S.ias); }
+initLines();
+const blockedRam = () => S.fail === "ram" || S.fail === "pd" || S.fail === "all" || (S.fail === "ice" && S.ice >= 1);
+const blockedDrain = () => S.fail === "pd" || S.fail === "all";
+const blockedStatic = () => S.fail === "st" || S.fail === "all";
+const CABIN = 0.03;    // cabin air is a little lower pressure than outside (venturi effect)
+
+function sim(dt) {
+  S.vs += (S.vsT - S.vs) * Math.min(1, dt * 0.9);
+  S.ias += (S.iasT - S.ias) * Math.min(1, dt * 0.7);
+  S.h += S.vs / 60 * dt;
+  if (S.h < 1000 && S.vs < 0 || S.h > 14000 && S.vs > 0) { S.vsT = 0; S.vs = 0; syncVs(); }
+  if (S.fail === "ice") S.ice = S.heat ? Math.max(0, S.ice - 0.35 * dt) : Math.min(1, S.ice + 0.09 * dt);
+  else S.ice = Math.max(0, S.ice - 0.5 * dt);
+  const p = ambient(S.h), q = qOf(S.ias);
+  // static line
+  let src = null;
+  if (S.alt || S.glass) src = p - CABIN - 0.00002 * S.ias * S.ias / 100;
+  else if (!blockedStatic()) src = p;
+  const ps0 = L.ps; if (src !== null) L.ps += (src - L.ps) * Math.min(1, dt / 0.25);
+  L.dps = (L.ps - ps0) / dt;
+  // pitot line: the drain vents to outside static pressure
+  const pt0 = L.pt, partial = S.fail === "ice" && S.ice < 1 ? S.ice : 0;
+  if (!blockedRam()) L.pt += (p + q * (1 - 0.25 * partial) - L.pt) * Math.min(1, dt / 0.25);
+  else if (!blockedDrain()) L.pt += (p - L.pt) * Math.min(1, dt / 1.6);
+  L.dpt = (L.pt - pt0) / dt;
+  // VSI case fills through the calibrated leak
+  const pc0 = L.pc; L.pc += (L.ps - L.pc) * Math.min(1, dt / 6); L.dleak = (L.pc - pc0) / dt;
+}
+function readings() {
+  const pa = paOf(L.ps), asi = iasOf(L.pt - L.ps);
+  const alt = pa + (S.kol - P0) * 1000;
+  let vsi = (L.ps - L.pc) / 6 / dpdh(pa) * 60; if (S.glass) vsi = -vsi;
+  return { asi, alt, vsi, trueAlt: S.h, trueIas: S.ias, trueVs: S.vs };
+}
+
+// ---------------- schematic ----------------
+const sch = $("sch");
+sch.innerHTML = `<defs>
+ <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1e4f86"/><stop offset="1" stop-color="#6aa7d8"/></linearGradient>
+ <linearGradient id="skin" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d9dee3"/><stop offset="1" stop-color="#9aa3ad"/></linearGradient>
+ <linearGradient id="tube" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#eef1f4"/><stop offset=".5" stop-color="#aab2bb"/><stop offset="1" stop-color="#6b7480"/></linearGradient>
+ <linearGradient id="case" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b3139"/><stop offset="1" stop-color="#171b20"/></linearGradient>
+ <radialGradient id="glow"><stop offset="0" stop-color="#ff7a2a" stop-opacity=".9"/><stop offset="1" stop-color="#ff7a2a" stop-opacity="0"/></radialGradient>
+ <filter id="sh" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="3" stdDeviation="3" flood-color="#000" flood-opacity=".45"/></filter>
+</defs><g id="scene">
+<rect width="560" height="560" fill="url(#sky)"/>
+<g id="clouds"></g><g id="wx"></g><g id="streaks" class="anim"></g>
+<path d="M0 62 L520 50 Q548 58 520 92 L0 108 Z" fill="url(#skin)" filter="url(#sh)"/>
+<text x="20" y="40" font-size="20" fill="#fff" opacity=".9">left wing, seen from below the leading edge</text>
+<text x="18" y="276" font-size="19" fill="#e9f3ff">relative wind</text><path d="M20 286 h110 m-12 -7 l12 7 l-12 7" stroke="#e9f3ff" stroke-width="2.5" fill="none"/>
+<rect x="0" y="370" width="560" height="190" fill="url(#skin)"/>
+<g fill="#7c8590">${Array.from({length:14},(_,i)=>`<circle cx="${20+i*40}" cy="388" r="2.5"/><circle cx="${20+i*40}" cy="548" r="2.5"/>`).join("")}</g>
+<text x="20" y="364" font-size="20" fill="#fff">fuselage side</text>
+<rect x="560" y="0" width="440" height="560" fill="#101317"/>
+<text x="580" y="28" font-size="18" fill="#a3afbd">behind the instrument panel</text>
+
+<path id="pPit" d="M338 186 H470 V100 H668" fill="none" stroke="#ff9a3c" stroke-width="7" stroke-linecap="round" opacity=".85"/>
+<path id="pSta" d="M222 436 V476 H600 V136 H690 M600 286 H690 M600 470 H676" fill="none" stroke="#3cc8ff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" opacity=".85"/>
+<path d="M600 476 V508 H540" fill="none" stroke="#3cc8ff" stroke-width="5" stroke-dasharray="2 7" stroke-linecap="round" id="altLine"/>
+<g id="dots"></g>
+
+<g class="hot" data-k="pitot">
+ <rect class="hl" x="150" y="170" width="190" height="32" rx="14" fill="url(#tube)" stroke="#0004"/>
+ <rect x="310" y="96" width="18" height="78" fill="url(#tube)"/>
+ <rect x="168" y="179" width="150" height="14" rx="7" fill="#2a3038"/>
+ <path id="coil" d="M190 186 l8 -6 l8 12 l8 -12 l8 12 l8 -12 l8 12 l8 -12 l8 12 l8 -12 l8 12 l8 -6" fill="none" stroke="#6b7480" stroke-width="2"/>
+ <circle id="heatGlow" cx="240" cy="186" r="70" fill="url(#glow)" opacity="0"/>
+ <text x="150" y="160" font-size="20" fill="#fff">pitot tube</text>
+</g>
+<g class="hot" data-k="ram"><circle class="hl" cx="152" cy="186" r="9" fill="#1b2026" stroke="#fff6"/><text x="70" y="226" font-size="17" fill="#fff">ram air inlet</text></g>
+<g class="hot" data-k="drain"><circle class="hl" cx="290" cy="203" r="5" fill="#1b2026" stroke="#fff6"/><text x="262" y="232" font-size="17" fill="#fff">drain hole</text></g>
+<g id="iceG"></g><g id="plugRam"></g><g id="plugDrain"></g>
+<g class="hot" data-k="heat"><rect x="342" y="118" width="112" height="34" rx="8" fill="#0006" class="hl" stroke="#fff3"/><text x="398" y="141" font-size="17" fill="#fff" text-anchor="middle" id="heatTxt">pitot heat off</text></g>
+
+<g class="hot" data-k="static">
+ <circle class="hl" cx="222" cy="430" r="26" fill="#c9cfd6" stroke="#6b7480" stroke-width="2"/>
+ ${[[-8,-8],[8,-8],[-8,8],[8,8],[0,0]].map(([x,y])=>`<circle cx="${222+x}" cy="${430+y}" r="3.2" fill="#1b2026"/>`).join("")}
+ <text x="256" y="424" font-size="20" fill="#14171b">static port</text><text x="256" y="446" font-size="16" fill="#3b444f">flush, in undisturbed air</text>
+</g>
+<g id="plugSta"></g>
+<g class="hot" data-k="altsrc">
+ <rect class="hl" x="470" y="492" width="70" height="34" rx="6" fill="#2b3139" stroke="#556"/>
+ <rect id="altLever" x="480" y="500" width="30" height="18" rx="4" fill="#ffd24a"/>
+ <text x="340" y="514" font-size="17" fill="#14171b">alternate static</text><text x="340" y="534" font-size="15" fill="#3b444f">(cabin air)</text>
+</g>
+
+<g class="hot" data-k="asi"><rect class="hl" x="640" y="54" width="330" height="140" rx="14" fill="url(#case)" stroke="#3a424d"/><path id="capA" fill="#c58b3a" stroke="#ffcf8a" stroke-width="2"/><line id="rodA" stroke="#d7dde4" stroke-width="3"/><g id="miniA"></g>
+ <text x="656" y="80" font-size="19" fill="#fff">airspeed indicator</text><text x="656" y="182" font-size="15" fill="#a3afbd">diaphragm: pitot inside, static in the case</text></g>
+<g class="hot" data-k="alt"><rect class="hl" x="640" y="214" width="330" height="140" rx="14" fill="url(#case)" stroke="#3a424d"/><g id="waf"></g><line id="rodL" stroke="#d7dde4" stroke-width="3"/><g id="miniL"></g>
+ <text x="656" y="240" font-size="19" fill="#fff">altimeter</text><text x="656" y="342" font-size="15" fill="#a3afbd">sealed aneroid wafers, static in the case</text></g>
+<g class="hot" data-k="vsi"><rect class="hl" x="640" y="374" width="330" height="160" rx="14" fill="url(#case)" stroke="#3a424d"/><path id="capV" fill="#3a8fb5" stroke="#9fe3ff" stroke-width="2"/><line id="rodV" stroke="#d7dde4" stroke-width="3"/><g id="miniV"></g>
+ <text x="656" y="400" font-size="19" fill="#fff">vertical speed indicator</text><text x="656" y="522" font-size="15" fill="#a3afbd">diaphragm direct, case through a leak</text></g>
+<g class="hot" data-k="leak"><rect class="hl" x="612" y="490" width="44" height="14" rx="4" fill="#556070" stroke="#9fb2c8"/><text x="584" y="552" font-size="15" fill="#a3afbd">calibrated leak</text></g>
+<path d="M650 497 H690 V470" fill="none" stroke="#3cc8ff" stroke-width="3" stroke-dasharray="3 5" id="leakLine"/>
+</g>`;
+const phoneView = () => sch.setAttribute("viewBox", innerWidth <= 700 ? "0 0 560 560" : "0 0 1000 560");
+phoneView(); addEventListener("resize", phoneView);
+$("sch2").addEventListener("click", e => { const r = $("sch2").getBoundingClientRect(), x = 560 + (e.clientX - r.left) / r.width * 440, y = (e.clientY - r.top) / r.height * 560; showInfo(y > 490 && x < 660 ? "leak" : y < 200 ? "asi" : y < 364 ? "alt" : "vsi"); });
+const P = { pit: $("pPit"), sta: $("pSta") };
+// clouds
+const clouds = Array.from({ length: 6 }, (_, i) => ({ x: Math.random() * 600, y: 20 + Math.random() * 330, s: .6 + Math.random() * .8, g: el("g", { opacity: .85 }, $("clouds")) }));
+clouds.forEach(c => { for (const [dx, dy, r] of [[0, 0, 22], [24, -8, 26], [50, 0, 20], [24, 8, 20]]) el("circle", { cx: dx, cy: dy, r, fill: "#fff", opacity: .7 }, c.g); });
+// airflow streaks past the pitot tube and along the skin
+const streaks = Array.from({ length: 26 }, (_, i) => ({ x: Math.random() * 560, y: i < 16 ? 130 + Math.random() * 120 : 395 + Math.random() * 150, e: el("line", { stroke: "#fff", "stroke-width": 2, "stroke-linecap": "round", opacity: .55 }, $("streaks")) }));
+const drops = Array.from({ length: 30 }, () => ({ x: Math.random() * 560, y: Math.random() * 360, e: el("line", { stroke: "#cfeaff", "stroke-width": 2, opacity: 0 }, $("wx")) }));
+// dots that travel along the lines when air moves
+const dots = [];
+for (const [k, path, col, n] of [["pit", P.pit, "#ffd0a0", 14], ["sta", P.sta, "#c6f0ff", 22]]) {
+  const len = path.getTotalLength();
+  for (let i = 0; i < n; i++) dots.push({ k, path, len, s: i / n * len, e: el("circle", { r: 4.5, fill: col }, $("dots")) });
+}
+// capsule shape (accordion bellows)
+function bellows(x, y, w, h, n) {
+  let d = `M${x} ${y - h / 2}`; const sw = w / n;
+  for (let i = 0; i < n; i++) d += ` L${x + sw * (i + .5)} ${y - h / 2 - 7} L${x + sw * (i + 1)} ${y - h / 2}`;
+  d += ` L${x + w} ${y + h / 2}`;
+  for (let i = n - 1; i >= 0; i--) d += ` L${x + sw * (i + .5)} ${y + h / 2 + 7} L${x + sw * i} ${y + h / 2}`;
+  return d + " Z";
+}
+function mini(g, cx, cy) { g.innerHTML = ""; el("circle", { cx, cy, r: 34, fill: "#0b0d10", stroke: "#4a5361", "stroke-width": 2 }, g); for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6; el("line", { x1: cx + 28 * Math.sin(a), y1: cy - 28 * Math.cos(a), x2: cx + 33 * Math.sin(a), y2: cy - 33 * Math.cos(a), stroke: "#cfd6de", "stroke-width": 2 }, g); } return el("line", { x1: cx, y1: cy, x2: cx, y2: cy - 26, stroke: "#fff", "stroke-width": 3, "stroke-linecap": "round" }, g); }
+const mA = mini($("miniA"), 920, 120), mL = mini($("miniL"), 920, 284), mV = mini($("miniV"), 920, 452);
+
+// ---------------- gauges ----------------
+function face(svg) { svg.innerHTML = ""; el("circle", { cx: 110, cy: 110, r: 106, fill: "#2a2f36" }, svg); el("circle", { cx: 110, cy: 110, r: 98, fill: "#08090b" }, svg); }
+const pol = (a, r) => [110 + r * Math.sin(a * Math.PI / 180), 110 - r * Math.cos(a * Math.PI / 180)];
+function arc(svg, a0, a1, r, col, w) { const [x0, y0] = pol(a0, r), [x1, y1] = pol(a1, r); el("path", { d: `M${x0} ${y0} A${r} ${r} 0 ${a1 - a0 > 180 ? 1 : 0} 1 ${x1} ${y1}`, stroke: col, "stroke-width": w, fill: "none" }, svg); }
+function tick(svg, a, r0, r1, w) { const [x0, y0] = pol(a, r0), [x1, y1] = pol(a, r1); el("line", { x1: x0, y1: y0, x2: x1, y2: y1, stroke: "#eef2f6", "stroke-width": w }, svg); }
+function lab(svg, a, r, t, fs) { const [x, y] = pol(a, r); el("text", { x, y: y + fs * .35, "font-size": fs, fill: "#eef2f6", "text-anchor": "middle", "font-weight": 600 }, svg).textContent = t; }
+function needle(svg, len, w, col, tail) { const g = el("g", {}, svg); el("path", { d: `M${110 - w / 2} ${110 + (tail || 14)} L${110 - w / 2} ${110 - len + 8} L110 ${110 - len} L${110 + w / 2} ${110 - len + 8} L${110 + w / 2} ${110 + (tail || 14)} Z`, fill: col }, g); return g; }
+const aA = v => -150 + (Math.max(25, Math.min(205, v)) - 30) * 300 / 170;
+face($("gA"));
+arc($("gA"), aA(33), aA(85), 84, "#f2f2f2", 7); arc($("gA"), aA(44), aA(129), 92, "#2fbf4f", 8); arc($("gA"), aA(129), aA(163), 92, "#f5c518", 8);
+tick($("gA"), aA(163), 84, 97, 4); $("gA").lastChild.setAttribute("stroke", "#e8251a");
+for (let v = 30; v <= 200; v += 10) tick($("gA"), aA(v), v % 20 === 0 ? 76 : 80, 88, v % 20 === 0 ? 2.5 : 1.5);
+for (let v = 40; v <= 200; v += 20) lab($("gA"), aA(v), 62, v, 16);
+el("text", { x: 110, y: 148, "font-size": 13, fill: "#a3afbd", "text-anchor": "middle" }, $("gA")).textContent = "KNOTS";
+const nA = needle($("gA"), 86, 6, "#fff"); el("circle", { cx: 110, cy: 110, r: 8, fill: "#333" }, $("gA"));
+face($("gL"));
+for (let i = 0; i < 50; i++) tick($("gL"), i * 7.2, i % 5 ? 86 : 78, 94, i % 5 ? 1.5 : 3);
+for (let i = 0; i < 10; i++) lab($("gL"), i * 36, 64, i, 20);
+el("rect", { x: 122, y: 101, width: 46, height: 19, rx: 3, fill: "#d7dde4" }, $("gL"));
+const kolT = el("text", { x: 145, y: 115.5, "font-size": 14, fill: "#111", "text-anchor": "middle", "font-weight": 700 }, $("gL"));
+el("text", { x: 110, y: 152, "font-size": 12, fill: "#a3afbd", "text-anchor": "middle" }, $("gL")).textContent = "100 FEET";
+const n10k = el("g", {}, $("gL")); el("line", { x1: 110, y1: 110, x2: 110, y2: 22, stroke: "#eef2f6", "stroke-width": 1.5 }, n10k); el("path", { d: "M104 30 L116 30 L110 16 Z", fill: "#eef2f6" }, n10k);
+const n1k = needle($("gL"), 50, 10, "#eef2f6"), n100 = needle($("gL"), 84, 5, "#eef2f6"); el("circle", { cx: 110, cy: 110, r: 7, fill: "#333" }, $("gL"));
+const aV = v => -90 + Math.max(-1.03, Math.min(1.03, v / 2000)) * 180;
+face($("gV"));
+for (let v = -2000; v <= 2000; v += 100) tick($("gV"), aV(v), v % 500 ? 84 : 76, 92, v % 500 ? 1.5 : 3);
+for (const v of [0, 5, 10, 15, 20]) { lab($("gV"), aV(v * 100), 62, v, 18); if (v && v < 20) lab($("gV"), aV(-v * 100), 62, v, 18); }
+el("text", { x: 110, y: 86, "font-size": 13, fill: "#a3afbd", "text-anchor": "middle" }, $("gV")).textContent = "UP";
+el("text", { x: 110, y: 144, "font-size": 13, fill: "#a3afbd", "text-anchor": "middle" }, $("gV")).textContent = "DOWN";
+el("text", { x: 146, y: 127, "font-size": 10, fill: "#a3afbd", "text-anchor": "middle" }, $("gV")).textContent = "×100 FT/MIN";
+const nV = needle($("gV"), 84, 6, "#fff"); el("circle", { cx: 110, cy: 110, r: 8, fill: "#333" }, $("gV"));
+const rot = (g, a) => g.setAttribute("transform", `rotate(${a} 110 110)`);
+const rotm = (ln, cx, cy, a) => ln.setAttribute("transform", `rotate(${a} ${cx} ${cy})`);
+
+// ---------------- explanations ----------------
+const INFO = {
+  pitot: ["Pitot tube", "<p>Points forward into the relative wind, usually under the wing outside the propeller blast. Air rams into the open front and stops, so the line fills with <b>total pressure</b>: static pressure plus the extra pressure from the airplane's motion (dynamic pressure, ½ρV²).</p><p>It feeds <b>only the airspeed indicator</b>. Preflight: cover off, inlet and drain hole clear, and in many airplanes a quick touch to check the pitot heat warms it (careful, it gets hot).</p>"],
+  ram: ["Ram air inlet", "<p>The open front of the pitot tube. Ice, insects, a mud dauber nest or a forgotten cover can plug it.</p><p>Plugged inlet with the drain open: the trapped air leaks out the drain, the pitot line falls to static pressure, and the airspeed <b>drops to zero</b>.</p>"],
+  drain: ["Drain hole", "<p>A small hole on the bottom of the pitot tube that lets water out, so rain doesn't block the line. It is small enough that it barely lowers the ram pressure.</p><p>If the inlet <b>and</b> the drain are both blocked, the air in the line is trapped. The airspeed indicator then reacts only to changes in static pressure: it acts like an <b>altimeter</b>, reading higher as you climb and lower as you descend.</p>"],
+  heat: ["Pitot heat", "<p>An electric heater element inside the tube. Turn it on <b>before</b> flying into visible moisture near or below freezing (check your POH and the ice protection approvals). Once ice has blocked the inlet, the heater takes time to clear it.</p><p>It uses a lot of current (about 3 to 4 amps in a light single), so watch the ammeter, and remember it only works with electrical power.</p>"],
+  static: ["Static port", "<p>Small flush holes on the side of the fuselage where the air is undisturbed. They sense the <b>still air pressure</b> around the airplane, which falls as you climb (about 1 inch of mercury per 1,000 ft low down).</p><p>All three instruments use it. Many airplanes have a port on each side, joined together, to cancel errors in a slip. Preflight: holes clear; don't wax, tape or wash into them.</p>"],
+  altsrc: ["Alternate static source", "<p>A valve under the panel that takes static air from inside the cabin when the outside port is blocked.</p><p>Cabin air is a little lower pressure than outside (air flowing around the cabin acts like a venturi), so with the alternate on, the <b>altimeter and airspeed read a little high</b> and the VSI shows a brief climb. Use the alternate static correction table in the POH.</p>"],
+  asi: ["Airspeed indicator", "<p>A thin metal <b>diaphragm</b> gets pitot (total) pressure inside; the sealed case around it gets static pressure. The difference is dynamic pressure, so the diaphragm expands with airspeed and gears turn the needle.</p><p>It shows <b>indicated airspeed</b>. Markings (Cessna 172 type): white arc flap range, green arc normal range, yellow caution (smooth air only), red line never exceed. IAS → CAS (instrument and position error) → TAS (density). Same IAS gives the same lift at any altitude.</p>"],
+  alt: ["Altimeter", "<p>Sealed <b>aneroid wafers</b> (a stack of flexible capsules, evacuated inside) sit in a case filled with static air. As you climb and outside pressure falls, the wafers expand and the hands turn.</p><p>Set the local <b>altimeter setting</b> in the Kollsman window. One inch of mercury is about 1,000 ft: try mis-setting it here. Flying from high to low pressure (or into colder air) with no reset, the altimeter reads higher than you are: <b>high to low, look out below</b>. Required check for IFR every 24 calendar months (14 CFR 91.411).</p>"],
+  vsi: ["Vertical speed indicator", "<p>Static air goes straight into a <b>diaphragm</b>, but into the case only through a tiny <b>calibrated leak</b>. In a climb the diaphragm pressure falls right away, while the case pressure lags behind; the difference moves the needle.</p><p>It shows the <b>trend</b> at once, but the exact rate only after <b>6 to 9 seconds</b> of lag. Level flight: both pressures equal, needle at zero. Watch the lag here when you start a climb.</p>"],
+  leak: ["Calibrated leak", "<p>A tiny restricted opening that lets static air into the VSI case slowly. Because the case lags behind the diaphragm, the pressure difference is proportional to how fast you are climbing or descending.</p><p>If the static port is blocked, both sides of the VSI settle to the same trapped pressure and the needle stays at <b>zero</b>.</p>"]
+};
+const CHIPS = [["pitot", "Pitot tube"], ["ram", "Ram inlet"], ["drain", "Drain hole"], ["heat", "Pitot heat"], ["static", "Static port"], ["altsrc", "Alternate static"], ["asi", "Airspeed"], ["alt", "Altimeter"], ["vsi", "VSI"], ["leak", "Calibrated leak"]];
+function showInfo(k) {
+  S.info = k; const [t, h] = INFO[k];
+  $("info").innerHTML = `<h3>${t}</h3>${h}<div class="chips">${CHIPS.map(([c, n]) => `<button data-k="${c}" class="${c === k ? "on" : ""}">${n}</button>`).join("")}</div>`;
+  sch.querySelectorAll(".hot").forEach(g => g.classList.toggle("sel", g.dataset.k === k));
+}
+$("info").addEventListener("click", e => { const b = e.target.closest("button[data-k]"); if (b) showInfo(b.dataset.k); });
+sch.addEventListener("click", e => { const g = e.target.closest(".hot"); if (g) showInfo(g.dataset.k); });
+showInfo("pitot");
+
+function liveText(r) {
+  const dA = r.asi - r.trueIas, dL = r.alt - r.trueAlt, dV = r.vsi - r.trueVs, fl = S.vs > 150 ? "climbing" : S.vs < -150 ? "descending" : "level";
+  const err = (d, u) => Math.abs(d) < (u === "kt" ? 2 : u === "ft" ? 30 : 60) ? "correct" : (d > 0 ? `${fmt(Math.abs(d))} ${u} high` : `${fmt(Math.abs(d))} ${u} low`);
+  let head, body;
+  const f = S.fail;
+  if (S.glass) { head = "VSI glass broken: static from the cabin"; body = "The static system now breathes cabin air through the VSI case. Altimeter and airspeed read a little high (cabin pressure is lower), and the <b>VSI reads in reverse</b>. Use the altimeter for climbs and descents."; }
+  else if (S.alt && (f === "st" || f === "all")) { head = "Alternate static open: instruments working again"; body = "Static air now comes from the cabin, so the altimeter and airspeed read slightly high. That's normal: use the POH correction table."; }
+  else if (S.alt) { head = "Alternate static open"; body = "Cabin pressure is a bit lower than outside, so the altimeter and airspeed read slightly high, and the VSI jumped to a brief climb when you opened it. Close it to compare."; }
+  else if (f === "ram") { head = "Pitot inlet blocked, drain open"; body = "Ram air can't get in and the trapped air leaks out the drain, so the pitot line falls to static pressure. <b>Airspeed goes to zero</b>. Altimeter and VSI are fine (they only use static). Fly known pitch and power settings; pitot heat on if it might be ice."; }
+  else if (f === "pd") { head = "Pitot inlet and drain blocked"; body = `The pitot pressure is trapped. ${fl === "level" ? "In level flight the airspeed won't move even if you change speed: try the airspeed slider. Then climb or descend." : fl === "climbing" ? "Climbing: outside static pressure falls, but the trapped pitot pressure doesn't, so the airspeed reads <b>higher and higher</b>, like an altimeter." : "Descending: static pressure rises toward the trapped pitot pressure, so the airspeed reads <b>lower and lower</b>."} A pilot who believes it may pitch up to slow down in a climb: a stall trap.`; }
+  else if (f === "st") { head = "Static port blocked"; body = `Static pressure is trapped at the blockage altitude. The <b>altimeter freezes</b> and the <b>VSI goes to zero</b>. ${fl === "climbing" ? "Climbing: real static pressure falls, the trapped one doesn't, so the airspeed reads <b>low</b>." : fl === "descending" ? "Descending: the airspeed reads <b>high</b>: the dangerous one, you may be closer to the yellow arc or red line than you think." : "Climb or descend to see the airspeed error grow."} Fix: open the alternate static source.`; }
+  else if (f === "all") { head = "Pitot and static both blocked"; body = "Everything is trapped: <b>all three instruments freeze</b> no matter what the airplane does. Open the alternate static, turn on pitot heat, and fly pitch and power."; }
+  else if (f === "ice") { head = S.ice >= 1 ? "Pitot iced over" : S.heat ? "Icing, pitot heat on" : "Flying into icing: ice building on the pitot"; body = S.heat ? (S.ice > 0 ? "The heater is melting the ice; airspeed is coming back." : "The heater keeps the inlet clear: the airspeed stays correct. This is why pitot heat goes on before visible moisture near freezing.") : `Ice is closing the inlet (${Math.round(S.ice * 100)}%). As it blocks, the airspeed sags and then drops to zero (drain still open). Turn on <b>pitot heat</b>.`; }
+  else { head = "Everything working"; body = "Pick a blockage, then climb or descend. Tip: start a climb and watch the VSI: it shows the trend right away but needs several seconds to settle on the rate."; }
+  return `<div class="big">${head}</div><p>${body}</p><p>Airspeed: <b>${err(dA, "kt")}</b> · Altimeter: <b>${err(dL, "ft")}</b> · VSI: <b>${err(dV, "fpm")}</b></p>`;
+}
+
+// ---------------- controls ----------------
+function syncVs() { $("vs").value = S.vsT; $("vsV").textContent = (S.vsT > 0 ? "+" : "") + fmt(S.vsT) + " fpm"; $("vsBtns").querySelectorAll("button").forEach(b => b.classList.toggle("on", +b.dataset.v === S.vsT)); }
+function syncAll() {
+  syncVs(); $("ias").value = S.iasT; $("iasV").textContent = S.iasT + " KIAS"; $("kol").value = S.kol; $("kolV").textContent = S.kol.toFixed(2);
+  $("fails").querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.f === S.fail));
+  $("heat").classList.toggle("on", S.heat); $("alt").classList.toggle("on", S.alt); $("glass").classList.toggle("on", S.glass);
+  $("tScale").textContent = S.ts === 1 ? "Time ×4" : "Time ×1"; $("tScale").classList.toggle("on", S.ts > 1);
+}
+$("vs").addEventListener("input", e => { S.vsT = +e.target.value; syncVs(); });
+$("vsBtns").addEventListener("click", e => { const b = e.target.closest("button"); if (b) { S.vsT = +b.dataset.v; syncVs(); } });
+$("ias").addEventListener("input", e => { S.iasT = +e.target.value; syncAll(); });
+$("kol").addEventListener("input", e => { S.kol = +e.target.value; syncAll(); });
+$("kolSet").addEventListener("click", () => { S.kol = LOCAL; syncAll(); });
+$("tScale").addEventListener("click", () => { S.ts = S.ts === 1 ? 4 : 1; syncAll(); });
+$("reset").addEventListener("click", () => { Object.assign(S, { h: 5500, vs: 0, vsT: 0, ias: 100, iasT: 100, kol: 30.12, fail: "none", heat: false, alt: false, glass: false, ice: 0 }); initLines(); syncAll(); });
+$("fails").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; S.fail = b.dataset.f; if (S.fail !== "ice") S.ice = 0; syncAll(); showInfo(S.fail === "st" || S.fail === "all" ? "static" : S.fail === "pd" ? "drain" : S.fail === "ram" ? "ram" : S.fail === "ice" ? "heat" : S.info); });
+$("heat").addEventListener("click", () => { S.heat = !S.heat; syncAll(); });
+$("alt").addEventListener("click", () => { S.alt = !S.alt; syncAll(); });
+$("glass").addEventListener("click", () => { S.glass = !S.glass; syncAll(); if (S.glass) showInfo("vsi"); });
+syncAll();
+
+
+// ---------------- how it works (cutaway animations) ----------------
+const HOW = {
+ asi: [["Total minus static = dynamic", "<p>The pitot tube faces the wind. Air rams into it and stops, so the pressure inside is <b>total pressure</b>: the still-air (static) pressure plus the pressure of motion, <b>dynamic pressure q = ½ρV²</b>.</p><p>The diaphragm gets total pressure inside and static pressure outside (in the case). The static parts cancel, so only <b>q</b> pushes the diaphragm out. Double the airspeed and q goes up four times, which is why the low end of the scale is crowded.</p>"],
+       ["From diaphragm to needle", "<p>The diaphragm is a thin corrugated metal capsule. As it swells, it pushes a <b>rocking shaft</b>; a <b>sector gear</b> on the shaft turns a small <b>pinion</b> that carries the needle, and a hairspring pulls it back. A tiny movement of the capsule becomes a big swing of the needle.</p>"],
+       ["What the number means", "<p>It reads <b>indicated airspeed</b> because it measures q, the same thing the wing feels: same IAS, same lift and same stall speed at any altitude. <b>IAS → CAS</b> corrects position and instrument error (POH table). <b>CAS → TAS</b> corrects for thinner air: TAS is about 2% higher per 1,000 ft. Right now: <span id=\"hTas\"></span>.</p>"]],
+ alt: [["Static pressure falls as you climb", "<p>The weight of the air above you sets the static pressure: 29.92 in. Hg at sea level on a standard day, about <b>1 inch less per 1,000 ft</b> down low. The altimeter is a barometer with its scale marked in feet using the standard atmosphere.</p>"],
+       ["Aneroid wafers", "<p>A stack of sealed wafers with most of the air pumped out sits in a case that gets static air. As outside pressure drops, the wafers <b>expand</b>; a linkage and gears turn three hands: 100s of feet (long), 1,000s (short), 10,000s (thin with a triangle).</p>"],
+       ["Kollsman window and errors", "<p>The knob sets the local <b>altimeter setting</b> and shifts the scale about <b>1,000 ft per inch</b>: try it with the slider above. Not reset when flying to lower pressure, or into colder air, it reads <b>higher than you are</b> (high to low, look out below). On the ground with the local setting it should read field elevation within 75 ft for IFR.</p>"]],
+ vsi: [["Two paths for the same air", "<p>Static air goes <b>straight into the diaphragm</b>, but into the sealed case only through a tiny <b>calibrated leak</b>. In level flight both have time to match: no difference, needle at zero.</p>"],
+       ["Climb: the case lags behind", "<p>Climbing, static pressure falls. The diaphragm drops at once; the case can only bleed out slowly through the leak, so it stays a bit higher and <b>squeezes the diaphragm</b>: the needle points up. The faster you climb, the bigger the difference. Descending does the opposite.</p>"],
+       ["Trend now, rate later", "<p>The needle starts moving immediately (<b>trend</b>), but needs about <b>6 to 9 seconds</b> to settle on the real <b>rate</b>: watch the graph. An instantaneous VSI (IVSI) adds small accelerometer pumps to cut the lag. Static port blocked: both sides trapped, needle at zero.</p>"]]
+};
+const hc = $("howC"), hg = hc.getContext("2d"), HDPR = Math.min(2, window.devicePixelRatio || 1);
+let HW = 900, HH = 430, hNar = null, howTab = "asi";
+const hist = []; let histT = 0, simT = 0;
+function hsize() { const n = innerWidth < 700; if (n === hNar) return; hNar = n; HW = n ? 440 : 900; HH = n ? 850 : 430; hc.width = HW * HDPR; hc.height = HH * HDPR; hc.style.aspectRatio = HW + " / " + HH; }
+hsize(); addEventListener("resize", hsize);
+function howText() { $("howTxt").innerHTML = HOW[howTab].map(([h, t]) => `<div><h3>${h}</h3>${t}</div>`).join(""); }
+$("howTabs").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; howTab = b.dataset.t; $("howTabs").querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b)); howText(); });
+$("howFly").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; const a = b.dataset.a;
+  if (a === "dn") S.vsT = -800; if (a === "lv") S.vsT = 0; if (a === "up") S.vsT = 800;
+  if (a === "slow") S.iasT = Math.max(45, S.iasT - 10); if (a === "fast") S.iasT = Math.min(160, S.iasT + 10); syncAll(); });
+howText();
+const R = (a, b) => a + Math.random() * (b - a);
+const gas = {};
+function cloud(key, n, x, y, w, h, col, skip) {        // jiggling molecules in a box; count follows n
+  const a = gas[key] || (gas[key] = []); n = Math.max(0, Math.round(n));
+  while (a.length < n) a.push({ u: Math.random(), v: Math.random() }); a.length = n;
+  hg.fillStyle = col;
+  for (const m of a) { m.u = Math.min(1, Math.max(0, m.u + R(-.025, .025))); m.v = Math.min(1, Math.max(0, m.v + R(-.025, .025)));
+    const px = x + m.u * w, py = y + m.v * h; if (skip && skip(px, py)) continue; hg.beginPath(); hg.arc(px, py, 3, 0, 7); hg.fill(); }
+}
+function T(t, x, y, sz, col, al, wt) { hg.font = `${wt || 500} ${sz}px "Barlow Condensed", Barlow, sans-serif`; hg.fillStyle = col || "#eef2f6"; hg.textAlign = al || "left"; hg.fillText(t, x, y); }
+function pipe(pts, col, w) { hg.strokeStyle = col; hg.lineWidth = w || 10; hg.lineCap = "round"; hg.lineJoin = "round"; hg.beginPath(); pts.forEach(([x, y], i) => i ? hg.lineTo(x, y) : hg.moveTo(x, y)); hg.stroke(); }
+function caseBox(x, y, w, h) { const gr = hg.createLinearGradient(0, y, 0, y + h); gr.addColorStop(0, "#2b3139"); gr.addColorStop(1, "#171b20"); hg.fillStyle = gr; hg.strokeStyle = "#4a5361"; hg.lineWidth = 3; hg.beginPath(); hg.roundRect(x, y, w, h, 16); hg.fill(); hg.stroke(); }
+function capsule(cx, cy, w, h, col) {                 // corrugated diaphragm
+  hg.fillStyle = col; hg.strokeStyle = "#fff8"; hg.lineWidth = 2; hg.beginPath();
+  const n = 7; for (let i = 0; i <= n; i++) { const x = cx - w / 2 + w * i / n; hg.lineTo(x, cy - h / 2 - (i % 2 ? 7 : 0)); }
+  for (let i = n; i >= 0; i--) { const x = cx - w / 2 + w * i / n; hg.lineTo(x, cy + h / 2 + (i % 2 ? 7 : 0)); }
+  hg.closePath(); hg.globalAlpha = .35; hg.fill(); hg.globalAlpha = 1; hg.stroke();
+}
+function gear(cx, cy, r, teeth, ang, col) { hg.save(); hg.translate(cx, cy); hg.rotate(ang); hg.fillStyle = col; hg.beginPath(); for (let i = 0; i < teeth * 2; i++) { const a = i * Math.PI / teeth, rr = i % 2 ? r : r + 4; hg.lineTo(rr * Math.cos(a), rr * Math.sin(a)); } hg.closePath(); hg.fill(); hg.restore(); }
+function dial(cx, cy, r, ang, lbl) {
+  hg.fillStyle = "#08090b"; hg.strokeStyle = "#4a5361"; hg.lineWidth = 3; hg.beginPath(); hg.arc(cx, cy, r, 0, 7); hg.fill(); hg.stroke();
+  hg.strokeStyle = "#cfd6de"; hg.lineWidth = 2; for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6; hg.beginPath(); hg.moveTo(cx + (r - 9) * Math.sin(a), cy - (r - 9) * Math.cos(a)); hg.lineTo(cx + (r - 2) * Math.sin(a), cy - (r - 2) * Math.cos(a)); hg.stroke(); }
+  for (const [a, len, w] of ang) { hg.strokeStyle = "#fff"; hg.lineWidth = w; hg.beginPath(); hg.moveTo(cx, cy); hg.lineTo(cx + len * Math.sin(a * Math.PI / 180), cy - len * Math.cos(a * Math.PI / 180)); hg.stroke(); }
+  hg.fillStyle = "#444"; hg.beginPath(); hg.arc(cx, cy, 6, 0, 7); hg.fill(); if (lbl) T(lbl, cx, cy + r + 20, 16, "#eef2f6", "center", 600);
+}
+function bar(x, y, label, base, extra, val) { T(label, x, y - 4, 15, "#a3afbd"); hg.fillStyle = "#3cc8ff"; hg.fillRect(x, y, base, 14); if (extra > 0.5) { hg.fillStyle = "#ff9a3c"; hg.fillRect(x + base, y, extra, 14); } T(val, x + base + Math.max(0, extra) + 8, y + 12, 15, "#eef2f6"); }
+const FS = Array.from({ length: 70 }, () => ({ x: R(0, 430), y: R(70, 330) }));
+function asiScene(dt, r) {
+  const p = ambient(S.h), q = qOf(S.ias), qi = Math.max(0, L.pt - L.ps), qn = Math.min(1.2, qi / qOf(160)), tas = S.ias / Math.sqrt(sig(S.h));
+  // left: the pitot tube in the airstream
+  T("1  The pitot tube in the airstream", 14, 30, 20, "#ff9a3c", "left", 600);
+  const blocked = blockedRam();
+  for (const m of FS) {
+    m.x += tas * 2.4 * dt; const inRow = Math.abs(m.y - 200) < 13;
+    if (inRow && m.x > 146 && m.x < 410) { m.x = R(-30, 0); m.y = R(70, 330); }
+    if (m.x > 440) { m.x = R(-30, 0); m.y = R(70, 330); }
+    hg.strokeStyle = "#9fdcff"; hg.lineWidth = 2; hg.beginPath(); hg.moveTo(m.x, m.y); hg.lineTo(m.x - 4 - tas * .06, m.y); hg.stroke();
+  }
+  T("relative wind →", 14, 62, 15, "#a3afbd");
+  const tg = hg.createLinearGradient(0, 184, 0, 216); tg.addColorStop(0, "#eef1f4"); tg.addColorStop(.5, "#aab2bb"); tg.addColorStop(1, "#6b7480");
+  hg.fillStyle = tg; hg.beginPath(); hg.roundRect(146, 182, 270, 36, 12); hg.fill();
+  hg.fillStyle = "#14171b"; hg.fillRect(150, 191, 262, 18);
+  cloud("ch", 10, 152, 193, 256, 14, "#3cc8ff"); cloud("chq", qn * 16, 152, 193, 256, 14, "#ff9a3c");
+  if (!blocked) { hg.fillStyle = "#ff9a3c"; for (let i = 0; i < 6; i++) { hg.globalAlpha = .25 + .12 * i; hg.beginPath(); hg.arc(150 - i * 5, 200, 6 - i * .6, 0, 7); hg.fill(); } hg.globalAlpha = 1; }
+  else { hg.fillStyle = "#e8251a"; hg.beginPath(); hg.arc(148, 200, 13, 0, 7); hg.fill(); T("blocked", 148, 238, 15, "#ff8a7a", "center"); }
+  pipe([[405, 182], [405, 120], [430, 120]], "#ff9a3c", 8);
+  T("air stops here:", 140, 168, 15, "#ffd0a0", "right"); T("total pressure", 140, 184, 15, "#ffd0a0", "right");
+  T(`static pressure Ps   ${p.toFixed(2)} in. Hg`, 14, 352, 16, "#9fdcff");
+  T(`dynamic pressure q = ½ρV²   ${q.toFixed(3)} in. Hg (${(q * 70.726).toFixed(1)} lb/ft²)`, 14, 374, 16, "#ffd0a0");
+  T(`total Pt = Ps + q   ${(p + q).toFixed(2)} in. Hg`, 14, 396, 16, "#eef2f6");
+  // right: inside the airspeed indicator
+  hg.save(); hg.translate(hNar ? 0 : 460, hNar ? 420 : 0);
+  T("2  Inside the airspeed indicator", 14, 30, 20, "#3cc8ff", "left", 600);
+  caseBox(20, 50, 400, 270);
+  const w = 70 + 80 * qn, cx = 40 + w / 2 + 20, cy = 190;
+  cloud("ac", 36, 30, 62, 380, 248, "#3cc8ff", (x, y) => Math.abs(x - cx) < w / 2 + 6 && Math.abs(y - cy) < 72 || Math.hypot(x - 350, y - 130) < 60);
+  capsule(cx, cy, w, 120, "#c58b3a");
+  cloud("ad", 12, cx - w / 2 + 6, cy - 54, w - 12, 108, "#3cc8ff"); cloud("adq", qn * 22, cx - w / 2 + 6, cy - 54, w - 12, 108, "#ff9a3c");
+  pipe([[0, cy], [cx - w / 2, cy]], "#ff9a3c", 9); pipe([[380, 0], [380, 50]], "#3cc8ff", 9);
+  T("pitot in", 4, cy - 14, 14, "#ffd0a0"); T("static in", 372, 14, 14, "#9fdcff", "right");
+  const rk = cx + w / 2, ang = aA(r.asi) * Math.PI / 180;
+  hg.strokeStyle = "#d7dde4"; hg.lineWidth = 4; hg.beginPath(); hg.moveTo(rk, cy); hg.lineTo(250, cy); hg.lineTo(268, cy - 12 - 8 * qn); hg.stroke();
+  gear(285, 168, 24, 10, -qn * 1.2, "#8d97a3"); gear(350, 130, 10, 8, ang, "#d7dde4");
+  T("rocking shaft", 225, cy + 26, 14, "#a3afbd", "center"); T("sector gear", 256, 152, 14, "#a3afbd", "right");
+  dial(350, 130, 55, [[aA(r.asi), 46, 4]], `${fmt(Math.max(0, r.asi))} KIAS`);
+  T("diaphragm", cx, cy + 92, 15, "#ffd0a0", "center");
+  bar(20, 350, "inside the diaphragm: Ps + q", 200, qn * 130, `${(L.pt).toFixed(2)}`);
+  bar(20, 392, "in the case: Ps", 200, 0, `${(L.ps).toFixed(2)}`);
+  T("orange difference = q: it moves the needle", 20, 424, 14, "#ffd0a0");
+  hg.restore();
+  const tEl = $("hTas"); if (tEl) tEl.textContent = `${fmt(S.ias)} KIAS at ${fmt(S.h)} ft is about ${fmt(tas)} KTAS`;
+}
+function altScene(dt, r) {
+  T("1  Static pressure at the airplane", 14, 30, 20, "#3cc8ff", "left", 600);
+  const top = 60, bot = 380, hy = h => bot - h / 14000 * (bot - top);
+  for (let i = 0; i < 240; i++) { const h = ((i * 977) % 14000), yy = hy(h), x = 70 + ((i * 53) % 110); if (Math.random() < pStd(h) / P0 * .9) { hg.fillStyle = "#3cc8ff"; hg.globalAlpha = .7; hg.beginPath(); hg.arc(x + R(-1.5, 1.5), yy + R(-1.5, 1.5), 2.6, 0, 7); hg.fill(); } }
+  hg.globalAlpha = 1; hg.strokeStyle = "#4a5361"; hg.lineWidth = 1;
+  for (let h = 0; h <= 14000; h += 2000) { const yy = hy(h); hg.beginPath(); hg.moveTo(64, yy); hg.lineTo(186, yy); hg.stroke(); T(h ? fmt(h) : "sea level", 58, yy + 5, 14, "#a3afbd", "right"); T(pStd(h).toFixed(2), 192, yy + 5, 14, "#9fdcff"); }
+  const ay = hy(Math.min(14000, Math.max(0, S.h)));
+  hg.fillStyle = "#fff"; hg.beginPath(); hg.moveTo(150, ay); hg.lineTo(118, ay - 8); hg.lineTo(118, ay + 8); hg.closePath(); hg.fill();
+  T(`airplane ${fmt(S.h)} ft`, 250, ay - 6, 16, "#eef2f6"); T(`Ps ${L.ps.toFixed(2)} in. Hg`, 250, ay + 14, 16, "#9fdcff");
+  T("more air above = more weight", 250, 352, 15, "#a3afbd"); T("= more pressure (more dots)", 250, 372, 15, "#a3afbd"); T("≈ 1 in. Hg per 1,000 ft", 250, 392, 15, "#a3afbd");
+  hg.save(); hg.translate(hNar ? 0 : 460, hNar ? 420 : 0);
+  T("2  Inside the altimeter", 14, 30, 20, "#3cc8ff", "left", 600);
+  caseBox(20, 50, 400, 270);
+  const hn = Math.max(0, Math.min(1, (P0 - L.ps) / (P0 - pStd(14000)))), wh = 16 + 20 * hn;
+  cloud("lc", L.ps / P0 * 60, 30, 62, 380, 248, "#3cc8ff", (x, y) => x > 40 && x < 210 && y > 300 - 3 * (wh + 6) - 6 || Math.hypot(x - 340, y - 128) < 66 || y > 304);
+  let yy = 300;
+  for (let i = 0; i < 3; i++) { yy -= wh + 6; hg.fillStyle = "#b8c0c9"; hg.strokeStyle = "#eef2f6"; hg.lineWidth = 2; hg.beginPath(); hg.ellipse(125, yy + wh / 2, 80, wh / 2, 0, 0, 7); hg.fill(); hg.stroke(); hg.strokeStyle = "#6b7480"; hg.setLineDash([6, 5]); hg.beginPath(); hg.moveTo(55, yy + wh / 2); hg.lineTo(195, yy + wh / 2); hg.stroke(); hg.setLineDash([]); }
+  hg.fillStyle = "#6b7480"; hg.fillRect(60, 300, 130, 8);
+  T("aneroid wafers: sealed, almost no air inside", 125, 318, 13, "#a3afbd", "center");
+  hg.strokeStyle = "#d7dde4"; hg.lineWidth = 4; hg.beginPath(); hg.moveTo(125, yy); hg.lineTo(125, yy - 14); hg.lineTo(230, yy - 14); hg.lineTo(258, 150); hg.stroke();
+  gear(262, 150, 18, 9, hn * 3, "#8d97a3");
+  const a = Math.max(0, r.alt); dial(340, 128, 60, [[a / 100000 * 360, 60, 1.5], [(a % 10000) / 10000 * 360, 32, 6], [(a % 1000) / 1000 * 360, 52, 3]], `${fmt(r.alt)} ft`);
+  pipe([[0, 100], [20, 100]], "#3cc8ff", 9); T("static in", 4, 88, 14, "#9fdcff");
+  hg.fillStyle = "#3a424d"; hg.beginPath(); hg.arc(404, 247, 14, 0, 7); hg.fill(); hg.fillStyle = "#d7dde4"; hg.fillRect(338, 236, 50, 22); T(S.kol.toFixed(2), 363, 253, 15, "#111", "center", 700);
+  T("Kollsman knob", 416, 280, 14, "#a3afbd", "right");
+  const off = Math.round((S.kol - P0) * 1000);
+  T(`setting ${S.kol.toFixed(2)}: scale shifted ${off >= 0 ? "+" : ""}${fmt(off)} ft from standard`, 20, 352, 16, "#eef2f6");
+  T(`pressure altitude ${fmt(paOf(L.ps))} ft · indicated ${fmt(r.alt)} ft`, 20, 376, 16, "#9fdcff");
+  T(`wafers expand as Ps falls: ${L.ps.toFixed(2)} in. Hg now`, 20, 400, 16, "#a3afbd");
+  hg.restore();
+}
+const LK = Array.from({ length: 10 }, (_, i) => ({ s: i / 10 }));
+function vsiScene(dt, r) {
+  T("1  Actual climb rate vs what the VSI shows", 14, 30, 20, "#3cc8ff", "left", 600);
+  const x0 = 50, x1 = 420, y0 = 60, y1 = 300, ym = (y0 + y1) / 2, sy = v => ym - Math.max(-2000, Math.min(2000, v)) / 2000 * (y1 - y0) / 2;
+  hg.strokeStyle = "#323943"; hg.lineWidth = 1;
+  for (const v of [-2000, -1000, 0, 1000, 2000]) { hg.beginPath(); hg.moveTo(x0, sy(v)); hg.lineTo(x1, sy(v)); hg.stroke(); T(v > 0 ? "+" + v / 1000 + "k" : v / 1000 + (v ? "k" : ""), x0 - 6, sy(v) + 5, 13, "#a3afbd", "right"); }
+  const tNow = simT, sx = t => x1 - (tNow - t) / 40 * (x1 - x0);
+  for (const [k, col, dash] of [["vs", "#eef2f6", [6, 5]], ["vsi", "#3cc8ff", []]]) { hg.strokeStyle = col; hg.lineWidth = 3; hg.setLineDash(dash); hg.beginPath(); hist.forEach((h, i) => i ? hg.lineTo(sx(h.t), sy(h[k])) : hg.moveTo(sx(h.t), sy(h[k]))); hg.stroke(); }
+  hg.setLineDash([]);
+  T("— — actual", x0, y1 + 24, 15, "#eef2f6"); T("—— VSI", x0 + 100, y1 + 24, 15, "#3cc8ff"); T("last 40 s (sim time)", x1, y1 + 24, 14, "#a3afbd", "right");
+  T("Press Climb, then Level: the VSI curve lags the actual one.", 14, 360, 15, "#a3afbd");
+  T(`Actual ${(S.vs > 0 ? "+" : "") + fmt(S.vs)} fpm · VSI ${(r.vsi > 0 ? "+" : "") + fmt(r.vsi)} fpm`, 14, 384, 16, "#eef2f6");
+  hg.save(); hg.translate(hNar ? 0 : 460, hNar ? 420 : 0);
+  T("2  Inside the VSI", 14, 30, 20, "#3cc8ff", "left", 600);
+  caseBox(20, 50, 400, 260);
+  const dn = Math.max(-1.2, Math.min(1.2, (L.pc - L.ps) / (6 * (2000 / 60) * Math.abs(dpdh(paOf(L.ps)))))), w = 140 - 60 * dn, cx = 140, cy = 175;
+  cloud("vc", 40, 30, 62, 380, 238, "#3cc8ff", (x, y) => Math.abs(x - cx) < w / 2 + 6 && Math.abs(y - cy) < 62 || Math.hypot(x - 345, y - 130) < 60);
+  cloud("vcq", Math.max(0, dn) * 26, 30, 62, 380, 238, "#ff9a3c", (x, y) => Math.abs(x - cx) < w / 2 + 6 && Math.abs(y - cy) < 62 || Math.hypot(x - 345, y - 130) < 60);
+  capsule(cx, cy, w, 100, "#3a8fb5");
+  cloud("vd", 12, cx - w / 2 + 6, cy - 44, w - 12, 88, "#3cc8ff"); cloud("vdq", Math.max(0, -dn) * 16, cx - w / 2 + 6, cy - 44, w - 12, 88, "#ff9a3c");
+  pipe([[cx, 395], [cx, cy + 50]], "#3cc8ff", 9); pipe([[cx, 350], [280, 350], [280, 318]], "#3cc8ff", 7);
+  hg.fillStyle = "#556070"; hg.fillRect(270, 306, 20, 10);
+  T("static in", cx + 10, 392, 14, "#9fdcff"); T("calibrated leak", 300, 342, 15, "#ffd24a");
+  const flow = (L.ps - L.pc) / (6 * (2000 / 60) * Math.abs(dpdh(paOf(L.ps))));   // + = air flowing into the case
+  for (const d of LK) { d.s += flow * dt * 1.2; d.s = (d.s % 1 + 1) % 1; const y = 350 - d.s * 60; hg.fillStyle = Math.abs(flow) > .02 ? "#ff9a3c" : "#ff9a3c44"; hg.beginPath(); hg.arc(280, y, 3.2, 0, 7); hg.fill(); }
+  const rk = cx + w / 2;
+  hg.strokeStyle = "#d7dde4"; hg.lineWidth = 4; hg.beginPath(); hg.moveTo(rk, cy); hg.lineTo(262, cy); hg.lineTo(282, 150); hg.stroke();
+  gear(282, 150, 16, 8, -dn * 1.5, "#8d97a3");
+  dial(345, 130, 55, [[aV(r.vsi), 46, 4]], `${(r.vsi > 0 ? "+" : "") + fmt(Math.round(r.vsi / 10) * 10)} fpm`);
+  T("diaphragm: static direct", cx, cy - 64, 14, "#9fdcff", "center");
+  T(dn > .03 ? "case pressure higher → diaphragm squeezed → needle UP" : dn < -.03 ? "case pressure lower → diaphragm swells → needle DOWN" : "case and diaphragm equal → needle at zero", 20, 420 - 0, 15, "#eef2f6");
+  hg.restore();
+}
+function how(dt, r) {
+  simT += dt * S.ts; if ((histT += dt * S.ts) > 0.25) { histT = 0; hist.push({ t: simT, vs: S.vs, vsi: r.vsi }); while (hist.length && simT - hist[0].t > 40) hist.shift(); }
+  const rc = hc.getBoundingClientRect(); if (rc.bottom < 0 || rc.top > innerHeight) return;    // off screen: skip drawing
+  hg.setTransform(HDPR, 0, 0, HDPR, 0, 0); hg.clearRect(0, 0, HW, HH);
+  if (!hNar) { hg.strokeStyle = "#323943"; hg.beginPath(); hg.moveTo(450, 20); hg.lineTo(450, 410); hg.stroke(); }
+  (howTab === "asi" ? asiScene : howTab === "alt" ? altScene : vsiScene)(dt, r);
+}
+
+// ---------------- draw loop ----------------
+let last = performance.now(), liveT = 0;
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+function plug(g, on, x, y, r, col) { g.innerHTML = on ? `<circle cx="${x}" cy="${y}" r="${r}" fill="${col}" stroke="#fff" stroke-width="2"/><path d="M${x - r * .6} ${y - r * .6} L${x + r * .6} ${y + r * .6} M${x + r * .6} ${y - r * .6} L${x - r * .6} ${y + r * .6}" stroke="#fff" stroke-width="3"/>` : ""; }
+function frame(now) {
+  let dt = Math.min(0.1, (now - last) / 1000); last = now; const sdt = dt * S.ts;
+  for (let i = 0; i < 4; i++) sim(sdt / 4);
+  const r = readings(), tas = S.ias / Math.sqrt(sig(S.h));
+  // sky motion: clouds drift back with true airspeed; up/down with vertical speed
+  for (const c of clouds) {
+    c.x += tas * 0.9 * dt * (reduce ? 0 : 1); c.y += S.vs / 60 * 0.25 * dt * (reduce ? 0 : 1);
+    if (c.x > 600) { c.x = -90; c.y = 20 + Math.random() * 330; } if (c.y > 380) c.y -= 380; if (c.y < 0) c.y += 380;
+    c.g.setAttribute("transform", `translate(${c.x} ${c.y}) scale(${c.s})`);
+  }
+  for (const s of streaks) {
+    s.x += tas * 3.2 * dt; if (s.x > 600) { s.x = -40 - Math.random() * 80; }
+    if (s.y > 168 && s.y < 204 && s.x > 150 && s.x < 340) { s.x = -40 - Math.random() * 80; }   // air in line with the tube rams into the inlet and stops
+    const len = 10 + tas * 0.22; s.e.setAttribute("x1", s.x - len); s.e.setAttribute("x2", s.x); s.e.setAttribute("y1", s.y); s.e.setAttribute("y2", s.y);
+  }
+  const wet = S.fail === "ice";
+  for (const d of drops) { d.x += tas * 2 * dt; d.y += 120 * dt; if (d.x > 560) d.x -= 560; if (d.y > 360) d.y -= 360; d.e.setAttribute("x1", d.x); d.e.setAttribute("y1", d.y); d.e.setAttribute("x2", d.x - 8); d.e.setAttribute("y2", d.y - 5); d.e.setAttribute("opacity", wet ? .8 : 0); }
+  // dots in the lines: move with the flow (into the line when pressure rises)
+  for (const d of dots) {
+    const rate = d.k === "pit" ? L.dpt : L.dps, v = Math.max(-260, Math.min(260, rate * 9000));
+    d.s += v * dt; if (d.s < 0) d.s += d.len; if (d.s > d.len) d.s -= d.len;
+    const p = d.path.getPointAtLength(d.s); d.e.setAttribute("cx", p.x); d.e.setAttribute("cy", p.y);
+    d.e.setAttribute("opacity", Math.abs(v) > 4 ? 1 : .35);
+  }
+  // blockages drawn on the parts
+  plug($("plugRam"), S.fail === "ram" || S.fail === "pd" || S.fail === "all", 150, 186, 13, "#e8251a");
+  plug($("plugDrain"), S.fail === "pd" || S.fail === "all", 290, 205, 9, "#e8251a");
+  plug($("plugSta"), S.fail === "st" || S.fail === "all", 222, 430, 20, "#e8251a");
+  $("iceG").innerHTML = S.ice > 0.02 ? `<path d="M${152 - 6 - 20 * S.ice} 186 Q152 ${168 - 10 * S.ice} ${190 + 30 * S.ice} ${172 - 4 * S.ice} L${190 + 30 * S.ice} 200 Q152 ${206 + 10 * S.ice} ${152 - 6 - 20 * S.ice} 186 Z" fill="#dff4ff" opacity="${0.5 + 0.5 * S.ice}" stroke="#9fd8ff"/>` : "";
+  $("heatGlow").setAttribute("opacity", S.heat ? .55 + .2 * Math.sin(now / 300) : 0);
+  $("coil").setAttribute("stroke", S.heat ? "#ff8a3d" : "#6b7480");
+  $("heatTxt").textContent = S.heat ? "pitot heat ON" : "pitot heat off";
+  $("altLever").setAttribute("x", S.alt || S.glass ? 504 : 480); $("altLever").setAttribute("fill", S.alt ? "#5fe08a" : "#ffd24a");
+  $("altLine").setAttribute("opacity", S.alt ? 1 : .3);
+  // instrument insides
+  const qi = Math.max(0, L.pt - L.ps), wA = 70 + Math.min(120, qi / qOf(160) * 120);
+  $("capA").setAttribute("d", bellows(680, 124, wA, 44, 6));
+  $("rodA").setAttribute("x1", 680 + wA); $("rodA").setAttribute("y1", 124); $("rodA").setAttribute("x2", 886); $("rodA").setAttribute("y2", 124);
+  rotm(mA, 920, 120, aA(r.asi));
+  const hw = Math.max(0, Math.min(1, paOf(L.ps) / 14000)), wh = 12 + 12 * hw;
+  $("waf").innerHTML = [0, 1, 2].map(i => { const y = 316 - i * (wh + 4); return `<ellipse cx="770" cy="${y}" rx="54" ry="${wh / 2}" fill="#b8c0c9" stroke="#eef2f6" stroke-width="2"/><path d="M720 ${y} h100" stroke="#6b7480" stroke-dasharray="6 5"/>`; }).join("");
+  const topW = 316 - 2 * (wh + 4) - wh / 2;
+  $("rodL").setAttribute("x1", 824); $("rodL").setAttribute("y1", topW); $("rodL").setAttribute("x2", 886); $("rodL").setAttribute("y2", topW);
+  rotm(mL, 920, 284, (r.alt % 1000) / 1000 * 360);
+  const dv = Math.max(-1, Math.min(1, r.vsi / 2000)) * (S.glass ? -1 : 1), wV = 110 + 50 * dv;
+  $("capV").setAttribute("d", bellows(690, 456, wV, 40, 6));
+  $("rodV").setAttribute("x1", 690 + wV); $("rodV").setAttribute("y1", 456); $("rodV").setAttribute("x2", 886); $("rodV").setAttribute("y2", 456);
+  rotm(mV, 920, 452, aV(r.vsi));
+  $("leakLine").setAttribute("stroke-dashoffset", (now / 40 * Math.sign(L.dleak) * (Math.abs(L.dleak) > 1e-6 ? 1 : 0)) % 8);
+  // gauges
+  rot(nA, aA(r.asi));
+  const al = Math.max(0, r.alt); rot(n100, (al % 1000) / 1000 * 360); rot(n1k, (al % 10000) / 10000 * 360); rot(n10k, al / 100000 * 360);
+  kolT.textContent = S.kol.toFixed(2); rot(nV, aV(r.vsi));
+  const cls = (d, tol) => Math.abs(d) > tol ? "er" : "okk";
+  $("rA").innerHTML = `shows <b>${fmt(Math.max(0, r.asi))} kt</b><br><span class="${cls(r.asi - r.trueIas, 2)}">actual ${fmt(r.trueIas)} kt</span>`;
+  $("rL").innerHTML = `shows <b>${fmt(r.alt)} ft</b><br><span class="${cls(r.alt - r.trueAlt, 30)}">actual ${fmt(r.trueAlt)} ft</span>`;
+  $("rV").innerHTML = `shows <b>${(r.vsi > 0 ? "+" : "") + fmt(Math.round(r.vsi / 10) * 10)}</b><br><span class="${cls(r.vsi - r.trueVs, 80)}">actual ${(S.vs > 0 ? "+" : "") + fmt(Math.round(S.vs / 10) * 10)} fpm</span>`;
+  if ((liveT += dt) > 0.25) { liveT = 0; $("live").innerHTML = liveText(r); }
+  how(dt, r);
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>

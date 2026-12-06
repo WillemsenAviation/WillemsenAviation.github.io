@@ -1,0 +1,1062 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Oral Prep">
+<meta name="theme-color" content="#16233a">
+<title>Checkride Oral Prep</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Literata:opsz,wght@7..72,400;7..72,600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a DPE across the table: asks plainly, then shows a model answer and where it comes from.
+   IDEA: the FOI Study notebook, turned into an oral exam you rate yourself on.
+   PICTURE: one question card at a time; tap to see the answer; three honest buttons.
+   COLOUR and TYPE: navy ink on cream paper, highlighter yellow, green / amber / red pen; Literata to read, Barlow Condensed for labels.
+   LAYOUT: app shell, header + one scrolling view + bottom tab bar on phones (top tabs on wide screens). */
+:root{--paper:#f6f1e6;--card:#fffdf7;--ink:#16233a;--mute:#5d6678;--line:#e1d8c4;--hl:#ffe36b;--ok:#1f8a4c;--mid:#c27a12;--bad:#c63b2f;--nav:#16233a;--acc:#2c5aa0;
+  --safe-b:env(safe-area-inset-bottom,0px);--safe-t:env(safe-area-inset-top,0px)}
+@media (prefers-color-scheme:dark){:root{--paper:#11161f;--card:#1a2130;--ink:#e9edf4;--mute:#9aa6ba;--line:#2a3447;--hl:#8a7416;--ok:#47c27a;--mid:#e6a23c;--bad:#ff6b5d;--nav:#0b0f16;--acc:#7fb0ff}}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{background:var(--paper);color:var(--ink);font:17px/1.55 Literata,Georgia,serif;overflow-x:clip}
+h1,h2,h3,.tab,.chip,.lbl,button,.code,.kind{font-family:"Barlow Condensed",system-ui,sans-serif}
+h2{font-size:26px;margin:0 0 4px;line-height:1.1}
+h3{font-size:21px;margin:0 0 6px;line-height:1.15}
+header{position:sticky;top:0;z-index:20;background:var(--nav);color:#fff;padding:calc(10px + var(--safe-t)) 16px 10px;display:flex;align-items:center;gap:12px}
+header h1{margin:0;font-size:24px;letter-spacing:.02em;flex:1}
+header h1 small{display:block;font:400 12px/1.3 Literata,serif;opacity:.75;letter-spacing:0}
+.ring{width:44px;height:44px;flex:none}
+nav{display:flex;background:var(--nav)}
+.tab{flex:1;border:0;background:none;color:#c9d3e6;font-size:15px;font-weight:600;padding:8px 4px 6px;min-height:52px;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;letter-spacing:.03em}
+.tab svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.8}
+.tab.on{color:var(--hl)}
+@media (max-width:760px){nav{position:fixed;left:0;right:0;bottom:0;z-index:30;padding-bottom:var(--safe-b);box-shadow:0 -4px 14px #0003}main{padding-bottom:calc(90px + var(--safe-b))!important}}
+@media (min-width:761px){nav{position:sticky;top:64px;z-index:19;justify-content:center;gap:6px;padding:0 12px}.tab{flex:0 0 150px;flex-direction:row;justify-content:center;gap:8px;font-size:17px;border-bottom:3px solid transparent}.tab.on{border-bottom-color:var(--hl)}}
+main{max-width:860px;margin:0 auto;padding:14px 14px 40px}
+.view{display:none;animation:in .25s ease}.view.on{display:block}
+@keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:none;-webkit-overflow-scrolling:touch}.chips::-webkit-scrollbar{display:none}
+@media (min-width:761px){.chips.wrap{flex-wrap:wrap;overflow:visible}}
+.chip{flex:none;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:6px 13px;font-size:15px;font-weight:600;min-height:38px;cursor:pointer;white-space:nowrap}
+.chip.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.chip .star{color:var(--bad);margin-left:3px}.chip.on .star{color:var(--hl)}
+.search{width:100%;font:16px Literata,serif;padding:11px 14px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);margin-bottom:10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:0 0 12px;box-shadow:0 1px 0 var(--line)}
+.card ul{margin:6px 0;padding-left:22px}.card li{margin:4px 0}
+.card b{background:linear-gradient(transparent 58%,var(--hl) 58%);font-weight:600}
+.lbl{font-size:14px;color:var(--mute);letter-spacing:.06em;text-transform:uppercase;font-weight:600}
+.foot{color:var(--mute);font-size:14px;margin-top:18px}
+.empty{color:var(--mute);text-align:center;padding:30px 10px}
+/* tags and sources */
+.tags{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center}
+.code{font-size:14px;font-weight:700;letter-spacing:.04em;color:var(--acc);text-decoration:none;border:1px solid var(--acc);border-radius:6px;padding:1px 7px}
+a.code:hover{text-decoration:underline}
+.kind{font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;border-radius:6px;padding:2px 8px;background:var(--line);color:var(--ink)}
+.kind.SC{background:var(--hl);color:#16233a}.kind.R{background:color-mix(in srgb,var(--bad) 18%,var(--card))}.kind.S{background:color-mix(in srgb,var(--ok) 18%,var(--card))}
+.task{font:600 14px "Barlow Condensed",sans-serif;color:var(--mute);letter-spacing:.04em}
+.src{font:600 13px "Barlow Condensed",sans-serif;color:var(--mute);letter-spacing:.04em;border:1px solid var(--line);border-radius:6px;padding:2px 7px;display:inline-block;margin:2px 0;min-height:28px;line-height:22px}
+a.src{color:var(--acc);text-decoration:none;background:var(--card)}a.src:hover{border-color:var(--acc);text-decoration:underline}
+.deck{display:flex;gap:8px;align-items:flex-start;font-size:15px;color:var(--mute);margin:10px 0 4px}
+.deck svg{flex:none;width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.7;margin-top:2px}
+.deck i{font-style:normal;color:var(--ink)}
+.follow{border-left:4px solid var(--acc);padding:6px 12px;margin:10px 0 4px;border-radius:0 10px 10px 0;background:color-mix(in srgb,var(--acc) 8%,var(--card));font-size:16px}
+.follow .lbl{display:block;font-size:12px;color:var(--acc)}
+.fa{margin-top:4px}.fa summary{cursor:pointer;font:700 14px "Barlow Condensed",sans-serif;color:var(--acc);letter-spacing:.04em;min-height:30px;display:flex;align-items:center}.fa[open] summary{margin-bottom:2px}
+/* practice */
+.bar{flex:1;height:8px;border-radius:9px;background:var(--line);overflow:hidden;display:flex}.bar i{display:block;height:100%;transition:width .4s}
+.qhead{display:flex;justify-content:space-between;align-items:center;margin:2px 0 8px;gap:10px}
+.qtools{display:flex;gap:8px}.qtools .chip{min-height:34px;font-size:14px;padding:4px 12px}
+.qcard{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px 18px 14px;box-shadow:0 10px 24px #0000001a;margin:6px 0 14px}
+.qtext{font-size:clamp(20px,4.4vw,25px);line-height:1.35;font-weight:600;margin:12px 0 6px}
+.reveal{width:100%;margin-top:12px}
+.ans{border-top:2px dashed var(--line);margin-top:14px;padding-top:6px;animation:in .3s}
+.ans ul{margin:6px 0;padding-left:22px}.ans li{margin:5px 0}
+.ans b{background:linear-gradient(transparent 58%,var(--hl) 58%);font-weight:600}
+.btn{border:0;border-radius:14px;font-size:19px;font-weight:700;letter-spacing:.03em;min-height:54px;cursor:pointer;color:#fff;background:var(--acc);padding:0 14px}
+.btn.ghost{background:none;color:var(--ink);border:1px solid var(--line)}
+.btn[disabled]{opacity:.35;cursor:default}
+.btn:active{transform:scale(.98)}
+.rate{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.rate .btn{font-size:17px;line-height:1.1;padding:6px 4px}.rate .btn small{display:block;font-size:12px;font-weight:600;opacity:.85;letter-spacing:.02em}
+.btn.r0{background:var(--bad)}.btn.r1{background:var(--mid)}.btn.r2{background:var(--ok)}
+.qnav{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.btn:focus-visible,.chip:focus-visible,.tab:focus-visible,summary:focus-visible{outline:3px solid var(--hl);outline-offset:2px}
+.score{font:700 56px/1 "Barlow Condensed",sans-serif;text-align:center;margin:10px 0}
+.pill{font:700 13px "Barlow Condensed",sans-serif;border-radius:999px;padding:1px 9px;color:#fff}
+.pill.r0{background:var(--bad)}.pill.r1{background:var(--mid)}.pill.r2{background:var(--ok)}.pill.new{background:var(--line);color:var(--mute)}
+/* browse */
+details.card{padding:0}
+details.card summary{list-style:none;cursor:pointer;padding:12px 16px;display:block}
+details.card summary::-webkit-details-marker{display:none}
+details.card summary .qq{font-weight:600;margin-top:4px;line-height:1.4}
+details.card .body{padding:0 16px 14px}
+/* progress */
+.prow{display:grid;grid-template-columns:1fr auto;gap:4px 12px;align-items:center;margin:12px 0}
+.prow .bar{grid-column:1/-1}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:14px;color:var(--mute)}.legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;background:var(--c)}
+.note{border-left:4px solid var(--hl);padding:8px 12px;background:var(--card);border-radius:0 10px 10px 0;font-size:15px;margin:4px 0 12px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Checkride Oral Prep<small>CFI Airplane ACS (FAA-S-ACS-25) · Area II: Technical Subject Areas</small></h1>
+  <svg class="ring" viewBox="0 0 44 44" aria-label="Questions nailed"><circle cx="22" cy="22" r="18" stroke="#ffffff33" stroke-width="5" fill="none"/><circle id="ringArc" cx="22" cy="22" r="18" stroke="var(--hl)" stroke-width="5" fill="none" stroke-linecap="round" transform="rotate(-90 22 22)" stroke-dasharray="113.1" stroke-dashoffset="113.1" style="transition:stroke-dashoffset .6s"/><text id="ringTxt" x="22" y="26" text-anchor="middle" fill="#fff" font-family="Barlow Condensed" font-weight="700" font-size="12">0%</text></svg>
+</header>
+<nav id="nav">
+  <button class="tab on" data-v="prac"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/><path d="M9 10h6"/></svg>Practice</button>
+  <button class="tab" data-v="mock"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>Mock oral</button>
+  <button class="tab" data-v="browse"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>Browse</button>
+  <button class="tab" data-v="prog"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Progress</button>
+</nav>
+<main>
+  <section class="view on" id="v-prac">
+    <div id="pSetup">
+      <h2>Practice the oral</h2>
+      <p class="foot" style="margin-top:2px">Read the question, answer out loud as if the DPE asked it, then tap to see the model answer and rate yourself honestly. Missed and partial ones come back.</p>
+      <p class="lbl" style="margin:12px 0 6px">Task <span style="text-transform:none;letter-spacing:0;font-weight:500">(<span style="color:var(--bad)">★</span> = the DPE must test it)</span></p>
+      <div class="chips wrap" id="taskChips"></div>
+      <p class="lbl" style="margin:6px 0 6px">Order</p><div class="chips" id="modeChips"></div>
+      <button class="btn" id="pStart" style="width:100%;margin-top:6px">Start</button>
+      <p class="foot" id="pInfo"></p>
+    </div>
+    <div id="pRun" hidden></div>
+  </section>
+  <section class="view" id="v-mock">
+    <div id="mSetup">
+      <h2>Mock oral</h2>
+      <div class="note" id="mNote"></div>
+      <p class="lbl" style="margin:10px 0 6px">Length</p><div class="chips" id="lenChips"></div>
+      <button class="btn" id="mStart" style="width:100%;margin-top:6px">Start mock oral</button>
+      <p class="foot">Like the real one: Runway Incursion and Endorsements are always asked, plus a mix of other tasks and at least one scenario. You'll see a summary by task at the end.</p>
+    </div>
+    <div id="mRun" hidden></div>
+  </section>
+  <section class="view" id="v-browse">
+    <input class="search" id="q" type="search" placeholder="Search (try “hypoxia”, “91.155” or “K4”)" aria-label="Search">
+    <div class="chips" id="bChips"></div>
+    <div id="bList"></div>
+  </section>
+  <section class="view" id="v-prog">
+    <h2>Your progress</h2>
+    <div class="legend"><span style="--c:var(--ok)">Nailed it</span><span style="--c:var(--mid)">Partial</span><span style="--c:var(--bad)">Missed</span><span style="--c:var(--line)">Not yet</span></div>
+    <div id="progList"></div>
+    <button class="btn" id="weakGo" style="width:100%;margin-top:8px">Practice my weak ones</button>
+    <button class="btn ghost" id="reset" style="width:100%;margin-top:10px">Reset all progress</button>
+    <div class="foot"><b>How it's built:</b> every question is tied to an element code in the FAA Flight Instructor for Airplane ACS (FAA-S-ACS-25); tap the code to open the ACS on faa.gov at that task. The model answers come from your Area II slide decks (deck and slide shown on each card) and were checked against the PHAK (FAA-H-8083-25C), the AIM, AC 61-65K, AC 90-48E, 14 CFR and 49 CFR 830. Source tags open the FAA document at the exact page or paragraph, or the rule on eCFR. Saved on this device only.</div>
+  </section>
+</main>
+<script>
+// Checkride Oral Prep - data
+// Q rows: [area, task, ACS code(s), kind, question, [model answer bullets], deck, slide heading, sources, DPE follow-up]
+// kind: K = knowledge, R = risk management, S = teach / skill, SC = scenario
+
+const AREAS = {
+ II: {name: "Technical Subject Areas", short: "Area II",
+      note: "The DPE must test Task C (Runway Incursion), Task K (Endorsements) and at least one other Task. L (seaplane) and P (multiengine) don't apply to ASEL."}
+};
+
+const TASKS = {
+ "II.A": "Human Factors", "II.B": "Visual Scanning and Collision Avoidance", "II.C": "Runway Incursion Avoidance",
+ "II.D": "Principles of Flight", "II.E": "Flight Controls and Systems", "II.F": "Performance and Limitations",
+ "II.G": "National Airspace System", "II.H": "Navigation Systems and Radar Services", "II.I": "Navigation and Cross-Country Planning",
+ "II.J": "14 CFR and Publications", "II.K": "Endorsements and Logbook Entries", "II.M": "Night Operations",
+ "II.N": "High Altitude: Supplemental Oxygen", "II.O": "High Altitude: Pressurization"
+};
+const REQUIRED = {"II.C": 1, "II.K": 1};
+
+const DECKS = {
+ "01": "Human Factors", "02": "Visual Scanning and Collision Avoidance", "03": "Runway Incursion Avoidance",
+ "04": "Principles of Flight - Lift, Drag and Wing Planform", "05": "Principles of Flight - Stability and Controllability",
+ "06": "Principles of Flight - Turning Tendencies", "07": "Principles of Flight - Load Factor, Va, Wingtip Vortices",
+ "08": "Aircraft Flight Controls and Operation of Systems", "09": "Performance, Limitations, Weight and Balance",
+ "09cg": "Forward CG vs Aft CG", "10": "NAS 1 - Airspace Classes", "11": "NAS 2 - Class A to G in Detail",
+ "12": "NAS 3 - VFR Weather Minimums and Special VFR", "13": "NAS 4 - Special Use and Other Airspace",
+ "14": "Navigation Systems and Radar Services", "15": "Navigation and Cross-Country Flight Planning",
+ "16": "14 CFR and Publications", "17": "Endorsements and Logbook Entries", "18": "Night Operations",
+ "19": "High Altitude - Supplemental Oxygen", "20": "High Altitude - Pressurization Systems"
+};
+
+// PDF page of each ACS task in FAA-S-ACS-25 (checked against the FAA online copy)
+const ACS_PG = {"II.A":16,"II.B":17,"II.C":18,"II.D":18,"II.E":19,"II.F":20,"II.G":21,"II.H":21,"II.I":22,"II.J":23,"II.K":24,"II.M":26,"II.N":27,"II.O":27};
+
+const Q = [
+// ---------------- A. Human Factors ----------------
+["II","A","AI.II.A.K1a","K","What is hypoxia? Name the four types and give a cause of each.",
+ ["Not enough oxygen reaching the body's tissues, the brain first.",
+  "<b>Hypoxic</b>: not enough oxygen in the air you breathe; altitude.",
+  "<b>Hypemic</b>: the blood can't carry the oxygen; CO poisoning, anemia, blood donation.",
+  "<b>Stagnant</b>: the blood isn't moving well; high G loads, cold, shock.",
+  "<b>Histotoxic</b>: the cells can't use the oxygen; alcohol, some drugs.",
+  "Fix: oxygen and/or descend. Symptoms vary by person, so learn your own (altitude chamber training)."],
+ "01","Conditions, symptoms and fixes (1 of 2)","PHAK 17-3, 17-4","Which type does carbon monoxide cause, and why doesn't descending fix it right away?"],
+["II","A","AI.II.A.K1b","K","How do you tell hyperventilation from hypoxia, and how do you fix it?",
+ ["Hyperventilation: breathing too fast or deep, losing too much CO2. Often from stress, fright or anxiety.",
+  "Symptoms overlap (dizziness, tingling, visual changes), but hyperventilation comes with rapid breathing, pale clammy skin and muscle spasms, not cyanosis.",
+  "Fix: slow the breathing rate, breathe into a bag, or talk aloud.",
+  "If you aren't sure which one it is above 10,000 ft: use oxygen first. It fixes hypoxia, and doesn't hurt hyperventilation."],
+ "01","Conditions, symptoms and fixes (1 of 2)","PHAK 17-4","Your student gets tingly fingers on their first steep turn. What's the likely cause?"],
+["II","A","AI.II.A.K1c","K","Why do ear and sinus blocks happen mostly on descent, and what do you teach?",
+ ["The eustachian tube lets middle-ear air out easily on the climb, but resists air going back in on the descent.",
+  "A cold, allergy or sinus infection blocks it, so pressure on the eardrum causes pain; it can rupture.",
+  "Fix: Valsalva (pinch nose, close mouth, gently blow), swallow or yawn, and descend more slowly.",
+  "Best prevention: don't fly with a cold or congestion."],
+ "01","Ears and balance","PHAK 17-5",""],
+["II","A","AI.II.A.K1d, K1k","K","What is spatial disorientation? Give two vestibular and two visual illusions.",
+ ["Not knowing the airplane's attitude or motion compared to the earth. The inner ear and body feel are fooled when you can't see the horizon.",
+  "Vestibular: <b>the leans</b> (level off after a slow roll and feel banked the other way), <b>graveyard spiral</b> (a steady turn stops being felt, you pull and tighten it), <b>somatogravic</b> (acceleration feels like a nose-up), <b>Coriolis</b> (head movement in a turn).",
+  "Visual: <b>false horizon</b>, <b>autokinesis</b> (a stared-at light seems to move), <b>black hole</b> approach (flies low).",
+  "Fix: trust and cross-check the flight instruments. Avoid flight without a visible horizon unless instrument current."],
+ "01","Illusions","PHAK 17-6, 17-7, 17-8; AIM 8-1-5","What's the fix for a graveyard spiral, in the right order?"],
+["II","A","AI.II.A.K1k","K","Explain the runway illusions: narrow, wide, upslope, downslope, featureless terrain.",
+ ["<b>Narrow</b> runway or <b>upslope</b>: looks like you're too high, so you fly a low approach.",
+  "<b>Wide</b> runway or <b>downslope</b>: looks too low, so you fly high and may land long.",
+  "<b>Featureless terrain</b> (water, snow, dark areas): also looks too high, so you fly low. The black hole approach is the night version.",
+  "Fix: use VASI/PAPI, a glidepath, altitude checks and know the runway before you go (Chart Supplement)."],
+ "01","Runway illusions","PHAK 17-10; AIM 8-1-5",""],
+["II","A","AI.II.A.K1f","K","Why is carbon monoxide so dangerous, and what do you do if you suspect it?",
+ ["CO comes from exhaust; a cracked muffler leaks it through the cabin heat.",
+  "It sticks to hemoglobin about 200 times more easily than oxygen, so it causes hypemic hypoxia, and it can take days to leave the body.",
+  "Symptoms: headache, drowsiness, dizziness, like hypoxia. CO detectors help.",
+  "Fix: heater off, fresh-air vents open, use oxygen if you have it, and land at the nearest suitable airport."],
+ "01","Conditions, symptoms and fixes (2 of 2)","PHAK 17-12",""],
+["II","A","AI.II.A.K1l","K","How long must you wait to fly after scuba diving?",
+ ["Up to 8,000 ft cabin altitude: at least 12 hours after a dive that didn't need a controlled ascent.",
+  "At least 24 hours after a dive that needed a controlled ascent (decompression stops).",
+  "Above 8,000 ft: at least 24 hours after any scuba dive.",
+  "Why: the extra nitrogen dissolved in the blood comes out as bubbles at lower pressure: decompression sickness (the bends)."],
+ "01","Conditions, symptoms and fixes (2 of 2)","PHAK 17-18; AIM 8-1-2",""],
+["II","A","AI.II.A.K2, K3","K","What do the regulations say about alcohol and drugs?",
+ ["§91.17(a): no flying within 8 hours of drinking alcohol, while under the influence, with 0.04% or more alcohol in the blood, or while using any drug that affects your faculties against safety.",
+  "§91.17(b): except in an emergency, a pilot may not carry a person who appears intoxicated or under the influence of drugs (unless they're a medical patient under proper care).",
+  "§61.15: drug or alcohol motor vehicle actions (DUI) must be reported to the FAA Security and Investigations Division within 60 days.",
+  "Over-the-counter medicines count too: antihistamines and cold medicine cause drowsiness. Teach the FAA rule of thumb from the AIM: don't fly while taking any medication unless approved."],
+ "01","Conditions, symptoms and fixes (2 of 2)","§91.17; §61.15; PHAK 17-15, 17-16; AIM 8-1-1","Is 8 hours enough? What does the AIM recommend?"],
+["II","A","AI.II.A.K4, R2","K","What is ADM? Name the hazardous attitudes and their antidotes.",
+ ["ADM: a systematic way to look at risk and pick the best action for the situation.",
+  "<b>Anti-authority</b> \"Don't tell me\" → Follow the rules, they're usually right.",
+  "<b>Impulsivity</b> \"Do it quickly\" → Not so fast, think first.",
+  "<b>Invulnerability</b> \"It won't happen to me\" → It could happen to me.",
+  "<b>Macho</b> \"I can do it\" → Taking chances is foolish.",
+  "<b>Resignation</b> \"What's the use?\" → I'm not helpless, I can make a difference."],
+ "01","Martha's Vineyard, July 16, 1999","PHAK 2-5; AIM 8-1-1","Which hazardous attitude do you see in the Martha's Vineyard accident?"],
+["II","A","AI.II.A.K4","K","What is SRM? Name a few tools you teach for it.",
+ ["Single-Pilot Resource Management: managing all the resources available to one pilot before and during flight.",
+  "<b>PAVE</b>: Pilot, Aircraft, enVironment, External pressures (risk before the flight).",
+  "<b>IMSAFE</b>: Illness, Medication, Stress, Alcohol, Fatigue, Emotion/Eating.",
+  "<b>5 Ps</b>: Plan, Plane, Pilot, Passengers, Programming (check at key points in flight).",
+  "<b>3P</b>: Perceive, Process, Perform. <b>DECIDE</b>: Detect, Estimate, Choose, Identify, Do, Evaluate."],
+ "01","Martha's Vineyard, July 16, 1999","PHAK 2-8, 2-13, 2-15, 2-18","Walk me through PAVE for today's flight."],
+["II","A","AI.II.A.R3, R4","R","What is confirmation or expectation bias, and how do you guard against it?",
+ ["Expectation bias: hearing or seeing what you expect, not what was said or shown.",
+  "Confirmation bias: noticing only the information that supports what you already decided.",
+  "Examples: reading back a familiar taxi route ATC didn't give; continuing VFR into worsening weather because the forecast said VFR.",
+  "Guard: write down clearances, read back exactly, ask \"what would make me wrong?\", set personal minimums before the flight."],
+ "01","Martha's Vineyard, July 16, 1999","PHAK 2-21; AIM 4-3-18",""],
+["II","A","AI.II.A.S2","S","Do a self-assessment for today's flight. What are your personal minimums?",
+ ["Use IMSAFE out loud: illness, medication, stress, alcohol, fatigue, emotion and eating.",
+  "Give real numbers for your minimums: ceiling, visibility, crosswind, gusts, night, fuel reserve.",
+  "Explain how they differ from legal minimums, and how a student's minimums start higher and come down with experience.",
+  "Say what you'd do if one item fails: delay, change the plan, or cancel."],
+ "01","Conditions, symptoms and fixes (2 of 2)","PHAK 2-8, 2-15",""],
+
+// ---------------- B. Visual Scanning ----------------
+["II","B","AI.II.B.K3","K","Whose job is it to see and avoid? Does flight following change that?",
+ ["§91.113(b): when weather allows, every pilot, IFR or VFR, must stay vigilant to see and avoid other aircraft.",
+  "Flight following and ATC traffic calls help, but ATC can't see everyone (unknown VFR traffic, radar limits, workload).",
+  "ADS-B traffic is a tool to know where to look, not a replacement for looking."],
+ "02","See and avoid is your job","§91.113(b); AIM 4-4-15; AC 90-48E","Which aircraft has the right of way head-on? Converging?"],
+["II","B","AI.II.B.K4, S1","K","Describe the scan you teach and why it works.",
+ ["Block scan: the eyes need to stop to detect an object, so scan in blocks of about 10°, stopping about 1 second on each.",
+  "Spend most of the time outside: about 4–5 seconds inside for every 16 outside (the AC 90-48 ratio).",
+  "Peripheral vision catches motion, so it helps, but an aircraft on a collision course doesn't move on the windshield.",
+  "Refocus on distant objects so the eyes don't relax to a short focal distance."],
+ "02","How to scan","AC 90-48E; AIM 8-1-6; PHAK 14-28","Why does the eye need to stop to see a target?"],
+["II","B","AI.II.B.K6","K","What does a collision course look like?",
+ ["The other aircraft stays in the same spot on the windshield: no relative motion.",
+  "It barely grows at first, then 'blossoms' quickly in the last seconds.",
+  "That's why it's hard to see: no motion to catch the peripheral vision. Move your head and scan deliberately.",
+  "Action: maneuver right away (right-of-way rules), don't wait."],
+ "02","Watch it: collision course","AIM 8-1-8; AC 90-48E",""],
+["II","B","AI.II.B.R4","R","How long does it take to see and avoid an aircraft, and what does that mean?",
+ ["About 12.5 seconds from seeing the object to the airplane actually changing course (AC 90-48 table: see, recognize, realize, decide, react, airplane responds).",
+  "Two trainers head-on close at about 200 knots: in 12.5 seconds that's about 0.7 NM.",
+  "So you have to spot traffic early: scan all the time, especially near airports, VORs and in the pattern."],
+ "02","It takes about 12.5 seconds to react","AC 90-48E Table 1","How far does a 600-knot closure cover in that time?"],
+["II","B","AI.II.B.K5, K7","K","Where and when are midair collisions most likely? How do you clear blind spots?",
+ ["Most midairs happen in daylight, good weather, near or at airports, often in the pattern and on final; also near VORs and waypoints.",
+  "Clearing turns before maneuvers: 90° each way or a 360. Above, below, behind.",
+  "Climbs: shallow S-turns or lower the nose to see ahead. High wing: lift the wing before turning. Low wing: look below.",
+  "Be seen: lights on, use CTAF, ask for flight following."],
+ "02","Clearing procedures","AC 90-48E; AIM 4-4-15; PHAK 14-28",""],
+["II","B","AI.II.B.K1, R2","K","What reduces your ability to see traffic? What is empty-field myopia?",
+ ["Health: fatigue, illness, hypoxia, alcohol, smoking, some medicines.",
+  "Environment: haze, glare, dirty windshield, night, sun position.",
+  "Empty-field myopia: with nothing to focus on (haze, above clouds, night), the eyes relax to a focus about 10–30 ft away, so distant traffic is missed. Fix: focus on a far object like a wingtip or the ground now and then."],
+ "02","What degrades vision","PHAK 17-22; AIM 8-1-6",""],
+["II","B","AI.II.B.R5","R","When is a safety pilot required, and who can be one?",
+ ["§91.109(c): required when a pilot practices simulated instrument flight (view-limiting device).",
+  "Must hold at least a private pilot certificate with category and class ratings for the aircraft, and sit in the other control seat.",
+  "Needs adequate vision forward and to each side, or a competent observer to cover the rest.",
+  "The safety pilot is a required crewmember, so they need a current medical (or BasicMed)."],
+ "02","The safety pilot","§91.109(c); AC 90-48E","Can the safety pilot log PIC time?"],
+
+// ---------------- C. Runway Incursion (required) ----------------
+["II","C","AI.II.C.K1","K","Define a runway incursion and the three types.",
+ ["Any wrong presence of an aircraft, vehicle or person on the protected area of a surface for landing and takeoff.",
+  "<b>Pilot deviation</b>: the pilot breaks a rule, for example crossing a hold line without a clearance.",
+  "<b>Operational incident</b>: ATC action causes it, for example clearing a takeoff onto an occupied runway.",
+  "<b>Vehicle or pedestrian deviation</b>: someone enters without authorization.",
+  "Pilot deviations are the most common."],
+ "03","What is a runway incursion?","PHAK 14-31, 14-32; AIM 4-3-18",""],
+["II","C","AI.II.C.K4","K","Describe the runway holding position sign and markings. Which side may you cross?",
+ ["Sign: red background, white letters with the runway numbers, at the hold line.",
+  "Marking: four yellow lines, two solid and two dashed, across the taxiway.",
+  "Solid lines on your side: stop, hold short unless cleared. Dashed side: you may cross to exit the runway.",
+  "You're clear of the runway only when the whole airplane is past the hold line."],
+ "03","Hold markings on the pavement","PHAK 14-6, 14-8; AIM 2-3-5",""],
+["II","C","AI.II.C.K2, K3, R2","K","How do you handle taxi instructions at a towered airport?",
+ ["Write the taxi instructions down and follow them on the airport diagram.",
+  "Read back all runway hold-short instructions (required) and runway assignments.",
+  "ATC must give an explicit clearance to cross each runway; you can't cross just because it's on the route.",
+  "If you're unsure, stop and ask. Get progressive taxi if needed.",
+  "Note hot spots in the Chart Supplement and airport diagram before you taxi."],
+ "03","Read back the hold short","AIM 4-3-18; PHAK 14-33; §91.123","What must you read back to ATC by regulation and AIM?"],
+["II","C","AI.II.C.K4","K","What are the ILS critical area sign and the runway safety area boundary sign used for?",
+ ["ILS critical area hold sign/marking: stop here when ATC tells you so the localizer and glideslope signals aren't disturbed.",
+  "Runway safety area/obstacle free zone boundary sign (yellow with the hold marking symbol): on the runway side, it shows where you're clear of the runway when exiting.",
+  "The boundary sign faces you as you leave the runway."],
+ "03","ILS critical area","PHAK 14-6; AIM 2-3-5",""],
+["II","C","AI.II.C.K6","K","What are good procedures at a non-towered airport to avoid an incursion?",
+ ["Monitor and use the CTAF; announce intentions (\"Cessna 589, holding short runway 2, departing straight out\").",
+  "Before entering or crossing a runway, look both ways and at both final approach paths.",
+  "Don't line up and wait on the runway for long.",
+  "Use lights to be seen; turn on landing light when entering the runway."],
+ "03","Before and during taxi","AIM 4-1-9; AIM 4-3-18; AC 90-48E",""],
+["II","C","AI.II.C.R4, R5","R","What extra risks come with night or low-visibility taxi?",
+ ["Signs and markings are harder to see; easy to lose your place and turn onto the wrong taxiway or runway.",
+  "Taxi slowly, use the airport diagram and a moving map, follow the green centerline lights where installed.",
+  "Runway guard lights (flashing yellow) and stop bars mark the runway edge. Never cross a red stop bar.",
+  "Ask for progressive taxi."],
+ "03","Lights at night","PHAK 14-19; AIM 2-1-10; AIM 2-1-6",""],
+["II","C","AI.II.C.R6","R","What are the risks after landing, and what do you teach?",
+ ["Exiting onto a runway or another taxiway by mistake, or stopping before the hold line.",
+  "After landing, keep moving until the whole airplane is past the hold markings, then stop and get instructions.",
+  "Don't cross another runway without a clearance, even if it's the closest exit.",
+  "Do the after-landing checklist once clear, not on the runway."],
+ "03","Leaving the runway","PHAK 14-35; AIM 4-3-21",""],
+["II","C","AI.II.C.S1","SC","A student reads back \"taxi to runway 3 via Alpha, cross runway 2\" when ATC said \"hold short of runway 2.\" What do you teach here?",
+ ["This is expectation bias: they heard what they expected.",
+  "Stop the airplane, correct the readback with ATC, and debrief.",
+  "Teach: write down the clearance, read back every hold short exactly, check it against the diagram.",
+  "Mention ASRS: a NASA report within 10 days can protect against a penalty if it wasn't deliberate."],
+ "03","NASA reporting (ASRS)","AIM 4-3-18; AC 00-46","What does the ASRS waiver not protect?"],
+
+// ---------------- D. Principles of Flight ----------------
+["II","D","AI.II.D.K1","K","How does a wing make lift? Use both Bernoulli and Newton.",
+ ["Bernoulli: air over the curved top speeds up and its pressure drops; higher pressure below pushes up.",
+  "Newton's third law: the wing deflects air downward (downwash), so the air pushes the wing up.",
+  "Lift = ½ρV²·S·C<sub>L</sub>: depends on air density, airspeed squared, wing area and angle of attack (C<sub>L</sub>).",
+  "Pilot controls: angle of attack and airspeed."],
+ "04","The lift equation","PHAK 4-5, 4-6, 5-3","If speed doubles, what happens to lift?"],
+["II","D","AI.II.D.K1","K","What is angle of attack, and why does a wing stall?",
+ ["Angle of attack: the angle between the chord line and the relative wind.",
+  "Above the critical angle of attack, the airflow separates from the upper surface and lift drops: a stall.",
+  "A wing can stall at any airspeed, attitude and power setting: it's about AOA, not speed.",
+  "Recovery: reduce the angle of attack first."],
+ "04","Watch it: angle of attack and the stall","PHAK 5-25",""],
+["II","D","AI.II.D.K1, K4","K","Explain the two types of drag and how they change with speed.",
+ ["Parasite drag (form, interference, skin friction): increases with the square of speed.",
+  "Induced drag: a byproduct of lift; highest at slow speed and high AOA.",
+  "Total drag is lowest where they meet: L/D max, which is also best glide speed.",
+  "Ground effect reduces induced drag within about a wingspan of the surface: floating on landing, lifting off too slow on takeoff."],
+ "04","Total drag: induced and parasite","PHAK 5-6, 5-7, 5-11",""],
+["II","D","AI.II.D.K2","K","Explain static and dynamic stability, and why the CG is ahead of the center of lift.",
+ ["Static: the first tendency after a disturbance: positive (return), neutral (stay), negative (diverge).",
+  "Dynamic: what happens over time: the oscillations damp, stay the same, or grow.",
+  "Most trainers have the CG ahead of the center of lift: nose-heavy; the tail pushes down to balance, which gives longitudinal stability.",
+  "Forward CG = more stable, harder to rotate and flare. Aft CG = less stable, easier to overcontrol and harder to recover from a stall or spin."],
+ "05","Static and dynamic stability","PHAK 5-14, 5-15, 5-43","What happens if the CG goes behind the aft limit?"],
+["II","D","AI.II.D.K2","K","What gives lateral and directional stability?",
+ ["Lateral (roll): dihedral, keel effect (high wing), and sweepback.",
+  "Directional (yaw): the vertical stabilizer and the side area behind the CG, like a weathervane.",
+  "Too much directional stability compared to lateral can cause spiral instability; the opposite causes Dutch roll."],
+ "05","Lateral stability (roll): dihedral","PHAK 5-17, 5-19, 5-20",""],
+["II","D","AI.II.D.K3","K","Name the four left-turning tendencies and when each one is strongest.",
+ ["<b>Torque</b>: the engine turns the prop clockwise (from the pilot), so the airplane rolls left. Strongest at high power.",
+  "<b>Spiraling slipstream</b>: the slipstream hits the left side of the tail, yawing the nose left. Strongest at high power, low speed.",
+  "<b>Gyroscopic precession</b>: a force on the spinning prop acts 90° later in the direction of rotation. Strongest when pitch changes, like raising the tail in a taildragger.",
+  "<b>P-factor</b>: at high AOA the descending blade (right side) takes a bigger bite, yawing left. Strongest at high power, high AOA.",
+  "All corrected with right rudder."],
+ "06","Left-turning tendencies: summary","PHAK 5-30, 5-31, 5-32","Which one affects a tricycle-gear Cessna on the takeoff roll?"],
+["II","D","AI.II.D.K4","K","What forces act on an airplane in a turn, and why do you need back pressure?",
+ ["Banking tilts lift: the horizontal part turns the airplane, the vertical part holds altitude.",
+  "Since less lift acts upward, you need more total lift: more angle of attack (back pressure).",
+  "That raises load factor and stall speed; at 60° bank, load factor is 2 G and stall speed goes up about 41%.",
+  "Adverse yaw: the rising wing has more drag, so use rudder to coordinate."],
+ "06","Forces in a turn","PHAK 5-22, 5-34",""],
+["II","D","AI.II.D.K5","K","What is load factor? What are the normal and utility category limits?",
+ ["Load factor = lift ÷ weight (G).",
+  "Normal category: +3.8 to −1.52 G. Utility: +4.4 to −1.76 G. Acrobatic: +6.0 to −3.0 G.",
+  "Stall speed increases with the square root of the load factor.",
+  "In a level turn, load factor depends only on bank angle, not on the airplane."],
+ "07","Category load limits","PHAK 5-33, 5-34",""],
+["II","D","AI.II.D.K5","K","What is maneuvering speed (Va) and why does it go down with less weight?",
+ ["Va: the highest speed where full, abrupt control movement won't overstress the airplane; it stalls before exceeding the limit load factor.",
+  "Lighter airplane: it reaches the limit load at a lower speed, so Va goes down.",
+  "Va doesn't protect against full deflection in one direction and then the other, or combined inputs (American 587).",
+  "Use it, or less, in turbulence."],
+ "07","What is Va?","PHAK 5-35, 5-36, 5-37","Where is Va on the V-g diagram?"],
+["II","D","AI.II.D.K6","K","How do wingtip vortices behave, and how do you avoid them?",
+ ["Strongest from an aircraft that's heavy, clean and slow.",
+  "They sink several hundred feet per minute, slowing and weakening with time; stay at or above the other aircraft's path.",
+  "Within 100–200 ft of the ground they drift sideways at 2–3 knots; a light crosswind of about that speed can hold the upwind vortex on the runway.",
+  "Landing behind a larger aircraft: stay above its path, land beyond its touchdown point. Departing: rotate before its rotation point and climb above it.",
+  "ATC applies wake separation, but avoiding wake is still the pilot's job."],
+ "07","Avoiding wake turbulence","AIM 7-4-4, 7-4-6, 7-4-9; PHAK 5-8, 5-9","Which wind is the most dangerous for a lingering vortex?"],
+
+// ---------------- E. Systems ----------------
+["II","E","AI.II.E.K1a, K1b","K","Name the primary and secondary flight controls and what each one does.",
+ ["Primary: ailerons (roll), elevator or stabilator (pitch), rudder (yaw).",
+  "Secondary: flaps (more lift and drag, slower approach), trim tabs (relieve control pressure), and on some airplanes leading-edge devices and spoilers.",
+  "Differential and Frise-type ailerons reduce adverse yaw.",
+  "Antiservo tab on a stabilator: adds feel and acts as trim."],
+ "08","Primary flight controls","PHAK 6-2, 6-8, 6-10",""],
+["II","E","AI.II.E.K1c","K","Explain the four-stroke cycle and what a magneto check tells you.",
+ ["Intake, compression, power, exhaust.",
+  "Two magnetos, each firing one plug in every cylinder: redundancy and better burning.",
+  "The mag check (POH rpm drop limits) shows each mag and its plugs work. No drop at all may mean a mag isn't grounding: a 'hot' mag.",
+  "Magnetos make their own spark; they don't need the airplane's electrical system."],
+ "08","Ignition and oil systems","PHAK 7-2, 7-15",""],
+["II","E","AI.II.E.K1c, K2","K","When does carburetor ice form and how do you recognize and clear it?",
+ ["Fuel vaporizing and the low pressure in the venturi cool the air by as much as 60–70°F. Most likely below 70°F with humidity above 80%, but possible up to 100°F and 50% humidity. Worst at low power.",
+  "Fixed-pitch prop: rpm drops, then the engine runs rough.",
+  "Fix: carb heat full on; rpm drops further first (melting ice and less dense air), then rises as ice clears.",
+  "Use carb heat before reducing power for a descent, per the POH."],
+ "08","Carburetor ice","PHAK 7-9, 7-10; NTSB safety alert SA-029","Why does the engine sometimes run rougher after carb heat on?"],
+["II","E","AI.II.E.K1e","K","What causes detonation and preignition, and how do you prevent them?",
+ ["Detonation: the fuel-air charge explodes instead of burning evenly. From too-low fuel grade, too lean, too hot, high power.",
+  "Preignition: the mixture lights before the spark, from hot spots or carbon deposits.",
+  "Prevent: correct fuel grade, enrich, cowl flaps open, lower the nose for cooling on climbs, reduce power."],
+ "08","Starting system and detonation","PHAK 7-18, 7-19",""],
+["II","E","AI.II.E.K1e","K","Describe the fuel system in our airplane. How do you check fuel grade?",
+ ["A high-wing Cessna 150 is gravity-feed: the tanks are above the engine, no fuel pump needed (check the N66589 POH).",
+  "Sump each tank and the strainer before flight: check for water, sediment and the right color.",
+  "100LL is blue; Jet A is clear or straw and must never go in a piston engine.",
+  "Never use a lower grade than the POH approves."],
+ "08","Fuel systems","PHAK 7-25, 7-27; POH",""],
+["II","E","AI.II.E.K1f, K2","K","Explain the electrical system. What do you do if the ammeter shows a discharge?",
+ ["Alternator charges the battery and powers the bus; the master switch connects the battery; breakers and fuses protect circuits.",
+  "Discharge: the alternator isn't charging, so you're on battery only.",
+  "Follow the POH: check the alternator side of the master, reset breakers once, turn off unneeded electrical loads, land as soon as practical.",
+  "The engine keeps running: magnetos don't need the electrical system."],
+ "08","Electrical system","PHAK 7-30; POH section 3","What electrical items would you turn off first?"],
+["II","E","AI.II.E.K1h, K2","K","What happens to the instruments with a blocked pitot tube or static port?",
+ ["Pitot tube blocked, drain hole open: airspeed reads zero.",
+  "Pitot tube and drain both blocked: the airspeed acts like an altimeter: reads higher in a climb, lower in a descent.",
+  "Static port blocked: altimeter freezes, VSI reads zero, airspeed reads low in a climb and high in a descent.",
+  "Fix: pitot heat, alternate static source (reads slightly higher altitude and airspeed in unpressurized cabins), or break the VSI glass as a last resort."],
+ "08","Pitot-static system","PHAK 8-10, 8-11","Which instruments use static pressure?"],
+["II","E","AI.II.E.K1h","K","Name the airspeed indicator markings and what each one means.",
+ ["White arc: flap operating range; bottom = Vso, top = Vfe.",
+  "Green arc: normal operating range; bottom = Vs1, top = Vno.",
+  "Yellow arc: caution range, smooth air only.",
+  "Red line: Vne, never exceed.",
+  "Va is not marked on the airspeed indicator."],
+ "08","Airspeed indicator markings","PHAK 8-9",""],
+["II","E","AI.II.E.K1h","K","Which instruments are gyroscopic, how are they powered, and what are their errors?",
+ ["Attitude indicator and heading indicator: usually vacuum. Turn coordinator: usually electric (backup if the vacuum fails).",
+  "Gyros work by rigidity in space and precession.",
+  "Heading indicator drifts from precession: align it with the compass about every 15 minutes.",
+  "Vacuum failure: AI and HI slowly become wrong; check the suction gauge."],
+ "08","Vacuum system and gyros","PHAK 8-15, 8-16, 8-19",""],
+["II","E","AI.II.E.R3, R4","R","How do you manage the risk of instructing in an unfamiliar airplane or avionics?",
+ ["Get a checkout from someone who knows it, read the POH and the avionics supplement.",
+  "Practice the avionics on the ground or a trainer first.",
+  "Brief who does what, and keep it simple: fly the airplane first; don't program in busy areas.",
+  "Know how to recover from automation surprises: turn off the autopilot and hand-fly."],
+ "08","Primary flight controls","PHAK 2-25, 2-29",""],
+
+// ---------------- F. Performance and W&B ----------------
+["II","F","AI.II.F.K2a","K","What is density altitude and what does it do to performance?",
+ ["Pressure altitude corrected for non-standard temperature.",
+  "High, hot and humid = high density altitude = thinner air.",
+  "Engine makes less power, the prop and wing work less well: longer takeoff roll, slower climb, longer landing.",
+  "Indicated airspeeds for takeoff and landing stay the same, but true airspeed and groundspeed are higher."],
+ "09","Density altitude","PHAK 4-4, 11-3, 11-4","How do you get pressure altitude?"],
+["II","F","AI.II.F.K1, S1","S","Walk me through using a takeoff distance chart, with interpolation.",
+ ["Find pressure altitude and temperature, weight, wind, and runway surface.",
+  "Interpolate between the chart rows and columns when you fall between values.",
+  "Apply the POH notes: subtract for headwind, add for tailwind, add a percentage for grass.",
+  "Compare to runway available. Add a margin, because charts assume a new airplane and a test pilot."],
+ "09","Takeoff performance charts","PHAK 11-19, 11-20; POH section 5",""],
+["II","F","AI.II.F.K2b-e, R3","R","Why might actual performance be worse than the chart?",
+ ["Charts are made with a new airplane, new engine, and a test pilot.",
+  "Real world: worn engine, dirty airplane, pilot technique, soft or wet runway, upslope, tailwind gusts.",
+  "Mitigate: add a safety margin (many use 50%), and pick an abort point on the runway."],
+ "09","What changes takeoff and landing distance","PHAK 11-12, 11-14",""],
+["II","F","AI.II.F.K3","K","Define the weight and balance terms: datum, arm, moment, CG, basic empty weight, useful load.",
+ ["Datum: the reference point for measuring arms.",
+  "Arm: distance from the datum; moment = weight × arm.",
+  "CG = total moment ÷ total weight.",
+  "Basic empty weight: airframe, engine, fixed equipment, unusable fuel, full oil (newer airplanes).",
+  "Useful load = max gross weight − basic empty weight: pilots, passengers, baggage and usable fuel."],
+ "09","Weight and balance terms","PHAK 10-4, 10-5",""],
+["II","F","AI.II.F.K4, S2, R6","S","Show the weight shift formula. How do you fix an out-of-limits CG?",
+ ["Weight shifted ÷ total weight = CG change ÷ distance shifted.",
+  "Weight added or removed ÷ new total weight = CG change ÷ distance between the weight and the old CG.",
+  "Fix: move baggage or passengers, or add/remove weight; recompute and check the envelope.",
+  "Check the CG at landing too, after fuel burn."],
+ "09","Weight shift and weight change formulas","PHAK 10-10, 10-11","Can the CG move out of limits during the flight?"],
+["II","F","AI.II.F.R4, R5","R","What happens when you fly overweight or outside the CG limits?",
+ ["Overweight: longer takeoff, slower climb, higher stall speed, structural stress, less ceiling and range.",
+  "Forward CG: higher stall speed, harder to flare and rotate, more tail-down force.",
+  "Aft CG: less stable, light pitch forces, harder (or no) stall and spin recovery.",
+  "Operating outside limits breaks the airworthiness limitations (§91.9)."],
+ "09cg","Forward CG vs aft CG","PHAK 5-42, 5-43, 10-3; §91.9",""],
+["II","F","AI.II.F.K2a","K","Define the V-speeds: Vx, Vy, Vso, Vs1, Vfe, Vno, Vne, Va.",
+ ["Vx: best angle of climb (most altitude per distance). Vy: best rate (most altitude per time).",
+  "Vso: stall speed in landing configuration. Vs1: stall speed in a specified configuration.",
+  "Vfe: max flaps extended. Vno: max structural cruising. Vne: never exceed.",
+  "Va: design maneuvering speed."],
+ "09","Types of airspeed","PHAK 11-18; 14 CFR part 1",""],
+
+// ---------------- G. NAS ----------------
+["II","G","AI.II.G.K1","K","Go through each airspace class: entry and equipment requirements.",
+ ["<b>A</b>: 18,000 MSL to FL600; IFR only.",
+  "<b>B</b>: ATC clearance; private pilot or student with endorsement; Mode C and ADS-B Out; 30 NM veil.",
+  "<b>C</b>: two-way radio contact before entering; Mode C and ADS-B Out (also above C).",
+  "<b>D</b>: two-way radio contact before entering.",
+  "<b>E</b>: controlled; nothing needed VFR.",
+  "<b>G</b>: uncontrolled."],
+ "10","Requirements by class","§91.131; §91.130; §91.129; §91.225; AIM 3-2-1","What counts as 'two-way radio communication'?"],
+["II","G","AI.II.G.S1","S","Give the basic VFR weather minimums for Class B, C/D/E below 10,000, and above 10,000.",
+ ["Class B: 3 SM, clear of clouds.",
+  "C, D and E below 10,000 MSL: 3 SM, 500 below, 1,000 above, 2,000 horizontal.",
+  "E at or above 10,000 MSL: 5 SM, 1,000 below, 1,000 above, 1 SM horizontal.",
+  "Inside a surface area: 1,000 ft ceiling and 3 SM ground visibility to take off, land or enter the pattern (§91.155(c), (d))."],
+ "12","Basic VFR weather minimums","§91.155; AIM 3-1-4","Now give me Class G, day and night."],
+["II","G","AI.II.G.S1","K","What are the Class G VFR minimums?",
+ ["1,200 ft AGL or less, day: 1 SM, clear of clouds. Night: 3 SM, 500/1,000/2,000.",
+  "Night exception: 1 SM clear of clouds in the pattern within ½ mile of the runway.",
+  "Above 1,200 AGL but below 10,000 MSL: day 1 SM; night 3 SM; both 500/1,000/2,000.",
+  "Above 1,200 AGL and at or above 10,000 MSL: 5 SM, 1,000/1,000/1 SM."],
+ "12","Class G minimums","§91.155(a), (b)",""],
+["II","G","AI.II.G.K5","K","What is Special VFR, and can a student pilot get it?",
+ ["An ATC clearance to operate in the surface area of controlled airspace below 10,000 MSL in weather below basic VFR.",
+  "Requirements: clear of clouds, 1 SM flight visibility; 1 SM ground visibility to take off or land.",
+  "At night: instrument rating and an IFR-equipped airplane.",
+  "Not allowed at the Class B airports listed in Part 91 Appendix D ('NO SVFR').",
+  "A student pilot can't: §61.89(a)(6) requires at least 3 SM flight visibility by day and 5 SM at night."],
+ "12","Special VFR (14 CFR 91.157)","§91.157; §61.89(a)(6)",""],
+["II","G","AI.II.G.K3, S3","K","Name the special use airspace areas and what you need to enter each.",
+ ["<b>Prohibited</b>: no entry.",
+  "<b>Restricted</b>: entry only with permission when active; invisible hazards like artillery.",
+  "<b>Warning</b>: over international waters, beyond 3 NM; same hazards, no permission needed.",
+  "<b>MOA</b>: military training; VFR may enter, contact the controlling agency.",
+  "<b>Alert</b>: high training activity, be alert. <b>CFA</b>: not charted; activity stops when aircraft approach."],
+ "13","Special use airspace summary","AIM 3-4; PHAK 15-3, 15-4",""],
+["II","G","AI.II.G.K3, R1","R","How do you check for TFRs, and what happens if you bust one?",
+ ["Check NOTAMs and the FAA TFR list during preflight (§91.103 requires all available information).",
+  "Pop-up TFRs (VIP, fires, stadiums) can appear on short notice; check right before departure.",
+  "If you're intercepted: follow the AIM 5-6-13 procedures, squawk 7700, contact 121.5.",
+  "Consequences: certificate action, possible criminal charges near VIP or DC airspace."],
+ "13","Temporary flight restrictions","§91.137; §91.141; §91.145; AIM 3-5-3; AIM 5-6-13",""],
+["II","G","AI.II.G.K4","K","How long are sectional charts current, and how do you know your chart is current?",
+ ["Sectional and terminal area charts are on a 56-day cycle.",
+  "Check the effective dates printed on the chart, or the FAA chart schedule.",
+  "Between cycles, check the Chart Supplement and NOTAMs for changes.",
+  "Using an expired chart breaks the §91.103 requirement to know all available information."],
+ "13","Other airspace areas","AIM 9-1-4; §91.103",""],
+
+// ---------------- H. Navigation Systems ----------------
+["II","H","AI.II.H.K1, S3","K","How does a VOR work, and how do you intercept and track a radial?",
+ ["The VOR sends 360 radials, magnetic courses FROM the station; line of sight only.",
+  "Identify it by its Morse code before using it.",
+  "To intercept: set the course, turn to an intercept angle (usually 30–45°), and turn on as the needle centers.",
+  "To track: bracket with small heading changes to find the wind correction.",
+  "Reverse sensing happens if you fly the opposite heading to the course set."],
+ "14","Intercepting a course or radial","PHAK 16-22, 16-25, 16-27; AIM 1-1-3",""],
+["II","H","AI.II.H.K1","K","What VOR checks are there, and how accurate must they be?",
+ ["Required for IFR (§91.171) within the last 30 days; good practice VFR.",
+  "VOT: ±4°. Ground checkpoint: ±4°. Airborne checkpoint: ±6°.",
+  "Dual VOR check: within 4° of each other.",
+  "Log the date, place, bearing error, and sign it."],
+ "14","VOR checks and service volumes","§91.171; AIM 1-1-4",""],
+["II","H","AI.II.H.K2, R3","R","What is RAIM, and what are GPS limits for VFR?",
+ ["RAIM: the receiver checks GPS signal integrity using extra satellites (5, or 6 to exclude a bad one).",
+  "VFR handheld or panel GPS: a great aid, but use charts and pilotage as backup.",
+  "Database must be current for IFR; VFR databases go out of date too (frequencies, airspace).",
+  "GPS can be jammed or tested (NOTAMs warn of GPS interference)."],
+ "14","GPS","PHAK 16-30, 16-32; AIM 1-1-17",""],
+["II","H","AI.II.H.K3, K4","K","What VFR radar services are available? What do the transponder modes do?",
+ ["Flight following (traffic advisories), safety alerts, vectors on request; workload permitting.",
+  "Mode A: squawk code only. Mode C: adds pressure altitude. Mode S: adds data link, the base for 1090ES ADS-B.",
+  "Squawk 1200 VFR; 7500 hijack, 7600 lost comm, 7700 emergency.",
+  "ADS-B Out required where Mode C is (§91.225); ADS-B In gives traffic (TIS-B) and weather (FIS-B)."],
+ "14","Transponder and ADS-B","AIM 4-1-15; AIM 4-1-20; AIM 4-5-7; §91.215; §91.225",""],
+["II","H","AI.II.H.R1, R5","R","How do you manage the risk of EFBs and automation?",
+ ["Brief which tool does what; know how to fly without it.",
+  "Battery and overheating: keep a charged backup and paper or a second device.",
+  "Head-down time is a collision risk: program before takeoff, look outside.",
+  "Database and chart currency still matter; confirm what the screen shows with the radio and chart."],
+ "14","Electronic flight bags","AC 120-76; PHAK 2-25",""],
+
+// ---------------- I. Cross-Country ----------------
+["II","I","AI.II.I.K2","K","How do you select an altitude for a VFR cross-country?",
+ ["VFR cruising altitudes above 3,000 AGL (§91.159): magnetic course 0–179°: odd thousands + 500; 180–359°: even thousands + 500.",
+  "Clear terrain and obstacles (MEF on the sectional), stay within glide distance of landing spots.",
+  "Winds aloft: pick the best groundspeed.",
+  "Weather (ceilings), airspace, and oxygen limits."],
+ "15","Choosing the altitude: 3,500 MSL","§91.159; §91.119; PHAK 16-17",""],
+["II","I","AI.II.I.K5, K9","K","Take me from true course to compass heading.",
+ ["True course (TC) ± wind correction angle = true heading (TH).",
+  "TH ± variation (east is least, west is best) = magnetic heading (MH).",
+  "MH ± deviation (from the compass card) = compass heading (CH).",
+  "Groundspeed from the wind triangle, then time, fuel and ETA (convert to UTC)."],
+ "15","From true course to compass heading","PHAK 16-6, 16-7, 16-8, 16-13",""],
+["II","I","AI.II.I.K9","K","What are the magnetic compass errors?",
+ ["Variation and deviation (corrected in planning).",
+  "Magnetic dip: causes northerly turning error (UNOS: undershoot north, overshoot south) and acceleration error (ANDS: accelerate north, decelerate south) on east/west headings.",
+  "Oscillation in turbulence.",
+  "Reliable only in straight, level, unaccelerated flight."],
+ "15","Compass deviation","PHAK 8-24, 8-26",""],
+["II","I","AI.II.I.K5c, S4","S","What are the VFR fuel requirements, and what do you teach beyond them?",
+ ["§91.151: enough to reach the first point of intended landing at normal cruise, plus 30 minutes day or 45 minutes night.",
+  "Teach a personal reserve of at least 1 hour.",
+  "Plan fuel by time, check it in flight: if the groundspeed is lower than planned, recompute right away.",
+  "Divert early instead of stretching."],
+ "15","Planning math","§91.151; PHAK 16-11","The headwind is 15 knots stronger than forecast. What do you do?"],
+["II","I","AI.II.I.K6, K8","K","How do you file, open and close a VFR flight plan?",
+ ["File with Flight Service (1-800-WX-BRIEF or online); ICAO format now.",
+  "Open it after takeoff with FSS by radio; it doesn't open itself.",
+  "Close it with FSS after landing. If you don't, search and rescue starts 30 minutes after the ETA.",
+  "Flight following isn't a flight plan."],
+ "15","Filing and opening a VFR flight plan","AIM 5-1-5; AIM 5-1-14; PHAK 16-21",""],
+["II","I","AI.II.I.K12","K","What are the diversion and lost procedures?",
+ ["Divert: turn toward the new airport right away, estimate heading, distance, time and fuel, then refine.",
+  "Lost: the 4 Cs: Climb, Communicate, Confess, Comply. Also conserve fuel.",
+  "Use VORs, GPS and the 121.5 or nearest ATC frequency; squawk 7700 if in distress.",
+  "Don't wait: decide early."],
+ "15","Diversions and lost procedures","PHAK 16-34; AIM 6-2-1; AIM 6-2-3",""],
+["II","I","AI.II.I.K13","K","What do you do if you're intercepted?",
+ ["Follow the interceptor's instructions and signals (AIM 5-6-13, 5-6-14).",
+  "Rock wings to acknowledge, follow, try to contact on 121.5, squawk 7700.",
+  "Interceptor rocks wings: \"follow me.\" Breaks away: \"you may proceed.\""],
+ "15","Diversions and lost procedures","AIM 5-6-13; AIM 5-6-14",""],
+["II","I","AI.II.I.R1-R4, S1","SC","Present the risk analysis for your KHIO to KEUG cross-country.",
+ ["Use PAVE: pilot (rest, currency), aircraft (N66589 weight and balance, fuel, maintenance), environment (weather, terrain, airspace), external pressures.",
+  "Give real numbers: winds, headings, groundspeeds, fuel at each point, reserves.",
+  "Name a go/no-go and an alternate.",
+  "Show how you'd teach the student to make the decision."],
+ "15","Example route: KHIO to KEUG in N66589","§91.103; PHAK 2-8","What will make you cancel this flight?"],
+
+// ---------------- J. 14 CFR and Publications ----------------
+["II","J","AI.II.J.K1","K","What do Parts 1, 61 and 91 cover?",
+ ["<b>Part 1</b>: definitions and abbreviations.",
+  "<b>Part 61</b>: certification of pilots and flight and ground instructors.",
+  "<b>Part 91</b>: general operating and flight rules.",
+  "Also 49 CFR 830: NTSB accident and incident reporting."],
+ "16","Title 14: the regulations","14 CFR part 1; PHAK 1-7",""],
+["II","J","AI.II.J.K2","K","When do you notify the NTSB, and what is a serious injury?",
+ ["Immediately notify the NTSB for an accident, or listed incidents like a flight control failure, inability of a crewmember to do duties, an in-flight fire, a midair collision, an overdue aircraft believed in an accident.",
+  "Serious injury: hospital over 48 hours within 7 days, most bone fractures, severe bleeding or nerve damage, internal organ injury, second or third-degree burns over more than 5%.",
+  "Written report (NTSB form 6120.1) within 10 days after an accident, or after 7 days for an overdue aircraft still missing."],
+ "16","49 CFR 830: NTSB notification","49 CFR 830.2; 49 CFR 830.5; 49 CFR 830.15","Is a prop strike while taxiing an accident?"],
+["II","J","AI.II.J.K3, K6","K","What are ACs, the AIM, SAFOs and INFOs? Are they regulatory?",
+ ["ACs: guidance and accepted ways to comply. Not regulatory unless a rule refers to them.",
+  "AIM: basic flight info and ATC procedures; not regulatory, but the FAA expects you to follow it.",
+  "SAFO: a safety alert for operators. INFO: an information notice.",
+  "AC numbering follows the CFR parts: 61 is pilots, 91 is operations."],
+ "16","The AIM and advisory circulars","PHAK 1-9, 1-10",""],
+["II","J","AI.II.J.K4, K5","K","How do you use the ACS when teaching? What are the POH sections?",
+ ["ACS: knowledge, risk management and skill for each task; use it as the standard and the lesson objective.",
+  "POH sections: 1 General, 2 Limitations, 3 Emergency, 4 Normal, 5 Performance, 6 Weight & Balance, 7 Systems, 8 Handling & Service, 9 Supplements, 10 Safety Tips.",
+  "Section 2 limitations are regulatory (§91.9)."],
+ "16","ACS, handbooks and the POH","PHAK 9-1, 9-2; §91.9",""],
+["II","J","AI.II.J.R1","R","What's the risk of using expired charts or publications?",
+ ["Frequencies, airspace, obstacles, NOTAMs and procedures change; wrong information can lead to an airspace bust or collision.",
+  "Required: be familiar with all available information (§91.103).",
+  "Use current charts and an updated EFB; check the Chart Supplement and NOTAMs."],
+ "16","Words that matter","§91.103; AIM 9-1-4",""],
+
+// ---------------- K. Endorsements (required) ----------------
+["II","K","AI.II.K.K1, K6","K","What records must a CFI keep, and for how long?",
+ ["§61.189: sign the logbook of every person you give flight or ground training.",
+  "Keep a record of each person you endorse for solo, with the date.",
+  "Keep a record of each person endorsed for a knowledge or practical test: the kind of test, the date and the result.",
+  "Keep them at least 3 years."],
+ "17","Records the CFI must keep (61.189)","§61.189",""],
+["II","K","AI.II.K.K2","K","What does a student pilot need before the first solo?",
+ ["Pre-solo knowledge test, given and graded by the instructor, mistakes corrected (§61.87(b)): AC 61-65 endorsement A.3.",
+  "Flight training on the §61.87(d) maneuvers and an endorsement for the make and model (A.4).",
+  "Solo endorsement for the first 90 days (A.6), plus a student pilot certificate and a medical certificate.",
+  "Night solo needs more training (A.5)."],
+ "17","Student pilot endorsements","§61.87; AC 61-65K A.3","How often must the solo endorsement be renewed?"],
+["II","K","AI.II.K.K3","K","What endorsements does a student need for a solo cross-country?",
+ ["§61.93: training and an endorsement for solo cross-country in the category (A.9).",
+  "For each cross-country: the CFI reviews the planning and endorses that it can be done safely (A.10).",
+  "Solo to another airport within 25 NM: A.8. Repeated cross-countries under 50 NM: A.11.",
+  "Class B, C, D: A.15. Class B airspace and Class B airports: A.12 and A.13."],
+ "17","Student pilot endorsements","§61.93; §61.94; §61.95; AC 61-65K A.9",""],
+["II","K","AI.II.K.K4","K","How do you recommend someone for a practical test?",
+ ["§61.39: endorse that the applicant had training in the preceding 2 calendar months and is prepared (A.1).",
+  "Endorse that you reviewed the deficient areas on the knowledge test report (A.2).",
+  "Endorse the specific certificate requirements (for private: A.36 knowledge test, A.37 practical test).",
+  "Help prepare the IACRA application, and record the test in your §61.189 records."],
+ "17","Practical tests and other endorsements","§61.39; AC 61-65K A.1",""],
+["II","K","AI.II.K.K5","K","What is required for a flight review, and how do you sign it off?",
+ ["§61.56: at least 1 hour of ground and 1 hour of flight training within the preceding 24 calendar months.",
+  "Must include a review of Part 91 rules and the maneuvers the instructor chooses.",
+  "Endorsement (A.69) says the flight review was completed; there's no 'fail', just no sign-off.",
+  "Some things count instead: a practical test, WINGS phase."],
+ "17","Practical tests and other endorsements","§61.56; AC 61-65K A.69",""],
+["II","K","AI.II.K.K3","K","What other PIC endorsements might you give?",
+ ["Complex (§61.31(e)), high performance over 200 hp (§61.31(f)), pressurized above 25,000 MSL (§61.31(g)), tailwheel (§61.31(i)).",
+  "Each is a one-time endorsement.",
+  "Retest after failure: endorse additional training (§61.49, A.77)."],
+ "17","Practical tests and other endorsements","§61.31; AC 61-65K A.72",""],
+["II","K","AI.II.K.K7","K","How do you keep your CFI privileges? What if they lapse?",
+ ["CFI certificates issued after Dec 1, 2024 don't expire; instead you need recent experience every 24 calendar months (§61.197).",
+  "Options: practical test, 5 applicants with 80% first-time pass, an approved FIRC within 3 calendar months before the end, a check pilot or chief instructor role, WINGS instructor activity.",
+  "Lapsed 3 calendar months or less: FIRC (or another option) to reinstate (§61.199).",
+  "More than 3 calendar months: a CFI practical test."],
+ "17","Keeping your CFI privileges (61.197, 61.199)","§61.197; §61.199","What happens to an older CFI certificate with an expiration date on it?"],
+["II","K","AI.II.K.R1, S1","SC","Write a solo endorsement for your student. What limitations do you add?",
+ ["Use the AC 61-65 wording (A.6), name the make and model, and the date.",
+  "Add limits: wind, crosswind, visibility, ceiling, day only, local area or pattern only.",
+  "Remember it's good for 90 days only.",
+  "Sign with your name, CFI certificate number and recent experience date (\"RE 12-31-2026\" style, AC 61-65K), or the expiration date on an older certificate."],
+ "17","Writing a good endorsement","AC 61-65K A.6; §61.87(n)",""],
+
+// ---------------- M. Night ----------------
+["II","M","AI.II.M","K","How do you adapt your eyes for night, and what is the night blind spot?",
+ ["Rods work in the dark, cones in daylight; dark adaptation takes about 30 minutes, ruined by bright light.",
+  "The center of vision (the fovea) has only cones: a night blind spot. Look 5–10° off center to see an object.",
+  "Protect it: dim cockpit lights, avoid bright light, use oxygen above 5,000 ft at night (AIM)."],
+ "18","The night blind spot","PHAK 17-22, 17-23; AIM 8-1-6",""],
+["II","M","AI.II.M","K","What are the three different 'nights' in the regulations?",
+ ["<b>Logging night</b> (Part 1): end of evening civil twilight to beginning of morning civil twilight.",
+  "<b>Position lights</b> (§91.209): sunset to sunrise.",
+  "<b>Passenger currency</b> (§61.57(b)): 3 takeoffs and landings to a full stop, 1 hour after sunset to 1 hour before sunrise, within 90 days.",
+  "Night VFR fuel reserve: 45 minutes (§91.151)."],
+ "18","Night rules","14 CFR part 1; §91.209; §61.57(b); §91.151",""],
+["II","M","AI.II.M","K","How does pilot-controlled lighting work?",
+ ["Key the mic on the CTAF or the listed frequency.",
+  "7 clicks in 5 seconds: high; 5 clicks: medium; 3 clicks: low.",
+  "Lights stay on for 15 minutes; key again to restart.",
+  "Check the Chart Supplement for the frequency and the systems controlled."],
+ "18","Pilot-controlled lighting","AIM 2-1-8",""],
+["II","M","AI.II.M","K","Describe VASI and PAPI indications.",
+ ["VASI: red over white, you're all right. Red over red, you're dead. White over white, you're high.",
+  "PAPI: 4 lights in a row; 2 white and 2 red is on glidepath; more white is high, more red is low.",
+  "Safe obstacle clearance within ±10° of the centerline out to 4 NM."],
+ "18","Visual glidepath lights","AIM 2-1-2; PHAK 14-16",""],
+["II","M","AI.II.M","SC","An engine fails at night. What do you teach?",
+ ["Fly the airplane: best glide, trim.",
+  "Turn toward a lighted airport or an open, unlit area; the dark area could be woods or water.",
+  "Try a restart, declare an emergency (7700, 121.5).",
+  "Landing light on at the end; if you can't see what's ahead, keep the wings level and touch down slowly.",
+  "Prevent it: plan routes near airports and higher altitudes at night."],
+ "18","Night emergencies","AFH ch. 11; PHAK 17-26",""],
+
+// ---------------- N. Oxygen ----------------
+["II","N","AI.II.N","K","What are the supplemental oxygen requirements in §91.211?",
+ ["Above 12,500 MSL up to 14,000: the required crew must use oxygen after 30 minutes.",
+  "Above 14,000: the crew uses oxygen the whole time.",
+  "Above 15,000: each occupant must be provided oxygen.",
+  "These are cabin pressure altitudes. The AIM recommends oxygen above 10,000 ft by day and 5,000 ft at night."],
+ "19","The oxygen rules (14 CFR 91.211)","§91.211(a); AIM 8-1-2","45 minutes at 13,500 ft: when must the crew start using oxygen?"],
+["II","N","AI.II.N","K","What is time of useful consciousness?",
+ ["The time you can do useful flying tasks without enough oxygen; not the time until you pass out.",
+  "Gets shorter as altitude goes up: minutes around 20,000–25,000, seconds above 35,000 (PHAK Figure 17-1).",
+  "A rapid decompression shortens it more, by about one-third to one-fourth."],
+ "19","Watch it: time of useful consciousness","PHAK 17-3; PHAK 7-36",""],
+["II","N","AI.II.N","K","Name the types of oxygen equipment and their limits.",
+ ["Cannula: comfortable, but airplanes certified for oxygen use above 18,000 ft must have masks instead.",
+  "Continuous-flow mask: higher altitudes, flow set by an altitude regulator.",
+  "Diluter-demand and pressure-demand: for high altitude.",
+  "Pulse oximeter: shows blood oxygen saturation; aim for above 90%.",
+  "Use aviator's breathing oxygen; keep oil and grease away (fire)."],
+ "19","Cannulas and masks","PHAK 7-37, 7-38, 7-39; AIM 8-1-2",""],
+
+// ---------------- O. Pressurization ----------------
+["II","O","AI.II.O","K","How does pressurization work, and what instruments do you watch?",
+ ["Bleed air or engine-driven compressors pump air in; an outflow valve controls the cabin pressure.",
+  "Cabin altitude, cabin rate of climb, and differential pressure gauges.",
+  "Safety valve: relieves excess pressure. Dump valve: releases cabin pressure on command.",
+  "Maximum differential pressure limits how high the cabin altitude can be held."],
+ "20","How it works","PHAK 7-34, 7-35",""],
+["II","O","AI.II.O","K","Describe the types of decompression and what you do.",
+ ["Explosive: faster than the lungs can decompress (under 0.5 s); very dangerous.",
+  "Rapid: lungs can keep up; fog in the cabin, loud noise, flying debris.",
+  "Gradual: slow, hard to notice; the dangerous one, because hypoxia creeps in.",
+  "Action: oxygen masks on first, emergency descent, declare an emergency."],
+ "20","Types of decompression","PHAK 7-36; AIM 8-1-2",""],
+["II","O","AI.II.O","K","What does §61.31(g) require to fly a pressurized airplane?",
+ ["Ground and flight training and a one-time endorsement to act as PIC of a pressurized airplane with a service ceiling or max operating altitude above 25,000 MSL.",
+  "Ground: high-altitude aerodynamics, weather, respiration, hypoxia, decompression.",
+  "Flight: emergency descent procedures, simulated decompression."],
+ "20","Rules for pressurized airplanes","§61.31(g); §91.211(b); AC 61-65K A.74",""]
+];
+
+// Pages for AC sources (PDF page in the FAA online file)
+const AC_PG = {"AC 61-65K A.1":40,"AC 61-65K A.3":40,"AC 61-65K A.6":41,"AC 61-65K A.74":54,"AC 61-65K A.9":41,"AC 61-65K A.69":53,"AC 61-65K A.72":53,"AC 90-48E Table 1":6,"AC 90-48E":1};
+// PHAK FAA-H-8083-25C: PDF page of each chapter's first page
+const PHAK_CH = {1:16,2:40,3:72,4:88,5:98,6:149,7:161,8:203,9:231,10:245,11:257,12:285,13:311,14:335,15:376,16:388,17:423};
+
+// Short answers to the DPE follow-up questions, keyed by the follow-up text
+const FOLLOW = {
+ "Which type does carbon monoxide cause, and why doesn't descending fix it right away?": "Hypemic hypoxia. CO holds on to the hemoglobin about 200 times more tightly than oxygen and leaves the body slowly, so the blood still can't carry oxygen after you descend. Heater off, vents open, oxygen, land.",
+ "Your student gets tingly fingers on their first steep turn. What's the likely cause?": "Hyperventilation from anxiety, not hypoxia (you're low). Have them slow their breathing and talk out loud; take the controls if needed.",
+ "What's the fix for a graveyard spiral, in the right order?": "Trust the instruments: reduce power, level the wings on the attitude indicator, then gently raise the nose. Pulling back first only tightens the spiral.",
+ "Is 8 hours enough? What does the AIM recommend?": "8 hours is the legal minimum. AIM 8-1-1 warns you can still be under the influence after 8 hours and that hangover effects impair you, so allow much more time; many pilots use 24 hours as a personal rule.",
+ "Which hazardous attitude do you see in the Martha's Vineyard accident?": "The NTSB cause was spatial disorientation (haze, dark night). As a discussion point, not an NTSB finding: continuing a night flight over water in haze without an instrument rating can point to invulnerability or external pressure to get there.",
+ "Walk me through PAVE for today's flight.": "Use the real day: Pilot (IMSAFE, currency), Aircraft (airworthy, fuel, W&B, performance), enVironment (weather, terrain, airspace, airports, night), External pressures (schedule, passengers). End with a go/no-go.",
+ "Which aircraft has the right of way head-on? Converging?": "Head-on: both alter course to the right (§91.113(e)). Converging, same category: the aircraft on the other's right has the right of way (§91.113(d)). An aircraft in distress has right of way over all.",
+ "Why does the eye need to stop to see a target?": "The eye only sees detail during a short stop (fixation); while it's moving the image blurs. So scan in stops of about 1 second, 10° at a time (AC 90-48).",
+ "How far does a 600-knot closure cover in that time?": "600 × 12.5 ÷ 3,600 ≈ 2.1 NM (about 12,700 ft).",
+ "Can the safety pilot log PIC time?": "They can log SIC as a required crewmember (§61.51(f)(2)). If both pilots agree the safety pilot is acting PIC, the safety pilot logs PIC (§61.51(e)(1)(iii)) while the pilot under the hood also logs PIC as sole manipulator.",
+ "What must you read back to ATC by regulation and AIM?": "No regulation lists readbacks, but §91.123 says comply with clearances, and the AIM (4-3-18) says pilots must read back all runway hold-short instructions. Also read back runway assignments and anything you're not sure of.",
+ "What does the ASRS waiver not protect?": "It doesn't cover deliberate violations, criminal offenses, accidents, or a pilot with a finding of violation in the past 5 years. The FAA can still find a violation; only the penalty is waived. File within 10 days (AC 00-46).",
+ "If speed doubles, what happens to lift?": "Lift goes with speed squared, so it becomes 4 times as much at the same angle of attack.",
+ "What happens if the CG goes behind the aft limit?": "The airplane becomes less stable or unstable in pitch: light stick forces, easy to over-rotate, and stall or spin recovery may be hard or impossible because the elevator can't lower the nose enough.",
+ "Which one affects a tricycle-gear Cessna on the takeoff roll?": "Mostly torque and spiraling slipstream (full power, low speed). P-factor builds after rotation, at high angle of attack in the climb. Gyroscopic precession matters mainly when a tailwheel airplane raises its tail.",
+ "Where is Va on the V-g diagram?": "Where the stall (maximum lift) curve meets the positive limit load factor line: the corner point.",
+ "Which wind is the most dangerous for a lingering vortex?": "A light crosswind of about 1–5 knots holds the upwind vortex over the touchdown zone, and a light quartering tailwind can move vortices forward into the touchdown zone (AIM 7-4-4).",
+ "Why does the engine sometimes run rougher after carb heat on?": "The melting ice goes through the engine as water, and the hot, less-dense air richens the mixture. Leave carb heat on; rpm rises when the ice is gone.",
+ "What electrical items would you turn off first?": "Follow the POH. Usually the nonessential loads: extra radios, landing and strobe lights, pitot heat if not needed. Keep one radio and the transponder for as long as possible.",
+ "Which instruments use static pressure?": "Altimeter, vertical speed indicator and airspeed indicator. Only the airspeed indicator uses pitot pressure too.",
+ "How do you get pressure altitude?": "Set 29.92 in the altimeter and read it, or: (29.92 − altimeter setting) × 1,000 + field elevation.",
+ "Can the CG move out of limits during the flight?": "Yes: fuel burn moves the CG if the tanks aren't at the CG, and people or baggage can move. Compute both the takeoff and the landing (or zero-fuel) CG.",
+ "What counts as 'two-way radio communication'?": "ATC answers using your call sign. \"Aircraft calling, stand by\" isn't enough for Class C or D; \"Cessna 589, stand by\" is (AIM 3-2-4, 3-2-5). For Class B you need an actual clearance.",
+ "Now give me Class G, day and night.": "1,200 AGL or less: day 1 SM clear of clouds; night 3 SM, 500 below, 1,000 above, 2,000 horizontal (1 SM clear of clouds in the pattern within ½ mile of the runway). Above 1,200 AGL below 10,000 MSL: day 1 SM, night 3 SM, both 500/1,000/2,000.",
+ "The headwind is 15 knots stronger than forecast. What do you do?": "Recompute groundspeed, time and fuel at the next checkpoint. If the reserve at the destination drops below your plan or personal minimum, divert or stop for fuel early; try another altitude for better winds. Don't stretch it.",
+ "What will make you cancel this flight?": "Name your own limits: ceiling and visibility below personal minimums, crosswind or gusts over your limit, any IMSAFE item, an airworthiness squawk, less than your fuel reserve, or pressure to go.",
+ "Is a prop strike while taxiing an accident?": "Usually not by itself: 49 CFR 830.2 says ground damage to propeller blades isn't 'substantial damage'. With no serious injury it's not an NTSB accident, but the airplane needs an inspection per the engine maker before flying again.",
+ "How often must the solo endorsement be renewed?": "Every 90 days: the first endorsement is good for 90 calendar days, and each additional 90-day period needs a new one (§61.87(n), (p)).",
+ "What happens to an older CFI certificate with an expiration date on it?": "§61.197(e): if it was issued before Dec 1, 2024 and hasn't expired, you renew it by meeting a recent experience option before the expiration month. If it expires, privileges have to be reinstated under §61.199.",
+ "45 minutes at 13,500 ft: when must the crew start using oxygen?": "After the first 30 minutes: the crew must use oxygen for the last 15 minutes at that altitude (§91.211(a)(1))."
+};
+
+</script>
+<script>
+const $ = s => document.querySelector(s), esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+const KIND = {K: "Knowledge", R: "Risk management", S: "Teach it", SC: "Scenario"};
+const key = q => q[1] + "|" + q[4];
+const tk = q => q[0] + "." + q[1];
+// ---------- storage ----------
+let S = { r: {}, mocks: [] };
+try { S = Object.assign(S, JSON.parse(localStorage.getItem("oralPrep") || "{}")); } catch (e) {}
+const save = () => { try { localStorage.setItem("oralPrep", JSON.stringify(S)); } catch (e) {} ring(); };
+const rating = q => (S.r[key(q)] || {}).s;   // undefined, 0 missed, 1 partial, 2 nailed
+function ring() {
+  const p = Q.filter(q => rating(q) === 2).length / Q.length;
+  $("#ringArc").style.strokeDashoffset = 113.1 * (1 - p); $("#ringTxt").textContent = Math.round(p * 100) + "%";
+}
+// ---------- sources ----------
+const ACS_URL = "https://www.faa.gov/training_testing/testing/acs/cfi_airplane_acs_25.pdf";
+const PHAK_URL = "https://www.faa.gov/regulations_policies/handbooks_manuals/aviation/faa-h-8083-25c.pdf";
+const AIM_URL = (c, s) => `https://www.faa.gov/air_traffic/publications/atpubs/aim_html/chap${c}_section_${s}.html`;
+const AC_URL = n => `https://www.faa.gov/documentLibrary/media/Advisory_Circular/AC_${n}.pdf`;
+const a = (href, txt) => `<a class="src" href="${esc(href)}" target="_blank" rel="noopener">${esc(txt)} ↗</a>`;
+const plain = t => `<span class="src">${esc(t)}</span>`;
+function srcLinks(src) {
+  return src.split(/;\s*/).filter(Boolean).map(t => {
+    let m;
+    if ((m = t.match(/^PHAK ([\d\-, ]+)$/))) return m[1].split(/,\s*/).map((l, i) => {
+      const [c, n] = l.split("-").map(Number); return a(PHAK_URL + "#page=" + (PHAK_CH[c] + n - 1), (i ? "PHAK " : "PHAK ") + l);
+    }).join(" ");
+    if ((m = t.match(/^AIM ([\d\-, ]+)$/))) return m[1].split(/,\s*/).map(l => {
+      const p = l.split("-"); return a(AIM_URL(p[0], p[1]) + (p[2] ? "#" + l : ""), "AIM " + l);
+    }).join(" ");
+    if ((m = t.match(/^§(\d+)\.(\d+)(\([a-z0-9]+\))?/))) {
+      const sec = m[1] + "." + m[2], anc = m[3] ? "#p-" + sec + m[3] : "";
+      return a(`https://www.ecfr.gov/current/title-14/part-${m[1]}/section-${sec}${anc}`, t);
+    }
+    if ((m = t.match(/^49 CFR (830)(?:\.(\d+))?/))) return a("https://www.ecfr.gov/current/title-49/part-830" + (m[2] ? "/section-830." + m[2] : ""), t);
+    if ((m = t.match(/^14 CFR part (\d+)/))) return a("https://www.ecfr.gov/current/title-14/part-" + m[1], t);
+    if ((m = t.match(/^AC (61-65K|90-48E)/))) return a(AC_URL(m[1]) + "#page=" + (AC_PG[t] || 1), t);
+    return plain(t);
+  }).join(" ");
+}
+function codeLink(q) {
+  return `<a class="code" href="${ACS_URL}#page=${ACS_PG[tk(q)]}" target="_blank" rel="noopener" title="Open the ACS at this task">${esc(q[2].startsWith("AI.") ? q[2] : "AI." + tk(q))}</a>`;
+}
+const deckIcon = '<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg>';
+function answerHTML(q) {
+  return `<ul>${q[5].map(x => "<li>" + x + "</li>").join("")}</ul>` +
+    (q[9] ? `<div class="follow"><span class="lbl">The DPE may follow up</span>${esc(q[9])}${FOLLOW[q[9]] ? `<details class="fa"><summary>Answer</summary>${esc(FOLLOW[q[9]])}</details>` : ""}</div>` : "") +
+    `<div class="deck">${deckIcon}<span>Deck ${esc(q[6].replace("cg", ""))} · ${esc(DECKS[q[6]])} — slide <i>“${esc(q[7])}”</i></span></div>` +
+    `<div class="tags" style="margin-top:6px">${srcLinks(q[8])}</div>`;
+}
+function headTags(q) {
+  return `<div class="tags">${codeLink(q)}<span class="kind ${q[3]}">${KIND[q[3]]}</span><span class="task">Task ${q[1]} · ${esc(TASKS[tk(q)])}</span></div>`;
+}
+// ---------- one shared question runner ----------
+// run = {el, list, i, shown, rated:{}, mock, title}
+function runner(el, list, opts) {
+  const run = Object.assign({ el, list, i: 0, shown: false, rated: {} }, opts);
+  el.hidden = false; draw(run); return run;
+}
+function draw(run) {
+  const { el, list, i } = run;
+  if (i >= list.length) return finish(run);
+  const q = list[i], r = run.rated[i];
+  el.innerHTML = `
+    <div class="qhead"><span class="lbl">${run.title} · ${i + 1} of ${list.length}</span>
+      <div class="qtools"><button class="chip" data-a="quit">✕ Quit</button><button class="chip" data-a="restart">↺ Restart</button></div></div>
+    <div class="bar"><i style="width:${(i / list.length) * 100}%;background:var(--acc)"></i></div>
+    <div class="qcard">${headTags(q)}
+      <div class="qtext">${esc(q[4])}</div>
+      ${run.shown || r !== undefined ? `<div class="ans">${answerHTML(q)}</div>` : `<button class="btn reveal" data-a="show">Show the model answer</button>`}
+    </div>
+    ${run.shown || r !== undefined ? `<p class="lbl" style="margin:0 0 6px">How did you do?</p>
+      <div class="rate">
+        <button class="btn r0" data-a="r0"${r === 0 ? ' aria-pressed="true"' : ""}>Missed<small>bring it back soon</small></button>
+        <button class="btn r1" data-a="r1"${r === 1 ? ' aria-pressed="true"' : ""}>Partial<small>missed a piece</small></button>
+        <button class="btn r2" data-a="r2"${r === 2 ? ' aria-pressed="true"' : ""}>Nailed it<small>said it all</small></button>
+      </div>` : ""}
+    <div class="qnav"><button class="btn ghost" data-a="prev"${i ? "" : " disabled"}>◀ Back</button><button class="btn ghost" data-a="skip">${r !== undefined ? "Next ▶" : "Skip ▶"}</button></div>`;
+  el.querySelectorAll("[aria-pressed]").forEach(b => b.style.outline = "3px solid var(--ink)");
+  el.onclick = e => {
+    const b = e.target.closest("[data-a]"); if (!b) return;
+    const act = b.dataset.a;
+    if (act === "show") { run.shown = true; draw(run); }
+    else if (act === "prev") { run.i--; run.shown = false; draw(run); }
+    else if (act === "skip") { run.i++; run.shown = false; draw(run); }
+    else if (act === "quit") { el.hidden = true; run.onQuit(); }
+    else if (act === "restart") { run.i = 0; run.shown = false; run.rated = {}; draw(run); }
+    else if (act[0] === "r") rate(run, +act[1]);
+    window.scrollTo({ top: 0 });
+  };
+}
+function rate(run, s) {
+  const q = run.list[run.i], first = run.rated[run.i] === undefined;
+  run.rated[run.i] = s;
+  const old = S.r[key(q)] || { n: 0 };
+  S.r[key(q)] = { s, n: old.n + 1, t: Date.now() }; save();
+  // weak ones come back later in this same session (practice only)
+  if (!run.mock && first && s < 2) {
+    const gap = s === 0 ? 3 : 6, at = Math.min(run.list.length, run.i + 1 + gap);
+    if (run.list.slice(run.i + 1).indexOf(q) < 0) run.list.splice(at, 0, q);
+  }
+  run.i++; run.shown = false; draw(run);
+}
+function finish(run) {
+  const vals = Object.values(run.rated), n = vals.length;
+  const c = [0, 1, 2].map(s => vals.filter(v => v === s).length);
+  const pct = n ? Math.round((c[2] + c[1] * 0.5) / n * 100) : 0;
+  let byTask = "";
+  if (run.mock) {
+    S.mocks.push({ t: Date.now(), pct, n }); save();
+    const tasks = [...new Set(run.list.map(tk))];
+    byTask = `<h3 style="margin-top:14px">By task</h3>` + tasks.map(t => {
+      const idx = run.list.map((q, i) => tk(q) === t ? i : -1).filter(i => i >= 0);
+      return `<div class="prow" style="margin:6px 0"><span>${esc(TASKS[t])}${REQUIRED[t] ? ' <span style="color:var(--bad)">★</span>' : ""}</span><span>${idx.map(i => run.rated[i] === undefined ? '<span class="pill new">skip</span>' : `<span class="pill r${run.rated[i]}">${["miss", "part", "nail"][run.rated[i]]}</span>`).join(" ")}</span></div>`;
+    }).join("");
+  }
+  const weak = run.list.filter((q, i) => run.rated[i] !== undefined && run.rated[i] < 2);
+  const uniq = [...new Set(weak)];
+  run.el.innerHTML = `<div class="card" style="text-align:center">
+      <p class="lbl">${run.mock ? "Mock oral done" : "Session done"}</p>
+      <div class="score">${pct}%</div>
+      <p style="margin:0">${c[2]} nailed · ${c[1]} partial · ${c[0]} missed${n < run.list.length ? " · " + (run.list.length - n) + " skipped" : ""}</p>
+      <p class="foot" style="margin-top:6px">Partial counts as half. ${pct >= 80 ? "Ready to talk about these with a DPE." : "Go over the missed ones with your CFI at your next session."}</p>
+    </div>
+    ${byTask ? `<div class="card">${byTask}</div>` : ""}
+    ${uniq.length ? `<div class="card"><h3>Review these</h3>${uniq.map(q => `<p style="margin:8px 0"><span class="code" style="border:0;padding:0">${esc(q[2])}</span> ${esc(q[4])}</p>`).join("")}</div>` : ""}
+    <div class="qnav">${uniq.length ? `<button class="btn" data-a="again">Practice these ${uniq.length}</button>` : `<span></span>`}<button class="btn ghost" data-a="done">Done</button></div>`;
+  run.el.onclick = e => {
+    const b = e.target.closest("[data-a]"); if (!b) return;
+    if (b.dataset.a === "again") { run.list = uniq.slice(); run.i = 0; run.rated = {}; run.mock = false; run.title = "Review"; draw(run); }
+    else { run.el.hidden = true; run.onQuit(); }
+    window.scrollTo({ top: 0 });
+  };
+}
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const prio = q => { const r = S.r[key(q)]; return !r ? 1 : [0, 2, 3][r.s]; };   // missed 0, new 1, partial 2, nailed 3
+// ---------- chips ----------
+function chips(el, list, cur, onPick) {
+  el.innerHTML = list.map(([v, t]) => `<button class="chip${v === cur ? " on" : ""}" data-v="${v}">${t}</button>`).join("");
+  el.onclick = e => { const b = e.target.closest(".chip"); if (!b) return; el.querySelectorAll(".chip").forEach(c => c.classList.toggle("on", c === b)); onPick(b.dataset.v); };
+}
+const taskList = () => [["all", "All tasks"], ...Object.keys(TASKS).map(t => [t, `${t.split(".")[1]} · ${TASKS[t]}${REQUIRED[t] ? '<span class="star">★</span>' : ""}`])];
+// ---------- practice ----------
+let pTask = "all", pMode = "weak";
+chips($("#taskChips"), taskList(), pTask, v => { pTask = v; pInfo(); });
+chips($("#modeChips"), [["weak", "Weak first"], ["random", "Shuffle"], ["order", "In ACS order"], ["sc", "Scenarios only"]], pMode, v => { pMode = v; pInfo(); });
+function pPool() {
+  let L = Q.filter(q => pTask === "all" || tk(q) === pTask);
+  if (pMode === "sc") L = L.filter(q => q[3] === "SC");
+  if (pMode === "random") L = shuffle(L);
+  if (pMode === "weak") L = shuffle(L).sort((x, y) => prio(x) - prio(y));
+  return L;
+}
+function pInfo() {
+  const L = Q.filter(q => pTask === "all" || tk(q) === pTask), d = L.filter(q => rating(q) === 2).length;
+  const sc = Q.filter(q => (pTask === "all" || tk(q) === pTask) && q[3] === "SC").length;
+  $("#pInfo").textContent = `${L.length} questions here · ${d} nailed · ${L.filter(q => rating(q) === 0).length} missed · ${sc} scenario${sc === 1 ? "" : "s"}`;
+}
+$("#pStart").onclick = () => {
+  const L = pPool(); if (!L.length) { $("#pInfo").textContent = "No scenario questions in this task yet; pick another."; return; }
+  $("#pSetup").hidden = true;
+  runner($("#pRun"), L, { title: pTask === "all" ? "Area II" : "Task " + pTask.split(".")[1], onQuit: () => { $("#pSetup").hidden = false; pInfo(); } });
+};
+// ---------- mock oral ----------
+let mLen = 15;
+$("#mNote").innerHTML = "<b>Area II rule:</b> " + esc(AREAS.II.note);
+chips($("#lenChips"), [[10, "10 questions"], [15, "15"], [25, "25"]], 15, v => mLen = +v);
+$("#mStart").onclick = () => {
+  const pick = (L, n) => shuffle(L).slice(0, n);
+  let L = [...pick(Q.filter(q => tk(q) === "II.C"), 2), ...pick(Q.filter(q => tk(q) === "II.K"), 2)];
+  const sc = pick(Q.filter(q => q[3] === "SC" && !L.includes(q)), 1); L.push(...sc);
+  // the rest: spread across the other tasks, one at a time
+  const others = shuffle(Object.keys(TASKS).filter(t => !REQUIRED[t]));
+  const pools = Object.fromEntries(others.map(t => [t, shuffle(Q.filter(q => tk(q) === t && !L.includes(q)))]));
+  for (let k = 0; L.length < mLen && k < 200; k++) { const t = others[k % others.length]; if (pools[t].length) L.push(pools[t].pop()); }
+  // ask in ACS order, like a DPE working down the list
+  const order = Object.keys(TASKS); L.sort((x, y) => order.indexOf(tk(x)) - order.indexOf(tk(y)));
+  $("#mSetup").hidden = true;
+  runner($("#mRun"), L, { title: "Mock oral", mock: true, onQuit: () => $("#mSetup").hidden = false });
+};
+// ---------- browse ----------
+let bTask = "all";
+chips($("#bChips"), taskList(), bTask, v => { bTask = v; renderBrowse(); });
+$("#q").oninput = renderBrowse;
+function renderBrowse() {
+  const words = $("#q").value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  const L = Q.filter(q => (bTask === "all" || tk(q) === bTask) && words.every(w => [q[2], q[4], q[5].join(" "), q[7], q[8], TASKS[tk(q)]].join(" ").toLowerCase().includes(w)));
+  $("#bList").innerHTML = L.length ? L.map(q => {
+    const r = rating(q);
+    return `<details class="card"><summary>${headTags(q)}<div class="qq">${esc(q[4])} ${r === undefined ? "" : `<span class="pill r${r}">${["missed", "partial", "nailed"][r]}</span>`}</div></summary><div class="body ans" style="margin-top:0">${answerHTML(q)}</div></details>`;
+  }).join("") : `<div class="empty">Nothing matches. Try fewer words.</div>`;
+}
+// ---------- progress ----------
+function renderProg() {
+  const rows = Object.keys(TASKS).map(t => {
+    const L = Q.filter(q => tk(q) === t), c = [0, 1, 2].map(s => L.filter(q => rating(q) === s).length), w = x => (x / L.length * 100) + "%";
+    return `<div class="prow"><span>${t.split(".")[1]} · ${esc(TASKS[t])}${REQUIRED[t] ? ' <span style="color:var(--bad)">★</span>' : ""}</span><span class="lbl">${c[2]}/${L.length}</span>
+      <div class="bar"><i style="width:${w(c[2])};background:var(--ok)"></i><i style="width:${w(c[1])};background:var(--mid)"></i><i style="width:${w(c[0])};background:var(--bad)"></i></div></div>`;
+  }).join("");
+  const last = S.mocks.slice(-5).reverse().map(m => `<span class="pill r${m.pct >= 80 ? 2 : m.pct >= 60 ? 1 : 0}">${m.pct}%</span>`).join(" ");
+  $("#progList").innerHTML = rows + (last ? `<p class="lbl" style="margin-top:16px">Last mock orals</p><p>${last}</p>` : "");
+}
+$("#weakGo").onclick = () => { pTask = "all"; pMode = "weak"; chips($("#taskChips"), taskList(), "all", v => { pTask = v; pInfo(); }); chips($("#modeChips"), [["weak", "Weak first"], ["random", "Shuffle"], ["order", "In ACS order"], ["sc", "Scenarios only"]], "weak", v => { pMode = v; pInfo(); }); show("prac"); $("#pRun").hidden = true; $("#pSetup").hidden = false; $("#pStart").click(); };
+$("#reset").onclick = () => { if (confirm("Reset all your ratings and mock oral scores on this device?")) { S = { r: {}, mocks: [] }; save(); renderProg(); pInfo(); } };
+// ---------- tabs ----------
+function show(v) {
+  document.querySelectorAll(".tab").forEach(t => t.classList.toggle("on", t.dataset.v === v));
+  document.querySelectorAll(".view").forEach(s => s.classList.toggle("on", s.id === "v-" + v));
+  if (v === "prog") renderProg(); if (v === "browse") renderBrowse(); if (v === "prac") pInfo();
+  window.scrollTo({ top: 0 });
+}
+$("#nav").onclick = e => { const t = e.target.closest(".tab"); if (t) show(t.dataset.v); };
+ring(); pInfo();
+</script>
+</body>
+</html>

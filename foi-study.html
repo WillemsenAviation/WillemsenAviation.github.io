@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="FOI Study">
+<meta name="theme-color" content="#16233a">
+<title>FOI Study</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Literata:opsz,wght@7..72,400;7..72,600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a study partner for a CFI candidate: plain, exact, always says where it came from.
+   IDEA: an instructor's tabbed notebook that behaves like a phone app.
+   PICTURE: cream index cards with highlighter marks, a flip-card deck, a checkride-style quiz.
+   COLOUR and TYPE: navy ink on cream paper, highlighter yellow, green check / red pen; Literata to read, Barlow Condensed for tabs and labels.
+   LAYOUT: app shell, header + one scrolling view + bottom tab bar on phones (top tabs on wide screens). */
+:root{--paper:#f6f1e6;--card:#fffdf7;--ink:#16233a;--mute:#5d6678;--line:#e1d8c4;--hl:#ffe36b;--ok:#1f8a4c;--bad:#c63b2f;--nav:#16233a;--acc:#2c5aa0;
+  --safe-b:env(safe-area-inset-bottom,0px);--safe-t:env(safe-area-inset-top,0px)}
+@media (prefers-color-scheme:dark){:root{--paper:#11161f;--card:#1a2130;--ink:#e9edf4;--mute:#9aa6ba;--line:#2a3447;--hl:#8a7416;--ok:#47c27a;--bad:#ff6b5d;--nav:#0b0f16;--acc:#7fb0ff}}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{background:var(--paper);color:var(--ink);font:17px/1.55 Literata,Georgia,serif;overflow-x:clip}
+h1,h2,h3,.tab,.chip,.lbl,button{font-family:"Barlow Condensed",system-ui,sans-serif}
+h2{font-size:26px;margin:0 0 4px;line-height:1.1}
+h3{font-size:21px;margin:0 0 6px;line-height:1.15}
+header{position:sticky;top:0;z-index:20;background:var(--nav);color:#fff;padding:calc(10px + var(--safe-t)) 16px 10px;display:flex;align-items:center;gap:12px}
+header h1{margin:0;font-size:24px;letter-spacing:.02em;flex:1}
+header h1 small{display:block;font:400 12px/1.3 Literata,serif;opacity:.75;letter-spacing:0}
+.ring{width:44px;height:44px;flex:none}
+nav{display:flex;background:var(--nav)}
+.tab{flex:1;border:0;background:none;color:#c9d3e6;font-size:15px;font-weight:600;padding:8px 4px 6px;min-height:52px;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;letter-spacing:.03em}
+.tab svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.8}
+.tab.on{color:var(--hl)}
+@media (max-width:760px){nav{position:fixed;left:0;right:0;bottom:0;z-index:30;padding-bottom:var(--safe-b);box-shadow:0 -4px 14px #0003}main{padding-bottom:calc(90px + var(--safe-b))!important}}
+@media (min-width:761px){nav{position:sticky;top:64px;z-index:19;justify-content:center;gap:6px;padding:0 12px}.tab{flex:0 0 150px;flex-direction:row;justify-content:center;gap:8px;font-size:17px;border-bottom:3px solid transparent}.tab.on{border-bottom-color:var(--hl)}}
+main{max-width:980px;margin:0 auto;padding:14px 14px 40px}
+.view{display:none;animation:in .25s ease}.view.on{display:block}
+@keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:none;-webkit-overflow-scrolling:touch}.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:6px 13px;font-size:15px;font-weight:600;min-height:38px;cursor:pointer;white-space:nowrap}
+.chip.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.search{width:100%;font:16px Literata,serif;padding:11px 14px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);margin-bottom:10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:0 0 12px;box-shadow:0 1px 0 var(--line)}
+.card p{margin:6px 0}.card ul,.card ol{margin:6px 0;padding-left:22px}.card li{margin:3px 0}
+.card table{border-collapse:collapse;width:100%;font-size:15px}.card th,.card td{border-bottom:1px solid var(--line);padding:6px 4px;text-align:left;vertical-align:top}
+.card b{background:linear-gradient(transparent 58%,var(--hl) 58%);font-weight:600}
+.meta{display:flex;align-items:center;gap:8px;margin-top:8px;flex-wrap:wrap}
+.src{font:600 13px "Barlow Condensed",sans-serif;color:var(--mute);letter-spacing:.04em;border:1px solid var(--line);border-radius:6px;padding:2px 7px}
+a.src{color:var(--acc);text-decoration:none;background:var(--card);display:inline-block;margin:2px 0;min-height:28px;line-height:22px}a.src:hover{border-color:var(--acc);text-decoration:underline}.face .tip a.src{pointer-events:auto}
+.fig{font:600 13px "Barlow Condensed",sans-serif;color:var(--mute)}
+.chtag{font:600 13px "Barlow Condensed",sans-serif;color:var(--acc);letter-spacing:.04em}
+.got{margin-left:auto;border:1px solid var(--line);background:none;color:var(--mute);border-radius:999px;padding:5px 12px;font-size:15px;font-weight:600;min-height:36px;cursor:pointer}
+.got.on{background:var(--ok);border-color:var(--ok);color:#fff}
+.lbl{font-size:14px;color:var(--mute);letter-spacing:.06em;text-transform:uppercase;font-weight:600}
+.empty{color:var(--mute);text-align:center;padding:30px 10px}
+/* flashcards */
+.deckbar{display:flex;align-items:center;gap:10px;margin:4px 0 10px}
+.bar{flex:1;height:8px;border-radius:9px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;background:var(--ok);width:0;transition:width .4s}
+.flip{perspective:1200px;height:min(56vh,380px);margin:6px 0 14px;cursor:pointer}
+.flip .in{position:relative;width:100%;height:100%;transition:transform .5s cubic-bezier(.3,.7,.2,1);transform-style:preserve-3d}
+.flip.back .in{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:18px;border:1px solid var(--line);background:var(--card);display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:24px;box-shadow:0 10px 24px #0000001a}
+.face .q{font-size:clamp(21px,4.6vw,28px);line-height:1.3;font-weight:600}
+.face .a{font-size:clamp(18px,4vw,23px);line-height:1.4}
+.face .tip{position:absolute;bottom:12px;left:12px;right:12px;font:600 13px "Barlow Condensed",sans-serif;color:var(--mute);letter-spacing:.05em}
+.face.bk{transform:rotateY(180deg);background:linear-gradient(var(--card),var(--card)) padding-box;border:2px solid var(--hl)}
+.face .ch{position:absolute;top:12px;left:16px}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.btn{border:0;border-radius:14px;font-size:19px;font-weight:700;letter-spacing:.03em;min-height:54px;cursor:pointer;color:#fff;background:var(--acc)}
+.btn.again{background:var(--bad)}.btn.know{background:var(--ok)}.btn.ghost{background:none;color:var(--ink);border:1px solid var(--line)}
+.btn:active{transform:scale(.98)}
+.btn:focus-visible,.chip:focus-visible,.tab:focus-visible,.opt:focus-visible,.got:focus-visible{outline:3px solid var(--hl);outline-offset:2px}
+/* quiz */
+.qtools{display:flex;gap:8px;justify-content:flex-end;margin:-2px 0 8px}.qtools .chip{min-height:34px;font-size:14px;padding:4px 12px}
+.qnav{display:grid;grid-template-columns:1fr 2fr;gap:10px}.qnav .btn[disabled]{opacity:.35;cursor:default}
+.qreview{font:600 13px "Barlow Condensed",sans-serif;color:var(--acc);letter-spacing:.05em;margin-left:8px}
+.qhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.qtext{font-size:20px;line-height:1.4;font-weight:600;margin:4px 0 14px}
+.opt{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:14px;padding:13px 14px;margin:0 0 10px;font:17px/1.4 Literata,serif;min-height:54px;cursor:pointer;transition:background .2s,border-color .2s}
+.opt .k{flex:none;width:28px;height:28px;border-radius:50%;border:1.5px solid var(--mute);display:grid;place-items:center;font:700 15px "Barlow Condensed",sans-serif}
+.opt.right{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,var(--card))}.opt.right .k{background:var(--ok);border-color:var(--ok);color:#fff}
+.opt.wrong{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,var(--card))}.opt.wrong .k{background:var(--bad);border-color:var(--bad);color:#fff}
+.opt[disabled]{cursor:default}
+.why{border-left:4px solid var(--hl);padding:8px 12px;margin:6px 0 14px;background:var(--card);border-radius:0 10px 10px 0;animation:in .25s}
+.score{font:700 64px/1 "Barlow Condensed",sans-serif;text-align:center;margin:10px 0}
+.pop{animation:pop .35s}@keyframes pop{50%{transform:scale(1.03)}}
+/* progress */
+.prow{display:grid;grid-template-columns:1fr auto;gap:4px 12px;align-items:center;margin:10px 0}
+.prow .bar{grid-column:1/-1}
+.foot{color:var(--mute);font-size:14px;margin-top:18px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <h1>FOI Study<small>Fundamentals of Instruction · FAA-H-8083-9B + 14 CFR 61</small></h1>
+  <svg class="ring" viewBox="0 0 44 44" aria-label="Overall progress"><circle cx="22" cy="22" r="18" stroke="#ffffff33" stroke-width="5" fill="none"/><circle id="ringArc" cx="22" cy="22" r="18" stroke="var(--hl)" stroke-width="5" fill="none" stroke-linecap="round" transform="rotate(-90 22 22)" stroke-dasharray="113.1" stroke-dashoffset="113.1" style="transition:stroke-dashoffset .6s"/><text id="ringTxt" x="22" y="26" text-anchor="middle" fill="#fff" font-family="Barlow Condensed" font-weight="700" font-size="12">0%</text></svg>
+</header>
+<nav id="nav">
+  <button class="tab on" data-v="study"><svg viewBox="0 0 24 24"><path d="M4 5h7a3 3 0 0 1 3 3v11a2 2 0 0 0-2-2H4zM20 5h-4a2 2 0 0 0-2 2"/><path d="M20 5v12h-6"/></svg>Study</button>
+  <button class="tab" data-v="flash"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="14" height="12" rx="2"/><path d="M7 3h12a2 2 0 0 1 2 2v10"/></svg>Flashcards</button>
+  <button class="tab" data-v="quiz"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17.2v.1"/></svg>Quiz</button>
+  <button class="tab" data-v="prog"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Progress</button>
+</nav>
+<main>
+  <section class="view on" id="v-study">
+    <input class="search" id="q" type="search" placeholder="Search everything (try “primacy” or “61.197”)" aria-label="Search">
+    <div class="chips" id="studyChips"></div>
+    <div id="studyList"></div>
+  </section>
+  <section class="view" id="v-flash">
+    <div class="chips" id="flashChips"></div>
+    <div class="deckbar"><span class="lbl" id="fCount"></span><div class="bar"><i id="fBar"></i></div></div>
+    <div class="flip" id="flip" role="button" tabindex="0" aria-label="Flip card"><div class="in"><div class="face fr"><span class="chtag ch" id="fCh"></span><div class="q" id="fQ"></div><span class="tip">TAP TO FLIP</span></div><div class="face bk"><span class="chtag ch" id="fCh2"></span><div class="a" id="fA"></div><span class="tip" id="fSrc"></span></div></div></div>
+    <div class="actions" id="fAct"><button class="btn again" id="fAgain">Again</button><button class="btn know" id="fKnow">Got it</button></div>
+    <div id="fDone" class="card" hidden></div>
+  </section>
+  <section class="view" id="v-quiz">
+    <div id="quizSetup">
+      <h2>Checkride-style quiz</h2>
+      <p class="lbl" style="margin:10px 0 6px">Topic</p><div class="chips" id="quizChips"></div>
+      <p class="lbl" style="margin:6px 0 6px">Questions</p><div class="chips" id="lenChips"></div>
+      <button class="btn" id="qStart" style="width:100%;margin-top:10px">Start quiz</button>
+    </div>
+    <div id="quizRun" hidden>
+      <div class="qhead"><span class="lbl" id="qNum"></span><span class="lbl" id="qScore"></span></div>
+      <div class="qtools"><button class="chip" id="qQuit">✕ Quit</button><button class="chip" id="qRestart">↺ Restart</button></div>
+      <div class="bar" style="margin-bottom:10px"><i id="qBar" style="background:var(--acc)"></i></div>
+      <span class="chtag" id="qCh"></span>
+      <div class="qtext" id="qText"></div>
+      <div id="qOpts"></div>
+      <div id="qWhy"></div>
+      <div class="qnav"><button class="btn ghost" id="qPrev">◀ Back</button><button class="btn" id="qNext">Next ▶</button></div>
+    </div>
+    <div id="quizEnd" hidden></div>
+  </section>
+  <section class="view" id="v-prog">
+    <h2>Your progress</h2>
+    <p class="foot" style="margin-top:0">Saved on this device. Study cards count when you tap “Got it”, flashcards when you mark them known, and the quiz keeps your best score per topic.</p>
+    <div id="progList"></div>
+    <button class="btn ghost" id="reset" style="width:100%;margin-top:14px">Reset all progress</button>
+    <div class="foot"><b>Sources:</b> Aviation Instructor's Handbook FAA-H-8083-9B (2020); 14 CFR Part 61 Subparts A and H (1-1-2025 edition). Tap any source tag (like “AIH 3-11 ↗”) to open that chapter of the FAA's handbook on faa.gov at that exact page, or the rule on eCFR. The AIM covers flight operations, not instruction, so the regulations here come from Part 61.</div>
+  </section>
+</main>
+<script>
+// FOI content. Every item cites its source: "AIH x-y" = Aviation Instructor's Handbook FAA-H-8083-9B page; "AIH Gloss." = its glossary; "§61.xxx" = 14 CFR Part 61 (1-1-25 edition).
+const CH = [
+  { id: "c1", n: "1", t: "Risk Management & SRM" },
+  { id: "c2", n: "2", t: "Human Behavior" },
+  { id: "c3", n: "3", t: "The Learning Process" },
+  { id: "c4", n: "4", t: "Effective Communication" },
+  { id: "c5", n: "5", t: "The Teaching Process" },
+  { id: "c6", n: "6", t: "Assessment" },
+  { id: "c7", n: "7", t: "Planning Instructional Activity" },
+  { id: "c8", n: "8", t: "Instructor Responsibilities & Professionalism" },
+  { id: "c9", n: "9", t: "Techniques of Flight Instruction" },
+  { id: "c10", n: "10", t: "Risk Management in Flight Instruction" },
+  { id: "far", n: "§", t: "FAR Part 61 Subpart H (Flight Instructors)" }
+];
+
+// study cards: [chapter, title, html, source]
+const CARDS = [
+// ---------- 1
+["c1","Risk words: hazard, risk, safety",`<p><b>Hazard</b>: any real or potential condition that can cause degradation, injury, illness, death, or damage to or loss of equipment or property.</p><p><b>Risk</b> level is measured by <b>exposure</b> (people or resources affected), <b>severity</b> (extent of possible loss) and <b>probability</b> (likelihood of loss).</p><p><b>Safety</b> is a relative term: absolute safety is not possible, so it means a level of risk that is both perceived and accepted.</p>`,"AIH 1-3, 1-4"],
+["c1","Four principles of risk management",`<ol><li><b>Accept no unnecessary risk</b>: unnecessary risk carries no matching benefit.</li><li><b>Make risk decisions at the appropriate level</b>: the person who can develop and carry out risk controls decides. For a single pilot that is the pilot, not ATC or passengers.</li><li><b>Accept risk when benefits outweigh the costs.</b></li><li><b>Integrate risk management into planning at all levels</b>: risks are easiest to handle early in planning.</li></ol>`,"AIH 1-3"],
+["c1","The risk management process",`<p>Three steps: <b>1. Identify the hazard → 2. Assess the risk → 3. Mitigate the risk.</b></p><p>To get the most from it:</p><ul><li>Apply the steps <b>in sequence</b>.</li><li>Keep a <b>balance</b>: give every step time.</li><li>Apply it as a <b>cycle</b>: “supervise and review” looks again for new hazards.</li><li><b>Involve people</b>: those exposed to the risk usually know best what works.</li></ul>`,"AIH 1-3, 1-4"],
+["c1","PAVE checklist",`<p>Divides the risks of a flight into four groups:</p><ul><li><b>P</b>ilot in command: “Am I ready for this trip?” (experience, currency, physical and emotional condition; use IMSAFE)</li><li><b>A</b>ircraft: right aircraft, equipped, runway, load, altitude, fuel with reserves</li><li>en<b>V</b>ironment: weather, terrain, airport, airspace, night</li><li><b>E</b>xternal pressures: things like meetings, people waiting, the desire to impress</li></ul><p><b>Personal minimums</b> are your own limits in each group. Example: the AFM allows 15 knots of crosswind, but your experience is 10 knots, so 10 knots is your limit until you get more training. Know the difference between what is <i>legal</i> and what is <i>smart</i>.</p>`,"AIH 1-4, 1-5"],
+["c1","IMSAFE",`<ul><li><b>I</b>llness: am I sick?</li><li><b>M</b>edication: anything that affects judgment or makes me drowsy?</li><li><b>S</b>tress: job, money, health or family pressure? (stress is not in the regulations' grounding list, but it hurts performance)</li><li><b>A</b>lcohol: drinking within 8 hours? within 24 hours?</li><li><b>F</b>atigue: one of the most insidious hazards; you may not notice it until serious errors are made</li><li><b>E</b>motion: anger, depression or anxiety from a life event</li></ul>`,"AIH 1-8"],
+["c1","Risk matrix: likelihood × severity",`<p><b>Likelihood</b>: probable (several times) · occasional (will probably occur sometime) · remote (unlikely but possible) · improbable (highly unlikely).</p><p><b>Severity</b>: catastrophic (fatalities, total loss) · critical (severe injury, major damage) · marginal (minor injury or damage) · negligible (less than minor).</p><p>The handbook's example: <b>occasional + catastrophic = high risk</b>.</p>`,"AIH 1-9, 1-10"],
+["c1","FRAT (Flight Risk Assessment Tool)",`<p>A FRAT finds hazards before the flight and shows the risk visually. You set numerical thresholds that trigger more scrutiny before the go/no-go decision. If every flight scores “acceptable” in every condition, the thresholds are probably set wrong.</p><p>It should have <b>at least three score ranges</b>:</p><ul><li><b>Red (high)</b>: mitigate before departure, or cancel</li><li><b>Yellow (serious)</b>: reduce risk before departure; consider consulting an instructor or mechanic</li><li><b>Green (medium)</b>: OK to go, but risk may still be reduced</li></ul>`,"AIH 1-10, 1-11"],
+["c1","3P model: Perceive, Process, Perform",`<p>A simple ADM model that runs alongside the risk process:</p><ul><li><b>Perceive</b> the circumstances = <i>identify</i> hazards (PAVE)</li><li><b>Process</b> their impact on safety = <i>assess</i> the risk</li><li><b>Perform</b> the best course of action = <i>mitigate</i>, then evaluate the result</li></ul><p>It is a <b>continuous loop</b>: every course of action creates a new situation to perceive.</p>`,"AIH 1-11, 1-12"],
+["c1","5P check (Single-Pilot Resource Management)",`<p>The <b>Plan, the Plane, the Pilot, the Passengers, the Programming</b>.</p><p>Review them at these decision points:</p><ol><li>Preflight</li><li>Pretakeoff</li><li>Hourly or at the midpoint</li><li>Predescent</li><li>Just before the final approach fix (or, VFR, just before entering the pattern)</li></ol><p>On flights longer than 2 hours, do the check <b>hourly</b>. Preflight and pretakeoff are the two critical go/no-go points.</p>`,"AIH 1-16, 1-17"],
+["c1","Five hazardous attitudes and their antidotes",`<table><tr><th>Attitude</th><th>Says</th><th>Antidote</th></tr><tr><td>Anti-authority</td><td>“Don't tell me.”</td><td>Follow the rules. They are usually right.</td></tr><tr><td>Impulsivity</td><td>“Do it quickly.”</td><td>Not so fast. Think first.</td></tr><tr><td>Invulnerability</td><td>“It won't happen to me.”</td><td>It could happen to me.</td></tr><tr><td>Macho</td><td>“I can do it.”</td><td>Taking chances is foolish.</td></tr><tr><td>Resignation</td><td>“What's the use?”</td><td>I'm not helpless. I can make a difference.</td></tr></table><p>Recognizing a hazardous thought is the first step to neutralizing it.</p>`,"AIH 1-22, 1-23 (Fig 1-11, 1-12)"],
+["c1","Stress and stressors",`<p>Stress is the body's response to demands placed on it. Some stress keeps you alert, but its effects are <b>cumulative</b>. Performance rises with stress, peaks, then falls off rapidly once stress exceeds your ability to cope.</p><p>Three types of stressors:</p><ul><li><b>Physical</b>: environment, such as temperature and humidity extremes, noise, vibration, lack of oxygen</li><li><b>Physiological</b>: fatigue, poor fitness, sleep loss, missed meals, illness</li><li><b>Psychological</b>: social or emotional factors such as a death in the family, divorce or a sick child, plus mental workload</li></ul>`,"AIH 1-23, 1-24 (Fig 1-13)"],
+["c1","ADM, SRM, situational awareness",`<p><b>ADM</b>: a systematic approach to the mental process pilots use to consistently find the best course of action for a given set of circumstances.</p><p><b>SRM</b>: managing all the resources (on board and outside) available to a single pilot, before and during flight, so that the successful outcome of the flight is never in doubt.</p><p><b>Situational awareness</b>: accurately perceiving and understanding all the factors in the four risk elements (PAVE) that affect safety before, during and after the flight.</p><p><b>Poor judgment chain</b>: one bad decision often leads to another, and each one reduces the safe options left. ADM is meant to break the chain.</p>`,"AIH Gloss."],
+// ---------- 2
+["c2","Motivation",`<p>Motivation is <b>probably the dominant force</b> that governs a learner's progress and ability to learn.</p><ul><li><b>Positive vs negative</b>: negative motivation may cause fear and is generally less effective than positive motivation (the promise or achievement of rewards).</li><li><b>Tangible vs intangible</b>: intangible rewards include personal comfort and security, group approval, and a favorable self-image.</li></ul><p>Insecure and unpleasant training situations inhibit learning.</p>`,"AIH 2-2"],
+["c2","Keeping learners motivated",`<p>Instructor actions:</p><ol><li>Ask new learners about their aviation training goals.</li><li>Reward incremental successes.</li><li>Present new challenges.</li><li>Occasionally remind learners of their own stated goals.</li></ol><p>Motivation naturally drops after the early excitement and between big events (solo, checkrides). Learning plateaus are a common cause: explain that learning seldom moves at a constant pace.</p>`,"AIH 2-4, 2-5"],
+["c2","Maslow's hierarchy of needs",`<p>From most basic to most fulfilling:</p><ol><li><b>Physiological</b>: air, food, water, body maintenance</li><li><b>Security</b>: feeling safe</li><li><b>Belonging</b>: overcoming loneliness and alienation</li><li><b>Esteem</b>: self-respect and respect from others</li><li><b>Cognitive and aesthetic</b>: added later; the need to know and understand, and the emotional need of the artist</li><li><b>Self-actualization</b>: being what you were “born to do”</li></ol><p><b>9B note:</b> later studies show the order matters little. What matters is that most needs are met, so the learner can focus. Check this with a <b>pre-assessment</b> before the lesson, which satisfies the <b>law of readiness</b>.</p>`,"AIH 2-5, 2-6, 2-7"],
+["c2","Defense mechanisms: the basics",`<p>Freud introduced the ego defense mechanism in 1894: an unconscious process that protects a person from anxiety or unpleasant feelings. (There are also <i>biological</i> defenses, such as “fight or flight.”)</p><p>Two common properties:</p><ul><li>They often appear <b>unconsciously</b>.</li><li>They tend to <b>distort, transform or falsify reality</b>.</li></ul><p>They relieve symptoms, not causes, and do not solve problems.</p>`,"AIH 2-9, 2-11"],
+["c2","Repression and denial (the two primary ones)",`<p><b>Repression</b>: uncomfortable thoughts are pushed into inaccessible areas of the unconscious mind. Example: a repressed fear of flying that keeps a learner from progressing.</p><p><b>Denial</b>: refusing to accept external reality because it is too threatening. <b>Minimization</b> is related: you accept what happened, but in a diluted form. Example: “Yes, I left the water bottle under the pedal, but nothing bad happened.”</p>`,"AIH 2-9"],
+["c2","Other defense mechanisms",`<ul><li><b>Compensation</b>: covering a weakness by emphasizing strength in another area</li><li><b>Projection</b>: putting your own shortcomings on someone else (“I failed because of a poor examiner.”)</li><li><b>Rationalization</b>: sincerely believing plausible excuses for unacceptable actions (“There wasn't enough time to study.”)</li><li><b>Reaction formation</b>: faking a belief opposite to the true one because the true one causes anxiety</li><li><b>Fantasy</b>: daydreaming about how things should be instead of acting</li><li><b>Displacement</b>: shifting emotion from its real target to a safer substitute</li></ul>`,"AIH 2-10, 2-11 (Fig 2-5)"],
+["c2","Repression: examples",`<p><b>Repression</b>: uncomfortable thoughts are pushed into inaccessible areas of the unconscious mind, to be dealt with later or hopefully never. It ranges from briefly forgetting to deep amnesia, and may leak out in dreams or slips of the tongue.</p><p><b>Handbook example:</b> a learner pilot with a repressed fear of flying that keeps them from learning to fly.</p><p class="lbl" style="margin:10px 0 2px">More flight-training examples (written for this app, not from the handbook)</p><ul><li>A learner who had a scary turbulence encounter as a child can't explain why they keep "forgetting" to schedule the next lesson.</li><li>After a bad first stall lesson, the learner honestly can't remember the recovery steps they recited perfectly on the ground.</li><li>A learner who was in a car crash goes blank whenever you start the engine-failure-after-takeoff briefing.</li></ul><p><b>Listen for:</b> "I don't know why, I just blank out" · repeated missed or forgotten lessons with no clear reason.</p>`,"AIH 2-9"],
+["c2","Denial and minimization: examples",`<p><b>Denial</b>: refusing to accept external reality because it is too threatening, whether it has happened, is happening or will happen. <b>Minimization</b>: accepting what happened, but in a diluted form.</p><p><b>Handbook example:</b> the solo learner left a water bottle under the rudder pedal. Denial: "I wasn't inattentive." Minimization: "Yes, I left it, but nothing bad happened."</p><p class="lbl" style="margin:10px 0 2px">More flight-training examples (written for this app, not from the handbook)</p><ul><li>Denial: a learner insists the landing "wasn't hard" after a bounce that set off the stall horn and needed a go-around.</li><li>Denial: told the weather is below their personal minimums, the learner says "it's fine, it'll clear up" with no data to support it.</li><li>Minimization: "Sure, I busted the Class D by a little, but the tower didn't say anything."</li><li>Minimization: "I only skipped the fuel sump this once, and the tanks were full anyway."</li></ul><p><b>Listen for:</b> "It wasn't that bad" · "nothing happened" · "it's fine".</p>`,"AIH 2-9"],
+["c2","Compensation: examples",`<p><b>Compensation</b>: counterbalancing a perceived weakness by emphasizing strength in another area, often to disguise the weak or undesirable quality.</p><p><b>Handbook example:</b> the "I'm not a fighter, I'm a lover" philosophy.</p><p class="lbl" style="margin:10px 0 2px">More flight-training examples (written for this app, not from the handbook)</p><ul><li>A learner who struggles with landings becomes the best in the class at regulations and talks about them on every flight, but avoids pattern work.</li><li>A learner weak on radio calls spends lessons polishing their preflight to perfection and asks to skip the towered airport.</li><li>A learner who keeps failing the knowledge test brags about their stick-and-rudder skill: "I can fly better than people who passed."</li></ul><p><b>Listen for:</b> steering the lesson toward what they're good at · "at least I'm great at…".</p>`,"AIH 2-10"],
+["c2","Projection: examples",`<p><b>Projection</b>: putting your own unacceptable impulses or shortcomings on someone else: blaming others for your mistakes, or giving others your own motives and feelings.</p><p><b>Handbook example:</b> the learner who fails a checkride and says, "I failed because I had a poor examiner."</p><p class="lbl" style="margin:10px 0 2px">More flight-training examples (written for this app, not from the handbook)</p><ul><li>"My landings are bad because this airplane's trim is off." (Other learners land it fine.)</li><li>"Tower gave me a confusing clearance" after the learner read back the hold-short correctly and then crossed anyway.</li><li>A learner who is nervous says, "You seem really nervous about this flight, maybe we shouldn't go." (giving you their own feeling)</li><li>"My last instructor never taught me crosswind landings."</li></ul><p><b>Listen for:</b> blame pointed at the examiner, the instructor, ATC, the airplane or the weather, never at their own part.</p>`,"AIH 2-10"],
+["c2","Rationalization: examples",`<p><b>Rationalization</b>: a subconscious way of justifying actions that would otherwise be unacceptable. The person <b>sincerely believes</b> the plausible, acceptable excuse.</p><p><b>Handbook example:</b> a learner mechanic with a poor test grade claims there wasn't enough time to learn the material, without admitting they skipped the study group and the computer quiz.</p><p class="lbl" style="margin:10px 0 2px">More flight-training examples (written for this app, not from the handbook)</p><ul><li>"I didn't do the weight and balance because the 150 is always in limits with two people."</li><li>"I didn't chair-fly the maneuvers because I learn better in the airplane anyway."</li><li>"I continued into the lower clouds because turning back would have been more dangerous with the traffic." (when there was no traffic)</li><li>"I didn't review the ACS because the DPE asks whatever they want anyway."</li></ul><p><b>Listen for:</b> a reasonable-sounding excuse that skips over what they could have done. Note: unlike lying, the learner believes it.</p>`,"AIH 2-10"],
+["c2","Reaction formation: examples",`<p><b>Reaction formation</b>: faking a belief opposite to the true one because the true belief causes anxiety. The person wants to do or say one thing, and does the opposite.</p><p><b>Handbook example:</b> a learner adopts a who-cares-how-other-people-feel attitude to cover loneliness and a hunger for acceptance.</p><p class="lbl" style="margin:10px 0 2px">More flight-training examples (written for this app, not from the handbook)</p><ul><li>A learner who is terrified of stalls says "stalls are boring, let's skip them and do something fun."</li><li>A learner who badly wants your approval acts as if your feedback doesn't matter: "Whatever, grade it however you want."</li><li>A learner anxious about solo loudly insists "I'm totally ready, I don't even need you up here" the lesson before solo.</li><li>A learner afraid of the checkride says "the checkride is no big deal" and stops preparing.</li></ul><p><b>Listen for:</b> a strong, almost exaggerated attitude that doesn't match how they actually perform or act.</p>`,"AIH 2-11"],
+["c2","Fantasy: examples",`<p><b>Fantasy</b>: daydreaming about how things should be instead of doing anything about how things are; escaping into an imagined world of success. Too much satisfaction from it, and the learner stops working toward the goal.</p><p><b>Handbook example:</b> a transitioning pilot struggling with a more complex airplane spends more time dreaming about being an airline pilot than working toward the certificate.</p><p class="lbl" style="margin:10px 0 2px">More flight-training examples (written for this app, not from the handbook)</p><ul><li>A private-pilot learner talks every lesson about which airline they'll fly for, but hasn't opened the knowledge test prep in weeks.</li><li>A learner plans the long cross-countries they'll fly after the checkride instead of fixing the steep turns they keep failing.</li><li>A learner spends evenings in a flight-sim airliner instead of chair-flying the actual maneuvers for the next lesson.</li></ul><p><b>Listen for:</b> lots of talk about the future goal, little progress on today's task.</p>`,"AIH 2-11"],
+["c2","Displacement: examples",`<p><b>Displacement</b>: an unconscious shift of emotion from its real target to a more acceptable, less threatening one.</p><p><b>Handbook example:</b> an avionics learner angry with the instructor over a grade, afraid to show it, takes the anger out on something else.</p><p class="lbl" style="margin:10px 0 2px">More flight-training examples (written for this app, not from the handbook)</p><ul><li>Upset with you after a poor debrief, the learner snaps at the line service person or the dispatcher instead.</li><li>Frustrated with their own landings, the learner slams the airplane door and complains loudly about the rental airplane.</li><li>Angry about a failed stage check, the learner is short and rude with their spouse or a classmate, but polite to the check instructor.</li></ul><p><b>Listen for:</b> anger that seems out of proportion and aimed at a "safe" target, after a stressful event with someone else.</p>`,"AIH 2-11"],
+["c2","Defense mechanisms: what the instructor does",`<ul><li>Defense mechanisms relieve <b>symptoms, not causes</b>, and don't solve problems.</li><li>Watch for the usual triggers: a personal crisis or stressful event (death in the family, divorce, a failing grade).</li><li>Signs: change in personality, angry outbursts, depression, general lack of interest, drug or alcohol abuse; less obvious: social withdrawal, preoccupation with certain ideas, inability to concentrate.</li><li>Use common sense and <b>discuss it with the learner</b>. The main objective: <b>restore motivation and self-confidence</b>.</li><li>The psyche is fragile; in severe cases recommend a <b>professional counselor</b>.</li></ul>`,"AIH 2-11, 2-12"],
+["c2","Anxiety and other learner reactions",`<p><b>Anxiety</b> is probably the most significant psychological factor affecting flight instruction. Responses range from hesitating to act, to an impulse to do something even if it's wrong. Counter it by treating fears as a normal reaction, introducing maneuvers such as stalls with care (aerodynamics, then the sensations to expect, then the recovery), and emphasizing the pleasures of flying.</p><p><b>Impatience</b> is a greater deterrent to learning than is generally recognized. Other reactions: worry or lack of interest; physical discomfort, illness, fatigue or dehydration; and <b>apathy due to inadequate instruction</b>.</p>`,"AIH 2-12 to 2-14"],
+["c2","Normal and abnormal reactions to stress",`<p><b>Normal</b>: the person responds rapidly and exactly, within the limits of their experience and training, thinks rationally and acts quickly.</p><p><b>Abnormal</b> signs (none is absolute, but any one deserves careful evaluation):</p><ul><li>Inappropriate reactions: extreme over-cooperation, painstaking self-control, inappropriate laughter or singing, very rapid changes in emotions</li><li>Marked mood changes between lessons (excellent morale, then deep depression)</li><li>Severe anger toward the instructor, service personnel and others</li></ul>`,"AIH 2-15"],
+["c2","A learner with a serious psychological problem",`<p>The instructor has a responsibility to <b>stop instructing</b> that learner and to make sure the person doesn't continue or become certificated.</p><ul><li>Arrange an <b>evaluation flight with another instructor who doesn't know the learner</b>, then confer.</li><li>The instructor's primary legal responsibility is whether to endorse for solo or recommend for the practical test. If the concern stands after the unbiased instructor's review, <b>withhold those endorsements</b>.</li></ul>`,"AIH 2-16"],
+["c2","Teaching the adult learner",`<p>The average aviation learner is about <b>30 years old</b>. Adult learning research comes from Dr. Malcolm Knowles.</p><p>Adults: learn because they have a <b>use</b> for it, are autonomous and <b>self-directed</b>, draw on <b>life experience</b>, are goal-oriented, <b>relevancy-oriented</b> and practical, need respect, and want to apply new knowledge <b>immediately</b>.</p><p>So: give a syllabus with clear objectives, connect new ideas to what they know, let them help control the pace, and use frequent scenario-based training.</p>`,"AIH 2-17"],
+// ---------- 3
+["c3","What is learning?",`<p><b>Learning</b>: a change in behavior as a result of experience.</p><p>The learning situation should be <b>purposeful</b>, based on <b>experience</b>, <b>multifaceted</b>, and an <b>active process</b> (the four characteristics of learning).</p>`,"AIH Gloss., 3-19"],
+["c3","Perception and the factors that affect it",`<p>Perceptions are <b>the basis of all learning</b>: they result when a person gives meaning to sensations.</p><p>Five factors:</p><ul><li><b>Physical organism</b>: the senses for seeing, hearing, feeling</li><li><b>Goals and values</b>: experience is colored by beliefs</li><li><b>Self-concept</b>: a negative self-image puts up barriers to perceiving</li><li><b>Time and opportunity</b>: perceiving needs proper sequence and time (you can't really learn stall recovery without normal flight first)</li><li><b>Element of threat</b>: fear narrows the perceptual field</li></ul>`,"AIH 3-7, 3-8"],
+["c3","Insight",`<p>Insight is <b>grouping perceptions into meaningful wholes</b>. Creating insight is one of the instructor's major responsibilities.</p><p>Example: rpm, power setting, airspeed and pitch attitude all affect each other. True learning is understanding how a change in one affects the others. Insight almost always occurs eventually, but instruction speeds it up.</p>`,"AIH 3-9"],
+["c3","Laws of learning",`<p><b>Thorndike's original three</b>: readiness, exercise, effect. <b>Added later</b>: primacy, intensity, recency.</p><ul><li><b>Readiness</b>: basic needs met, a clear reason to learn. Includes the “teachable moment.”</li><li><b>Exercise</b>: “use it or lose it”: practice strengthens, disuse weakens.</li><li><b>Effect</b>: satisfying results get repeated; unpleasant ones weaken learning. Say something positive before the corrections.</li><li><b>Primacy</b>: what is learned first makes an almost unshakable impression, so teach it right the first time.</li><li><b>Intensity</b>: dramatic, real experiences teach more than routine ones.</li><li><b>Recency</b>: the most recent learning is remembered best, so summarize at the end.</li></ul>`,"AIH 3-11 to 3-13"],
+["c3","The teachable moment",`<p>A moment when the learner is especially responsive to being taught: they can clearly see how the information applies to the real world. It is part of the <b>law of readiness</b>.</p><p>Example: deer cross the runway on final, and the instructor uses it to stress always being ready to go around.</p>`,"AIH 3-12"],
+["c3","Domains of learning (Bloom)",`<ul><li><b>Cognitive</b>: thinking (knowledge)</li><li><b>Affective</b>: feeling (attitudes, beliefs, values)</li><li><b>Psychomotor</b>: doing (physical skills)</li></ul><p>Bloom's <b>cognitive</b> levels, simplest to most complex: knowledge, comprehension, application, analysis, synthesis, evaluation. The top three are the <b>higher order thinking skills (HOTS)</b>, best built with scenario-based training.</p>`,"AIH 3-13 to 3-15"],
+["c3","Levels of learning: rote → correlation",`<ol><li><b>Rote</b>: can repeat it back, with no understanding (verbs: define, identify, label)</li><li><b>Understanding</b>: grasps the meaning (describe, estimate, explain)</li><li><b>Application</b>: can use it (determine, develop, solve). Instructors too often stop here, which is “piecemeal instruction.”</li><li><b>Correlation</b>: relates it to other blocks of learning. <b>This should be the objective of aviation instruction.</b></li></ol><p>Example: turn entries correlated with flying the traffic pattern.</p>`,"AIH 3-14, 3-15"],
+["c3","Affective and psychomotor levels",`<p><b>Affective</b> (5 levels in the text): awareness → response → value → organizing → integration. (The glossary words them as receiving, responding, valuing, organization, characterization.) It is the hardest domain to measure.</p><p><b>Psychomotor</b>, practical levels for aviation: <b>observation → imitation → practice → habit</b>. The habit level is reached when the learner can perform the skill in <b>twice the time</b> it takes the instructor or an expert.</p>`,"AIH 3-16, 3-17"],
+["c3","Stages of skill acquisition",`<ol><li><b>Cognitive</b>: memorized steps that take all the learner's attention; distractions make performance fall apart.</li><li><b>Associative</b>: links steps to outcomes and adjusts along the way; copes better with distractions.</li><li><b>Automatic response</b>: rapid and smooth, can talk while doing it, and may not be able to explain how (“I've developed a feel for it”).</li></ol><p>Progress follows the <b>power law of practice</b>: fast at first, then slower.</p>`,"AIH 3-24, 3-25"],
+["c3","Learning plateau",`<p>Progress seems to stop for a while before improving again. It is <b>normal</b> after early rapid improvement, especially with motor skills, and it doesn't mean learning has stopped.</p><p>Tell the learner it is normal and temporary. Help by moving to a different part of the curriculum, or by explaining the lesson and why it matters. Instructors can <b>cause</b> a plateau through over-practice.</p>`,"AIH 3-26"],
+["c3","Types of practice",`<ul><li><b>Deliberate</b>: aimed at a specific goal, with specific feedback on the difference between actual and desired performance. Avoid distractions.</li><li><b>Blocked</b>: the same drill over and over. Better short-term performance, <b>poorer long-term learning</b>; it fools both learner and instructor.</li><li><b>Random</b>: skills mixed throughout the session. <b>Better retention</b>; on a test the next day, random practice beats blocked.</li></ul><p>Too much practice for a beginner is harmful: errors go up and motivation goes down.</p>`,"AIH 3-26, 3-27"],
+["c3","Errors: slips and mistakes",`<p><b>Slip</b>: planning to do one thing and doing another; an <b>error of action</b> (forgetting a step, mixing up similar things, habit, time pressure; see the speed-accuracy tradeoff).</p><p><b>Mistake</b>: planning the wrong thing and doing it successfully; an <b>error of thought</b> (gaps or misconceptions; experts can mis-categorize a situation).</p><p>Ways to reduce errors: learning and practicing · taking time · checking for errors · using reminders · developing routines · raising awareness. Practice recovering from errors and learn from them.</p>`,"AIH 3-33, 3-34"],
+["c3","Memory: sensory, short-term, long-term",`<ul><li><b>Sensory memory</b>: takes in stimuli and keeps what you think is important, within seconds.</li><li><b>Short-term (working) memory</b>: holds about <b>30 seconds</b> and about <b>7 chunks</b>, and coding takes <b>5 to 10 seconds</b>. Helped by rehearsal and chunking (coding).</li><li><b>Long-term memory</b>: relatively permanent and unlimited, organized in <b>schemas</b>. Activate the schemas first, for example with a brief review of the last lesson.</li></ul><p>Memory = <b>encode, store, retrieve</b>.</p>`,"AIH 3-35 to 3-37"],
+["c3","Why we forget",`<ul><li><b>Retrieval failure</b>: it's in there but you can't get it (tip-of-the-tongue), or it was never encoded well</li><li><b>Fading</b> (decay): unused information fades</li><li><b>Interference</b>: a newer or similar experience overshadows it. Similar material interferes more, and poorly learned material suffers most.</li><li><b>Repression or suppression</b>: unpleasant memories pushed away (repression is unconscious, suppression is conscious)</li></ul><p>Use matters: <b>frequency and recency</b> of use make retrieval easy.</p>`,"AIH 3-37, 3-38"],
+["c3","Retention of learning",`<p>Teach thoroughly and with meaning; rote learning is superficial. Five principles:</p><ul><li>Praise stimulates remembering</li><li>Recall is promoted by association</li><li>Favorable attitudes aid retention</li><li>Learning with all senses is most effective</li><li>Meaningful repetition aids recall (3 or 4 repetitions give the most effect)</li></ul><p>In a lecture, retention drops after the first <b>10 to 15 minutes</b> and recovers in the last 5 to 10. Passive listeners retain about <b>5%</b> over 24 hours.</p>`,"AIH 3-38, 3-39"],
+["c3","Mnemonics",`<p>Memory aids that link new information to what you already know:</p><ul><li><b>Acronyms</b>: AIM</li><li><b>Acrostics</b>: “ANDS”, Accelerate North, Decelerate South (compass error)</li><li><b>Rhymes and melody</b></li><li><b>Chaining</b>: a story where each idea cues the next</li></ul>`,"AIH 3-39"],
+["c3","Transfer of learning and habit formation",`<p><b>Positive transfer</b>: skill A helps skill B (slow flight helps short-field landings). <b>Negative transfer</b>: A hinders B (airplane approaches → helicopter approaches). <b>Near</b> vs <b>far</b> transfer, and <b>generativity</b> (coming up with new solutions on your own).</p><p>Plan for transfer, overlearning may be appropriate, and avoid unnecessary rote learning.</p><p><b>Habit formation</b>: insist on correct technique from the start (primacy). Aviation uses the <b>building block concept</b>: new learning rests on a solid base.</p>`,"AIH 3-39, 3-40"],
+// ---------- 4
+["c4","Basic elements of communication",`<p>Three elements: <b>Source</b> (sender, instructor) · <b>Symbols</b> (words, signs, gestures) · <b>Receiver</b> (learner).</p><p>Effectiveness is measured by <b>how similar the idea received is to the idea sent</b>. Communication has succeeded when the receiver reacts with understanding and changes behavior.</p><p>The source's effectiveness depends on: using meaningful language, what they reveal about themselves, and accurate, up-to-date material. Know three receiver characteristics: <b>abilities, attitudes, experiences</b>.</p>`,"AIH 4-2, 4-3"],
+["c4","Four barriers to effective communication",`<ol><li><b>Lack of common experience</b>: <b>probably the greatest single barrier</b>. Words don't carry meaning by themselves. (“Time the magnetos” → a stopwatch?)</li><li><b>Confusion between the symbol and the symbolized object</b>: “mechanic” vs AMT</li><li><b>Overuse of abstractions</b>: “take appropriate measures” vs “go around”</li><li><b>External factors</b>: physiological, environmental (noise, vibration) and psychological</li></ol><p>Also <b>interference</b>: the message gets disrupted, truncated or added to.</p>`,"AIH 4-4 to 4-7"],
+["c4","Listening and questioning",`<p>Listening is <b>“hearing with comprehension.”</b> Teach learners to: want to listen, listen for main ideas, avoid daydreaming (repeat, paraphrase, summarize), and take notes in their own shorthand, not word for word.</p><p>Ask <b>focused, open-ended</b> questions (“why,” “how”). Closed-ended questions only test the <b>rote</b> level. A good question centers on <b>one idea</b>. Confirm understanding with <b>paraphrasing</b> and <b>perception checking</b>.</p>`,"AIH 4-8 to 4-10"],
+// ---------- 5
+["c5","The teaching process",`<p><b>Preparation → Presentation → Application → Assessment</b> (in chapter 7 and the glossary, the fourth step is called <b>review and evaluation</b>).</p><p>Four essential skills of good teachers: <b>people skills, subject matter expertise, assessment skills, management skills</b>.</p>`,"AIH 5-1, 7-9"],
+["c5","Instructor's code of ethics: the “aviation citizen”",`<p>Teach a pilot or technician who will:</p><ol><li>Make safety the number one priority</li><li>Develop and exercise good judgment</li><li>Recognize and manage risk effectively</li><li>Be accountable for their actions</li><li>Act with responsibility and courtesy</li><li>Adhere to prudent operating practices and personal operating parameters</li><li>Adhere to applicable laws and regulations</li></ol><p>A pilot should also: seek proficiency in aircraft control, use flight deck technology safely, be confident in many situations, and respect the privilege of flight. These are part of the Flight Instructors Model Code of Conduct (FIMCC).</p>`,"AIH 5-3, 5-4"],
+["c5","Performance-based objectives",`<p>Three parts:</p><ol><li><b>Description of the skill or behavior</b>: concrete and measurable (avoid “knowledge of…” or “awareness of…”)</li><li><b>Conditions</b>: the rules, such as equipment, tools, references and limits</li><li><b>Criteria</b>: the standard that leaves no doubt about whether the objective was met</li></ol><p>Example: “Using charts, a flight log and the training aircraft (conditions), navigate from A to B (behavior), arriving within 5 minutes of plan and holding cruise altitude within 200 ft (criteria).”</p>`,"AIH 5-5, 5-6"],
+["c5","Organizing a lesson",`<p><b>Introduction</b>: <b>Attention</b> (story, video, question, related to the subject) · <b>Motivation</b> (why it matters; ensures readiness) · <b>Overview</b> (the road map).</p><p><b>Development</b>, four patterns: <b>past to present</b> · <b>simple to complex</b> · <b>known to unknown</b> · <b>most frequently used to least used</b>.</p><p><b>Conclusion</b>: retrace the key points and relate them to the objective. <b>No new ideas.</b></p>`,"AIH 5-9, 5-10"],
+["c5","Lecture method",`<p>Types: <b>illustrated talk</b> (relies on visual aids) · <b>briefing</b> (concise facts) · <b>formal lecture</b> (inform, persuade or entertain, with little participation) · <b>teaching lecture</b> (some participation; favored by aviation instructors).</p><p>Deliver it <b>extemporaneously</b>: from an outline, not read or memorized.</p><p><b>Pros</b>: large groups, many ideas quickly, background information. <b>Cons</b>: no precise measure of understanding, and not good for motor skills. Retention drops after 10 to 15 minutes, so add active participation in the middle.</p>`,"AIH 5-10 to 5-13"],
+["c5","Guided discussion: kinds of questions",`<ul><li><b>Lead-off</b>: opens the discussion</li><li><b>Follow-up</b>: gets more explanation or brings the discussion back on track</li><li><b>Overhead</b>: to the whole group (often the lead-off)</li><li><b>Rhetorical</b>: stimulates thought; usually answered by the instructor and used more in lectures</li><li><b>Direct</b>: to a specific person</li><li><b>Reverse</b>: sends a learner's question back to the same learner</li><li><b>Relay</b>: sends a learner's question to another learner</li></ul><p>Most aviation training is at the understanding level or higher, so ask open-ended, thought-provoking questions.</p>`,"AIH 5-14, Gloss."],
+["c5","Problem-based learning and scenarios",`<p>Good problems relate to the real world, require decisions, are open-ended, reflect the lesson objective and challenge critical thinking.</p><p>A good scenario:</p><ol><li>is <b>not a test</b></li><li>will <b>not have one right answer</b></li><li>does not offer an <b>obvious</b> answer</li><li>should <b>not promote errors</b></li><li>promotes <b>situational awareness</b> and opportunities for decision-making</li></ol><p>Other methods: collaborative problem solving, case study, e-learning, cooperative (group) learning.</p>`,"AIH 5-16, 5-17"],
+["c5","Demonstration-performance method",`<p>Based on the principle that <b>people learn by doing</b>. Five phases:</p><ol><li><b>Explanation</b></li><li><b>Demonstration</b>: if it differs from the explanation, say so immediately</li><li><b>Learner performance</b></li><li><b>Instructor supervision</b> (3 and 4 happen at the same time)</li><li><b>Evaluation</b>: the learner works independently</li></ol><p><b>Drill and practice</b> is based on the law of exercise.</p>`,"AIH 5-21, 5-22"],
+["c5","Instructional aids",`<p>They support the lesson and are not self-supporting. They gain and hold attention, improve retention (studies range from 10 to 15% up to as much as 80%), help with language barriers, show relationships, and save time.</p><p>Relatively <b>simple aids are generally best</b>. Plan each aid around a specific point of the lesson objective. Avoid distracting gimmicks.</p>`,"AIH 5-23, 5-24"],
+// ---------- 6
+["c6","Assessment vocabulary",`<ul><li><b>Traditional</b>: written tests with a single correct answer, usually at the rote or understanding level</li><li><b>Authentic</b>: real-world tasks at the application and correlation levels, with criteria known in advance and often a <b>rubric</b></li><li><b>Formal</b> (documented) vs <b>informal</b> (such as a verbal critique)</li><li><b>Diagnostic</b>: before instruction · <b>Formative</b>: not graded, wraps up the lesson · <b>Summative</b>: stage checks and end-of-course tests</li><li><b>Criterion-referenced</b>: graded against a standard · <b>Norm-referenced</b>: ranked against other learners</li></ul>`,"AIH 6-1, Gloss."],
+["c6","Characteristics of effective assessment",`<ul><li><b>Objective</b>: based on facts. Avoid <b>“halo error”</b>, where sympathy or over-identification with a learner affects objectivity.</li><li><b>Flexible</b>: fits the occasion and the learner</li><li><b>Acceptable</b>: the learner trusts your qualifications and sincerity</li><li><b>Comprehensive</b>: covers strengths and weaknesses (not necessarily long)</li><li><b>Constructive</b>: positive guidance for correction</li><li><b>Organized</b>: a logical pattern</li><li><b>Thoughtful</b>: respects self-esteem; criticize in private</li><li><b>Specific</b>: says exactly what to do</li></ul>`,"AIH 6-2, 6-3"],
+["c6","Characteristics of a good test",`<ul><li><b>Reliability</b>: consistent results on repeated measurements</li><li><b>Validity</b>: measures what it is supposed to. <b>The most important.</b></li><li><b>Usability</b>: easy to give, read and grade</li><li><b>Objectivity</b>: a single, unbiased scoring (selection-type items are easiest)</li><li><b>Comprehensiveness</b>: samples all the objectives</li><li><b>Discrimination</b>: tells learners apart (a wide range of scores, all difficulty levels)</li></ul>`,"AIH 6-4, 6-5"],
+["c6","Learner-centered grading: the 4 R's",`<p>A collaborative critique built on open-ended questions:</p><ol><li><b>Replay</b>: the learner talks through the flight</li><li><b>Reconstruct</b>: what would, could or should have been done differently</li><li><b>Reflect</b>: the most important thing learned, easiest and hardest parts, comparison with the ACS</li><li><b>Redirect</b>: how it relates to past and future flights, and what personal minimums it suggests</li></ol>`,"AIH 6-5, 6-6"],
+["c6","Rubric grades",`<p><b>Maneuver or procedure</b>: <b>Describe</b> → <b>Explain</b> → <b>Practice</b> → <b>Perform</b> (plus “Not observed”). Perform means no instructor help, and completion is never in doubt.</p><p><b>Risk management (SRM)</b>: <b>Explain</b> → <b>Practice</b> → <b>Manage-Decide</b>. Manage-Decide means no instructor intervention is needed for a safe flight.</p><p>The learner can't “flunk” a lesson. Don't force the rubric into A to F grades.</p>`,"AIH 6-6, 6-7"],
+["c6","Critiques",`<p>Do the critique right after the performance. Cover good as well as bad.</p><ul><li><b>Instructor/learner</b>: a controlled group discussion</li><li><b>Learner-led</b>: may not be efficient, but builds interest</li><li><b>Small group</b>: each group analyzes one area</li><li><b>Individual learner critique by another learner</b></li><li><b>Self-critique</b>: still controlled by the instructor</li><li><b>Written</b>: three advantages (more thought, can be kept, a record of all opinions). Disadvantage: the rest of the class doesn't benefit.</li></ul>`,"AIH 6-9, 6-10"],
+["c6","Oral assessment and good questions",`<p><b>Fact</b> questions (who, what, when, where) vs <b>HOTS</b> questions (why, how).</p><p>Effective questions: apply to the subject · are brief and clear · fit the learner's level · center on <b>one idea</b> · present a challenge.</p><p>Avoid: “Do you understand?”, <b>puzzle</b>, <b>oversize</b>, <b>toss-up</b>, <b>bewilderment</b>, <b>trick</b> and <b>irrelevant</b> questions.</p><p>If you don't know an answer, <b>admit it</b>, and offer to find it or look it up together.</p>`,"AIH 6-11, 6-12"],
+["c6","Building an assessment",`<ol><li>Determine the level-of-learning objectives</li><li>List indicators of desired behaviors</li><li>Establish criterion objectives</li><li>Develop criterion-referenced test items</li></ol>`,"AIH 6-8"],
+// ---------- 7
+["c7","Course of training and blocks of learning",`<p>A <b>course of training</b> is a series of studies leading to a goal (a certificate or rating). Break it into <b>blocks of learning</b>, like a pyramid: some blocks are hidden but all are needed. Extra blocks are expensive frills.</p><p>Example private pilot blocks: presolo → solo cross-country → private pilot certificate. Finishing each block boosts self-confidence.</p><p>A <b>training syllabus</b> is a step-by-step, building-block progression with regular reviews and evaluations.</p>`,"AIH 7-1, 7-2, Gloss."],
+["c7","Lesson plans",`<p>An organized outline for a <b>single instructional period</b>: what to do, in what order, and how. It must be <b>written</b> (a mental outline is not a lesson plan); another instructor should be able to teach from it.</p><p>A good lesson plan: selects material wisely · covers each part · sequences it well · outlines the procedure · ties the lesson to course objectives · gives the new instructor confidence · <b>promotes uniformity</b>.</p><p>Training records should be kept at least <b>3 years</b> (compare §61.189).</p>`,"AIH 7-7, 7-8"],
+["c7","Characteristics of a well-planned lesson",`<ul><li><b>Unity</b>: one unified segment with limited objectives</li><li><b>Content</b>: new material, tied to the previous lesson</li><li><b>Scope</b>: reasonable (too much confuses, too little is inefficient)</li><li><b>Practicality</b>: fits the training conditions</li><li><b>Flexibility</b></li><li><b>Relation to the course of training</b></li><li><b>Instructional steps</b>: preparation, presentation, application, review and evaluation</li></ul><p>Using it: be familiar with it · use it as a guide · adapt it to the learner · revise it periodically.</p>`,"AIH 7-8, 7-9"],
+// ---------- 8
+["c8","Five main responsibilities of aviation instructors",`<ol><li><b>Helping learners</b>: learning should be enjoyable, but without lowering standards</li><li><b>Providing adequate instruction</b>: tailored to each learner</li><li><b>Standards of performance</b>: train to the ACS or PTS. The ACS is a <b>testing</b> document, not a teaching document.</li><li><b>Emphasizing the positive</b></li><li><b>Minimizing learner frustration</b></li></ol>`,"AIH 8-1 to 8-4"],
+["c8","Flight instructor responsibilities",`<p>“Mold” the learner into a safe pilot. Meeting the standard gives only a <b>limited margin of safety</b>.</p><p>Common emphasis items: positive aircraft control · positive exchange of flight controls · stall and spin awareness · collision avoidance · wake turbulence and wind shear · runway incursion avoidance · CFIT · ADM and risk management · checklist use · spatial disorientation · TFRs · special use airspace · aviation security · wire strike avoidance.</p>`,"AIH 8-5, 8-6"],
+["c8","Professionalism",`<p><b>Sincerity</b> (straightforward and honest) · <b>acceptance of the learner</b> (never degrade; criticizing a slow learner is like a doctor scolding a patient for not healing fast enough) · <b>personal appearance and habits</b> (courtesy is perhaps the most important) · <b>demeanor</b> (calm, thoughtful, disciplined; avoid contradictory directions) · <b>proper language</b> (no profanity).</p><p><b>Evaluating learner ability</b> is based on demonstrated ability against standards. <b>Keep the learner informed</b> of their progress.</p>`,"AIH 8-8 to 8-10"],
+// ---------- 9
+["c9","Telling-and-doing technique",`<ol><li><b>Instructor tells, instructor does</b>: the only step where the learner is passive</li><li><b>Learner tells, instructor does</b>: <b>the key transition</b>. The learner organizes their thoughts and misunderstandings get caught (primacy).</li><li><b>Learner tells, learner does</b>: application, where habits form</li><li><b>Learner does, instructor evaluates</b></li></ol>`,"AIH 9-6 to 9-8, Gloss."],
+["c9","Positive exchange of flight controls",`<ol><li>Instructor: <b>“You have the flight controls.”</b></li><li>Learner: <b>“I have the flight controls.”</b></li><li>Instructor: <b>“You have the flight controls.”</b></li></ol><p>Make a <b>visual check</b> that the other person actually has the controls. Brief the procedure preflight. When taking over, calmly announce “I have the flight controls”; the learner keeps flying until they hear it. There should never be any doubt about who is flying.</p>`,"AIH 9-8, 9-9 (Fig 9-8)"],
+["c9","Sterile flight deck and integrated instruction",`<p><b>Sterile flight deck rule</b> (§121.542 for airlines): no nonessential activity during critical phases of flight, which are taxi, takeoff, landing, and all operations below 10,000 ft except cruise. It's a good practice for every pilot.</p><p><b>Integrated flight instruction</b>: teach maneuvers by outside references <b>and</b> instruments from the very first time the maneuver is introduced, with no difference in how the controls are used.</p>`,"AIH 9-9, 9-10"],
+["c9","Solo, supervision and error correction",`<p><b>Pilot supervision</b> (guidance and restraint over solo operations) is <b>by far the most important</b> flight instructor responsibility.</p><p>First solo: be there, keep radio calls to a minimum, and don't talk to the learner on short final. Debrief right after the flight.</p><p>Correcting errors: don't take over immediately. Safety permitting, let the learner go part way into the mistake and find the way out.</p><p>Landings: touch down in the <b>first third</b> of the runway or go around.</p>`,"AIH 9-12, 9-13"],
+["c9","Practical test recommendation",`<p>The instructor's signature on <b>FAA Form 8710-1</b> is valid for <b>60 days</b>, and so is the logbook proficiency endorsement (AC 61-65); the two dates should be the same.</p><p>Endorsing someone who isn't ready is a serious deficiency the FAA may hold you accountable for, and a <b>breach of faith</b> with the learner.</p>`,"AIH 9-13, 9-14"],
+// ---------- 10
+["c10","Teaching risk management",`<p>Teach it from the <b>very start</b> of training, integrated into every flight rather than as a separate subject, and ideally with ground instruction before the first flight lesson. Include it in <b>all preflight and postflight briefings</b>, and in recurrent training, transitions, flight reviews and IPCs.</p><p>Use PAVE to analyze flight instruction risks too; the “P” covers <b>both</b> the learner and the instructor.</p>`,"AIH 10-2, 10-3"],
+["c10","Instructional risk management in the flight deck",`<ul><li>Track hazards during maneuvers: the learner on the controls may be one.</li><li>Don't teach at the wrong time (takeoff technique while entering the runway) or the wrong altitude (stalls below a cloud layer).</li><li>Discuss hazards in detail preflight and postflight.</li><li>Have the learner name hazards aloud in flight.</li><li>Takeoffs: do most of the teaching before contacting tower. Landings: avoid teaching mechanically, and use only <b>concise prompting</b> on approach.</li></ul>`,"AIH 10-8, 10-9"],
+// ---------- FAR
+["far","§61.183: Eligibility for a flight instructor certificate",`<ul><li>At least <b>18</b> years old</li><li>Read, speak, write and understand <b>English</b></li><li>Hold a <b>commercial or ATP</b> certificate with the appropriate category and class, plus an <b>instrument rating</b> (or privileges) for airplane single-engine, multiengine, powered-lift or instrument instructor ratings</li><li>A logbook endorsement on the <b>fundamentals of instructing</b> (§61.185)</li><li>Pass the <b>FOI knowledge test</b>, unless you hold a flight or ground instructor certificate, hold a teacher's certificate for 7th grade or higher, or are employed as a teacher at an accredited college or university</li><li>Airplane or glider: a <b>spin training endorsement</b> and instructional proficiency in stall awareness, spin entry, spins and spin recovery</li><li>Log at least <b>15 hours PIC</b> in the category and class</li></ul>`,"§61.183"],
+["far","§61.185: The FOI knowledge areas",`<p>The fundamentals of instructing, including:</p><ol><li>The learning process</li><li>Elements of effective teaching</li><li>Student evaluation and testing</li><li>Course development</li><li>Lesson planning</li><li>Classroom training techniques</li></ol><p>The same six areas are on the ground instructor FOI test (§61.213).</p>`,"§61.185"],
+["far","§61.189: Flight instructor records",`<ul><li><b>Sign the logbook</b> of each person you give flight or ground training to.</li><li>Keep a record of: each person you endorsed for <b>solo</b> (name and date), and each person you endorsed for a <b>knowledge or practical test</b> (kind of test, date, results).</li><li>Keep these records at least <b>3 years</b>.</li></ul>`,"§61.189"],
+["far","§61.193: Flight instructor privileges",`<p>Within your ratings, give ground and flight training and endorsements related to: a student, pilot, flight instructor or ground instructor certificate · aircraft and instrument ratings · flight reviews, operating privileges and recency · practical tests · knowledge tests.</p><p>You may also accept a <b>student pilot certificate application</b>, verify identity and check eligibility.</p>`,"§61.193"],
+["far","§61.195: Flight instructor limitations",`<ul><li>No more than <b>8 hours of flight training in any 24 consecutive hours</b></li><li>Hold the category and class on <b>both</b> the instructor and the pilot certificate</li><li>Don't endorse solo, solo cross-country, Class B solo, a flight review or an IPC unless you gave the required training or review</li><li>Type rating required to instruct in a type-rated aircraft</li><li>Multiengine, helicopter or powered-lift training for a certificate or rating: at least <b>5 hours PIC in that make and model</b></li><li><b>No self-endorsements</b></li><li>To train initial CFI applicants: you have held a CFI for <b>24 calendar months</b> and given <b>200 hours</b> of flight training (airplane), <b>or</b> endorsed at least 5 applicants in 24 months with an 80% first-time pass rate, <b>or</b> completed an enhanced qualification program</li></ul>`,"§61.195"],
+["far","§61.19 and §61.197: Duration and recent experience",`<p><b>Duration</b>: a flight instructor certificate issued <b>on or after Dec 1, 2024 has no expiration date</b>. One issued before that expires 24 calendar months after issue or renewal.</p><p><b>Recent experience</b>: to use your privileges, within the preceding <b>24 calendar months</b> do one of these:</p><ul><li>Pass a practical test for a rating on your certificate or an additional rating</li><li>Endorse <b>≥5 applicants</b> with <b>≥80%</b> passing on the first attempt</li><li>Serve as a company check pilot, chief instructor, or 121 or 135 instructor (or a similar evaluator)</li><li>Complete a <b>FIRC</b> within the preceding <b>3 calendar months</b></li><li>Military instructor or examiner check</li><li>Instruct in an FAA-sponsored pilot proficiency program (≥15 activities, ≥5 pilots)</li></ul>`,"§61.19(d), §61.197"],
+["far","§61.199: Reinstating flight instructor privileges",`<ul><li><b>3 calendar months or less</b> past your recent experience period: a FIRC, or one of the options below</li><li><b>More than 3 calendar months</b>: a flight instructor practical test for a rating you hold, or for an additional rating</li></ul><p>An additional flight instructor rating does <b>not</b> require the FOI test again (§61.191).</p>`,"§61.199, §61.191"]
+];
+
+// flashcards: [chapter, front, back, source]
+const FLASH = [
+["c1","PAVE stands for…","Pilot in command, Aircraft, enVironment, External pressures","AIH 1-4"],
+["c1","IMSAFE stands for…","Illness, Medication, Stress, Alcohol, Fatigue, Emotion","AIH 1-8"],
+["c1","The 3 steps of the risk management process","Identify the hazard → Assess the risk → Mitigate the risk","AIH 1-4"],
+["c1","The 3P model","Perceive, Process, Perform: a continuous loop","AIH 1-11"],
+["c1","The 5 Ps","Plan, Plane, Pilot, Passengers, Programming","AIH 1-16"],
+["c1","5P decision points","Preflight · pretakeoff · hourly or midpoint · predescent · just before the FAF (or pattern entry). Hourly if the flight is longer than 2 h.","AIH 1-16, 1-17"],
+["c1","Antidote for anti-authority","“Follow the rules. They are usually right.”","AIH 1-23"],
+["c1","Antidote for impulsivity","“Not so fast. Think first.”","AIH 1-23"],
+["c1","Antidote for invulnerability","“It could happen to me.”","AIH 1-23"],
+["c1","Antidote for macho","“Taking chances is foolish.”","AIH 1-23"],
+["c1","Antidote for resignation","“I'm not helpless. I can make a difference.”","AIH 1-23"],
+["c1","Four likelihood ratings","Probable, occasional, remote, improbable","AIH 1-9"],
+["c1","Four severity ratings","Catastrophic, critical, marginal, negligible","AIH 1-10"],
+["c1","Three types of stressors","Physical, physiological, psychological","AIH 1-24"],
+["c1","Four principles of risk management","Accept no unnecessary risk · decide at the appropriate level · accept risk when benefits outweigh costs · integrate into planning at all levels","AIH 1-3"],
+["c2","Maslow's hierarchy, in order","Physiological, security, belonging, esteem, cognitive and aesthetic, self-actualization","AIH Gloss., 2-6"],
+["c2","Two common properties of defense mechanisms","They often appear unconsciously, and they distort, transform or falsify reality","AIH 2-9"],
+["c2","The two primary defense mechanisms","Repression and denial","AIH 2-9"],
+["c2","“I failed because I had a poor examiner” is…","Projection","AIH 2-10"],
+["c2","Sincerely believing a plausible excuse is…","Rationalization","AIH 2-10"],
+["c2","Shifting anger from the instructor to a safer target is…","Displacement","AIH 2-11"],
+["c2","Faking the opposite of what you really feel is…","Reaction formation","AIH 2-11"],
+["c2","“My landings are bad because the trim on this airplane is off.”","Projection: blaming the airplane for their own shortcoming","AIH 2-10"],
+["c2","“Sure I busted the Class D a little, but tower didn't say anything.”","Minimization (related to denial): accepts it happened, but in a diluted form","AIH 2-9"],
+["c2","Terrified of stalls, the learner says “stalls are boring, let's skip them.”","Reaction formation: acting opposite to the real (anxious) feeling","AIH 2-11"],
+["c2","“I skipped the weight and balance because the 150 is always in limits.” (and believes it)","Rationalization: a sincere, plausible excuse","AIH 2-10"],
+["c2","Weak at landings, the learner steers every lesson toward regulations, where they shine","Compensation: emphasizing a strength to cover a weakness","AIH 2-10"],
+["c2","Talks about airline jobs every lesson but hasn't studied for the knowledge test in weeks","Fantasy: daydreaming instead of acting","AIH 2-11"],
+["c2","Angry at the instructor after a debrief, the learner snaps at the line service person","Displacement: emotion shifted to a safer target","AIH 2-11"],
+["c2","After a scary first stall lesson, the learner can't recall recovery steps they knew cold on the ground","Repression: pushing the uncomfortable experience out of awareness","AIH 2-9"],
+["c2","The handbook's example of compensation","“I'm not a fighter, I'm a lover”","AIH 2-10"],
+["c2","Main objective when a learner relies on defense mechanisms","Restore motivation and self-confidence (discuss it with the learner; counselor in severe cases)","AIH 2-12"],
+["c2","Most significant psychological factor affecting flight instruction","Anxiety","AIH 2-12"],
+["c2","You suspect a serious psychological problem. First step?","Have another instructor who doesn't know the learner fly an evaluation flight, then confer. Withhold endorsements if warranted.","AIH 2-16"],
+["c2","Average age of an aviation learner","About 30 years","AIH 2-17"],
+["c3","Definition of learning","A change in behavior as a result of experience","AIH Gloss."],
+["c3","Thorndike's original three laws","Readiness, exercise, effect","AIH 3-11"],
+["c3","The three laws added later","Primacy, intensity, recency","AIH 3-11"],
+["c3","Which law: “teach it right the first time”","Primacy","AIH 3-13"],
+["c3","Which law: summarizing at the end of a lesson","Recency","AIH 3-13"],
+["c3","Which law: “use it or lose it”","Exercise","AIH 3-13"],
+["c3","Which law: say something positive before the corrections","Effect","AIH 3-12"],
+["c3","Five factors that affect perception","Physical organism, goals and values, self-concept, time and opportunity, element of threat","AIH 3-7"],
+["c3","Insight is…","The grouping of perceptions into meaningful wholes","AIH 3-9"],
+["c3","Four levels of learning","Rote, understanding, application, correlation","AIH 3-14"],
+["c3","The level that should be the goal of aviation instruction","Correlation","AIH 3-15"],
+["c3","Three domains of learning","Cognitive (thinking), affective (feeling), psychomotor (doing)","AIH 3-13"],
+["c3","Bloom's cognitive levels","Knowledge, comprehension, application, analysis, synthesis, evaluation","AIH Gloss."],
+["c3","Psychomotor practical levels","Observation, imitation, practice, habit","AIH 3-17"],
+["c3","When is the habit level reached?","When the learner performs the skill in twice the time the instructor or an expert takes","AIH 3-17"],
+["c3","Three stages of skill acquisition","Cognitive, associative, automatic response","AIH 3-24"],
+["c3","Practice that gives better short-term but poorer long-term learning","Blocked practice","AIH 3-27"],
+["c3","Practice that gives the best retention","Random practice","AIH 3-27"],
+["c3","Slip vs mistake","Slip = error of action; mistake = error of thought","AIH 3-33"],
+["c3","Short-term memory limits","About 30 seconds, about 7 chunks, 5 to 10 seconds to code","AIH 3-36"],
+["c3","Four theories of forgetting","Retrieval failure, fading, interference, repression or suppression","AIH 3-37"],
+["c3","How many repetitions give the most effect?","3 or 4","AIH 3-39"],
+["c3","Retention of passive lecture listeners over 24 h","About 5%","AIH 3-39"],
+["c3","Four kinds of mnemonics","Acronyms, acrostics, rhymes or melody, chaining","AIH 3-39"],
+["c4","Three elements of communication","Source, symbols, receiver","AIH 4-2"],
+["c4","Greatest single barrier to communication","Lack of common experience","AIH 4-4"],
+["c4","Four barriers to effective communication","Lack of common experience, confusion between symbol and object, overuse of abstractions, external factors","AIH 4-4"],
+["c4","Listening is…","“Hearing with comprehension”","AIH 4-8"],
+["c4","Closed-ended questions test which level?","Only the rote level","AIH 4-10"],
+["c5","Four steps of the teaching process","Preparation, presentation, application, assessment (review and evaluation)","AIH 5-1"],
+["c5","Three parts of a performance-based objective","Description of the skill or behavior, conditions, criteria","AIH 5-5"],
+["c5","Three elements of a lesson introduction","Attention, motivation, overview","AIH 5-9"],
+["c5","Four ways to organize the development","Past to present, simple to complex, known to unknown, most frequently used to least used","AIH 5-10"],
+["c5","What never goes in a conclusion?","New ideas","AIH 5-10"],
+["c5","Lecture type favored by aviation instructors","The teaching lecture (some learner participation)","AIH 5-11"],
+["c5","Best delivery for a teaching lecture","Extemporaneous: from an outline, not read or memorized","AIH 5-12"],
+["c5","Five phases of demonstration-performance","Explanation, demonstration, learner performance, instructor supervision, evaluation","AIH 5-21"],
+["c5","Question sent back to the same learner","Reverse question","AIH Gloss."],
+["c5","Question sent on to another learner","Relay question","AIH Gloss."],
+["c5","Question that opens a guided discussion","Lead-off question","AIH 5-14"],
+["c5","A good scenario is not a…","Test. It has no single right answer and no obvious answer.","AIH 5-17"],
+["c6","Most important characteristic of a test","Validity","AIH 6-4"],
+["c6","Six characteristics of a good test","Reliability, validity, usability, objectivity, comprehensiveness, discrimination","AIH 6-4, 6-5"],
+["c6","The 4 R's of learner-centered grading","Replay, Reconstruct, Reflect, Redirect","AIH 6-5"],
+["c6","Maneuver grades","Describe, Explain, Practice, Perform (Not observed)","AIH 6-6"],
+["c6","SRM grades","Explain, Practice, Manage-Decide","AIH 6-6"],
+["c6","“Halo error” is…","Sympathy or over-identification with a learner that hurts objectivity","AIH 6-2"],
+["c6","Diagnostic vs formative vs summative","Before instruction · ungraded lesson wrap-up · progress measures (stage check, end-of-course)","AIH 6-1"],
+["c6","Criterion- vs norm-referenced testing","Against a standard vs ranked against other learners","AIH Gloss."],
+["c6","Eight characteristics of effective assessment","Objective, flexible, acceptable, comprehensive, constructive, organized, thoughtful, specific","AIH 6-2, 6-3"],
+["c6","Questions to avoid","Puzzle, oversize, toss-up, bewilderment, trick, irrelevant (and “Do you understand?”)","AIH 6-11"],
+["c7","A lesson plan is…","An organized, written outline for a single instructional period","AIH 7-7"],
+["c7","Characteristics of a well-planned lesson","Unity, content, scope, practicality, flexibility, relation to course of training, instructional steps","AIH 7-8"],
+["c8","The ACS is a ___ document, not a ___ document","Testing; teaching","AIH 8-2"],
+["c8","Five main responsibilities of aviation instructors","Helping learners, providing adequate instruction, standards of performance, emphasizing the positive, minimizing learner frustration","AIH 8-1"],
+["c9","Key transition step in telling-and-doing","Learner tells, instructor does","AIH 9-7"],
+["c9","Positive exchange of flight controls","“You have the flight controls.” → “I have the flight controls.” → “You have the flight controls.” plus a visual check","AIH 9-9"],
+["c9","Critical phases under the sterile flight deck rule","Taxi, takeoff, landing, and all operations below 10,000 ft except cruise","AIH 9-9"],
+["c9","Most important flight instructor responsibility","Pilot supervision: guidance and restraint over solo operations","AIH 9-13"],
+["c9","Form 8710-1 recommendation is valid for…","60 days","AIH 9-13"],
+["c10","When should risk management be taught?","From the very start, integrated into all training and all briefings","AIH 10-2"],
+["far","Minimum age for a CFI","18","§61.183"],
+["far","PIC hours needed in category and class for a CFI","15 hours","§61.183(j)"],
+["far","Who is exempt from the FOI knowledge test?","Holders of a flight or ground instructor certificate, a teacher's certificate for 7th grade or higher, or teachers at an accredited college or university","§61.183(e)"],
+["far","Six FOI knowledge areas","Learning process, elements of effective teaching, student evaluation and testing, course development, lesson planning, classroom training techniques","§61.185"],
+["far","How long must CFI records be kept?","At least 3 years","§61.189"],
+["far","Maximum flight training in 24 consecutive hours","8 hours","§61.195(a)"],
+["far","PIC needed in make and model for multi, helo or powered-lift training","5 hours","§61.195(f)"],
+["far","A CFI issued on or after Dec 1, 2024 expires…","It doesn't. No expiration date.","§61.19(d)"],
+["far","Recent experience period for CFI privileges","The preceding 24 calendar months","§61.197"],
+["far","FIRC must be completed within…","The preceding 3 calendar months","§61.197(b)(2)(iii)"],
+["far","Endorsement-record option for recent experience","≥5 applicants endorsed with ≥80% first-time pass","§61.197(b)(2)(i)"],
+["far","Lapsed more than 3 calendar months: how to reinstate?","A flight instructor practical test (a rating held, or an additional rating)","§61.199(a)(2)"]
+];
+
+// quiz: [chapter, question, [correct, wrong, wrong], why, source]   (options are shuffled at run time)
+const QUIZ = [
+["c1","Which is NOT one of the four principles of risk management?",["Eliminate all risk before every flight","Accept no unnecessary risk","Make risk decisions at the appropriate level"],"Absolute safety is not possible. The principles accept necessary risk when benefits outweigh costs.","AIH 1-3"],
+["c1","A pilot rates the chance of meeting IMC as “occasional” and the result as “catastrophic.” On the risk matrix this is…",["High risk","Medium risk","Low risk"],"The handbook's example: occasional + catastrophic falls in the high-risk area.","AIH 1-9"],
+["c1","In the 3P model, “Process” lines up with which step of risk management?",["Assess the risk","Identify the hazard","Mitigate the risk"],"Perceive = identify, Process = assess, Perform = mitigate.","AIH 1-12"],
+["c1","On a 3-hour flight, how often should the 5P check be done en route?",["Hourly","Only at the midpoint","Only predescent"],"If the flight is longer than 2 hours, do the 5P check hourly.","AIH 1-17"],
+["c1","A learner says, “The regulations are too restrictive; they don't apply here.” The antidote is:",["Follow the rules. They are usually right.","Not so fast. Think first.","It could happen to me."],"That is anti-authority (“Don't tell me”).","AIH 1-22, 1-23"],
+["c1","A pilot thinks, “It doesn't matter how hard I try, the result is the same.” This is…",["Resignation","Macho","Impulsivity"],"Resignation (“What's the use?”). Antidote: I'm not helpless. I can make a difference.","AIH 1-23"],
+["c1","Sleep loss and missed meals are which type of stressor?",["Physiological","Physical","Psychological"],"Physical = environment (heat, noise, vibration). Physiological = body condition (fatigue, hunger, illness).","AIH 1-24 (Fig 1-13)"],
+["c1","A FRAT score in the YELLOW range means…",["Reduce risk before departure; consider consulting an instructor or mechanic","The flight should be cancelled unless risk is mitigated","Depart; no action needed"],"Red = high (mitigate or cancel), yellow = serious, green = medium.","AIH 1-11"],
+["c2","According to the 9B handbook, how does an instructor satisfy the law of readiness regarding a learner's needs?",["Conduct a pre-assessment before the lesson","Meet each Maslow level 100% in order","Wait until the learner reaches self-actualization"],"The order has little effect. Verify that most needs are met with a pre-assessment.","AIH 2-6"],
+["c2","Which level did Maslow add later to his hierarchy?",["Cognitive and aesthetic","Esteem","Security"],"He later added cognitive (need to know) and aesthetic needs.","AIH 2-7"],
+["c2","Which are the two primary defense mechanisms?",["Repression and denial","Projection and rationalization","Fantasy and displacement"],"The handbook names repression and denial as the two primary ones.","AIH 2-9"],
+["c2","A learner mechanic blames a poor test grade on not having enough time, ignoring the study group they skipped. This is…",["Rationalization","Projection","Compensation"],"Rationalization: sincerely believing a plausible, acceptable excuse.","AIH 2-10"],
+["c2","A learner angry at the instructor takes it out on something less risky. This is…",["Displacement","Reaction formation","Fantasy"],"Displacement shifts emotion to a less threatening substitute.","AIH 2-11"],
+["c2","After a bounced landing that triggered a go-around, the learner insists, “That landing wasn't hard at all.” This is…",["Denial","Compensation","Fantasy"],"Refusing to accept what happened because it's too threatening.","AIH 2-9"],
+["c2","“I only skipped the fuel sump once, and the tanks were full anyway.” This is…",["Minimization","Projection","Displacement"],"Accepting it happened, but in a diluted form (related to denial).","AIH 2-9"],
+["c2","A nervous learner tells the instructor, “You seem really nervous about this flight.” This is…",["Projection","Reaction formation","Rationalization"],"Projection can also attribute your own feelings or motives to someone else.","AIH 2-10"],
+["c2","A learner anxious about solo loudly insists, “I don't even need you up here.” This is most likely…",["Reaction formation","Fantasy","Repression"],"Faking the opposite of the true, anxious feeling.","AIH 2-11"],
+["c2","A learner who struggles with landings keeps steering lessons toward regulations, where they excel. This is…",["Compensation","Displacement","Denial"],"Emphasizing a strength to disguise a weakness.","AIH 2-10"],
+["c2","A learner spends evenings dreaming about airline jobs instead of fixing the steep turns they keep failing. This is…",["Fantasy","Rationalization","Minimization"],"Daydreaming about how things should be instead of acting on how they are.","AIH 2-11"],
+["c2","Rationalization differs from simply making excuses because the learner…",["Sincerely believes the excuse","Knows the excuse is false","Blames someone else"],"In true rationalization the excuse seems real and justifiable to the learner.","AIH 2-10"],
+["c2","When you notice a learner relying on defense mechanisms, the main objective is to…",["Restore motivation and self-confidence","Point out each mechanism by name","Stop all flight training"],"Use common sense and discuss it with the learner; in severe cases recommend a professional counselor.","AIH 2-12"],
+["c2","The most significant psychological factor affecting flight instruction is…",["Anxiety","Impatience","Fatigue"],"Flying can feel threatening, and fear of falling is universal.","AIH 2-12"],
+["c2","Which is an indication of an ABNORMAL reaction to stress?",["Extreme over-cooperation and inappropriate laughter","Responding rapidly and exactly within one's training","Being extremely sensitive to the surroundings"],"The other two are normal reactions to stress.","AIH 2-15"],
+["c2","You believe a learner has a serious psychological problem. What should you do first?",["Arrange an evaluation flight with an instructor who doesn't know the learner","Endorse for solo and watch closely","Report the learner to the FSDO immediately"],"Have an unbiased instructor evaluate, confer, and withhold endorsements if warranted.","AIH 2-16"],
+["c2","Adults are relevancy oriented. This means they…",["Want to apply new knowledge immediately","Prefer to postpone application","Learn best by rote"],"Adults' time perspective shifts from postponed to immediate application.","AIH 2-17"],
+["c3","Thorndike's original three laws of learning are…",["Readiness, exercise, effect","Primacy, intensity, recency","Readiness, primacy, recency"],"Primacy, intensity and recency were added later.","AIH 3-11"],
+["c3","An instructor praises good aircraft control before discussing centerline problems. Which law is this?",["Effect","Recency","Exercise"],"Effect: pleasant outcomes strengthen learning.","AIH 3-12, 3-13"],
+["c3","Why must a maneuver be demonstrated correctly the first time?",["Primacy","Intensity","Readiness"],"What is learned first creates a strong, almost unshakable impression.","AIH 3-13"],
+["c3","Fear narrows the perceptual field. Which factor of perception is this?",["Element of threat","Self-concept","Time and opportunity"],"Element of threat: learners limit attention to the threatening object.","AIH 3-8"],
+["c3","The grouping of perceptions into meaningful wholes is…",["Insight","Correlation","Transfer"],"Creating insight is one of the instructor's major responsibilities.","AIH 3-9"],
+["c3","A learner can relate turn entries to flying the traffic pattern. Which level of learning is this?",["Correlation","Application","Understanding"],"Correlation: associating an element with other blocks of learning. It is the goal of aviation instruction.","AIH 3-15"],
+["c3","Stopping at the application level and moving on is called…",["Piecemeal instruction","Blocked practice","Rote learning"],"Piecemeal instruction is usually inefficient.","AIH 3-15"],
+["c3","Psychomotor 'habit' level is reached when the learner can perform the skill in…",["Twice the time the instructor takes","The same time as the instructor","Three times the time the instructor takes"],"The habit level is twice the time of an instructor or expert.","AIH 3-17"],
+["c3","A learner flies smoothly while chatting, but can't explain how. Which stage is this?",["Automatic response","Associative","Cognitive"],"At the automatic stage learners may not remember the individual steps.","AIH 3-24"],
+["c3","Practicing crosswind landings over and over in one session is…",["Blocked practice: better short-term, poorer long-term","Random practice: best retention","Deliberate practice by definition"],"Blocked practice fools both learner and instructor.","AIH 3-27"],
+["c3","A pilot used to runway 30 turns for it out of habit when assigned runway 12. This error is a…",["Slip","Mistake","Lapse of judgment chain"],"A slip is an error of action: doing something other than what was planned.","AIH 3-33"],
+["c3","Short-term memory holds information for roughly…",["30 seconds","5 minutes","5 seconds"],"About 30 seconds and about 7 chunks; coding takes 5 to 10 seconds.","AIH 3-36"],
+["c3","“Similar material interferes more, and poorly learned material suffers most.” This describes…",["Interference theory","Fading","Retrieval failure"],"Those are the two conclusions about interference.","AIH 3-38"],
+["c3","Learning a landing approach in an airplane hinders learning one in a helicopter. This is…",["Negative transfer","Positive transfer","Generativity"],"Skill A hindering skill B is negative transfer.","AIH 3-40"],
+["c3","According to the handbook, how many repetitions give the maximum effect on retention?",["3 or 4","7 to 10","1"],"After 3 or 4, the rate of learning and retention falls off rapidly.","AIH 3-39"],
+["c4","The probable greatest single barrier to effective communication is…",["Lack of common experience","Overuse of abstractions","External factors"],"Communication works only as far as the participants' experiences are similar.","AIH 4-4"],
+["c4","Telling a learner to “take appropriate measures” instead of “go around” is an example of…",["Overuse of abstractions","Confusion between symbol and object","Interference"],"Abstract words don't call up the same specific picture.","AIH 4-6"],
+["c4","The three basic elements of communication are…",["Source, symbols, receiver","Speaker, listener, feedback","Message, medium, noise"],"Source, symbols, receiver.","AIH 4-2"],
+["c4","Closed-ended questions tend to evaluate understanding at which level?",["Rote","Correlation","Application"],"Ask focused, open-ended questions instead.","AIH 4-10"],
+["c5","The four steps of the teaching process are…",["Preparation, presentation, application, assessment","Explanation, demonstration, performance, evaluation","Attention, motivation, overview, development"],"The demonstration-performance phases are a different list.","AIH 5-1"],
+["c5","Which part of a performance-based objective is “within 200 feet of cruise altitude”?",["Criteria","Conditions","Description of the behavior"],"Criteria are the measurable standards.","AIH 5-6"],
+["c5","The three elements of a lesson introduction are…",["Attention, motivation, overview","Objective, content, completion standards","Preparation, presentation, review"],"Attention, motivation, overview.","AIH 5-9"],
+["c5","Starting a heading indicator lesson with the magnetic compass uses which development pattern?",["Known to unknown","Simple to complex","Past to present"],"Begin with something the learner already knows.","AIH 5-10"],
+["c5","Which should NOT be done in a lesson conclusion?",["Introduce new ideas","Retrace the main points","Relate the points to the objective"],"New ideas in the conclusion confuse learners.","AIH 5-10"],
+["c5","A lecture that relies heavily on visual aids is a(n)…",["Illustrated talk","Briefing","Formal lecture"],"A briefing is concise facts; a formal lecture informs, persuades or entertains.","AIH 5-11"],
+["c5","The preferred delivery for a teaching lecture is…",["Extemporaneous","Memorized","Read from a manuscript"],"Speaking from an outline is more personal and flexible.","AIH 5-12"],
+["c5","A learner asks a question and the instructor turns it to another learner. This is a…",["Relay question","Reverse question","Overhead question"],"Reverse sends it back to the same learner; overhead goes to the whole group.","AIH Gloss."],
+["c5","Which is a characteristic of a good scenario?",["It does not have one right answer","It is a test of the learner","It has an obvious answer"],"A good scenario is not a test, has no single or obvious answer, and doesn't promote errors.","AIH 5-17"],
+["c5","In demonstration-performance, which two phases happen at the same time?",["Learner performance and instructor supervision","Explanation and demonstration","Demonstration and evaluation"],"The learner performs while the instructor supervises.","AIH 5-22"],
+["c6","The most important consideration in test evaluation is…",["Validity","Reliability","Usability"],"Validity: does it measure what it is supposed to?","AIH 6-4"],
+["c6","A test that gives consistent results with repeated measurements has…",["Reliability","Validity","Discrimination"],"Reliability = consistency.","AIH 6-4"],
+["c6","An instructor overlooks errors because they like the learner. This is…",["Halo error","Discrimination","Norm-referencing"],"Sympathy or over-identification hurts objectivity.","AIH 6-2"],
+["c6","The four steps of learner-centered grading are…",["Replay, reconstruct, reflect, redirect","Describe, explain, practice, perform","Explain, practice, manage, decide"],"The 4 R's of the collaborative critique.","AIH 6-5"],
+["c6","The learner plans and flies the scenario, but needs coaching to correct deviations. Grade:",["Practice","Perform","Describe"],"Perform means no instructor help is needed.","AIH 6-6"],
+["c6","The highest SRM grade is…",["Manage-Decide","Perform","Correlate"],"SRM grades: explain, practice, manage-decide.","AIH 6-6"],
+["c6","An ungraded assessment that wraps up the lesson is…",["Formative","Summative","Diagnostic"],"Diagnostic comes before instruction; summative measures progress (stage checks).","AIH 6-1"],
+["c6","Grading learners against a written standard rather than each other is…",["Criterion-referenced","Norm-referenced","Discrimination testing"],"Pilot certification uses minimum standards.","AIH Gloss., 6-5"],
+["c6","“In an emergency, should you squawk 7700 or pick a landing spot?” is which type of question to avoid?",["Toss-up","Puzzle","Oversize"],"The handbook gives this exact question as its toss-up example.","AIH 6-11"],
+["c6","A disadvantage of the written critique is…",["Other members of the class don't benefit","It can't be kept by the learner","There's less time to think it through"],"Its three advantages are time to think, a keepable record, and all opinions in one place.","AIH 6-10"],
+["c7","Which is a characteristic of a well-planned lesson?",["Unity","Rigidity","Maximum content"],"Unity, content, scope, practicality, flexibility, relation to course, instructional steps.","AIH 7-8"],
+["c7","Blocks of learning should represent…",["Units of learning that can be measured and evaluated","A sequence of periods of instruction","Extra topics for interest"],"Extraneous blocks are expensive frills.","AIH 7-2"],
+["c8","The ACS is described as…",["A testing document, not a teaching document","A teaching syllabus","A lesson plan"],"Train to the standards, but the ACS isn't how you teach.","AIH 8-2"],
+["c9","The key transition step in telling-and-doing is…",["Learner tells, instructor does","Instructor tells, instructor does","Learner does, instructor evaluates"],"It occurs between the second and third steps.","AIH 9-7"],
+["c9","In the positive exchange of flight controls, the learner's reply is…",["“I have the flight controls.”","“You have the flight controls.”","“Roger, my airplane.”"],"Instructor: you have → learner: I have → instructor: you have.","AIH 9-9 (Fig 9-8)"],
+["c9","Under the sterile flight deck rule, critical phases include all operations below…",["10,000 ft except cruise","18,000 ft","3,000 ft AGL"],"Plus taxi, takeoff and landing.","AIH 9-9"],
+["c9","By far the most important flight instructor responsibility is…",["Pilot supervision of solo operations","Logbook neatness","Selling aircraft rental time"],"The instructor is the only one who can decide a learner is ready for solo.","AIH 9-13"],
+["c9","An instructor's recommendation on FAA Form 8710-1 is valid for…",["60 days","90 days","24 calendar months"],"Same as the logbook proficiency endorsement.","AIH 9-13"],
+["c9","Teaching by outside references and instruments from the first time a maneuver is introduced is…",["Integrated flight instruction","Telling-and-doing","Blocked practice"],"No difference in control use either way.","AIH 9-10"],
+["c10","Risk management should be taught…",["From the very start, integrated into all training","Only after solo","Only in ground school as a separate subject"],"It should also be in every preflight and postflight briefing.","AIH 10-2"],
+["far","The minimum PIC time in category and class to be eligible for a CFI is…",["15 hours","25 hours","50 hours"],"§61.183(j).","§61.183"],
+["far","A flight instructor may conduct no more than how much flight training in 24 consecutive hours?",["8 hours","10 hours","6 hours"],"§61.195(a).","§61.195"],
+["far","CFI records of endorsements must be kept for at least…",["3 years","1 year","24 calendar months"],"§61.189(c).","§61.189"],
+["far","Who does NOT need to pass the FOI knowledge test for a CFI?",["A person employed as a teacher at an accredited college","A commercial pilot with 500 hours","Anyone with an instrument rating"],"Also exempt: flight or ground instructor holders, and teacher's certificate holders for 7th grade or higher.","§61.183(e)"],
+["far","A flight instructor certificate issued in March 2025…",["Has no expiration date","Expires in 24 calendar months","Expires in 12 calendar months"],"Issued on or after Dec 1, 2024: no expiration (§61.19(d)). Recent experience still applies (§61.197).","§61.19(d)"],
+["far","Which keeps CFI privileges current?",["Completing a FIRC within the preceding 3 calendar months","Logging 3 takeoffs and landings","Passing a flight review"],"One of several §61.197(b) options.","§61.197"],
+["far","To instruct for a certificate in a multiengine airplane, a CFI needs at least how much PIC in that make and model?",["5 hours","10 hours","15 hours"],"§61.195(f).","§61.195"],
+["far","Your recent experience lapsed 6 calendar months ago. To reinstate you must…",["Pass a flight instructor practical test","Take a FIRC","Get a flight review"],"More than 3 calendar months requires the practical test.","§61.199"],
+["far","Which is one of the six FOI areas in §61.185?",["Course development","Aircraft performance","Weather theory"],"Learning process, effective teaching, evaluation and testing, course development, lesson planning, classroom techniques.","§61.185"]
+];
+
+</script>
+<script>
+const $ = s => document.querySelector(s), esc = s => s.replace(/[&<>]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c]);
+const chName = id => (CH.find(c => c.id === id) || {}).t, chNum = id => (CH.find(c => c.id === id) || {}).n;
+const chLabel = id => (id === "far" ? "FAR 61" : "Ch " + chNum(id)) + " · " + chName(id);
+// ---------- storage ----------
+let S = { cards: {}, flash: {}, best: {} };
+try { S = Object.assign(S, JSON.parse(localStorage.getItem("foiStudy") || "{}")); } catch (e) {}
+const save = () => { try { localStorage.setItem("foiStudy", JSON.stringify(S)); } catch (e) {} ring(); };
+const cardKey = c => c[0] + "|" + c[1], flashKey = f => f[0] + "|" + f[1];
+function ring() {
+  const tot = CARDS.length + FLASH.length, done = CARDS.filter(c => S.cards[cardKey(c)]).length + FLASH.filter(f => S.flash[flashKey(f)]).length;
+  const p = tot ? done / tot : 0; $("#ringArc").style.strokeDashoffset = 113.1 * (1 - p); $("#ringTxt").textContent = Math.round(p * 100) + "%";
+}
+// ---------- tabs ----------
+$("#nav").onclick = e => { const b = e.target.closest(".tab"); if (!b) return; show(b.dataset.v); };
+function show(v) {
+  document.querySelectorAll(".tab").forEach(t => t.classList.toggle("on", t.dataset.v === v));
+  document.querySelectorAll(".view").forEach(x => x.classList.toggle("on", x.id === "v-" + v));
+  if (v === "prog") renderProg(); scrollTo({ top: 0 });
+}
+function chips(el, list, cur, onPick) {
+  el.innerHTML = list.map(o => `<button class="chip${o.v === cur ? " on" : ""}" data-v="${o.v}">${o.t}</button>`).join("");
+  el.onclick = e => { const b = e.target.closest(".chip"); if (!b) return; el.querySelectorAll(".chip").forEach(c => c.classList.toggle("on", c === b)); onPick(b.dataset.v); };
+}
+// source tags become links: handbook pages open the FAA's own PDF at that page (same pagination as FAA-H-8083-9B), regs open eCFR
+// the FAA posts each chapter as its own PDF; handbook page "c-p" is page p of chapter c's file (checked against the full handbook)
+const AIH_DIR = "https://www.faa.gov/sites/faa.gov/files/regulations_policies/handbooks_manuals/aviation/aviation_instructors_handbook/";
+const AIH_CH = n => AIH_DIR + String(+n + 2).padStart(2, "0") + "_aih_chapter_" + n + ".pdf", AIH_GLOSS = AIH_DIR + "17_aih_glossary.pdf";
+function srcLinks(src) {
+  const a = (href, t, title) => `<a class="src" href="${href}" target="_blank" rel="noopener" title="${title}">${t} ↗</a>`;
+  if (src.startsWith("AIH")) {
+    const out = [], fig = (src.match(/\(([^)]*)\)/) || [])[1];
+    src.slice(4).replace(/\([^)]*\)/, "").split(/,\s*|\s+to\s+/).forEach(part => {
+      const p = part.trim(), lab = (p.match(/^\d{1,2}-\d{1,2}/) || [])[0];
+      if (lab) { const [c, pg] = lab.split("-"); out.push(a(AIH_CH(c) + "#page=" + pg, "AIH " + p, "Open handbook page " + lab + " (Chapter " + c + " PDF on faa.gov)")); }
+      else if (/^Gloss/.test(p)) out.push(a(AIH_GLOSS, "AIH Glossary", "Open the handbook glossary on faa.gov"));
+      else if (p) out.push(`<span class="src">${p}</span>`);
+    });
+    if (fig) out.push(`<span class="fig">${fig}</span>`);
+    return out.join(" ");
+  }
+  return src.split(/,\s*/).map(p => {
+    const m = p.match(/§\s*(\d+)\.(\d+)((?:\([a-z0-9]+\))*)/i);
+    if (!m) return `<span class="src">${p}</span>`;
+    const sec = m[1] + "." + m[2], par = m[3] ? "#p-" + sec + m[3] : "";
+    return a(`https://www.ecfr.gov/current/title-14/part-${m[1]}/section-${sec}${par}`, p.trim(), "Open " + p.trim() + " on eCFR");
+  }).join(" ");
+}
+const SHORT = { c1: "Risk", c2: "Behavior", c3: "Learning", c4: "Communication", c5: "Teaching", c6: "Assessment", c7: "Planning", c8: "Professionalism", c9: "Flight instruction", c10: "Risk in training" };
+const topicList = [{ v: "all", t: "All" }].concat(CH.map(c => ({ v: c.id, t: c.id === "far" ? "FAR 61" : c.n + " · " + SHORT[c.id] })));
+// ---------- study ----------
+let sCh = "all";
+chips($("#studyChips"), topicList, "all", v => { sCh = v; renderStudy(); });
+$("#q").oninput = renderStudy;
+function renderStudy() {
+  const q = $("#q").value.trim().toLowerCase();
+  const list = CARDS.filter(c => (sCh === "all" || c[0] === sCh) && (!q || (c[1] + " " + c[2] + " " + c[3]).toLowerCase().replace(/<[^>]+>/g, "").includes(q)));
+  let html = "", last = "";
+  list.forEach(c => {
+    if (c[0] !== last && !q) { last = c[0]; html += `<h2 style="margin:16px 0 8px">${c[0] === "far" ? "FAR Part 61" : "Chapter " + chNum(c[0])}: ${chName(c[0]).replace("FAR Part 61 ", "")}</h2>`; }
+    const k = cardKey(c), on = S.cards[k];
+    html += `<article class="card"><h3>${c[1]}</h3>${c[2]}<div class="meta">${q ? `<span class="chtag">${chLabel(c[0])}</span>` : ""}${srcLinks(c[3])}<button class="got${on ? " on" : ""}" data-k="${esc(k)}">${on ? "✓ Got it" : "Got it?"}</button></div></article>`;
+  });
+  $("#studyList").innerHTML = html || `<p class="empty">Nothing found for “${esc(q)}”.</p>`;
+}
+$("#studyList").onclick = e => { const b = e.target.closest(".got"); if (!b) return; const k = b.dataset.k; S.cards[k] = !S.cards[k]; if (!S.cards[k]) delete S.cards[k]; b.classList.toggle("on", !!S.cards[k]); b.textContent = S.cards[k] ? "✓ Got it" : "Got it?"; b.classList.add("pop"); setTimeout(() => b.classList.remove("pop"), 400); save(); };
+// ---------- flashcards ----------
+let fCh = "all", deck = [], fTotal = 0;
+chips($("#flashChips"), topicList.concat([{ v: "review", t: "★ Not known yet" }]), "all", v => { fCh = v; newDeck(); });
+const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0;[a[i], a[j]] = [a[j], a[i]]; } return a; };
+function newDeck() {
+  deck = shuffle(FLASH.filter(f => fCh === "all" || f[0] === fCh || (fCh === "review" && !S.flash[flashKey(f)])));
+  fTotal = deck.length; $("#fDone").hidden = true; $("#fAct").hidden = false; $("#flip").hidden = false; nextCard();
+}
+function nextCard() {
+  const fl = $("#flip"); fl.classList.remove("back");
+  $("#fCount").textContent = (fTotal - deck.length) + " / " + fTotal; $("#fBar").style.width = (fTotal ? (fTotal - deck.length) / fTotal * 100 : 0) + "%";
+  if (!deck.length) {
+    $("#flip").hidden = true; $("#fAct").hidden = true; const d = $("#fDone"); d.hidden = false;
+    d.innerHTML = fTotal ? `<h3>Deck done 🎉</h3><p>Every card in this deck was marked “Got it”.</p><button class="btn" onclick="newDeck()" style="width:100%">Go again</button>` : `<h3>Nothing here</h3><p>You already know every card in this deck. Pick another topic.</p>`;
+    return;
+  }
+  const f = deck[0];
+  setTimeout(() => { $("#fQ").textContent = f[1]; $("#fA").textContent = f[2]; $("#fSrc").innerHTML = srcLinks(f[3]); $("#fCh").textContent = $("#fCh2").textContent = f[0] === "far" ? "FAR 61" : "CH " + chNum(f[0]); }, fl.classList.contains("back") ? 0 : 0);
+}
+const flip = () => $("#flip").classList.toggle("back");
+$("#flip").onclick = e => { if (!e.target.closest("a")) flip(); }; $("#flip").onkeydown = e => { if (e.key === " " || e.key === "Enter") { e.preventDefault(); flip(); } };
+function answer(known) {
+  const f = deck.shift(); if (!f) return;
+  if (known) S.flash[flashKey(f)] = 1; else { delete S.flash[flashKey(f)]; deck.splice(Math.min(deck.length, 3 + (Math.random() * 3 | 0)), 0, f); }
+  save(); $("#flip").classList.remove("back"); setTimeout(nextCard, 180);
+}
+$("#fKnow").onclick = () => answer(true); $("#fAgain").onclick = () => answer(false);
+// ---------- quiz ----------
+let qCh = "all", qLen = 10, run = null;
+chips($("#quizChips"), topicList, "all", v => qCh = v);
+chips($("#lenChips"), [{ v: "10", t: "10" }, { v: "20", t: "20" }, { v: "all", t: "All in topic" }], "10", v => qLen = v);
+// each question keeps its shuffled options and your answer, so Back can show it exactly as you left it
+function startQuiz(pool) {
+  run = { qs: pool, opts: pool.map(q => shuffle(q[2].map((t, i) => ({ t, ok: i === 0 })))), ans: pool.map(() => null), i: 0, far: 0 };
+  $("#quizSetup").hidden = true; $("#quizEnd").hidden = true; $("#quizRun").hidden = false; drawQ();
+}
+$("#qStart").onclick = () => {
+  const pool = shuffle(QUIZ.filter(q => qCh === "all" || q[0] === qCh));
+  startQuiz(pool.slice(0, qLen === "all" ? pool.length : Math.min(+qLen, pool.length)));
+};
+const nRight = () => run.ans.filter((a, i) => a != null && run.opts[i][a].ok).length;
+function drawQ() {
+  const i = run.i, q = run.qs[i], opts = run.opts[i], a = run.ans[i], done = a != null, answered = run.ans.filter(x => x != null).length;
+  run.far = Math.max(run.far, i);
+  $("#qNum").innerHTML = "Question " + (i + 1) + " of " + run.qs.length + (i < run.far ? '<span class="qreview">REVIEWING</span>' : "");
+  $("#qScore").textContent = nRight() + " correct";
+  $("#qBar").style.width = (answered / run.qs.length * 100) + "%"; $("#qCh").textContent = chLabel(q[0]); $("#qText").textContent = q[1];
+  $("#qOpts").innerHTML = opts.map((o, k) => `<button class="opt${done && o.ok ? " right" : ""}${done && k === a && !o.ok ? " wrong" : ""}" data-k="${k}"${done ? " disabled" : ""}><span class="k">${"ABC"[k]}</span><span>${esc(o.t)}</span></button>`).join("");
+  $("#qWhy").innerHTML = done ? `<div class="why"><b style="color:${opts[a].ok ? "var(--ok)" : "var(--bad)"}">${opts[a].ok ? "Correct." : "Not quite."}</b> ${esc(q[3])} ${srcLinks(q[4])}</div>` : "";
+  $("#qPrev").disabled = i === 0;
+  const nx = $("#qNext"); nx.disabled = !done; nx.textContent = i + 1 < run.qs.length ? "Next ▶" : "See score";
+}
+$("#qOpts").onclick = e => {
+  const b = e.target.closest(".opt"); if (!b || b.disabled || run.ans[run.i] != null) return;
+  run.ans[run.i] = +b.dataset.k; drawQ(); $("#qNext").focus({ preventScroll: true });
+};
+$("#qNext").onclick = () => { if (run.ans[run.i] == null) return; if (run.i + 1 < run.qs.length) { run.i++; drawQ(); scrollTo({ top: 0, behavior: "smooth" }); } else endQuiz(); };
+$("#qPrev").onclick = () => { if (run.i > 0) { run.i--; drawQ(); scrollTo({ top: 0, behavior: "smooth" }); } };
+$("#qRestart").onclick = () => { if (confirm("Restart this quiz? Your answers so far will be cleared.")) startQuiz(shuffle(run.qs.slice())); };
+$("#qQuit").onclick = () => { if (run.ans.every(a => a == null) || confirm("Quit this quiz? Your answers won't be saved.")) { $("#quizRun").hidden = true; $("#quizSetup").hidden = false; } };
+function endQuiz() {
+  const right = nRight(), pct = Math.round(right / run.qs.length * 100), missed = run.qs.filter((q, i) => !run.opts[i][run.ans[i]].ok);
+  if (!S.best[qCh] || pct > S.best[qCh]) S.best[qCh] = pct; save();
+  $("#quizRun").hidden = true; const e = $("#quizEnd"); e.hidden = false;
+  e.innerHTML = `<div class="card" style="text-align:center"><p class="lbl">${qCh === "all" ? "All topics" : chLabel(qCh)}</p><div class="score" style="color:${pct >= 70 ? "var(--ok)" : "var(--bad)"}">${pct}%</div><p>${right} of ${run.qs.length} correct. ${pct >= 70 ? "Nice work. Keep it above 70%." : "Under 70%. Review the missed ones below, then try again."}</p></div>` +
+    `<div class="actions" style="margin:12px 0"><button class="btn ghost" id="qReview">◀ Review answers</button>${missed.length ? '<button class="btn again" id="qMissed">Retry missed (' + missed.length + ')</button>' : '<button class="btn" id="qAgain2">New quiz</button>'}</div>` +
+    (missed.length ? `<h3 style="margin:14px 0 8px">What you missed</h3>` + missed.map(q => `<div class="card"><p><b>${esc(q[1])}</b></p><p>✓ ${esc(q[2][0])}</p><p style="color:var(--mute)">${esc(q[3])}</p>${srcLinks(q[4])}</div>`).join("") : "") +
+    `<div class="actions" style="margin-top:12px"><button class="btn ghost" id="qBack">Change topic</button><button class="btn" id="qAgain">New quiz</button></div>`;
+  $("#qBack").onclick = () => { e.hidden = true; $("#quizSetup").hidden = false; };
+  $("#qAgain").onclick = () => $("#qStart").click();
+  if ($("#qAgain2")) $("#qAgain2").onclick = () => $("#qStart").click();
+  if ($("#qMissed")) $("#qMissed").onclick = () => startQuiz(shuffle(missed.slice()));
+  $("#qReview").onclick = () => { e.hidden = true; $("#quizRun").hidden = false; run.i = 0; drawQ(); };
+  scrollTo({ top: 0, behavior: "smooth" });
+}
+// ---------- progress ----------
+function renderProg() {
+  $("#progList").innerHTML = CH.map(c => {
+    const cs = CARDS.filter(x => x[0] === c.id), fs = FLASH.filter(x => x[0] === c.id);
+    const d = cs.filter(x => S.cards[cardKey(x)]).length + fs.filter(x => S.flash[flashKey(x)]).length, t = cs.length + fs.length, p = t ? d / t * 100 : 0;
+    return `<div class="card prow"><b style="background:none">${c.id === "far" ? "FAR 61" : c.n + ". " + c.t}</b><span class="lbl">${d}/${t}${S.best[c.id] != null ? " · quiz best " + S.best[c.id] + "%" : ""}</span><div class="bar"><i style="width:${p}%"></i></div></div>`;
+  }).join("") + (S.best.all != null ? `<p class="lbl">Best all-topics quiz: ${S.best.all}%</p>` : "");
+}
+$("#reset").onclick = () => { if (confirm("Reset all saved progress on this device?")) { S = { cards: {}, flash: {}, best: {} }; save(); renderProg(); renderStudy(); } };
+renderStudy(); newDeck(); ring();
+</script>
+</body>
+</html>

@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VFR Nav Log</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a working CFI tool, calm and exact, like a good printed nav log.
+   IDEA: the pilot's planning sheet and visual flight log from PHAK Figure 16-26, made live.
+   PICTURE: the log itself; the computed numbers appear in sectional-chart magenta as you type.
+   COLOUR and TYPE: white paper, navy ink, magenta for computed cells; Barlow Condensed labels, Inter body.
+   LAYOUT: summary strip, then the log, frequencies, the FAA 7233-4 flight plan, and the key. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#10141b);--paper:light-dark(#f4f6f9,#171d26);--ink:light-dark(#0f2340,#e6ebf2);--mut:light-dark(#5b6b82,#9aa8bb);--line:light-dark(#c9d2de,#2c3644);--mag:light-dark(#b0186b,#ff6fb5);--head:light-dark(#dde6f0,#1f2834);--ok:light-dark(#1d7a46,#5fd394);--bad:light-dark(#b3261e,#ff8a80)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3vw,40px) max(4vw,14px)}
+h1,h2,th,.lab{font-family:"Barlow Condensed",Arial Narrow,sans-serif}
+h1{font-size:clamp(32px,4.4vw,48px);line-height:1.05;margin:0 0 6px;font-weight:700;text-wrap:balance}
+h2{font-size:26px;margin:32px 0 10px;font-weight:600}
+.sub{color:var(--mut);margin:0 0 18px;max-width:70ch}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+button{font:600 15px Inter,sans-serif;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer}
+button.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--mag);outline-offset:1px}
+.hdr{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px 14px;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:14px}
+.f{display:flex;flex-direction:column;gap:2px}
+.lab{font-size:15px;font-weight:600;color:var(--mut);letter-spacing:.02em}
+input,select,textarea{font:16px Inter,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:8px;width:100%}
+textarea{min-height:90px;resize:vertical}
+.sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:16px 0}
+.sum div{border-top:3px solid var(--ink);padding-top:6px}
+.sum b{display:block;font:700 clamp(28px,3.6vw,40px)/1.1 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+.sum span{color:var(--mut);font-size:14px}
+.sum .good b{color:var(--ok)}.sum .low b{color:var(--bad)}
+.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:10px}
+table.log{border-collapse:collapse;width:100%;min-width:1280px;font-variant-numeric:tabular-nums}
+.log th{background:var(--head);font-size:15px;font-weight:600;padding:6px 4px;border:1px solid var(--line);line-height:1.1;text-align:center}
+.log th small{display:block;font:500 11px Inter,sans-serif;color:var(--mut)}
+.log td{border:1px solid var(--line);padding:0;text-align:right}
+.log td input{border:0;border-radius:0;background:transparent;text-align:right;padding:8px 5px;min-height:40px;font-size:15px}
+.log td.cp input{text-align:left}
+.log td.c{color:var(--mag);font-weight:600;padding:0 6px;white-space:nowrap;background:light-dark(#fff7fb,#1d1620)}
+.log tbody tr:first-child td{background:light-dark(#eef3f8,#1b2330)}
+.log tfoot td{font-weight:700;padding:8px 6px;background:var(--head)}
+.log input::placeholder{color:light-dark(#9aa6b6,#5e6a7c)}
+.x{border:0;background:none;color:var(--mut);min-height:40px;padding:0 8px;font-size:18px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px}
+.box{border:1px solid var(--line);border-radius:10px;padding:14px;background:var(--paper)}
+.fq{display:grid;grid-template-columns:7em 1fr 1fr;gap:6px;align-items:center}
+.fq .lab{font-size:15px}
+.fp{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px 14px}
+.fp .w{grid-column:1/-1}
+.key{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:4px 24px;font-size:15px}
+.key b{color:var(--mag)}
+.note{font-size:14px;color:var(--mut)}
+#msg{min-height:22px;color:var(--mag);font-weight:600}
+@media(max-width:600px){.fq{grid-template-columns:5.5em 1fr 1fr}}
+@media print{
+  @page{size:letter landscape;margin:.35in}
+  body{font-size:10px;background:#fff;color:#000}
+  .band{padding:0}.bar,.x,.noprint,.sub{display:none}
+  .scroll{overflow:visible;border:0}table.log{min-width:0;font-size:9px;table-layout:fixed}.sum{display:none}
+  .log th:first-child{width:1.25in}.log th{font-size:10px;padding:3px 1px}.log td{height:.33in}.log td.c{padding:0 3px}.hdr{padding:6px;gap:4px 10px}
+  .log td input,input,select,textarea{font-size:10px;padding:2px 3px;min-height:0;border-color:#999}
+  .log td.c{background:#fff;color:#000}
+  h1{font-size:20px}h2{font-size:14px;margin:8px 0 4px}.sum b{font-size:16px}
+  .page2{break-before:page}
+  .hdr input,.hdr select{height:.25in}.hdr .lab{font-size:11px}h1{margin:0 0 4px}h2{margin:6px 0 2px}.fp input{height:.32in}.fq input{height:.27in}.fq{gap:3px 6px}textarea{min-height:1.1in}.fp{gap:3px 8px;grid-template-columns:repeat(5,minmax(0,1fr));grid-auto-flow:dense}.fp .w{grid-column:1/-1}.fq{grid-template-columns:9em 1fr 1fr}.fq .lab,.fp .lab{font-size:11px}.box{padding:8px}.grid2{gap:10px}
+  .key{font-size:9.5px;gap:1px 16px}.note{font-size:9px;margin:4px 0}
+}
+</style>
+</head>
+<body>
+<main class="band">
+  <h1>VFR navigation log and flight plan</h1>
+  <p class="sub">Type the plain cells. The magenta cells work themselves out: TC ± WCA = TH ± variation = MH ± deviation = CH, then groundspeed, time and fuel. A blank cell repeats the value above it (shown in grey). Your entries stay in this browser.</p>
+  <div class="bar">
+    <button class="pri" id="bPrint">Print or save as PDF</button>
+    <button id="bAdd">Add checkpoint</button>
+    <button id="bEx">Load sample (N66589, KHIO to KEUG)</button>
+    <button id="bCopy">Copy flight plan text</button>
+    <button id="bClear">Clear for a blank template</button>
+  </div>
+  <div id="msg" role="status"></div>
+
+  <div class="hdr" id="hdr"></div>
+
+  <div class="sum" id="sum"></div>
+
+  <div class="scroll">
+  <table class="log" id="log">
+    <thead><tr>
+      <th style="width:150px">Checkpoint<small>1st line: starting point</small></th><th>Alt<small>ft MSL</small></th><th>Wind<small>from °T</small></th><th>Wind<small>kt</small></th>
+      <th>CAS<small>kt</small></th><th>TAS<small>kt</small></th><th>GPH</th><th>TC<small>°true</small></th><th>WCA<small>R+ L−</small></th><th>TH</th>
+      <th>Var<small>W+ E−</small></th><th>MH</th><th>Dev<small>±</small></th><th>CH</th><th>MC</th>
+      <th>Dist<small>leg NM</small></th><th>Dist<small>cum.</small></th><th>GS<small>kt</small></th><th>ETE<small>min</small></th>
+      <th>ETA<small>Z</small></th><th>ATA<small>Z actual</small></th><th>Fuel<small>leg gal</small></th><th>Fuel<small>rem.</small></th><th class="noprint"></th>
+    </tr></thead>
+    <tbody id="rows"></tbody>
+    <tfoot><tr><td style="text-align:left">Totals</td><td colspan="14"></td><td id="tDist"></td><td></td><td></td><td id="tEte"></td><td></td><td></td><td id="tFuel"></td><td></td><td class="noprint"></td></tr></tfoot>
+  </table>
+  </div>
+  <p class="note noprint">Variation: type 7E or 10W. Deviation: type +2 or −2 from the card. Winds aloft come from the GFA winds on aviationweather.gov or a Flight Service briefing (the FB text tables ended Nov 3, 2026). They are from true north, so the wind correction is worked on the true course first.</p>
+
+  <h2>Where each number comes from</h2>
+  <div class="key">
+    <div><b>TC</b>, true course: plotter on a meridian near the middle of the leg.</div>
+    <div><b>WCA</b>: wind triangle (E6B). Wind from the right add, from the left subtract.</div>
+    <div><b>TH</b>, true heading: TC ± WCA.</div>
+    <div><b>Variation</b>: isogonic line on the sectional. West add, east subtract.</div>
+    <div><b>MH</b>, magnetic heading: TH ± variation.</div>
+    <div><b>Deviation</b>: compass card in the airplane.</div>
+    <div><b>CH</b>, compass heading: MH ± deviation. This is what you steer.</div>
+    <div><b>MC</b>, magnetic course: TC ± variation. Use it for the 91.159 cruising altitude.</div>
+    <div><b>TAS</b>: cruise, read KTAS from the POH chart. Climb and descent: IAS → <b>CAS</b> (POH airspeed calibration) → TAS on the E6B with pressure altitude and OAT.</div>
+    <div><b>GS</b>: TAS corrected for the wind (E6B). ETE = distance ÷ GS.</div>
+    <div><b>Fuel</b>: ETE × GPH. Reserve: day 30 min, night 45 min (91.151).</div>
+    <div><b>ETA</b>: time off + ETE, in UTC (Zulu).</div>
+  </div>
+  <p class="note">Built from PHAK (FAA-H-8083-25C) chapter 16 and FAA Form 7233-4. A planning aid for training: check every number by hand and with an official briefing.</p>
+  <div class="page2">
+  <h2>Airports and frequencies</h2>
+  <div class="grid2">
+    <div class="box"><div class="fq" id="freq"></div></div>
+    <div class="box"><div class="f"><span class="lab">Weather and NOTAM notes (briefing, PIREPs, TFRs)</span><textarea id="wx"></textarea></div>
+      <div class="f" style="margin-top:10px"><span class="lab">Diversion airports along the route</span><input id="alts"></div></div>
+  </div>
+
+  <h2>VFR flight plan (FAA Form 7233-4, ICAO format)</h2>
+  <p class="note noprint">Grey text is filled in from the nav log; type over it to change it. File with Flight Service (1-800-WX-BRIEF) or your EFB, open it after takeoff, close it on arrival.</p>
+  <div class="fp box" id="fp"></div>
+  </div>
+
+</main>
+
+<script>
+{
+const KEY='cfi-navlog-v4';
+const HDR=[['ident','Aircraft ident'],['type','Aircraft type'],['date','Date','date'],['pilot','Pilot'],['dep','Departure point'],['dest','Destination'],['off','Time off (Z)'],['usable','Usable fuel (gal)'],['taxi','Taxi and runup fuel (gal)'],['rule','Reserve rule','sel']];
+const FQ=['ATIS','Clearance / Ground','Tower / CTAF','Departure / Approach','FSS','Field elevation','Runway','Altimeter','Wind'];
+const FP=[['f7','7 Aircraft identification','ident'],['f8','8 Flight rules / type','V / G'],['f9','9 Number, type, wake category','type'],['f10','10 Equipment (COM/NAV / SUR)','S/C'],
+  ['f13','13 Departure aerodrome, time (Z)','dep'],['f15a','15 Cruising speed','spd'],['f15b','15 Level','lvl'],['f15c','15 Route','route','w'],['f16a','16 Destination aerodrome','dest'],
+  ['f16b','16 Total EET (hhmm)','eet'],['f16c','16 Alternate aerodrome',''],['f18','18 Other information','',' w'],['f19a','19 Endurance (hhmm)','endu'],['f19b','19 Persons on board',''],
+  ['f19c','19 Emergency radio (UHF/VHF/ELT)','ELT'],['f19d','19 Survival equipment',''],['f19e','19 Aircraft colour and markings',''],['f19f','19 Remarks','','w'],['f19g','19 Pilot in command and contact',''] ];
+const COLS=['cp','alt','wd','ws','cas','tas','gph','tc','var','dev','dist','ata'];
+const INH=['alt','wd','ws','tas','gph','tc','var','dev'];
+const blank=()=>({h:{rule:'day'},rows:Array.from({length:11},()=>({})),fq:{},fp:{},wx:'',alts:''});
+const SAMPLE={h:{ident:'N66589',type:'C150',pilot:'',dep:'Hillsboro (KHIO)',dest:'Eugene (KEUG)',off:'0400',usable:'22.5',taxi:'0.8',rule:'night'},
+  rows:[{cp:'Hillsboro (KHIO)',alt:'208'},
+        {cp:'TOC 3,500 (climb)',alt:'3500',wd:'182',ws:'24',cas:'65',tas:'66',gph:'8',tc:'186',var:'15E',dev:'0',dist:'4.2'},
+        {cp:'UBG Newberg VOR',tas:'95',gph:'4.7',dist:'7.2'},
+        {cp:'Salem (KSLE)',wd:'186',tc:'182',dist:'26.7'},
+        {cp:'Albany (S12)',wd:'191',ws:'25',tc:'189',dist:'16.5'},
+        {cp:'Harrisburg (town)',wd:'198',ws:'26',tc:'192',dist:'22.4'},
+        {cp:'TOD',wd:'203',tc:'193',dist:'4.7'},
+        {cp:'Eugene (KEUG)',alt:'374',cas:'87',tas:'89',dist:'4.4'}],
+  fq:{d0:'127.65',d1:'121.7',d2:'119.3',d3:'Portland App 118.1',d4:'1-800-WX-BRIEF',d5:'208',d7:'29.93',d8:'100/04',
+      a0:'125.225',a1:'121.7',a2:'118.9',a3:'Cascade App 119.6',a4:'1-800-WX-BRIEF',a5:'374',a7:'29.91',a8:'140/08'},
+  fp:{f19c:'ELT'},
+  wx:'Snapshot Dec 4, 2026 (aviationweather.gov). METARs 0353-0356Z: KHIO 10004KT 10SM OVC041 09/06 A2993; KSLE 13004KT 10SM BKN041 BKN110; KCVO 17010KT 10SM BKN065 OVC080; KEUG 14008KT 10SM -RA OVC047. Lowest ceiling on the route about 4,300 MSL (Hillsboro, Salem): 3,500 keeps 500 ft below (91.155). West of the route McMinnville is BKN031: watch it. GFA winds 3,000 ft: 182-203 at 24-26 kt (headwind). G-AIRMET Zulu: icing from the freezing level (about 4,000 ft) to FL130; OAT about +1°C at 3,500: stay out of the clouds and rain. Night flight: 45 min reserve. MC 167-178°: 91.159 odd thousands + 500 above 3,000 AGL, so 3,500. Deviation 0 used: take it from N66589\'s compass card. Climb: POH 5-6, 67 KIAS = 65 KCAS (POH 5-1) = 66 KTAS, 6 min, 0.8 gal, 7 NM still air (8 GPH in the climb row). Descent: 2,100 ft at 500 fpm = 4.2 min, 90 KIAS = 87 KCAS = 89 KTAS. Cruise: POH 5-7, 3,500 ft, 2500 RPM, about 62%, 95 KTAS, 4.7 GPH.',
+  alts:'Salem (KSLE), Albany (S12), Corvallis (KCVO)'};
+let S; try{S=location.hash==='#blank'?blank():(JSON.parse(localStorage.getItem(KEY))||SAMPLE)}catch(e){S=SAMPLE}
+S=JSON.parse(JSON.stringify(S));
+const pad=()=>{while(S.rows.length<11)S.rows.push({})};pad();
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const $=id=>document.getElementById(id);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num=v=>{const n=parseFloat(String(v).replace('−','-'));return isFinite(n)?n:null};
+const d3=a=>String(Math.round(((a%360)+360)%360)||360).padStart(3,'0');
+const parseVar=v=>{if(v==null||v==='')return null;const m=String(v).trim().toUpperCase().match(/^([+-]?\d+(\.\d+)?)\s*([EW])?$/);if(!m)return null;const n=Math.abs(+m[1]);return m[3]==='E'?-n:m[3]==='W'?n:+m[1]};
+const hhmm=min=>{if(min==null||!isFinite(min))return '';const t=Math.round(min);return String(Math.floor(t/60)).padStart(2,'0')+String(t%60).padStart(2,'0')};
+const hm=min=>{if(min==null||!isFinite(min))return '–';const t=Math.round(min);return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
+
+function drawHdr(){
+  $('hdr').innerHTML=HDR.map(([k,l,t])=>`<label class="f"><span class="lab">${l}</span>${t==='sel'
+    ?`<select data-h="${k}"><option value="day">Day VFR, 30 min</option><option value="night">Night VFR, 45 min</option></select>`
+    :`<input data-h="${k}" ${t==='date'?'type="date"':''} ${['usable','taxi'].includes(k)?'inputmode="decimal"':''}>`}</label>`).join('');
+  $('hdr').querySelectorAll('[data-h]').forEach(e=>{e.value=S.h[e.dataset.h]||(e.tagName==='SELECT'?'day':'')});
+}
+function drawRows(){
+  $('rows').innerHTML=S.rows.map((r,i)=>`<tr>
+    ${COLS.slice(0,8).map(k=>`<td class="${k==='cp'?'cp':''}"><input data-r="${i}" data-k="${k}" ${k==='cp'?'':'inputmode="decimal"'} aria-label="${k} row ${i+1}"></td>`).join('')}
+    <td class="c" id="wca${i}"></td><td class="c" id="th${i}"></td>
+    <td><input data-r="${i}" data-k="var" aria-label="variation row ${i+1}"></td><td class="c" id="mh${i}"></td>
+    <td><input data-r="${i}" data-k="dev" aria-label="deviation row ${i+1}"></td><td class="c" id="ch${i}"></td><td class="c" id="mc${i}"></td>
+    <td><input data-r="${i}" data-k="dist" inputmode="decimal" aria-label="distance row ${i+1}"></td><td class="c" id="cum${i}"></td>
+    <td class="c" id="gs${i}"></td><td class="c" id="ete${i}"></td><td class="c" id="eta${i}"></td>
+    <td><input data-r="${i}" data-k="ata" inputmode="numeric" aria-label="actual time row ${i+1}"></td>
+    <td class="c" id="fu${i}"></td><td class="c" id="rem${i}"></td>
+    <td class="noprint"><button class="x" data-del="${i}" aria-label="Remove row ${i+1}">×</button></td></tr>`).join('');
+  $('rows').querySelectorAll('[data-r]').forEach(e=>{e.value=S.rows[e.dataset.r][e.dataset.k]||''});
+}
+function drawFreq(){
+  $('freq').innerHTML='<span></span><span class="lab">Departure</span><span class="lab">Destination</span>'+FQ.map((l,i)=>
+    `<span class="lab">${l}</span><input data-q="d${i}" aria-label="Departure ${l}"><input data-q="a${i}" aria-label="Destination ${l}">`).join('');
+  $('freq').querySelectorAll('[data-q]').forEach(e=>{e.value=S.fq[e.dataset.q]||''});
+  $('wx').value=S.wx||'';$('alts').value=S.alts||'';
+}
+function drawFp(){
+  $('fp').innerHTML=FP.map(([k,l,a,w])=>`<label class="f ${w?'w':''}"><span class="lab">${l}</span><input data-p="${k}" id="${k}"></label>`).join('');
+  $('fp').querySelectorAll('[data-p]').forEach(e=>{e.value=S.fp[e.dataset.p]||''});
+}
+let AUTO={};
+function calc(){
+  const h=S.h,usable=num(h.usable),taxi=num(h.taxi)||0;let cum=0,tmin=0,tfuel=0,prev={},maxAlt=null,lastTas=null,lastGph=null,okAll=true;
+  const off=String(h.off||'').match(/^(\d{1,2})(\d{2})$/);const offMin=off?(+off[1])*60+(+off[2]):null;
+  S.rows.forEach((r,i)=>{
+    if(i===0){const c=document.querySelector('[data-r="0"][data-k="cp"]');if(c)c.placeholder=h.dep||'Starting point';
+      INH.forEach(k=>{const e=document.querySelector(`[data-r="0"][data-k="${k}"]`);if(e)e.placeholder=''});
+      ['wca','th','mh','ch','mc','cum','gs','ete','fu'].forEach(id=>{$(id+i).textContent=''});
+      $('eta0').textContent=offMin!=null?hhmm(offMin):'';$('rem0').textContent=usable!=null?(usable-taxi).toFixed(1):'';
+      prev={alt:r.alt};return}
+    if(!r.cp&&!r.dist&&!r.ata&&!r.cas&&INH.every(k=>!r[k])){
+      INH.forEach(k=>{const e=document.querySelector(`[data-r="${i}"][data-k="${k}"]`);if(e)e.placeholder=''});
+      ['wca','th','mh','ch','mc','cum','gs','ete','eta','fu','rem'].forEach(id=>{$(id+i).textContent=''});return}
+    const v={};INH.forEach(k=>{v[k]=(r[k]!==undefined&&r[k]!=='')?r[k]:prev[k]});
+    INH.forEach(k=>{const e=document.querySelector(`[data-r="${i}"][data-k="${k}"]`);if(e)e.placeholder=(r[k]===undefined||r[k]==='')&&v[k]!=null?v[k]:''});
+    prev=v;
+    const tc=num(v.tc),wd=num(v.wd),ws=num(v.ws)||0,tas=num(v.tas),gph=num(v.gph),va=parseVar(v.var),dv=num(v.dev),dist=num(r.dist);
+    let wca=null,th=null,gs=null,mh=null,ch=null,mc=null,ete=null,fu=null;
+    if(tc!=null&&tas){const d=((wd??0)-tc)*Math.PI/180,x=ws*Math.sin(d)/tas;
+      if(Math.abs(x)<1){wca=Math.asin(x)*180/Math.PI;th=tc+wca;gs=tas*Math.cos(wca*Math.PI/180)-ws*Math.cos(d)}}
+    if(th!=null&&va!=null){mh=th+va;ch=dv!=null?mh+dv:null}
+    if(tc!=null&&va!=null)mc=tc+va;
+    if(dist!=null&&dist>0){cum+=dist;if(gs>0){ete=dist/gs*60;tmin+=ete;if(gph){fu=ete/60*gph;tfuel+=fu}}else okAll=false}
+    if(num(v.alt))maxAlt=Math.max(maxAlt??0,num(v.alt));if(tas)lastTas=Math.max(lastTas??0,tas);if(gph)lastGph=gph;
+    const set=(id,t)=>{$(id+i).textContent=t};
+    set('wca',wca==null?'':Math.round(Math.abs(wca))+(Math.round(wca)===0?'':wca>0?' R':' L'));
+    set('th',th==null?'':d3(th));set('mh',mh==null?'':d3(mh));set('ch',ch==null?'':d3(ch));set('mc',mc==null?'':d3(mc));
+    set('cum',dist?+cum.toFixed(1):'');set('gs',gs==null?'':Math.round(gs));set('ete',ete==null?'':Math.round(ete));
+    set('eta',ete!=null&&offMin!=null?hhmm((offMin+tmin)%1440):'');
+    set('fu',fu==null?'':fu.toFixed(1));set('rem',fu!=null&&usable!=null?(usable-taxi-tfuel).toFixed(1):'');
+  });
+  $('tDist').textContent=cum?+cum.toFixed(1):'';$('tEte').textContent=tmin?hm(tmin):'';$('tFuel').textContent=tfuel?tfuel.toFixed(1):'';
+  const need=h.rule==='night'?45:30,left=usable!=null&&lastGph?(usable-taxi-tfuel)/lastGph*60:null,good=left!=null&&left>=need;
+  $('sum').innerHTML=`<div><b>${cum?+cum.toFixed(1)+' NM':'–'}</b><span>total distance</span></div>
+    <div><b>${tmin?hm(tmin):'–'}</b><span>time en route${okAll?'':' (some legs missing GS)'}</span></div>
+    <div><b>${tfuel?tfuel.toFixed(1)+' gal':'–'}</b><span>trip fuel, plus ${taxi} gal taxi</span></div>
+    <div class="${left==null?'':good?'good':'low'}"><b>${left==null?'–':hm(Math.max(left,0))}</b><span>reserve left at cruise burn: ${left==null?'enter usable fuel and GPH':good?'meets':'BELOW'} the ${need} min ${h.rule==='night'?'night':'day'} minimum</span></div>`;
+  AUTO={f7:h.ident||'',f8:'V / G',f9:h.type?'1 '+h.type+' / L':'',f10:'',f13:[h.dep,h.off?h.off+'Z':''].filter(Boolean).join(' '),
+    f15a:lastTas?'N'+String(Math.round(lastTas)).padStart(4,'0'):'',f15b:maxAlt?'VFR (A'+String(Math.round(maxAlt/100)).padStart(3,'0')+')':'VFR',
+    f15c:S.rows.slice(1).map(r=>r.cp).filter(c=>c&&!/^(TOC|TOD)/i.test(c)).slice(0,-1).join(' '),f16a:h.dest||'',f16b:hhmm(tmin||null),f16c:S.alts||'',
+    f19a:usable!=null&&lastGph?hhmm((usable-taxi)/lastGph*60):'',f19c:'ELT',f19g:h.pilot||''};
+  FP.forEach(([k])=>{$(k).placeholder=AUTO[k]||''});
+}
+function all(){drawHdr();drawRows();drawFreq();drawFp();calc()}
+function msg(t){$('msg').textContent=t;clearTimeout(msg.t);msg.t=setTimeout(()=>$('msg').textContent='',4000)}
+
+document.addEventListener('input',e=>{const t=e.target,d=t.dataset;
+  if(d.h)S.h[d.h]=t.value;else if(d.r!=null)S.rows[d.r][d.k]=t.value;else if(d.q)S.fq[d.q]=t.value;else if(d.p)S.fp[d.p]=t.value;
+  else if(t.id==='wx')S.wx=t.value;else if(t.id==='alts')S.alts=t.value;else return;
+  save();calc()});
+document.addEventListener('change',e=>{if(e.target.dataset.h){S.h[e.target.dataset.h]=e.target.value;save();calc()}});
+$('rows').addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(!b)return;
+  if(S.rows.length<=1){S.rows=[{}]}else S.rows.splice(+b.dataset.del,1);save();drawRows();calc()});
+$('bAdd').onclick=()=>{S.rows.push({});save();drawRows();calc();const ins=$('rows').querySelectorAll('td.cp input');ins[ins.length-1].focus()};
+$('bEx').onclick=()=>{S=JSON.parse(JSON.stringify(SAMPLE));pad();save();all();msg('Sample loaded: N66589, Hillsboro to Eugene, Dec 4, 2026 weather.')};
+let undo=null;
+$('bClear').onclick=()=>{undo=JSON.stringify(S);S=blank();save();all();
+  $('msg').innerHTML='Cleared. Print now for a blank template. <button id="bUndo">Undo</button>';$('bUndo').onclick=()=>{S=JSON.parse(undo);save();all();msg('Restored.')}};
+$('bPrint').onclick=()=>{try{window.print()}catch(e){}
+  setTimeout(()=>msg('If no print window opened, use the copy in the Aviation folder (VFR Navigation Log and Flight Plan.html) or your browser’s Print menu.'),400)};
+$('bCopy').onclick=async()=>{const lines=FP.map(([k,l])=>`${l}: ${S.fp[k]||AUTO[k]||''}`).join('\n');
+  try{await navigator.clipboard.writeText(lines);msg('Flight plan text copied.')}catch(e){msg('Copy was blocked by the browser.')}};
+all();
+}
+</script>
+</body>
+</html>
