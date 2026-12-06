@@ -45,7 +45,7 @@ table.log{border-collapse:collapse;width:100%;min-width:1280px;font-variant-nume
 .log td.c{color:var(--mag);font-weight:600;padding:0 6px;white-space:nowrap;background:light-dark(#fff7fb,#1d1620)}
 .log tbody tr:first-child td{background:light-dark(#eef3f8,#1b2330)}
 .log tfoot td{font-weight:700;padding:8px 6px;background:var(--head)}
-.log input::placeholder{color:light-dark(#9aa6b6,#5e6a7c)}
+.log input::placeholder{color:light-dark(#5f6b7c,#9aa6b6);font-style:italic}
 .x{border:0;background:none;color:var(--mut);min-height:40px;padding:0 8px;font-size:18px}
 .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px}
 .box{border:1px solid var(--line);border-radius:10px;padding:14px;background:var(--paper)}
@@ -94,7 +94,7 @@ table.log{border-collapse:collapse;width:100%;min-width:1280px;font-variant-nume
   <table class="log" id="log">
     <thead><tr>
       <th style="width:150px">Checkpoint<small>1st line: starting point</small></th><th>Alt<small>ft MSL</small></th><th>Wind<small>from °T</small></th><th>Wind<small>kt</small></th>
-      <th>CAS<small>kt</small></th><th>TAS<small>kt</small></th><th>GPH</th><th>TC<small>°true</small></th><th>WCA<small>R+ L−</small></th><th>TH</th>
+      <th>KCAS<small>kt</small></th><th>KTAS<small>kt</small></th><th>GPH</th><th>TC<small>°true</small></th><th>WCA<small>R+ L−</small></th><th>TH</th>
       <th>Var<small>W+ E−</small></th><th>MH</th><th>Dev<small>±</small></th><th>CH</th><th>MC</th>
       <th>Dist<small>leg NM</small></th><th>Dist<small>cum.</small></th><th>GS<small>kt</small></th><th>ETE<small>min</small></th>
       <th>ETA<small>local</small></th><th>ATA<small>local actual</small></th><th>Fuel<small>leg gal</small></th><th>Fuel<small>rem.</small></th><th class="noprint"></th>
@@ -115,7 +115,7 @@ table.log{border-collapse:collapse;width:100%;min-width:1280px;font-variant-nume
     <div><b>Deviation</b>: compass card in the airplane.</div>
     <div><b>CH</b>, compass heading: MH ± deviation. This is what you steer.</div>
     <div><b>MC</b>, magnetic course: TC ± variation. Use it for the 91.159 cruising altitude.</div>
-    <div><b>TAS</b>: cruise, read KTAS from the POH chart. Climb and descent: IAS → <b>CAS</b> (POH airspeed calibration) → TAS on the E6B with pressure altitude and OAT.</div>
+    <div><b>KCAS / KTAS</b>: fill both on every leg. IAS → <b>KCAS</b> (POH airspeed calibration) → <b>KTAS</b> on the E6B with pressure altitude and OAT. Cruise: check the KTAS against the POH cruise chart. Grey italic numbers are repeated from the row above.</div>
     <div><b>GS</b>: TAS corrected for the wind (E6B). ETE = distance ÷ GS.</div>
     <div><b>Fuel</b>: ETE × GPH. Reserve: day 30 min, night 45 min (91.151).</div>
     <div><b>ETA</b>: time off + ETE, in local time. The flight plan (box 13) still needs UTC (Zulu): the app converts your local time off for you, using this device’s time zone and the date above.</div>
@@ -146,17 +146,17 @@ const FP=[['f7','7 Aircraft identification','ident'],['f8','8 Flight rules / typ
   ['f16b','16 Total EET (hhmm)','eet'],['f16c','16 Alternate aerodrome',''],['f18','18 Other information','',' w'],['f19a','19 Endurance (hhmm)','endu'],['f19b','19 Persons on board',''],
   ['f19c','19 Emergency radio (UHF/VHF/ELT)','ELT'],['f19d','19 Survival equipment',''],['f19e','19 Aircraft colour and markings',''],['f19f','19 Remarks','','w'],['f19g','19 Pilot in command and contact',''] ];
 const COLS=['cp','alt','wd','ws','cas','tas','gph','tc','var','dev','dist','ata'];
-const INH=['alt','wd','ws','tas','gph','tc','var','dev'];
+const INH=['alt','wd','ws','cas','tas','gph','tc','var','dev'];
 const blank=()=>({tz:'local',h:{rule:'day'},rows:Array.from({length:11},()=>({})),fq:{},fp:{},wx:'',alts:''});
 const SAMPLE={tz:'local',h:{ident:'N66589',type:'C150',date:'2026-12-04',pilot:'',dep:'Hillsboro (KHIO)',dest:'Eugene (KEUG)',off:'2000',usable:'22.5',taxi:'0.8',rule:'night'},
   rows:[{cp:'Hillsboro (KHIO)',alt:'208'},
         {cp:'TOC 3,500 (climb)',alt:'3500',wd:'182',ws:'24',cas:'65',tas:'66',gph:'8',tc:'186',var:'15E',dev:'0',dist:'4.2'},
-        {cp:'UBG Newberg VOR',tas:'95',gph:'4.7',dist:'7.2'},
-        {cp:'Salem (KSLE)',wd:'186',tc:'182',dist:'26.7'},
-        {cp:'Albany (S12)',wd:'191',ws:'25',tc:'189',dist:'16.5'},
-        {cp:'Harrisburg (town)',wd:'198',ws:'26',tc:'192',dist:'22.4'},
-        {cp:'TOD',wd:'203',tc:'193',dist:'4.7'},
-        {cp:'Eugene (KEUG)',alt:'374',cas:'87',tas:'89',dist:'4.4'}],
+        {cp:'UBG Newberg VOR',alt:'3500',wd:'182',ws:'24',cas:'91',tas:'95',gph:'4.7',tc:'186',var:'15E',dev:'0',dist:'7.2'},
+        {cp:'Salem (KSLE)',alt:'3500',wd:'186',ws:'24',cas:'91',tas:'95',gph:'4.7',tc:'182',var:'15E',dev:'0',dist:'26.7'},
+        {cp:'Albany (S12)',alt:'3500',wd:'191',ws:'25',cas:'91',tas:'95',gph:'4.7',tc:'189',var:'15E',dev:'0',dist:'16.5'},
+        {cp:'Harrisburg (town)',alt:'3500',wd:'198',ws:'26',cas:'91',tas:'95',gph:'4.7',tc:'192',var:'15E',dev:'0',dist:'22.4'},
+        {cp:'TOD',alt:'3500',wd:'203',ws:'26',cas:'91',tas:'95',gph:'4.7',tc:'193',var:'15E',dev:'0',dist:'4.7'},
+        {cp:'Eugene (KEUG)',alt:'374',wd:'203',ws:'26',cas:'87',tas:'89',gph:'4.7',tc:'193',var:'15E',dev:'0',dist:'4.4'}],
   fq:{d0:'127.65',d1:'121.7',d2:'119.3',d3:'Portland App 118.1',d4:'1-800-WX-BRIEF',d5:'208',d7:'29.93',d8:'100/04',
       a0:'125.225',a1:'121.7',a2:'118.9',a3:'Cascade App 119.6',a4:'1-800-WX-BRIEF',a5:'374',a7:'29.91',a8:'140/08'},
   fp:{f19c:'ELT'},
@@ -164,6 +164,7 @@ const SAMPLE={tz:'local',h:{ident:'N66589',type:'C150',date:'2026-12-04',pilot:'
   alts:'Salem (KSLE), Albany (S12), Corvallis (KCVO)'};
 let S; try{S=location.hash==='#blank'?blank():(JSON.parse(localStorage.getItem(KEY))||SAMPLE)}catch(e){S=SAMPLE}
 S=JSON.parse(JSON.stringify(S));
+if(S.rows&&S.rows[2]&&S.rows[2].cp==='UBG Newberg VOR'&&!S.rows[2].alt){S.rows=JSON.parse(JSON.stringify(SAMPLE.rows))}
 if(S.tz!=='local'){if(S.h&&S.h.off==='0400'&&S.h.dep==='Hillsboro (KHIO)'){S.h.off='2000';if(!S.h.date)S.h.date='2026-12-04'}S.tz='local'}
 const pad=()=>{while(S.rows.length<11)S.rows.push({})};pad();
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
