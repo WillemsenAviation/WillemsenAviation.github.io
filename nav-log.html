@@ -97,7 +97,7 @@ table.log{border-collapse:collapse;width:100%;min-width:1280px;font-variant-nume
       <th>CAS<small>kt</small></th><th>TAS<small>kt</small></th><th>GPH</th><th>TC<small>°true</small></th><th>WCA<small>R+ L−</small></th><th>TH</th>
       <th>Var<small>W+ E−</small></th><th>MH</th><th>Dev<small>±</small></th><th>CH</th><th>MC</th>
       <th>Dist<small>leg NM</small></th><th>Dist<small>cum.</small></th><th>GS<small>kt</small></th><th>ETE<small>min</small></th>
-      <th>ETA<small>Z</small></th><th>ATA<small>Z actual</small></th><th>Fuel<small>leg gal</small></th><th>Fuel<small>rem.</small></th><th class="noprint"></th>
+      <th>ETA<small>local</small></th><th>ATA<small>local actual</small></th><th>Fuel<small>leg gal</small></th><th>Fuel<small>rem.</small></th><th class="noprint"></th>
     </tr></thead>
     <tbody id="rows"></tbody>
     <tfoot><tr><td style="text-align:left">Totals</td><td colspan="14"></td><td id="tDist"></td><td></td><td></td><td id="tEte"></td><td></td><td></td><td id="tFuel"></td><td></td><td class="noprint"></td></tr></tfoot>
@@ -118,7 +118,7 @@ table.log{border-collapse:collapse;width:100%;min-width:1280px;font-variant-nume
     <div><b>TAS</b>: cruise, read KTAS from the POH chart. Climb and descent: IAS → <b>CAS</b> (POH airspeed calibration) → TAS on the E6B with pressure altitude and OAT.</div>
     <div><b>GS</b>: TAS corrected for the wind (E6B). ETE = distance ÷ GS.</div>
     <div><b>Fuel</b>: ETE × GPH. Reserve: day 30 min, night 45 min (91.151).</div>
-    <div><b>ETA</b>: time off + ETE, in UTC (Zulu).</div>
+    <div><b>ETA</b>: time off + ETE, in local time. The flight plan (box 13) still needs UTC (Zulu): the app converts your local time off for you, using this device’s time zone and the date above.</div>
   </div>
   <p class="note">Built from PHAK (FAA-H-8083-25C) chapter 16 and FAA Form 7233-4. A planning aid for training: check every number by hand and with an official briefing.</p>
   <div class="page2">
@@ -139,7 +139,7 @@ table.log{border-collapse:collapse;width:100%;min-width:1280px;font-variant-nume
 <script>
 {
 const KEY='cfi-navlog-v4';
-const HDR=[['ident','Aircraft ident'],['type','Aircraft type'],['date','Date','date'],['pilot','Pilot'],['dep','Departure point'],['dest','Destination'],['off','Time off (Z)'],['usable','Usable fuel (gal)'],['taxi','Taxi and runup fuel (gal)'],['rule','Reserve rule','sel']];
+const HDR=[['ident','Aircraft ident'],['type','Aircraft type'],['date','Date','date'],['pilot','Pilot'],['dep','Departure point'],['dest','Destination'],['off','Time off (local)'],['usable','Usable fuel (gal)'],['taxi','Taxi and runup fuel (gal)'],['rule','Reserve rule','sel']];
 const FQ=['ATIS','Clearance / Ground','Tower / CTAF','Departure / Approach','FSS','Field elevation','Runway','Altimeter','Wind'];
 const FP=[['f7','7 Aircraft identification','ident'],['f8','8 Flight rules / type','V / G'],['f9','9 Number, type, wake category','type'],['f10','10 Equipment (COM/NAV / SUR)','S/C'],
   ['f13','13 Departure aerodrome, time (Z)','dep'],['f15a','15 Cruising speed','spd'],['f15b','15 Level','lvl'],['f15c','15 Route','route','w'],['f16a','16 Destination aerodrome','dest'],
@@ -147,8 +147,8 @@ const FP=[['f7','7 Aircraft identification','ident'],['f8','8 Flight rules / typ
   ['f19c','19 Emergency radio (UHF/VHF/ELT)','ELT'],['f19d','19 Survival equipment',''],['f19e','19 Aircraft colour and markings',''],['f19f','19 Remarks','','w'],['f19g','19 Pilot in command and contact',''] ];
 const COLS=['cp','alt','wd','ws','cas','tas','gph','tc','var','dev','dist','ata'];
 const INH=['alt','wd','ws','tas','gph','tc','var','dev'];
-const blank=()=>({h:{rule:'day'},rows:Array.from({length:11},()=>({})),fq:{},fp:{},wx:'',alts:''});
-const SAMPLE={h:{ident:'N66589',type:'C150',pilot:'',dep:'Hillsboro (KHIO)',dest:'Eugene (KEUG)',off:'0400',usable:'22.5',taxi:'0.8',rule:'night'},
+const blank=()=>({tz:'local',h:{rule:'day'},rows:Array.from({length:11},()=>({})),fq:{},fp:{},wx:'',alts:''});
+const SAMPLE={tz:'local',h:{ident:'N66589',type:'C150',date:'2026-12-04',pilot:'',dep:'Hillsboro (KHIO)',dest:'Eugene (KEUG)',off:'2000',usable:'22.5',taxi:'0.8',rule:'night'},
   rows:[{cp:'Hillsboro (KHIO)',alt:'208'},
         {cp:'TOC 3,500 (climb)',alt:'3500',wd:'182',ws:'24',cas:'65',tas:'66',gph:'8',tc:'186',var:'15E',dev:'0',dist:'4.2'},
         {cp:'UBG Newberg VOR',tas:'95',gph:'4.7',dist:'7.2'},
@@ -164,6 +164,7 @@ const SAMPLE={h:{ident:'N66589',type:'C150',pilot:'',dep:'Hillsboro (KHIO)',dest
   alts:'Salem (KSLE), Albany (S12), Corvallis (KCVO)'};
 let S; try{S=location.hash==='#blank'?blank():(JSON.parse(localStorage.getItem(KEY))||SAMPLE)}catch(e){S=SAMPLE}
 S=JSON.parse(JSON.stringify(S));
+if(S.tz!=='local'){if(S.h&&S.h.off==='0400'&&S.h.dep==='Hillsboro (KHIO)'){S.h.off='2000';if(!S.h.date)S.h.date='2026-12-04'}S.tz='local'}
 const pad=()=>{while(S.rows.length<11)S.rows.push({})};pad();
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const $=id=>document.getElementById(id);
@@ -204,6 +205,9 @@ function drawFp(){
   $('fp').querySelectorAll('[data-p]').forEach(e=>{e.value=S.fp[e.dataset.p]||''});
 }
 let AUTO={};
+function toZ(off,date){const m=String(off||'').match(/^(\d{1,2})(\d{2})$/);if(!m)return '';
+  const d=/^\d{4}-\d{2}-\d{2}$/.test(date||'')?new Date(date+'T00:00'):new Date();d.setHours(+m[1],+m[2],0,0);
+  return String(d.getUTCHours()).padStart(2,'0')+String(d.getUTCMinutes()).padStart(2,'0')+'Z'}
 function calc(){
   const h=S.h,usable=num(h.usable),taxi=num(h.taxi)||0;let cum=0,tmin=0,tfuel=0,prev={},maxAlt=null,lastTas=null,lastGph=null,okAll=true;
   const off=String(h.off||'').match(/^(\d{1,2})(\d{2})$/);const offMin=off?(+off[1])*60+(+off[2]):null;
@@ -240,7 +244,7 @@ function calc(){
     <div><b>${tmin?hm(tmin):'–'}</b><span>time en route${okAll?'':' (some legs missing GS)'}</span></div>
     <div><b>${tfuel?tfuel.toFixed(1)+' gal':'–'}</b><span>trip fuel, plus ${taxi} gal taxi</span></div>
     <div class="${left==null?'':good?'good':'low'}"><b>${left==null?'–':hm(Math.max(left,0))}</b><span>reserve left at cruise burn: ${left==null?'enter usable fuel and GPH':good?'meets':'BELOW'} the ${need} min ${h.rule==='night'?'night':'day'} minimum</span></div>`;
-  AUTO={f7:h.ident||'',f8:'V / G',f9:h.type?'1 '+h.type+' / L':'',f10:'',f13:[h.dep,h.off?h.off+'Z':''].filter(Boolean).join(' '),
+  AUTO={f7:h.ident||'',f8:'V / G',f9:h.type?'1 '+h.type+' / L':'',f10:'',f13:[h.dep,toZ(h.off,h.date)].filter(Boolean).join(' '),
     f15a:lastTas?'N'+String(Math.round(lastTas)).padStart(4,'0'):'',f15b:maxAlt?'VFR (A'+String(Math.round(maxAlt/100)).padStart(3,'0')+')':'VFR',
     f15c:S.rows.slice(1).map(r=>r.cp).filter(c=>c&&!/^(TOC|TOD)/i.test(c)).slice(0,-1).join(' '),f16a:h.dest||'',f16b:hhmm(tmin||null),f16c:S.alts||'',
     f19a:usable!=null&&lastGph?hhmm((usable-taxi)/lastGph*60):'',f19c:'ELT',f19g:h.pilot||''};
