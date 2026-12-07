@@ -99,7 +99,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 <script>
 {
 const $=s=>document.querySelector(s),PI=Math.PI,D=PI/180;
-const S={roll:0,pitch:0,rud:0,flap:0,trim:0,thr:.15,mix:1,key:'both',sel:'both',shut:true,aux:false,bat:true,alt:true,avi:true,bcn:true,nav:false,strobe:false,land:false,taxi:false,pitot:false,resp:false,tint:true,carb:false,var:'carb'};
+const S={roll:0,pitch:0,rud:0,flap:0,trim:0,thr:.15,mix:1,key:'both',sel:'both',shut:true,aux:false,bat:true,alt:true,avi:true,bcn:true,nav:false,strobe:false,land:false,taxi:false,pitot:false,resp:false,tint:true,carb:false,var:'carb',ign:'mag',sfoff:false};
+const leftLive=()=>(S.key==='l'||S.key==='both')&&(S.ign!=='sf'||!S.sfoff),rightLive=()=>S.key==='r'||S.key==='both';
 const A={r:0,p:0,y:0,t:0,flap:0,rpm:0,bank:0,pit:0,yaw:0,lift:0};
 let mode='ext',sel=null,cab=false;
 const hooks={look(){},focus(){},cam(){},cab(){}};
@@ -171,6 +172,7 @@ const DEF=[
 ['cyl','Cylinders',['eng'],`Four finned cylinders, two per side. Cooling air enters the cowl inlets, is forced down past the fins by baffles and exits at the bottom of the cowl. There are no cowl flaps, so you manage temperature with airspeed, power and mixture.`,{ctx:['fuel','elec']}],
 ['spin','Spinner',['eng'],`Streamlined fairing over the propeller hub. Check it for cracks and security during preflight.`,{skin:1}],
 ['mag','Magnetos',['eng','elec'],`Two engine-driven magnetos make their own spark, so the engine keeps running with the master switch off. Each one fires one spark plug in every cylinder through four ignition leads: the top plugs on its own side and the bottom plugs on the other. Blue is the right magneto, green the left. Moving dots show which magneto is firing. A P-lead wire runs from each magneto to the ignition switch, which turns a magneto off by grounding it. A broken P-lead leaves that magneto live even with the key off.`],
+['sfly','SureFly ignition module',['eng','elec'],`An electronic ignition module that takes the place of one magneto, usually the left one. It uses the same engine drive pad, ignition leads, spark plugs and P-lead, but it needs electrical power. The red wire runs from the battery through its own fuse, so turning the master switch off does not stop it. The black hose carries manifold pressure for variable timing.`,{ign:'sf'}],
 ['plug','Spark plugs',['eng'],`Two spark plugs per cylinder, eight in total, one fired by each magneto. Dual ignition gives redundancy and more complete combustion.`,{ctx:['elec']}],
 ['sump','Oil sump',['eng'],`Wet-sump oil system holding 8 quarts. Do not operate with less than 5 quarts; fill to 8 for long flights. The oil lubricates, cools, cleans and seals.`],
 ['ofilt','Oil filter and dipstick',['eng'],`Full-flow oil filter on the rear accessory case. The dipstick and filler tube are reached through the door on top of the cowl.`],
@@ -190,6 +192,7 @@ const DEF=[
 ['elt','ELT and antenna',['ant'],`The emergency locator transmitter sits in the tail cone with a whip antenna on top of the fuselage. An impact switches it on, or you can use the panel switch. It transmits on 121.5 MHz and, on newer units, 406 MHz, which satellites monitor. Inspect every 12 calendar months; replace or recharge the battery after 1 hour of total use or half its useful life (14 CFR 91.207).`,{skin:true}]];
 
 const HOW={
+sfly:`A sensor reads crankshaft position and speed from the engine drive, and solid-state electronics fire a high-energy spark. For starting it fires at top dead center. With manifold pressure connected it can advance the timing at lower power settings. It has no breaker points to wear.`,
 vor:`The ground station sends two signals. The receiver compares their phase to work out which radial you are on. The antenna is horizontal, like the signal, and the fin keeps it high and clear.`,
 com:`The blade stands vertically because aircraft voice signals are vertically polarized. When you key the mic the same antenna transmits.`,
 gps:`The receiver times signals from several satellites and works out position from the differences. The signals are very weak, so the antenna goes on top where the airframe does not block them.`,
@@ -288,6 +291,7 @@ eng:[`Each cylinder runs four strokes: intake, compression, power, exhaust.`,`Ai
 MDT={fuel:[`Selector on BOTH for takeoff, climb, landing and maneuvering.`,`On BOTH the tanks may not drain evenly. That is normal; in cruise you can feed from the fuller tank to balance them.`,`Carburetor ice shows up as a slow drop in RPM. Apply full carb heat and leave it on until the engine runs smoothly.`],
 elec:[`A steady discharge on the ammeter, or the red over-voltage light, means the alternator is offline and you are on the battery. Shed load and land as soon as practical.`,`The engine keeps running without electrical power because the magnetos are independent. You do lose the flaps, radios and lights.`],
 eng:[`Run-up at 1,700 RPM: each magneto should drop no more than 125 RPM, with no more than 50 RPM between them. Check carb heat for an RPM drop too. Confirm the figures in the POH and the engine-conversion supplement for your airplane.`,`Lean the mixture as you climb. Pull it to idle cutoff to shut down.`,`Use carb heat as the POH directs, typically before reducing power for descent and landing.`]};
+const SFN=[`The right magneto still makes its own spark. The left side now depends on the battery.`,`Master switch off: both sides keep firing, because the module is wired to the battery, not through the master.`,`Alternator failure: the module runs on the battery for as long as the battery holds up.`,`Total loss of battery power or a blown fuse: the module stops and the engine runs on the right magneto, with a small RPM drop. Try it with the fuse button.`,`Check the airplane's flight manual supplement for the run-up and failure procedures.`];
 const MHOW={
 ant:[`An antenna turns radio waves into electrical signals, and the reverse when transmitting. A coaxial cable joins it to its box.`,`Its length and shape suit its frequency: long whips and blades for VHF, small stubs and pucks for higher frequencies.`,`It is placed to face what it talks to: GPS looks up, transponder and marker beacon look down.`,`ADS-B Out is required in Class A, B and C airspace, above Class B and C up to 10,000 ft MSL, inside the 30 NM Mode C veil, in Class E at and above 10,000 ft MSL (except at and below 2,500 ft AGL), and over the Gulf of Mexico at and above 3,000 ft MSL out to 12 NM (14 CFR 91.225).`],
 ext:[`Ailerons roll the airplane about its longitudinal axis, nose to tail.`,`The elevator pitches it about the lateral axis, wingtip to wingtip.`,`The rudder yaws it about the vertical axis.`,`Flaps reshape the wing to add lift and drag for slower, steeper approaches.`,`Trim holds the elevator where you want it, so you are not holding pressure on the yoke.`],
@@ -296,29 +300,31 @@ fuel:[`Gravity moves fuel from each wing tank down the door-post lines to the se
 elec:[`The battery supplies power for starting. Its contactor, a heavy relay, is closed by the BAT switch.`,`Once the engine runs, the alternator makes the power. The control unit holds it at 28 volts, a little above battery voltage, so the battery charges.`,`Power goes to the buses: metal bars that share it out to the individual circuits.`,`Each circuit has its own breaker and switch, runs out to its load on a single wire and returns through the metal airframe.`,`The magnetos are not part of this circuit. They generate their own ignition spark.`],
 eng:[`Each cylinder runs four strokes: intake, compression, power, exhaust.`,`Air comes in through the filter and the fuel/air control unit, and fuel is sprayed in at each intake port.`,`Two magnetos fire two spark plugs in every cylinder.`,`The pistons turn the crankshaft, which turns the propeller directly.`,`Oil from the sump lubricates and cools the moving parts, and air over the fins cools the cylinders.`,`Burned gas leaves through the exhaust stacks and muffler.`]};
 const PARTS={},ORDER=[];
-DEF.forEach(([id,name,modes,desc,o={}])=>{ORDER.push(PARTS[id]={id,name,modes,desc,objs:[],mats:{},skin:!!o.skin,ctx:o.ctx||[],var:o.var});});
+DEF.forEach(([id,name,modes,desc,o={}])=>{ORDER.push(PARTS[id]={id,name,modes,desc,objs:[],mats:{},skin:!!o.skin,ctx:o.ctx||[],var:o.var,ign:o.ign});});
 
 /* ---------- UI ---------- */
 const MK=Object.keys(MODES),ctlEl=$('#ctl');
 $('#modes').innerHTML=MK.map(k=>`<button role="tab" data-m="${k}">${MODES[k].n}</button>`).join('');
 $('#modes').onclick=e=>{const b=e.target.closest('button');if(b)setMode(b.dataset.m);};
 $('#chips').onclick=e=>{const b=e.target.closest('button');if(b)pick(sel&&sel.id===b.dataset.p?null:b.dataset.p);};
-function chips(){$('#chips').innerHTML=ORDER.filter(p=>p.modes.includes(mode)&&(!p.var||p.var===S.var)).map(p=>`<button data-p="${p.id}" aria-pressed="${sel===p}">${p.name}</button>`).join('');}
+function chips(){$('#chips').innerHTML=ORDER.filter(p=>p.modes.includes(mode)&&(!p.var||p.var===S.var)&&(!p.ign||p.ign===S.ign)).map(p=>`<button data-p="${p.id}" aria-pressed="${sel===p}">${p.name}</button>`).join('');}
 function info(){const M=MODES[mode],el=$('#info');el.classList.toggle('sel',!!sel);
  const cb=S.var==='carb';
  el.innerHTML=sel?`<h2>${sel.name}</h2><p>${cb&&MD[sel.id]||sel.desc}</p>${HOW[sel.id]?`<h3>How it works</h3><p>${HOW[sel.id]}</p>`:''}<div class="btns"><button id="all">Show all parts</button></div>`:`<h2>${M.t}</h2><p>${cb&&MDD[mode]||M.d}</p><h3>How it works</h3><ol>${(cb&&MDH[mode]||MHOW[mode]).map(x=>`<li>${x}</li>`).join('')}</ol><h3>Pilot notes</h3><ul>${(cb&&MDT[mode]||M.tips).map(x=>`<li>${x}</li>`).join('')}</ul>`;
- const a=$('#all');if(a)a.onclick=()=>pick(null);}
+ if(S.ign==='sf'&&(sel?sel.id==='mag':mode==='elec'||mode==='eng'))el.querySelector('h2').insertAdjacentHTML('afterend',`<h3>With SureFly installed</h3><ul>${SFN.map(x=>`<li>${x}</li>`).join('')}</ul>`);
+ const a=$('#all');if(a)a.onclick=()=>pick(null);
+ if(sel&&sel.id==='sfly')a.parentNode.insertAdjacentHTML('beforebegin',`<h3>If something fails</h3><ul>${SFN.map(x=>`<li>${x}</li>`).join('')}</ul>`);}
 function setMode(m){mode=m;sel=null;$('#modes').querySelectorAll('button').forEach(b=>b.setAttribute('aria-selected',b.dataset.m===m));chips();info();ctl();hooks.cab(false);hooks.look();hooks.cam();}
-function pick(id){const p=id&&PARTS[id];sel=p&&p.modes.includes(mode)&&(!p.var||p.var===S.var)?p:null;chips();info();hooks.look();if(sel)hooks.focus();}
+function pick(id){const p=id&&PARTS[id];sel=p&&p.modes.includes(mode)&&(!p.var||p.var===S.var)&&(!p.ign||p.ign===S.ign)?p:null;chips();info();hooks.look();if(sel)hooks.focus();}
 const sw=(k,l)=>`<button data-s="${k}" aria-pressed="${!!S[k]}">${l}</button>`;
 const seg=(k,o,v)=>`<div class="seg${v?' v':''}" data-k="${k}">${o.map(([x,l])=>`<button data-v="${x}" aria-pressed="${String(S[k])===String(x)}">${l}</button>`).join('')}</div>`;
 const rng=(k,min,l,lo,hi)=>`<label class="rg">${l}<input type="range" data-r="${k}" min="${min}" max="100" value="${S[k]*100}"><span class="row"><span>${lo}</span><span>${hi}</span></span></label>`;
-const FL=()=>[[0,'Up'],[10,'10°'],[20,'20°'],[30,'30°']].concat(S.var==='carb'?[[40,'Full 40°']]:[]),VS=()=>`<h3>Airplane</h3>${seg('var',[['carb','172M (carbureted)'],['inj','172S (injected)']])}`,THR=()=>rng('thr',0,'Throttle','Idle','Full power'),MIX=()=>rng('mix',0,'Mixture','Idle cutoff','Full rich');
+const FL=()=>[[0,'Up'],[10,'10°'],[20,'20°'],[30,'30°']].concat(S.var==='carb'?[[40,'Full 40°']]:[]),VS=()=>`<h3>Airplane</h3>${seg('var',[['carb','172M (carbureted)'],['inj','172S (injected)']])}`,IGN=()=>`<h3>Left ignition</h3>${seg('ign',[['mag','Magneto'],['sf','SureFly']])}`+(S.ign==='sf'?`<div class="btns">${sw('sfoff','SureFly fuse pulled')}</div>`:''),THR=()=>rng('thr',0,'Throttle','Idle','Full power'),MIX=()=>rng('mix',0,'Mixture','Idle cutoff','Full rich');
 function ctl(){let h='';
  if(mode==='ext'||mode==='link')h=`<div class="two"><div><h3>Yoke</h3><div class="pad" id="pad" role="slider" aria-label="Yoke: drag left or right to turn it, up to push, down to pull" aria-valuenow="0" tabindex="0"><span style="left:50%;top:3px;transform:translateX(-50%)">Push</span><span style="left:50%;bottom:3px;transform:translateX(-50%)">Pull</span><svg class="knob" id="knob" viewBox="-64 -48 128 96" aria-hidden="true"><path d="M-46,-30 L-46,2 Q-46,22 -24,22 L24,22 Q46,22 46,2 L46,-30" fill="none" stroke="#1c1f23" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/><path d="M-46,-30 L-46,-6 M46,-30 L46,-6" stroke="#3a4047" stroke-width="9" stroke-linecap="round"/><rect x="-19" y="6" width="38" height="30" rx="7" fill="#2a2e33"/><circle cx="0" cy="21" r="8" fill="#ff6a13"/></svg></div></div><div><h3>Flaps</h3>${seg('flap',FL(),1)}</div></div>`+rng('rud',-100,'Rudder pedals','Left pedal','Right pedal')+rng('trim',-100,'Elevator trim','Nose down','Nose up')+`<div class="btns"><button data-act="c">Center controls</button>${mode==='ext'?sw('resp','Show flight response')+sw('tint','Colour-code surfaces'):''}</div>`+(cab?'':VS());
  if(mode==='fuel')h=`<h3>Airplane</h3>${seg('var',[['carb','172M (carbureted)'],['inj','172S (injected)']])}`+`<h3>Fuel selector</h3>${seg('sel',[['left','Left'],['both','Both'],['right','Right']])}<div class="btns">${S.var==='carb'?sw('carb','Carb heat on'):sw('shut','Shutoff valve open')+sw('aux','Aux fuel pump')}</div>`+THR()+MIX();
- if(mode==='elec')h=`<h3>Switches</h3><div class="btns">${sw('bat','Master BAT')}${sw('alt','Master ALT')}${sw('avi','Avionics')}${sw('bcn','Beacon')}${sw('nav','Nav lights')}${sw('strobe','Strobes')}${sw('land','Landing light')}${sw('taxi','Taxi light')}${sw('pitot','Pitot heat')}${sw('aux','Fuel pump')}</div><h3>Magnetos</h3>${seg('key',[['off','Off'],['r','R'],['l','L'],['both','Both']])}<h3>Flaps</h3>${seg('flap',FL())}`+THR()+VS();
- if(mode==='eng')h=`<h3>Engine type</h3>${seg('var',[['carb','172M (carbureted)'],['inj','172S (injected)']])}`+`<h3>Magnetos</h3>${seg('key',[['off','Off'],['r','R'],['l','L'],['both','Both']])}`+THR()+MIX()+`<div class="btns">${sw('carb','Carb heat on')}</div>`;
+ if(mode==='elec')h=IGN()+`<h3>Switches</h3><div class="btns">${sw('bat','Master BAT')}${sw('alt','Master ALT')}${sw('avi','Avionics')}${sw('bcn','Beacon')}${sw('nav','Nav lights')}${sw('strobe','Strobes')}${sw('land','Landing light')}${sw('taxi','Taxi light')}${sw('pitot','Pitot heat')}${sw('aux','Fuel pump')}</div><h3>Magnetos</h3>${seg('key',[['off','Off'],['r','R'],['l','L'],['both','Both']])}<h3>Flaps</h3>${seg('flap',FL())}`+THR()+VS();
+ if(mode==='eng')h=IGN()+`<h3>Engine type</h3>${seg('var',[['carb','172M (carbureted)'],['inj','172S (injected)']])}`+`<h3>Magnetos</h3>${seg('key',[['off','Off'],['r','R'],['l','L'],['both','Both']])}`+THR()+MIX()+`<div class="btns">${sw('carb','Carb heat on')}</div>`;
  if(cab)h+=THR()+MIX()+`<div class="btns">${sw('carb','Carb heat on')}${S.var==='carb'?'':sw('shut','Fuel shutoff open')}</div><h3>Fuel selector</h3>${seg('sel',[['left','Left'],['both','Both'],['right','Right']])}<h3>Magnetos</h3>${seg('key',[['off','Off'],['r','R'],['l','L'],['both','Both']])}`;
  ctlEl.innerHTML=h;ctlEl.hidden=!h;document.body.dataset.mode=mode;const p=$('#pad');
  if(p){const mv=e=>{const r=p.getBoundingClientRect();S.roll=Math.max(-1,Math.min(1,((e.clientX-r.left)/r.width-.5)*2.3));S.pitch=Math.max(-1,Math.min(1,((e.clientY-r.top)/r.height-.5)*2.3));knob();};
@@ -328,7 +334,7 @@ function knob(){const k=$('#knob');if(k)k.style.transform=`translateY(${S.pitch*
 function sync(){ctlEl.querySelectorAll('[data-s]').forEach(b=>b.setAttribute('aria-pressed',!!S[b.dataset.s]));ctlEl.querySelectorAll('.seg button').forEach(b=>b.setAttribute('aria-pressed',String(S[b.parentNode.dataset.k])===b.dataset.v));ctlEl.querySelectorAll('[data-r]').forEach(i=>i.value=S[i.dataset.r]*100);knob();}
 ctlEl.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
  if(b.dataset.s){const k=b.dataset.s;S[k]=!S[k];if(k==='tint')hooks.look();if(k==='alt'&&S.alt)S.bat=true;if(k==='bat'&&!S.bat)S.alt=false;}
- else if(b.dataset.v!==undefined){const k=b.parentNode.dataset.k;S[k]=k==='flap'?+b.dataset.v:b.dataset.v;if(k==='var'){if(S.flap>30&&S.var==='inj')S.flap=30;pick(null);ctl();return;}}
+ else if(b.dataset.v!==undefined){const k=b.parentNode.dataset.k;S[k]=k==='flap'?+b.dataset.v:b.dataset.v;if(k==='var'){if(S.flap>30&&S.var==='inj')S.flap=30;pick(null);ctl();return;}if(k==='ign'){S.sfoff=false;pick(null);ctl();return;}}
  else if(b.dataset.act)S.roll=S.pitch=S.rud=0;
  sync();});
 ctlEl.addEventListener('input',e=>{const k=e.target.dataset.r;if(k)S[k]=e.target.value/100;});
@@ -374,7 +380,7 @@ const sk=(g,m,par)=>{const x=mk(g,m);(par||P).add(x);return x;};
 const at=(m,p)=>{m.position.set(...p);return m;};
 const rodM=(a,b,r,m)=>{const a1=new THREE.Vector3(...a),b1=new THREE.Vector3(...b),d=b1.clone().sub(a1),x=mk(new THREE.CylinderGeometry(r,r,d.length(),10),m);x.position.copy(a1).add(b1).multiplyScalar(.5);x.quaternion.setFromUnitVectors(UP,d.normalize());return x;};
 function pm(id,c,o){const p=PARTS[id],k=c+(o?JSON.stringify(o):'');if(p.mats[k])return p.mats[k];const m=p.mats[k]=std(c,.5,.3,o);if(o&&o.opacity){m.userData.tr=true;m.userData.op=o.opacity;}return m;}
-let VAR=null;function add(id,mesh,par){const p=PARTS[id];mesh.userData.part=id;mesh.userData.var=VAR||p.var;if(!p.skin)mesh.castShadow=mesh.receiveShadow=false;p.objs.push(mesh);PICK.push(mesh);(par||P).add(mesh);return mesh;}
+let VAR=null,IG=null;function add(id,mesh,par){const p=PARTS[id];mesh.userData.part=id;mesh.userData.var=VAR||p.var;mesh.userData.ign=IG||p.ign;if(!p.skin)mesh.castShadow=mesh.receiveShadow=false;p.objs.push(mesh);PICK.push(mesh);(par||P).add(mesh);return mesh;}
 const reg=(id,g)=>g.children.forEach(m=>{if(m.isMesh){m.userData.part=id;PARTS[id].objs.push(m);PICK.push(m);}});
 function rbox(w,h,d){const b=Math.min(w,h,d)*.2,w1=w-2*b,h1=h-2*b,r=Math.min(w1,h1)*.3,x=-w1/2,y=-h1/2,sh=new THREE.Shape();
  sh.moveTo(x+r,y);sh.lineTo(x+w1-r,y);sh.absarc(x+w1-r,y+r,r,-PI/2,0,false);sh.lineTo(x+w1,y+h1-r);sh.absarc(x+w1-r,y+h1-r,r,0,PI/2,false);sh.lineTo(x+r,y+h1);sh.absarc(x+r,y+h1-r,r,PI/2,PI,false);sh.lineTo(x,y+r);sh.absarc(x+r,y+r,r,PI,PI*1.5,false);
@@ -670,7 +676,7 @@ cyl('case',C.alu,.085,.1,'x',[1.95,EY,0]);cyl('case',0xd9dde2,.06,.05,'x',[2.01,
  [1,-1].forEach(m=>{const top=m===s,k=m>0?'r':'l',c=m>0?0x3b82f6:0x22c55e,px=x+.04,
   pts=top?[[1.3,.19,m*.09],[1.36,.22,s*.2],[px,.17,s*.34],[px,.095,s*.34]]
          :[[1.3,.19,m*.09],[1.34,.25,s*.2],[px+.025,.19,s*.45],[px+.025,-.23,s*.45],[px,-.23,s*.34],[px,-.195,s*.34]];
-  line('mag',c,pts,P,()=>A.rpm>80&&(S.key==='both'||S.key===k)?.5:0,{flow:1,r:.006,bead:0xfff3a0,bs:.45});});
+  line('mag',c,pts,P,()=>A.rpm>80&&(k==='l'?leftLive():rightLive())?.5:0,{flow:1,r:.006,bead:0xfff3a0,bs:.45});});
  tube('fdiv',C.steel,[[1.62,.14,0],[x,.14,s*.15],[x,.07,s*.3]],.005);cyl('fdiv',0xd4a017,.011,.03,'y',[x,.06,s*.3]);}));
 cyl('fdiv',C.alu,.03,.045,'y',[1.62,.135,0]);cyl('fdiv',0xd4a017,.012,.02,'y',[1.62,.165,0]);
 cyl('sump',0x7b8794,.1,.4,'x',[1.6,-.22,0]).scale.x=.62;cyl('sump',0xd4a017,.012,.02,'y',[1.6,-.285,0]);
@@ -678,8 +684,12 @@ cap('exh',0x8a5a3c,.052,.3,'x',[1.58,-.45,0]);[1.47,1.69].forEach(x=>tor('exh',0
 box('airf',0x30343a,[.035,.12,.24],[1.94,-.27,0]);for(let q=0;q<10;q++)box('airf',0xd9c9a3,[.012,.1,.012],[1.96,-.27,-.1+q*.0222]);tube('airf',0x3a4047,[[1.92,-.29,0],[1.7,-.345,0],[1.43,-.34,0]],.03);
 box('servo',C.alu,[.1,.1,.1],[1.37,-.33,0]);cyl('servo',0x8d96a0,.04,.12,'x',[1.37,-.33,0]);rod('servo',0x30343a,[1.37,-.33,.05],[1.37,-.4,.09],.008);rod('servo',0xc8102e,[1.37,-.33,-.05],[1.37,-.26,-.09],.008);
 box('edp',0xd4a017,[.06,.08,.06],[1.3,-.14,-.07]);cyl('edp',C.alu,.035,.03,'x',[1.275,-.14,-.07]);
-[1,-1].forEach(s=>{cyl('mag',0x30343a,.04,.08,'x',[1.3,.11,s*.09]);box('mag',0x7a1f1f,[.06,.03,.06],[1.3,.16,s*.09]);[[.018,.018],[.018,-.018],[-.018,.018],[-.018,-.018]].forEach(q=>cyl('mag',0x23272b,.007,.025,'y',[1.3+q[0],.185,s*.09+q[1]]));
+[1,-1].forEach(s=>{IG=s<0?'mag':null;cyl('mag',0x30343a,.04,.08,'x',[1.3,.11,s*.09]);box('mag',0x7a1f1f,[.06,.03,.06],[1.3,.16,s*.09]);IG=null;[[.018,.018],[.018,-.018],[-.018,.018],[-.018,-.018]].forEach(q=>cyl('mag',0x23272b,.007,.025,'y',[1.3+q[0],.185,s*.09+q[1]]));
  line('mag',s>0?0x3b82f6:0x22c55e,[[1.27,.11,s*.09],[1.22,.14,-.2],[.845,-.02,-.36]],P,null,{r:.005});});
+/* SureFly module in the left magneto position, fused wire from the battery, manifold pressure hose */
+box('sfly',0x1d4e89,[.095,.085,.085],[1.3,.11,-.09]);box('sfly',0xd9dde2,[.07,.025,.07],[1.3,.162,-.09]);for(let q=0;q<4;q++)box('sfly',0x8d96a0,[.008,.07,.095],[1.27+q*.02,.11,-.09]);
+IG='sf';line('sfly',0xc8102e,[[1.3,.05,-.265],[1.27,.15,-.25],[1.26,.17,-.17],[1.27,.13,-.12]],P,()=>A.rpm>80&&leftLive()?.4:0,{flow:1,r:.008,bead:0xfff3a0,bs:.55});IG=null;
+box('sfly',0xf2c230,[.03,.035,.055],[1.265,.158,-.21]);tube('sfly',0x111111,[[1.53,-.2,-.2],[1.44,-.04,-.19],[1.34,.08,-.13]],.007);
 box('mag',0x7b8794,[.02,.045,.045],[.845,-.02,-.36]);cyl('mag',0xd9dde2,.012,.02,'x',[.83,-.02,-.36]);
 cyl('vac',0x7b8794,.038,.05,'x',[1.285,-.09,.08]);cyl('vac',0xd4a017,.01,.03,'y',[1.285,-.04,.08]);
 cyl('ofilt',0x1d4e89,.04,.09,'x',[1.3,.02,0]);sph('ofilt',0x1d4e89,.04,[1.26,.02,0]);tube('ofilt',C.steel,[[1.5,.07,.06],[1.48,.15,.1],[1.46,.2,.12]],.01);sph('ofilt',C.trim,.018,[1.46,.2,.12]);
@@ -719,12 +729,13 @@ line('aux',C.wire,[[.845,-.17,-.15],[.8,-.45,-.1],[.8,-.5,0]],P,()=>busOn()&&S.a
 function setOp(m,op){const tr=op<1||!!m.userData.tr;if(m.transparent!==tr){m.transparent=tr;m.needsUpdate=true;}m.opacity=op*(m.userData.op||1);m.depthWrite=!tr;}
 const TINT={ail:0xe5484d,flap:0x9b5de5,elev:0x3b82f6,rud:0x2fa84f,tab:0xf2c230};
 hooks.look=()=>{const ghost=mode!=='ext';for(const id in TINT)for(const q in PARTS[id].mats)PARTS[id].mats[q].color.setHex(S.tint||mode==='link'?TINT[id]:0xe4e7ea);SKIN.forEach(m=>setOp(m,ghost?.1:1));cock.visible=ghost||cab;AN.front.forEach(o=>o.visible=!(cab&&AN.photo));
- ORDER.forEach(p=>{const on=p.modes.includes(mode),cx=p.ctx.includes(mode),cp=cab&&!AN.photo&&CABP.includes(p.id),vis=on||cx||p.skin||cp;p.objs.forEach(o=>o.visible=vis&&(!o.userData.var||o.userData.var===S.var));
-  const op=cp?1:on?(sel&&sel!==p&&ghost&&!(sel.id==='mag'&&p.id==='plug')?.14:1):cx?.3:ghost?.1:1;for(const k in p.mats){const m=p.mats[k];setOp(m,op);if(m.emissive)m.emissiveIntensity=0;}});};
+ ORDER.forEach(p=>{const on=p.modes.includes(mode),cx=p.ctx.includes(mode),cp=cab&&!AN.photo&&CABP.includes(p.id),vis=on||cx||p.skin||cp;p.objs.forEach(o=>o.visible=vis&&(!o.userData.var||o.userData.var===S.var)&&(!o.userData.ign||o.userData.ign===S.ign));
+  const op=cp?1:on?(sel&&sel!==p&&ghost&&!(sel.id==='mag'&&p.id==='plug')&&!(sel.id==='sfly'&&(p.id==='plug'||p.id==='bat'||p.id==='mag'))?.14:1):cx?.3:ghost?.1:1;for(const k in p.mats){const m=p.mats[k];setOp(m,op);if(m.emissive)m.emissiveIntensity=0;}});};
 const lbl=$('#lbl');
 hooks.focus=()=>{scene.updateMatrixWorld(true);const b=new THREE.Box3();sel.objs.forEach(o=>{if(o.visible)b.expandByObject(o);});if(b.isEmpty())return;
  tgtTo=b.getCenter(new THREE.Vector3());const d=Math.max(1.5,Math.min(15,b.getSize(new THREE.Vector3()).length()*1.25+.8));
  camTo=cam.position.clone().sub(oc.target).normalize().multiplyScalar(d).add(tgtTo);lblPos=tgtTo.clone();
+ if(sel.id==='sfly'){tgtTo=new THREE.Vector3(1.3,.08,-.15);camTo=new THREE.Vector3(1.55,.85,-1.15);lblPos=new THREE.Vector3(1.3,.2,-.09);}
  if(sel.id==='mag'&&mode==='eng'){tgtTo=new THREE.Vector3(1.5,0,0);camTo=new THREE.Vector3(2.9,.9,1.3);lblPos=new THREE.Vector3(1.3,.2,0);}};
 hooks.cam=()=>{const c=MODES[mode].cam;camTo=new THREE.Vector3(...c[0]);tgtTo=new THREE.Vector3(...c[1]);};
 const CAMS=[['Whole aircraft',null],['Cockpit','cab'],['Nose',[4.6,.8,3],[1.6,-.2,0]],['Cabin',[2.8,1.4,3.8],[.4,-.1,0]],['Left wing',[1.5,3.2,-9],[-.2,.5,-3]],['Right wing',[1.5,3.2,9],[-.2,.5,3]],['Tail',[-9,2.2,3.8],[-4.8,.5,0]],['Top',[.2,19,.1],[-.8,0,0]]];
@@ -746,7 +757,7 @@ const ud=x=>Math.abs(x)<.5?'0°':`${Math.abs(x).toFixed(0)}° ${x>0?'down':'up'}
 function frame(){
  const dt=Math.min(clk.getDelta(),.05);t+=dt;const k=reduce?1:Math.min(1,dt*8);
  A.r+=(S.roll-A.r)*k;A.p+=(S.pitch-A.p)*k;A.y+=(S.rud-A.y)*k;A.t+=(S.trim-A.t)*k;
- const run=S.key!=='off'&&S.mix>.08&&(S.shut||S.var==='carb'),tgt=run?(650+S.thr*1750)*(.88+.12*Math.min(1,S.mix/.7))-(S.key==='both'?0:90)-(S.carb?80:0):0;
+ const run=(leftLive()||rightLive())&&S.mix>.08&&(S.shut||S.var==='carb'),tgt=run?(650+S.thr*1750)*(.88+.12*Math.min(1,S.mix/.7))-(leftLive()&&rightLive()?0:90)-(S.carb?80:0):0;
  A.rpm+=(tgt-A.rpm)*Math.min(1,dt*(run?2:.9));
  const bus=S.bat?(S.alt&&A.rpm>500?28:24):0;
  if(bus)A.flap+=(S.flap-A.flap)*(reduce?1:Math.min(1,dt*1.5));
@@ -783,6 +794,7 @@ function frame(){
  else if(mode==='elec')rd=[['Bus voltage',bus?`${S.var==='carb'?bus/2:bus} V`:'0 V'],['Power source',bus===28?'Alternator':bus?'Battery only':'None'],['Battery',bus===28?'Charging':bus?'Discharging':'Off line'],['Low volts warning',bus===24?'On':'Off'],['Engine',rpm>80?`${rpm.toLocaleString()} RPM`:'Stopped']];
  else if(mode==='ant')rd=[];
  else rd=[['RPM',rpm.toLocaleString()],['Ignition',{off:'Off',r:'Right only',l:'Left only',both:'Both'}[S.key]],['Mixture',S.mix<=.08?'Idle cutoff':S.mix>.92?'Full rich':`Leaned ${Math.round((1-S.mix)*100)}%`]];
+ if(S.ign==='sf'&&(mode==='elec'||mode==='eng'))rd.push(['SureFly power',S.sfoff?'None':'Battery']);
  const hs=rd.map(q=>`<div><small>${q[0]}</small><b>${q[1]}</b></div>`).join('');if(hs!==lastR){$('#read').innerHTML=hs;lastR=hs;}
  requestAnimationFrame(frame);}
 requestAnimationFrame(frame);
