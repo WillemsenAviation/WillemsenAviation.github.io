@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Pattern 02/20">
+<meta name="apple-mobile-web-app-title" content="7S3 Pattern">
 <meta name="theme-color" content="#16233a">
-<title>Traffic Pattern Trainer – Runway 02/20</title>
+<title>Twin Oaks (7S3) Traffic Pattern Trainer</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Literata:opsz,wght@7..72,400;7..72,600&display=swap" rel="stylesheet">
@@ -72,8 +72,8 @@ svg text{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:60
 </head>
 <body>
 <header><div class="wrap">
-  <h1>Traffic Pattern Trainer · Runway 02/20</h1>
-  <p>Fly the pattern, compare the ways to enter it, and test yourself.</p>
+  <h1>Twin Oaks (7S3) Traffic Pattern Trainer</h1>
+  <p>Stark’s Twin Oaks Airpark, Hillsboro, Oregon · CTAF 123.05 · Elevation 170 ft · Pattern 1,200 ft MSL · Runway 02/20, 2,465 × 48 ft · Left traffic · Calm wind: runway 02 · No tower · Runway ends are not visible from each other</p>
 </div></header>
 <main>
   <div class="bar">
@@ -81,9 +81,9 @@ svg text{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:60
     <div class="f"><span class="lab">Traffic</span><div class="seg" id="sideSeg"><button data-v="L">Left</button><button data-v="R">Right</button></div></div>
     <div class="f"><label for="wdir">Wind from °</label><input id="wdir" type="number" min="0" max="360" step="10" value="50"></div>
     <div class="f"><label for="wspd">Wind kt</label><input id="wspd" type="number" min="0" max="40" value="10"></div>
-    <div class="f"><label for="elev">Field elev ft</label><input id="elev" type="number" min="-200" max="12000" step="10" value="500"></div>
-    <div class="f"><label for="tpa">Pattern ft AGL</label><input id="tpa" type="number" min="600" max="1500" step="100" value="1000"></div>
-    <div class="f"><label for="apt">Airport name</label><input id="apt" type="text" value="Training Field" size="13" maxlength="24"></div>
+    <div class="f"><label for="elev">Field elev ft</label><input id="elev" type="number" min="-200" max="12000" step="10" value="170"></div>
+    <div class="f"><label for="tpa">Pattern ft AGL</label><input id="tpa" type="number" min="600" max="1500" step="10" value="1030"></div>
+    <div class="f"><label for="apt">Airport name</label><input id="apt" type="text" value="Twin Oaks" size="13" maxlength="24"></div>
   </div>
   <p class="windline" id="windline" aria-live="polite"></p>
 
@@ -127,7 +127,7 @@ svg text{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:60
   </div>
 </main>
 <footer>
-  Training aid only. Sources: AIM 4-3-2 to 4-3-5, AC 90-66C, Airplane Flying Handbook (FAA-H-8083-3C) chapter 8, 14 CFR 91.113 and 91.126.
+  Training aid only. 7S3 data: FAA record effective 26 November 2026, as listed by AirNav. Procedure sources: AIM 4-3-2 to 4-3-5, AC 90-66C, Airplane Flying Handbook (FAA-H-8083-3C) chapter 8, 14 CFR 91.113 and 91.126.
   Always check the Chart Supplement for the real traffic direction and pattern altitude, and your POH for speeds. Headings and wind are magnetic
   (METAR wind is true; ATIS and tower wind is magnetic). The diagram is north up and not for navigation.
 </footer>
@@ -135,8 +135,8 @@ svg text{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:60
 <script>
 "use strict";
 const $ = id => document.getElementById(id);
-const S = {rwy:"02", side:"L", tab:"pattern", route:"lap", entry:"e45", wd:50, ws:10, elev:500, tpa:1000, apt:"Training Field", s:0, playing:false};
-const HALF = 0.41, W = 0.8;            // half runway length and downwind offset, NM
+const S = {rwy:"02", side:"L", tab:"pattern", route:"lap", entry:"e45", wd:50, ws:10, elev:170, tpa:1030, apt:"Twin Oaks", s:0, playing:false};
+const HALF = 0.2, W = 0.8;            // half runway length and downwind offset, NM
 const TAS = 90;
 
 const norm = d => ((d % 360) + 360) % 360;
@@ -200,7 +200,7 @@ function routes(){
       intro:`The standard entry when you arrive from the pattern side. It gives you time to see everyone in the pattern.`,
       pts:[[...at45(2.3),T,0,0],[...at45(0.9),T,0,1],[...J,T,0.35,2],...finish(3)],
       steps:[
-        {t:"Plan 10 miles out", x:`Listen to the CTAF and weather, confirm runway ${r}. Be at ${msl(T)} well before the pattern.`, r:call(`10 miles ${compass(brg(...world(1,1.4)))}, ${msl(T)}, inbound for landing runway ${r}`)},
+        {t:"Plan 10 miles out", x:`Tune CTAF 123.05, listen, get nearby weather, confirm runway ${r}. Be at ${msl(T)} well before the pattern.`, r:call(`10 miles ${compass(brg(...world(1,1.4)))}, ${msl(T)}, inbound for landing runway ${r}`)},
         {t:"On the 45", x:`Heading ${hdg(h.down + 45*sgn())}, level at pattern altitude, aimed at a point abeam the middle of the runway. Do not descend into the pattern.`, r:call(`on the 45 for ${sw} downwind runway ${r}`)},
         mid(2,`Turn ${otherTurn()} 45° to join. Give way to traffic already on downwind.`),
         ...finishSteps
@@ -231,7 +231,7 @@ function routes(){
       src:"AFH chapter 8, figure 8-3B; AC 90-66C appendix A."
     },
     straight:{ name:"Straight-in", tag:["bad","Discouraged at non-towered"], group:"in",
-      intro:`The FAA discourages VFR straight-in approaches because of midair risk. A straight-in has <b>no priority</b> over traffic in the pattern. At a towered airport ATC may clear you for it.`,
+      intro:`The FAA discourages VFR straight-in approaches because of midair risk. A straight-in has <b>no priority</b> over traffic in the pattern. Twin Oaks has no tower, so join the pattern. (At a towered airport ATC may clear you for a straight-in.)`,
       pts:[[-3.3,0,T,0,0],[-2.2,0,T*0.9,0,1],[-1.2,0,T*0.5,0,2],[-HALF+0.12,0,0]],
       steps:[
         {t:"Announce 8 to 10 miles out", x:`Listen first. If others are in the pattern, join the pattern instead.`, r:call(`10 miles ${compass(rwyHdg()+180)}, straight-in runway ${r}`)},
@@ -241,7 +241,7 @@ function routes(){
       src:"AC 90-66C paragraphs 8.2.1 and 9.11.1; AIM 4-3-3 note."
     },
     base:{ name:"Direct base", tag:["warn","When ATC instructs"], group:"in",
-      intro:`“Enter ${sw} base runway ${r}” is normal at a towered airport. At a non-towered airport avoid it: you cut into the flow where pilots are not looking for you.`,
+      intro:`“Enter ${sw} base runway ${r}” is normal at a towered airport, and the radio calls below are tower examples. Twin Oaks has no tower, so avoid it here: you cut into the flow where pilots are not looking for you.`,
       pts:[[-HALF-W,2.7,T,0,0],[-HALF-W,1.5,T,0,1],[-HALF-W,0,T*0.45,R,2],[-HALF+0.12,0,0]],
       steps:[
         {t:"Call the tower before Class D", x:`Establish two-way communication, state position and ATIS, and read back the instruction.`, r:`“Tower, Skyhawk 123AB, 8 miles ${compass(brg(...world(-1.2,2.7)))}, inbound with Alpha.”`},
@@ -272,7 +272,7 @@ function routes(){
     },
     goaround:{ name:"Go-around / upwind", tag:["warn","Go-around"], group:"out",
       intro:`If the approach is not right or the runway is not clear. Power first, then climb, then clean up.`,
-      pts:[[-HALF-1.2,0,T*0.45,0,0],[-HALF-0.1,0,80,0.15,1],[-0.1,-0.28,250,0.15,2],[HALF+0.6,-0.28,T-300,R],[HALF+0.6,W,T,R,3],[0,W,T]],
+      pts:[[-HALF-1.2,0,T*0.45,0,0],[-HALF-0.1,0,80,0.15,1],[0.1,-0.28,250,0.15,2],[HALF+0.6,-0.28,T-300,R],[HALF+0.6,W,T,R,3],[0,W,T]],
       steps:[
         {t:"Decide early", x:`Full power, carburetor heat off, level the pitch, flaps up in stages as your POH directs.`},
         {t:"Climb", x:`When safe, sidestep toward the side opposite the pattern so you can see traffic taking off.`, r:call(`going around runway ${r}`)},
@@ -343,7 +343,7 @@ function draw(){
   // runway
   const rw = 0.065;
   g += `<polygon points="${[[-HALF,-rw],[HALF,-rw],[HALF,rw],[-HALF,rw]].map(p=>W2(...p).join(",")).join(" ")}" fill="#3c424d"/>`;
-  g += line(W2(-HALF+0.2,0), W2(HALF-0.2,0), `stroke="#fff" stroke-width="${1.5*px}" stroke-dasharray="${7*px} ${6*px}"`);
+  g += line(W2(-0.05,0), W2(0.05,0), `stroke="#fff" stroke-width="${1.5*px}" stroke-dasharray="${7*px} ${6*px}"`);
   for(const [num, brgNum, pos] of [["02",20,-1],["20",200,1]]){
     const d = vec(20), c = [X(d[0]*pos*(HALF-0.09)), Y(d[1]*pos*(HALF-0.09))];
     g += `<text x="0" y="0" transform="translate(${c}) rotate(${brgNum})" font-size="11" text-anchor="middle" dominant-baseline="middle" style="fill:#fff;stroke:none">${num}</text>`;
@@ -441,7 +441,7 @@ function windText(){
   t += x ? `, <b>${Math.abs(x)} kt crosswind from the ${x>0?"right":"left"}</b>.` : ", no crosswind.";
   if(head < 0) t += ` The wind favors <b>runway ${S.rwy==="02"?"20":"02"}</b>.`;
   else if(head === 0 && S.ws) t += " Wind is direct crosswind: neither end is favored.";
-  else if(!S.ws) t += " Calm: use the local calm-wind runway in the Chart Supplement.";
+  else if(!S.ws) t += " Calm: Twin Oaks uses <b>runway 02</b>.";
   $("windline").innerHTML = t;
 }
 
@@ -450,6 +450,9 @@ const pick = a => a[Math.floor(Math.random()*a.length)];
 const shuffle = a => a.map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map(v=>v[1]);
 let score = 0, asked = 0, lastQ = "";
 const FACTS = [
+  ["What is the CTAF at Twin Oaks (7S3)?",["123.05","122.8","122.9"],"Twin Oaks CTAF/UNICOM is 123.05."],
+  ["Wind is calm at Twin Oaks. Which runway is the calm-wind runway?",["Runway 02","Runway 20","Whichever is closer"],"Airport remark: calm wind runway 02."],
+  ["What is the traffic pattern altitude at Twin Oaks?",["1,200 ft MSL","1,000 ft MSL","1,700 ft MSL"],"Published 1,200 ft MSL; field elevation is 170 ft."],
   ["At a non-towered airport with no other markings, which way do you turn in the pattern?",["Left","Right","Either, your choice"],"14 CFR 91.126(b): turns are left unless the airport shows otherwise."],
   ["Recommended pattern altitude for propeller airplanes when none is published?",["1,000 ft AGL","1,000 ft MSL","800 ft AGL"],"AIM 4-3-3: 1,000 ft AGL."],
   ["When may you turn crosswind after takeoff?",["Past the departure end and within 300 ft of pattern altitude","As soon as you are 500 ft AGL","Abeam midfield"],"AC 90-66C paragraph 11.7."],
@@ -522,7 +525,7 @@ $("side").addEventListener("click", e => {
 $("side").addEventListener("keydown", e => { if((e.key==="Enter"||e.key===" ") && e.target.matches("ol.steps li")){ e.preventDefault(); e.target.click(); } });
 for(const [id,key,lo,hi] of [["wdir","wd",0,360],["wspd","ws",0,40],["elev","elev",-200,12000],["tpa","tpa",600,1500]])
   $(id).onchange = e => { const v = parseFloat(e.target.value); if(!isNaN(v)) S[key] = Math.min(hi,Math.max(lo,v)); e.target.value = S[key]; reset(); };
-$("apt").onchange = e => { S.apt = e.target.value.trim() || "Training Field"; reset(); };
+$("apt").onchange = e => { S.apt = e.target.value.trim() || "Twin Oaks"; reset(); };
 $("play").onclick = () => { if(!S.playing && S.s >= 1) S.s = 0; setPlay(!S.playing); };
 $("scrub").oninput = e => { setPlay(false); S.s = e.target.value/1000; place(); };
 let last = 0;
