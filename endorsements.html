@@ -1,0 +1,749 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Endorsements">
+<meta name="theme-color" content="#16233a">
+<title>CFI Endorsement Desk</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap">
+<style>
+/* Layout: a working desk. Left rail holds who-is-signing and who-is-being-endorsed; the right side is the reference,
+   and every endorsement renders as a ruled logbook slip filled from the rail. */
+:root{
+  --bg:#f3f5f7; --surface:#ffffff; --fg:#17212b; --muted:#5a6876; --line:#d5dce3;
+  --ink:#1f4fa3; --ink-soft:#e4ecf9; --paper:#eaf2e6; --rule:#c3d6bd; --paper-fg:#1b2a22;
+  --ok:#1d6b3a; --ok-bg:#dff3e5; --bad:#a3271f; --bad-bg:#fbe3e0;
+  --warn:#8a5a00; --warn-bg:#fdf1d6; --gap-bg:#fff3b8; --gap-fg:#5c4500;
+  --display:"Space Grotesk","IBM Plex Sans",system-ui,sans-serif;
+  --body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#11161b; --surface:#19212a; --fg:#e6ecf2; --muted:#9aa8b6; --line:#2c3844;
+  --ink:#8db4f5; --ink-soft:#1e2c44; --paper:#1a2620; --rule:#2c4034; --paper-fg:#dfeadf;
+  --ok:#7fd49a; --ok-bg:#16301f; --bad:#f29b93; --bad-bg:#3a1a17;
+  --warn:#f0c669; --warn-bg:#33290f; --gap-bg:#4a3d0c; --gap-fg:#ffe58a; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#11161b; --surface:#19212a; --fg:#e6ecf2; --muted:#9aa8b6; --line:#2c3844;
+  --ink:#8db4f5; --ink-soft:#1e2c44; --paper:#1a2620; --rule:#2c4034; --paper-fg:#dfeadf;
+  --ok:#7fd49a; --ok-bg:#16301f; --bad:#f29b93; --bad-bg:#3a1a17;
+  --warn:#f0c669; --warn-bg:#33290f; --gap-bg:#4a3d0c; --gap-fg:#ffe58a; color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0}
+img{max-width:100%}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--fg);font:15px/1.55 var(--body);
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 60px}
+.wrap{max-width:980px;margin:0 auto;display:flex;flex-direction:column;gap:26px}
+header.top{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 16px}
+h1{font:600 26px/1.15 var(--display);margin:0;letter-spacing:-.01em}
+.src{color:var(--muted);font-size:13px}
+.src b{font-family:var(--mono);font-weight:500;color:var(--fg)}
+a{color:var(--ink)}
+.banner{color:var(--muted);font-size:13px;border-left:3px solid var(--warn);padding-left:10px;max-width:84ch}
+.desk{display:flex;flex-direction:column;gap:26px}
+.who{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:0 18px}
+.who>summary{list-style:none;cursor:pointer;display:flex;flex-wrap:wrap;gap:4px 20px;align-items:baseline;justify-content:space-between;padding:13px 0}
+.who>summary::-webkit-details-marker{display:none}
+#who-sum{color:var(--muted);font-size:14px;min-width:0;display:flex;flex-wrap:wrap;gap:2px 22px}
+#who-sum b{color:var(--fg);font-weight:500}
+.edit{color:var(--ink);font-weight:500;font-size:14px}
+.rail{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:22px 40px;border-top:1px solid var(--line);padding:18px 0}
+.rail .stack{gap:12px}
+.rail h2{font:600 12px/1 var(--body);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0}
+.fields{display:flex;flex-direction:column;gap:9px}
+label.f{display:flex;flex-direction:column;gap:3px;font-size:12.5px;color:var(--muted)}
+input,select,button{font:inherit;color:inherit}
+input[type=text],input[type=date],select{background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:7px 9px;width:100%;min-width:0;font-size:14px;color:var(--fg)}
+input:focus-visible,select:focus-visible,button:focus-visible,summary:focus-visible,a:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.row2{display:grid;grid-template-columns:86px minmax(0,1fr);gap:8px}
+.hint{font-size:12px;color:var(--muted);margin:0}
+main{min-width:0;display:flex;flex-direction:column;gap:26px}
+nav.tabs{display:flex;gap:6px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+nav.tabs a{padding:9px 14px;text-decoration:none;color:var(--muted);font-weight:500;border-bottom:2px solid transparent;margin-bottom:-1px}
+nav.tabs a[aria-current="page"]{color:var(--fg);border-bottom-color:var(--ink)}
+h2.sec{font:600 19px/1.2 var(--display);margin:0;text-wrap:balance}
+h3{font:600 15px/1.3 var(--body);margin:0}
+p{margin:0}
+.stack{display:flex;flex-direction:column;gap:16px}
+.stack>h2.sec:not(:first-child){margin-top:22px}
+.prose{max-width:68ch}
+.prose ul,.prose ol{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:5px}
+/* scenarios */
+.pick{display:grid;grid-template-columns:220px minmax(0,1fr);gap:44px;align-items:start}
+.slist{display:flex;flex-direction:column;gap:2px}
+.sgroup>summary{list-style:none;cursor:pointer;font:600 12px/1 var(--body);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);padding:11px 8px;border-radius:6px}
+.sgroup>summary::-webkit-details-marker{display:none}
+.sgroup>summary::after{content:"+";float:right;font-weight:400}
+.sgroup[open]>summary::after{content:"\2212"}
+.sgroup[open]>summary{color:var(--fg)}
+.sgroup .sbtns{display:flex;flex-direction:column;gap:2px;padding-bottom:8px}
+.sbtn{background:none;border:0;text-align:left;padding:7px 8px;border-radius:6px;cursor:pointer;font-size:14px}
+.sbtn:hover{background:var(--ink-soft)}
+.sbtn[aria-pressed="true"]{background:var(--ink-soft);color:var(--ink);font-weight:600}
+ol.steps{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-direction:column;gap:26px;counter-reset:s}
+ol.steps>li{counter-increment:s;display:grid;grid-template-columns:28px minmax(0,1fr);gap:14px}
+ol.steps>li::before{content:counter(s);font:500 13px/26px var(--mono);width:26px;height:26px;text-align:center;border-radius:50%;background:var(--ink);color:var(--surface)}
+.stepbody{display:flex;flex-direction:column;gap:10px;min-width:0;max-width:70ch}
+.tips{border-left:3px solid var(--line);padding-left:12px;color:var(--muted);font-size:14px}
+.tips ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:4px}
+/* endorsement cards */
+details.e{background:var(--surface);border:1px solid var(--line);border-radius:8px}
+details.e>summary{list-style:none;cursor:pointer;padding:12px 16px;display:grid;grid-template-columns:52px minmax(0,1fr);gap:4px 10px;align-items:baseline}
+details.e>summary::-webkit-details-marker{display:none}
+.num{font:500 13px var(--mono);color:var(--ink)}
+.ttl{font-weight:500}
+.cite{grid-column:2;font:12.5px var(--mono);color:var(--muted)}
+.tag{display:inline-block;font:500 11px/1 var(--body);letter-spacing:.04em;text-transform:uppercase;padding:3px 6px;border-radius:4px;background:var(--warn-bg);color:var(--warn);margin-left:6px;vertical-align:1px}
+.ebody{padding:6px 16px 18px;display:flex;flex-direction:column;gap:14px;border-top:1px solid var(--line)}
+.extra{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:9px;padding-top:10px}
+.slip{background:var(--paper);color:var(--paper-fg);border-radius:4px;padding:6px 14px 8px;font-size:15px;line-height:28px;
+  background-image:repeating-linear-gradient(to bottom,transparent 0 27px,var(--rule) 27px 28px);background-position:0 6px;white-space:pre-wrap;overflow-wrap:anywhere}
+.slip .gap{background:var(--gap-bg);color:var(--gap-fg);border-radius:3px;padding:0 3px}
+.slip .sig{font-family:var(--mono);font-size:13.5px}
+.acts{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.btn,.pbtn{background:var(--ink);color:var(--surface);border:0;border-radius:6px;padding:7px 14px;font-weight:500;cursor:pointer}
+.pbtn.alt{background:none;color:var(--ink);border:1px solid var(--line)}
+.pbtn:disabled{opacity:.5;cursor:default}
+.phead{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:baseline;justify-content:space-between}
+.pmeta{font:13px var(--mono);color:var(--muted);font-variant-numeric:tabular-nums}
+.story{background:var(--surface);border:1px solid var(--line);border-left:3px solid var(--ink);border-radius:6px;padding:12px 14px;max-width:72ch}
+fieldset.opts{border:0;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+fieldset.opts legend{font-weight:600;padding:0 0 8px}
+label.opt{display:grid;grid-template-columns:20px minmax(0,1fr);gap:8px;align-items:start;background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:8px 10px;cursor:pointer}
+label.opt input{margin-top:4px}
+label.opt .cite{grid-column:auto;display:block}
+label.opt.ok{background:var(--ok-bg);border-color:var(--ok)}
+label.opt.bad{background:var(--bad-bg);border-color:var(--bad)}
+.verdict{font:600 11px/1 var(--body);letter-spacing:.05em;text-transform:uppercase;display:block;padding:4px 0 2px}
+.ok .verdict,.res.ok{color:var(--ok)} .bad .verdict,.res.bad{color:var(--bad)}
+.why{display:block;font-size:13.5px}
+.res{font-weight:600}
+textarea{font:15px/1.5 var(--body);color:var(--fg);background:var(--paper);border:1px solid var(--rule);border-radius:6px;padding:10px 12px;width:100%;min-height:150px;resize:vertical}
+ul.chk{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px;font-size:14px}
+ul.chk li{display:grid;grid-template-columns:70px minmax(0,1fr);gap:8px}
+ul.chk b{font:600 11px/20px var(--body);letter-spacing:.05em;text-transform:uppercase}
+ul.chk .ok b{color:var(--ok)} ul.chk .bad b{color:var(--bad)}
+.said{font-size:13px;color:var(--muted)}
+.note{font-size:13.5px;color:var(--muted)}
+.cat{display:flex;flex-direction:column;gap:8px}
+.cat>h3{color:var(--muted);font:600 12px/1.3 var(--body);letter-spacing:.08em;text-transform:uppercase;padding-top:14px}
+.search{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.search input{max-width:360px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font:600 12px var(--body);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+td.d{font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+.scroll{overflow-x:auto}
+.anat{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px 22px}
+.anat div{border-top:2px solid var(--ink);padding-top:6px}
+.anat b{display:block}
+@media (max-width:860px){
+  .pick{grid-template-columns:minmax(0,1fr)}
+  .pick{gap:22px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <h1>CFI Endorsement Desk</h1>
+    <span class="src">Based on <b>AC 61-65K</b>, Appendix A, issued November 14, 2025</span>
+  </header>
+  <div class="banner">Numbers and citations follow AC 61-65K. The wording is modeled on its samples and not yet checked line by line against the FAA PDF, so compare with <a href="https://www.faa.gov/documentLibrary/media/Advisory_Circular/AC_61-65K.pdf">Appendix A</a> before you sign.</div>
+
+  <div class="desk">
+    <details class="who" id="who"><summary><span id="who-sum"></span><span class="edit">Edit names and signature</span></summary>
+    <div class="rail"><div class="stack">
+      <h2>Who you are endorsing</h2>
+      <div class="fields">
+        <label class="f">Name (first, MI, last)<input type="text" id="g-name" autocomplete="off" placeholder="Jordan A. Rivera"></label>
+        <label class="f">Aircraft make and model<input type="text" id="g-mm" autocomplete="off" placeholder="Cessna 172S"></label>
+        <label class="f">Grade of pilot certificate<input type="text" id="g-grade" autocomplete="off" placeholder="Private Pilot"></label>
+        <label class="f">Pilot certificate number<input type="text" id="g-cert" autocomplete="off"></label>
+        <label class="f">Date of the training, check or flight<input type="date" id="g-date"></label>
+      </div></div><div class="stack">
+      <h2>Your signature line</h2>
+      <div class="fields">
+        <label class="f">Your name<input type="text" id="i-name" autocomplete="off" placeholder="J. J. Jones"></label>
+        <label class="f">Certificate number<input type="text" id="i-cert" autocomplete="off" placeholder="987654321"></label>
+        <label class="f">Signing as<select id="i-kind"><option value="CFI">Flight instructor (CFI)</option><option value="GI">Ground instructor</option></select></label>
+        <div class="row2">
+          <label class="f">Date type<select id="i-retype"><option value="RE">RE</option><option value="Exp.">Exp.</option></select></label>
+          <label class="f">Date on certificate<input type="text" id="i-redate" autocomplete="off" placeholder="12-31-2026"></label>
+        </div>
+        <label class="f">Date signed<input type="date" id="i-signed"></label>
+      </div>
+      <p class="hint">Your signature details are remembered in this browser only.</p>
+    </div></div></details>
+
+    <main>
+      <nav class="tabs" aria-label="Sections">
+        <a href="#scenarios">Scenarios</a>
+        <a href="#practice">Practice</a>
+        <a href="#entries">Lesson entries</a>
+        <a href="#library">Library</a>
+        <a href="#logbook">Logbook guide</a>
+      </nav>
+
+      <section id="v-scenarios" class="stack">
+        <div class="pick">
+          <div class="slist" id="slist"></div>
+          <div class="stack" id="sdetail"></div>
+        </div>
+      </section>
+
+      <section id="v-practice" class="stack" hidden><div id="pwrap" class="stack"></div></section>
+
+      <section id="v-entries" class="stack" hidden>
+        <h2 class="sec">Writing what the student was trained on</h2>
+        <div class="prose stack">
+          <p>Every lesson gets its own logbook line (§ 61.51(h)). The remarks should name the regulation the training counts toward and the specific items covered, so that when you later sign an endorsement, the logbook already proves each item was trained.</p>
+          <ul>
+            <li>Weak: "Dual, pattern work."</li>
+            <li>Useful: "Dual 1.2, KABC local. § 61.87(d): (3) takeoffs and landings, normal and crosswind; (13) approaches with simulated engine malfunctions; (15) go-arounds."</li>
+          </ul>
+          <p>Pick the regulation, tick what you covered, and copy the line. Your signature details come from the panel at the top.</p>
+        </div>
+        <div class="extra">
+          <label class="f">Training toward<select id="le-set"></select></label>
+          <label class="f">Type<select id="le-kind"><option>Flight</option><option>Ground</option></select></label>
+          <label class="f">Time<input type="text" id="le-hrs" placeholder="1.2" autocomplete="off"></label>
+          <label class="f">Route or location<input type="text" id="le-route" placeholder="KABC local" autocomplete="off"></label>
+          <label class="f">Anything to add<input type="text" id="le-remark" placeholder="3 landings, 1 go-around" autocomplete="off"></label>
+        </div>
+        <label class="opt" style="max-width:340px"><input type="checkbox" id="le-cite" checked><span>Include paragraph numbers</span></label>
+        <p class="note" id="le-note"></p>
+        <fieldset class="opts" id="le-items"></fieldset>
+        <div class="slip" id="le-out"></div>
+        <div class="acts"><button class="pbtn" type="button" data-le="copy">Copy entry</button><button class="pbtn alt" type="button" data-le="all">Tick all</button><button class="pbtn alt" type="button" data-le="none">Clear</button><span class="said" id="le-said" aria-live="polite"></span></div>
+        <h3>Knowledge test deficiencies (for A.2)</h3>
+        <div class="prose stack">
+          <p>The Airman Knowledge Test Report lists a code for each missed question, in the Airman Certification Standards format, such as PA.I.F.K2. Log the review as ground training and list the codes you covered, then write A.2.</p>
+          <div class="slip">Ground training 0.8. Reviewed all deficient areas from knowledge test report dated [date]: [PA.I.F.K2], [PA.III.A.K4], [PA.VI.B.K1]. Applicant demonstrated satisfactory knowledge.</div>
+          <p class="note">The item text in this builder is shortened from the regulation. Read the current paragraph before you rely on a number.</p>
+        </div>
+      </section>
+
+      <section id="v-library" class="stack" hidden>
+        <div class="search">
+          <input type="text" id="q" placeholder="Search: solo, 61.31, tailwheel, A.69…" aria-label="Search endorsements">
+          <span class="said" id="qcount"></span>
+        </div>
+        <div id="lib" class="stack"></div>
+      </section>
+
+      <section id="v-logbook" class="stack" hidden>
+        <h2 class="sec">What every endorsement needs</h2>
+        <div class="anat">
+          <div><b>The endorsement text</b>Legible, in the pilot's logbook or another record acceptable to the FAA. Cite the regulation and name the make and model where the sample calls for it.</div>
+          <div><b>Your signature</b>Ink in a paper logbook. An electronic signature is fine in an electronic logbook that meets AC 120-78.</div>
+          <div><b>Date signed</b>The date you sign. Time limits such as the 90-day solo period run from the endorsement date.</div>
+          <div><b>Certificate number</b>Your CFI number followed by "CFI", or your ground instructor number.</div>
+          <div><b>RE or Exp. date</b>"RE" plus your recent experience end date if your certificate has no printed expiration (issued after December 1, 2024). "Exp." plus the date if it still has one.</div>
+        </div>
+        <div class="slip"><span class="sig">/s/ [date]  J. J. Jones  987654321CFI  RE 12-31-2026</span>
+<span class="sig">/s/ [date]  J. J. Jones  987654321CFI  Exp. 01-31-2025</span>
+<span class="sig">/s/ [date]  J. J. Jones  987654321  (ground instructor)</span></div>
+
+        <h2 class="sec">Where it goes</h2>
+        <div class="scroll"><table>
+          <tr><th>Endorsement</th><th>Write it in</th></tr>
+          <tr><td>Solo, cross-country, airspace, aircraft privileges (complex, high-performance, tailwheel), flight review, IPC</td><td>The pilot's logbook. The pilot must carry solo endorsements on solo flights (§ 61.51(i)).</td></tr>
+          <tr><td>Knowledge test endorsements</td><td>The logbook or a separate signed certificate the applicant can show the testing center.</td></tr>
+          <tr><td>Practical test endorsements</td><td>The logbook, where the examiner will look for them. You also sign the instructor recommendation in IACRA or on Form 8710-1.</td></tr>
+          <tr><td>Retest after a failed knowledge test (A.77)</td><td>The logbook, and the failed Airman Knowledge Test Report.</td></tr>
+          <tr><td>TSA citizenship (A.14)</td><td>The student's logbook and your own records.</td></tr>
+        </table></div>
+
+        <h2 class="sec">Logging the training itself</h2>
+        <div class="prose stack">
+          <p>An endorsement is separate from the training entry. Each lesson you give needs its own logbook line under § 61.51(h) and § 61.189(a):</p>
+          <ul>
+            <li>Date, total time, and where the flight departed and arrived (or the location of ground training).</li>
+            <li>A description of the training given: the maneuvers and procedures, written specifically enough to match the regulation you will later endorse. "Slow flight, power-off stalls, emergency procedures" is useful. "Dual" is not.</li>
+            <li>Your signature, certificate number, and RE or Exp. date on that line.</li>
+          </ul>
+          <p>Before you write any endorsement, check that the logged training lines actually cover every item in the cited regulation. The examiner will read them side by side.</p>
+        </div>
+
+        <h2 class="sec">Your own records</h2>
+        <div class="prose stack">
+          <p>§ 61.189(b) requires you to keep, for at least 3 years, a record of:</p>
+          <ul>
+            <li>Each person whose logbook you endorsed for solo flight privileges, with the date.</li>
+            <li>Each person you endorsed for a knowledge test or practical test, with the kind of test, the date, and the result.</li>
+          </ul>
+          <p>A column at the back of your own logbook or a spreadsheet both work.</p>
+        </div>
+
+        <h2 class="sec">Date math</h2>
+        <div class="search"><label class="f" style="max-width:220px">Starting date<input type="date" id="dm"></label></div>
+        <div class="scroll"><table id="dmt"></table></div>
+
+        <h2 class="sec">Mistakes examiners send people home for</h2>
+        <div class="prose"><ul>
+          <li>Missing make and model on a solo endorsement, or solo in a make and model that was never endorsed.</li>
+          <li>The 90-day solo endorsement has lapsed by checkride day. A student pilot applicant needs a current one to fly to the test.</li>
+          <li>A.1 says training was within 2 calendar months, but the last logged dual is older than that.</li>
+          <li>No A.2 when the knowledge test report shows missed codes. If the applicant scored 100%, A.2 is not needed.</li>
+          <li>Signature line missing the certificate number or the RE / Exp. date.</li>
+          <li>Writing a flight review or IPC entry for an unsatisfactory result. Log the training given and sign that line; do not write the completion endorsement.</li>
+          <li>For an initial CFI applicant, the recommending instructor does not meet § 61.195(h). That requirement has no sample in Appendix A, so bring proof of your qualification.</li>
+        </ul></div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<script>
+const CATS=["Prerequisites for the practical test","Student pilot","Student pilot seeking sport or recreational","Sport pilot","Recreational pilot","Private pilot","Commercial pilot","Airline transport pilot","Instrument rating","Flight instructor (other than sport)","Flight instructor with sport pilot rating","Ground instructor","SFAR 73: Robinson R-22 / R-44","Additional endorsements"];
+const N="[First name, MI, Last name]", G=N+", [grade of pilot certificate], [certificate number],", L="[List any applicable conditions or limitations.]";
+const ABCD="Class B, C, or D airspace, at an airport located in Class B, C, or D airspace, or to, from, through, or on an airport having an operational control tower";
+// [number, category, title, citation, text, note, flag]
+const E=[
+[1,0,"Prerequisites for practical test","§ 61.39(a)(6)(i) and (ii)",`I certify that ${N} has received and logged training time within 2 calendar-months preceding the month of application in preparation for the practical test and they are prepared for the required practical test for the issuance of [applicable] certificate.`,"Needed for every practical test except where a combined endorsement covers it (A.44 for instrument)."],
+[2,0,"Review of deficiencies identified on airman knowledge test","§ 61.39(a)(6)(iii), as required",`I certify that ${N} has demonstrated satisfactory knowledge of the subject areas in which they were deficient on the [applicable] airman knowledge test.`,"Not needed if the applicant scored 100% or no knowledge test was required."],
+[3,1,"Pre-solo aeronautical knowledge","§ 61.87(b)",`I certify that ${N} has satisfactorily completed the pre-solo knowledge test of § 61.87(b) for the [M/M] aircraft.`,"Review every missed question with the student before you sign."],
+[4,1,"Pre-solo flight training","§ 61.87(c)(1) and (2)",`I certify that ${N} has received and logged pre-solo flight training for the maneuvers and procedures that are appropriate to the [M/M] aircraft. I have determined they have demonstrated satisfactory proficiency and safety on the maneuvers and procedures required by § 61.87 in this or similar make and model of aircraft to be flown.`],
+[5,1,"Pre-solo flight training at night","§ 61.87(o)",`I certify that ${N} has received flight training at night on night flying procedures that include takeoffs, approaches, landings, and go-arounds at night at the [airport name] airport where the solo flight will be conducted; navigation training at night in the vicinity of the airport where the solo flight will be conducted. This endorsement expires 90 calendar-days from the date the flight training at night was received.`],
+[6,1,"Solo flight (first 90-calendar-day period)","§ 61.87(n)",`I certify that ${N} has received the required training to qualify for solo flying. I have determined they meet the applicable requirements of § 61.87(n) and are proficient to make solo flights in [M/M]. ${L}`,"Good for 90 days. One per make and model."],
+[7,1,"Solo flight (each additional 90-calendar-day period)","§ 61.87(p)",`I certify that ${N} has received the required training to qualify for solo flying. I have determined that they meet the applicable requirements of § 61.87(p) and are proficient to make solo flights in [M/M]. ${L}`,"Requires training within the 90 days before you sign."],
+[8,1,"Solo takeoffs and landings at another airport within 25 NM","§ 61.93(b)(1)",`I certify that ${N} has received the required training of § 61.93(b)(1). I have determined that they are proficient to practice solo takeoffs and landings at [airport name]. The takeoffs and landings at [airport name] are subject to the following conditions: ${L}`,"You must have flown with the student at that airport."],
+[9,1,"Solo cross-country flight","§ 61.93(c)(1) and (2)",`I certify that ${N} has received the required solo cross-country training. I find they have met the applicable requirements of § 61.93, and are proficient to make solo cross-country flights in a [M/M] aircraft, [aircraft category].`,"The standing cross-country endorsement. Each flight still needs A.10."],
+[10,1,"Solo cross-country flight (each flight)","§ 61.93(c)(3)",`I have reviewed the cross-country planning of ${N}. I find the planning and preparation to be correct to make the solo flight from [origination airport] to [origination airport] via [route of flight] with landings at [names of the airports] in a [M/M] aircraft on [date]. ${L}`,"One per flight, after you review the planning and the weather for that day. Any authorized instructor may sign it."],
+[11,1,"Repeated solo cross-country flights not more than 50 NM from the point of departure","§ 61.93(b)(2)",`I certify that ${N} has received the required training in both directions between and at both [airport names]. I have determined that they are proficient of § 61.93(b)(2) to conduct repeated solo cross-country flights over that route, subject to the following conditions: ${L}`],
+[12,1,"Solo flight in Class B airspace","§ 61.95(a)",`I certify that ${N} has received the required training of § 61.95(a). I have determined they are proficient to conduct solo flights in [name of Class B] airspace. ${L}`,"Training and endorsement must be within the 90 days before the flight, for that specific Class B area."],
+[13,1,"Solo flight to, from, or at an airport located in Class B airspace","§ 61.95(b) and § 91.131(b)(1)",`I certify that ${N} has received the required training of § 61.95(b)(1). I have determined that they are proficient to conduct solo flight operations at [name of airport]. ${L}`,"90-day limit, for that specific airport. Check § 91.131 Appendix D section 4 for airports that prohibit student solo."],
+[14,1,"Endorsement of U.S. citizenship recommended by the TSA","49 CFR § 1552.15(c)",`I certify that ${N} has presented me a [type of document presented, such as a U.S. birth certificate or U.S. passport, and the relevant control or sequential number on the document, if any] establishing that they are a U.S. citizen or national in accordance with 49 CFR § 1552.15(c).`,"Do this before the first lesson toward a certificate. Write it in the student's logbook and your own record."],
+[15,2,"Solo flight in Class B, C, and D airspace","§ 61.94(a)",`I certify that ${N} has received the required training of § 61.94(a). I have determined they are proficient to conduct solo flights in [name of Class B, C, or D] airspace and authorized to operate to, from, through and at [name of airport]. ${L}`],
+[16,2,"Solo flight to, from, or at an airport in Class B, C, or D airspace or with an operational control tower","§ 61.94(a) and § 91.131(b)(1)",`I certify that ${N} has received the required training of § 61.94(a)(1). I have determined that they are proficient to conduct solo flight operations at [name of airport located in Class B, C, or D airspace or an airport having an operational control tower]. ${L}`],
+[17,3,"Aeronautical knowledge test","§ 61.35(a)(1) and § 61.309",`I certify that ${N} has received the required aeronautical knowledge training of § 61.309. I have determined that they are prepared for the [name of] knowledge test.`],
+[18,3,"Taking flight proficiency check for different category or class of aircraft","§ 61.309 and § 61.311",`I certify that ${N} has received the required training required in accordance with §§ 61.309 and 61.311 and have determined that they are prepared for the [name of] proficiency check.`,"Signed by the instructor who gave the training. A different instructor conducts the check."],
+[19,3,"Passing flight proficiency check for different category or class of aircraft","§ 61.309 and § 61.311",`I certify that ${N} has met the requirements of §§ 61.309 and 61.311 and I have determined them proficient to act as PIC of [category and class] aircraft.`,"Signed by the instructor who conducted the proficiency check, who also submits Form 8710-11.","check"],
+[20,3,"Taking sport pilot practical test","§ 61.309, § 61.311 and § 61.313",`I certify that ${N} has received the training required in accordance with §§ 61.309, 61.311, and 61.313 and have determined that they are prepared for the [type of] practical test.`],
+[21,3,"Passing a sport pilot practical test","§ 61.309, § 61.311 and § 61.313",`I certify that ${N} has met the requirements of §§ 61.309, 61.311, and 61.313, and I have determined them proficient to act as PIC of [category and class] aircraft.`,"Written by the examiner after the test.","check"],
+[22,3,"Passing a sport pilot practical test with simplified flight controls limitation","§ 61.45(g)(4)(ii)",`I certify that ${N} has met the requirements of §§ 61.309, 61.311, and 61.313 and has passed the practical test in a [M/M] aircraft with simplified flight controls. They are limited to acting as PIC of that make and model of aircraft with simplified flight controls.`,"Written by the examiner after the test.","new"],
+[23,3,"Class B, C, or D airspace, or an airport with an operational control tower","§ 61.325",`I certify that ${N} has received the required training of § 61.325. I have determined they are proficient to conduct operations in ${ABCD}.`],
+[24,3,"Aircraft with a VH less than or equal to 87 KCAS","§ 61.327(a)",`I certify that ${N} has received the required training required in accordance with § 61.327(a) in a [M/M] aircraft. I have determined them proficient to act as PIC of an aircraft that has a VH less than or equal to 87 KCAS.`],
+[25,3,"Aircraft with a VH greater than 87 KCAS","§ 61.327(b)",`I certify that ${N} has received the required training required in accordance with § 61.327(b) in a [M/M] aircraft. I have determined them proficient to act as PIC of an aircraft that has a VH greater than 87 KCAS.`,null,"new"],
+[26,3,"Flight training at night","§ 61.329",`I certify that ${N} has received the required ground and flight training at night of § 61.329 in a [M/M] aircraft. I have determined they are proficient to act as PIC at night.`,"Sport pilot night privileges also carry medical requirements. Read § 61.329 before signing.","new"],
+[27,3,"To act as PIC in an aircraft with retractable landing gear","§ 61.331(a)",`I certify that ${N}, [certificate number], has received the required training of § 61.331(a) in a [M/M] aircraft with retractable landing gear. I have determined that they are proficient in the operation and systems of an aircraft with retractable landing gear.`,null,"new"],
+[28,3,"To act as PIC in an airplane with a manual controllable pitch propeller","§ 61.331(b)",`I certify that ${N}, [certificate number], has received the required training of § 61.331(b) in a [M/M] airplane with a manual controllable pitch propeller. I have determined that they are proficient in the operation and systems of an airplane with a manual controllable pitch propeller.`,null,"new"],
+[29,4,"Aeronautical knowledge test","§ 61.35(a)(1), § 61.96(b)(3) and § 61.97(b)",`I certify that ${N} has received the required training of § 61.97(b). I have determined that they are prepared for the [name of] knowledge test.`],
+[30,4,"Flight proficiency/practical test","§ 61.96(b)(5), § 61.98(a) and (b), and § 61.99",`I certify that ${N} has received the required training of §§ 61.98(b) and 61.99. I have determined that they are prepared for the [name of] practical test.`],
+[31,4,"Recreational pilot to operate within 50 NM of the airport where training was received","§ 61.101(b)",`I certify that ${N} has received the required training of § 61.101(b). I have determined that they are competent to operate at the [name of airport].`],
+[32,4,"Recreational pilot to act as PIC on a flight that exceeds 50 NM of the departure airport","§ 61.101(c)",`I certify that ${N} has received the required cross-country training of § 61.101(c). I have determined that they are proficient in cross-country flying of part 61 subpart E.`],
+[33,4,"Recreational pilot with less than 400 flight hours and no logged PIC time within the preceding 180 days","§ 61.101(g)",`I certify that ${N} has received the required 180-day recurrent training of § 61.101(g) in a [M/M] aircraft. I have determined them proficient to act as PIC of that aircraft.`],
+[34,4,"Recreational pilot to conduct solo flights to obtain an additional certificate or rating","§ 61.101(j)",`I certify that ${N} has received the required training of § 61.87 in a [M/M] aircraft. I have determined they are prepared to conduct a solo flight on [date] under the following conditions: [List all conditions which require endorsement, such as flight which requires communication with air traffic control or flight in an aircraft for which the pilot does not hold a category/class rating.]`],
+[35,4,"Class B, C, or D airspace, or an airport with an operational control tower","§ 61.101(d)",`I certify that ${N} has received the required training of § 61.101(d). I have determined they are proficient to conduct operations in ${ABCD}.`],
+[36,5,"Aeronautical knowledge test","§ 61.35(a)(1), § 61.103(d) and § 61.105",`I certify that ${N} has received the required training in accordance with § 61.105. I have determined they are prepared for the [name of] knowledge test.`],
+[37,5,"Flight proficiency/practical test","§ 61.103(f), § 61.107(b) and § 61.109",`I certify that ${N} has received the required training in accordance with §§ 61.107 and 61.109. I have determined they are prepared for the [name of] practical test.`],
+[38,6,"Aeronautical knowledge test","§ 61.35(a)(1), § 61.123(c) and § 61.125",`I certify that ${N} has received the required training of § 61.125. I have determined that they are prepared for the [name of] knowledge test.`],
+[39,6,"Flight proficiency/practical test","§ 61.123(e), § 61.127 and § 61.129",`I certify that ${N} has received the required training of §§ 61.127 and 61.129. I have determined that they are prepared for the [name of] practical test.`],
+[40,7,"Restricted privileges ATP certificate, airplane multiengine land rating","§ 61.160",`The [insert institution's name] has certified that the recipient of this degree has successfully completed all of the aviation coursework requirements of § 61.160[(b), (c), or (d)] and therefore meets the academic eligibility requirements of § 61.160[(b), (c), or (d)].`,"Issued by the institution of higher education, not by an individual instructor.","other"],
+[41,7,"ATP Certification Training Program (CTP)","§ 61.153(e)",`The applicant named above has successfully completed the ATP Certification Training Program as required by § 61.156, and therefore has met the prerequisites required of § 61.35(a)(2) for the ATP Airplane Knowledge Test.`,"This is the graduation certificate from the approved training provider.","other"],
+[42,8,"Aeronautical knowledge test","§ 61.35(a)(1) and § 61.65(a) and (b)",`I certify that ${N} has received the required training of § 61.65(b). I have determined that they are prepared for the Instrument–[airplane, helicopter, or powered-lift] knowledge test.`],
+[43,8,"Flight proficiency/practical test","§ 61.65(a)(6)",`I certify that ${N} has received the required training of § 61.65(c) and (d). I have determined they are prepared for the Instrument–[airplane, helicopter, or powered-lift] practical test.`],
+[44,8,"Prerequisites for instrument practical tests","§ 61.39(a)",`I certify that ${N} has received and logged the required flight time/training of § 61.39(a) in preparation for the practical test within 2 calendar-months preceding the date of the test and has satisfactory knowledge of the subject areas in which they were shown to be deficient by the FAA Airman Knowledge Test Report. I have determined they are prepared for the Instrument–[airplane, helicopter, or powered-lift] practical test.`,"Covers both the 2-calendar-month training and the knowledge test deficiencies for an instrument applicant."],
+[45,9,"Fundamentals of instructing knowledge test","§ 61.183(d)",`I certify that ${N} has received the required fundamentals of instruction training of § 61.185(a)(1). I have determined that they are prepared for the Fundamentals of Instructing knowledge test.`,"Testing centers now ask for this endorsement before the FOI test."],
+[46,9,"Flight instructor aeronautical knowledge test","§ 61.183(f)",`I certify that ${N} has received the required training of § 61.185[(a)(2) or (a)(3), as appropriate to the flight instructor rating sought]. I have determined that they are prepared for the [name of] knowledge test.`],
+[47,9,"Flight instructor ground and flight proficiency/practical test","§ 61.183(g)",`I certify that ${N} has received the required training of § 61.187(b). I have determined they are prepared for the CFI–[aircraft category and class] practical test.`,"For an initial applicant you must meet § 61.195(h)."],
+[48,9,"Flight instructor certificate with instrument–(category/class) rating/practical test","§ 61.183(g) and § 61.187(a) and (b)(7)",`I certify that ${N} has received the required certificated flight instructor–instrument training of § 61.187(b)(7). I have determined they are prepared for the certificated flight instructor–instrument–[airplane, helicopter, or powered-lift] practical test.`],
+[49,9,"Spin training","§ 61.183(i)(1)",`I certify that ${N} has received the required training of § 61.183(i) in [an airplane, a glider]. I have determined that they are competent and possess instructional proficiency in stall awareness, spin entry, spins, and spin recovery procedures.`,"Airplane and glider instructor applicants. The examiner may accept it in place of demonstrating spins."],
+[50,9,"Helicopter touchdown autorotation","FAA-S-8081-7",`I certify that ${N} has received training in straight-in and 180-degree autorotations to touchdown. I have determined that they are competent in instructional knowledge relating to the elements, common errors, performance, and correction of common errors related to straight-in and 180-degree autorotations.`],
+[51,10,"Fundamentals of instructing knowledge test","§ 61.405(a)(1)",`I certify that ${N} has received the required training in accordance with § 61.405(a)(1). I have determined that they are prepared for the [name of] knowledge test.`],
+[52,10,"Sport pilot flight instructor aeronautical knowledge test","§ 61.35(a)(1) and § 61.405(a)",`I certify that ${N} has received the required training of § 61.405(a)(2). I have determined that they are prepared for the [name of] knowledge test.`],
+[53,10,"Flight instructor flight proficiency check to provide training in an additional category or class","§ 61.409 and § 61.419",`I certify that ${N} has received the required training in accordance with §§ 61.409 and 61.419 and have determined that they are prepared for a proficiency check for the flight instructor with a sport pilot rating in a [aircraft category and class].`],
+[54,10,"Passing the flight instructor flight proficiency check for an additional category or class","§ 61.409 and § 61.419",`I certify that ${N} has met the requirements in accordance with §§ 61.409 and 61.419. I have determined that they are proficient and authorized for the additional [aircraft category and class] flight instructor privilege.`,"Signed by the instructor who conducted the proficiency check.","check"],
+[55,10,"Flight instructor practical test","§ 61.409 and § 61.411",`I certify that ${N} has received the training required in accordance with §§ 61.409 and 61.411 and have determined that they are prepared for the [type of] practical test.`],
+[56,10,"Passing the flight instructor practical test","§ 61.409 and § 61.411",`I certify that ${N} has met the requirements of §§ 61.409 and 61.411. I have determined that they are proficient and authorized to provide training as a flight instructor with a sport pilot rating in a [aircraft category and class].`,"Written by the examiner after the test.","check"],
+[57,10,"Sport pilot instructor to train sport pilots on flight by reference to instruments","§ 61.412",`I certify that I have given ${N} 3 hours of flight training and 1 hour of ground instruction specific to providing flight training on control and maneuvering an airplane solely by reference to the instruments in accordance with § 61.412. I have determined that they are proficient and authorized to provide training on control and maneuvering an airplane solely by reference to the flight instruments to a sport pilot candidate who intends to operate an airplane with a VH greater than 87 KCAS on a cross-country flight.`],
+[58,10,"Spin training","§ 61.405(b)(1)(ii)",`I certify that ${N} has received the required training of § 61.405(b)(1)(ii). I have determined that they are competent and possess instructional proficiency in stall awareness, spin entry, spins, and spin recovery procedures.`],
+[59,11,"Ground instructor who does not meet the recent experience requirements","§ 61.217(d)",`I certify that ${N} has demonstrated knowledge in the subject areas prescribed for a [basic, advanced, instrument] ground instructor under § 61.213(a)(3) and (a)(4), as appropriate.`],
+[60,12,"R-22/R-44 awareness training","SFAR 73, section 2(a)(1) or (2)",`I certify that ${N} has received the Awareness Training required by SFAR 73, section 2(a)(3)(i–v).`],
+[61,12,"R-22 solo endorsement","SFAR 73, section 2(b)(3)",`I certify that ${N} meets the experience requirements of SFAR 73, section 2(b)(3) and has been given training specified by SFAR 73, section 2(b)(3)(i–iv). They have been found proficient to solo the R-22 helicopter.`,"Good for 90 days."],
+[62,12,"R-22 pilot-in-command endorsement","SFAR 73, section 2(b)(1)(ii)",`I certify that ${N} has been given training specified by SFAR 73, section 2(b)(1)(ii)(A–D) for Robinson R-22 helicopters and is proficient to act as PIC. An annual flight review must be completed by [date 12 calendar-months after date of this endorsement] unless the requirements of SFAR 73, section 2(b)(1)(i) are met.`],
+[63,12,"Flight instructor endorsement, R-22","SFAR 73, section 2(b)(5)(iv)",`I certify that ${N} meets the experience requirements and has completed the flight training specified by SFAR 73, section 2(b)(5)(i–ii) and (iii)(A–D), and has demonstrated an ability to provide instruction on the general subject areas of SFAR 73, section 2(a)(3) and the flight training identified in SFAR 73, section 2(b)(5)(iii) in a Robinson R-22 helicopter.`,"Issued by an FAA inspector or a designated examiner.","other"],
+[64,12,"Flight review in an R-22","SFAR 73, section 2(c)(1) and (3)",`I certify that ${N} has satisfactorily completed the flight review in an R-22 required by § 61.56 and SFAR 73, section 2(c)(1) and (3), on [date].`],
+[65,12,"R-44 solo endorsement","SFAR 73, section 2(b)(4)",`I certify that ${N} meets the experience requirements of SFAR 73, section 2(b)(4) and has been given training specified by SFAR 73, section 2(b)(4)(i–iv). They have been found proficient to solo the R-44 helicopter.`,"Good for 90 days."],
+[66,12,"R-44 pilot-in-command endorsement","SFAR 73, section 2(b)(2)(ii)",`I certify that ${N} has been given training specified by SFAR 73, section 2(b)(2)(ii)(A–D) for Robinson R-44 helicopters and is proficient to act as PIC. An annual flight review must be completed by [date 12 calendar-months after date of this endorsement] unless the requirements of SFAR 73, section 2(b)(2)(i) are met.`],
+[67,12,"Flight instructor endorsement, R-44","SFAR 73, section 2(b)(5)(iv)",`I certify that ${N} meets the experience requirements and has completed the flight training specified by SFAR 73, section 2(b)(5)(i–ii) and (iii)(A–D), and has demonstrated an ability to provide instruction on the general subject areas of SFAR 73, section 2(a)(3) and the flight training identified in SFAR 73, section 2(b)(5)(iii) in a Robinson R-44 helicopter.`,"Issued by an FAA inspector or a designated examiner.","other"],
+[68,12,"Flight review in an R-44","SFAR 73, section 2(c)(2) and (3)",`I certify that ${N} has satisfactorily completed the flight review in an R-44 required by § 61.56 and SFAR 73, section 2(c)(2) and (3), on [date].`],
+[69,13,"Completion of a flight review","§ 61.56(a) and (c)",`I certify that ${G} has satisfactorily completed a flight review of § 61.56(a) on [date].`,"Minimum 1 hour ground and 1 hour flight. If the result is unsatisfactory, log the training given and write no endorsement."],
+[70,13,"Completion of a phase of an FAA-sponsored Pilot Proficiency Program (WINGS)","§ 61.56(e)",`I certify that ${G} has satisfactorily completed Level: [Basic/Advanced/Master, as appropriate], Phase No. [phase number] of a WINGS program on [date].`],
+[71,13,"Completion of an instrument proficiency check","§ 61.57(d)",`I certify that ${G} has satisfactorily completed the instrument proficiency check of § 61.57(d) in a [M/M] aircraft on [date].`,"Requires a CFII. Cover every task in the IPC table of the Instrument Rating ACS. No endorsement for an unsatisfactory result."],
+[72,13,"To act as PIC in a complex airplane","§ 61.31(e)",`I certify that ${G} has received the required training of § 61.31(e) in a [M/M] complex airplane. I have determined that they are proficient in the operation and systems of a complex airplane.`,"One-time endorsement."],
+[73,13,"To act as PIC in a high-performance airplane","§ 61.31(f)",`I certify that ${G} has received the required training of § 61.31(f) in a [M/M] high-performance airplane. I have determined that they are proficient in the operation and systems of a high-performance airplane.`,"One-time endorsement. High-performance means an engine of more than 200 horsepower."],
+[74,13,"To act as PIC in a pressurized aircraft capable of high-altitude operations","§ 61.31(g)",`I certify that ${G} has received the required training of § 61.31(g) in a [M/M] pressurized aircraft. I have determined that they are proficient in the operation and systems of a pressurized aircraft.`,"Needs both the ground training and the flight training in § 61.31(g)."],
+[75,13,"To act as PIC in a tailwheel airplane","§ 61.31(i)",`I certify that ${G} has received the required training of § 61.31(i) in a [M/M] of tailwheel airplane. I have determined that they are proficient in the operation of a tailwheel airplane.`,"Training must include normal and crosswind takeoffs and landings, wheel landings (unless the manufacturer recommends against them), and go-arounds."],
+[76,13,"To act as PIC of an aircraft in solo operations when the pilot does not hold an appropriate category/class rating","§ 61.31(d)(2)",`I certify that ${N} has received the training as required by § 61.31(d)(2) to serve as a PIC in a [specific category and class] of aircraft. I have determined that they are prepared to solo that [M/M] aircraft. Limitations: [optional limitations]`,"For a rated pilot who needs solo time toward a new category or class, such as a private ASEL pilot soloing a multiengine airplane or glider."],
+[77,13,"Retesting after failure of a knowledge or practical test","§ 61.49",`I certify that ${N} has received the additional [flight and/or ground, as appropriate] training as required by § 61.49. I have determined that they are proficient to pass the [name of] knowledge/practical test.`,"After a failed knowledge test, also sign the failed test report. After a failed practical test, complete a new recommendation in IACRA."],
+[78,13,"Additional aircraft category or class rating (other than ATP)","§ 61.63(b) or (c)",`I certify that ${G} has received the required training for an additional [name the aircraft category/class rating]. I have determined that they are prepared for the [name the practical test] for the addition of a [name the specific aircraft category/class/type] rating.`,"Pair with A.1. No knowledge test is needed when the applicant already holds that certificate level in a powered category."],
+[79,13,"Type rating only, already holds the appropriate category or class rating (other than ATP)","§ 61.63(d)(2) and (3)",`I certify that ${N} has received the required training of § 61.63(d)(2) and (3) for an addition of a [name of] type rating.`],
+[80,13,"Type rating concurrently with an additional category or class rating (other than ATP)","§ 61.63(d)(2) and (3)",`I certify that ${N} has received the required training of § 61.63(d)(2) and (3) for an addition of a [name of the specific category/class/type] type rating. I have determined that they are prepared for the [name of] practical test for the addition of a [name of the specific aircraft category/class/type] type rating.`],
+[81,13,"Type rating only, already holds the appropriate category or class rating (at the ATP level)","§ 61.157(b)(2)",`I certify that ${N} has received the required training of § 61.157(b)(2) for an addition of a [name of] type rating.`],
+[82,13,"Type rating concurrently with an additional category or class rating (at the ATP level)","§ 61.157(b)(2)",`I certify that ${N} has received the required training of § 61.157(b)(2) for an addition of a [name of the specific category/class/type] type rating.`],
+[83,13,"Launch procedures for operating a glider","§ 61.31(j)",`I certify that ${G} has received the required training in a [M/M] glider for [ground-tow, aerotow, self-launch] procedures. I have determined that they are proficient in [ground-tow, aerotow, self-launch] procedures.`],
+[84,13,"Glider and unpowered ultralight vehicle towing experience","§ 61.69(a)(5)(i)",`I certify that ${G} has accomplished at least 3 flights in an aircraft while towing a glider or unpowered ultralight vehicle, or while simulating towing flight procedures.`,"Signed by a pilot who already meets § 61.69(c) and (d)."],
+[85,13,"Glider and unpowered ultralight vehicle towing ground and flight","§ 61.69(a)(3)",`I certify that ${G} has received ground and flight training in gliders or unpowered ultralight vehicles and I have determined that they are proficient in the techniques, procedures, signals, and limitations listed in § 61.69(a)(3)(i) through (iv).`],
+[86,13,"Review of a home-study curriculum","§ 61.35(a)(1)",`I certify I have reviewed the home-study curriculum of ${N}. I have determined they are prepared for the [name of] knowledge test.`,"Use when the applicant studied on their own and you reviewed the work instead of giving the ground training."],
+[87,13,"Experience credit for ultralight operations","§ 61.52",`I certify that I have reviewed the records of ${N}, as required by § 61.52(c). I have determined they may use [number of hours] hours of aeronautical experience obtained in an ultralight vehicle to meet the requirements for [certificate/rating/privilege].`],
+[88,13,"Night vision goggle ground training","§ 61.31(k)(1)",`I certify that ${G} has satisfactorily completed the ground training required by § 61.31(k)(1)(i) through (v).`],
+[89,13,"Night vision goggle flight training and proficiency","§ 61.31(k)(2)",`I certify that ${G} has satisfactorily completed the flight training required by § 61.31(k)(2)(i) through (iv). I have determined that they are proficient in the use of night vision goggles.`],
+[90,13,"Authorization to provide night vision goggle operations training","§ 61.195(k)(7)",`I certify that ${N}, holder of CFI certificate No. [certificate number], is authorized to perform the night vision goggle pilot-in-command qualification and recent flight experience requirements under §§ 61.31(k) and 61.57(f) and (g).`,"Issued to an instructor by an FAA inspector or a person authorized by the FAA.","other"],
+[91,13,"Enhanced Flight Vision System (EFVS) ground training","§ 61.66(a)",`I certify that ${G} has satisfactorily completed the ground training appropriate to the [aircraft category] aircraft category for EFVS operations required by § 61.66(a).`],
+[92,13,"EFVS flight training","§ 61.66(b)",`I certify that ${G} has satisfactorily completed the flight training appropriate to the [aircraft category] aircraft category for EFVS operations required by § 61.66(b). I have determined that they are proficient in the use of EFVS for operations conducted under [§ 91.176(a), § 91.176(b), or both].`],
+[93,13,"EFVS ground and flight training (combined)","§ 61.66(a) and (b)",`I certify that ${G} has satisfactorily completed the ground and flight training appropriate to the [aircraft category] aircraft category for EFVS operations required by § 61.66(a) and (b). I have determined that they are proficient in the use of EFVS for operations conducted under [§ 91.176(a), § 91.176(b), or both].`],
+[94,13,"EFVS supplementary training","§ 61.66(c)",`I certify that ${G} has satisfactorily completed the supplementary training appropriate to the [aircraft category] aircraft category for EFVS operations required by § 61.66(c).`],
+[95,13,"To act as PIC in an aircraft with simplified flight controls","§ 61.31(l) and § 61.45(h)(1)",`I certify that ${G} has received the required training of § 61.31(l) in a [M/M] aircraft with simplified flight controls. I have determined that they are proficient in the operation and systems of that make and model of aircraft.`,"Make and model specific.","new"],
+[96,13,"Initial cadre training in an aircraft with simplified flight controls","§ 61.195(n)",`I certify that ${N}, holder of CFI certificate No. [certificate number], has received the required training in a [M/M] aircraft with simplified flight controls and is authorized to provide flight training in that make and model under § 61.195(n).`,"Read § 61.195(n) for who may issue this.","new"],
+];
+const BYN=Object.fromEntries(E.map(e=>[e[0],e]));
+
+const SCEN=[
+ {g:"Student pilot",items:[
+  {id:"first-solo",t:"First solo",intro:"A student pilot's first solo in a given make and model. Everything goes in the student's logbook, which they carry on the flight along with their student pilot certificate and medical (or the BasicMed / sport equivalent).",
+   steps:[[[14],"Confirm citizenship before training starts. If it was done at the first lesson, check that it is in the logbook."],[[3],"Give the pre-solo written test, review every missed question, then endorse."],[[4],"Confirm every § 61.87(d) maneuver is logged as training in this make and model."],[[6],"The solo endorsement itself. Add any limits you want: wind, ceiling, visibility, pattern only."]],
+   tips:["The 90 days run from the date of A.6. Put the lapse date in your own calendar.","A different make and model needs its own A.3, A.4 and A.6."]},
+  {id:"solo-renew",t:"Solo past 90 days",intro:"The student's 90-day solo endorsement is about to lapse or has lapsed.",
+   steps:[[[7],"Fly with the student first. The training must be within the 90 days before you sign."]],tips:["Carry forward any limitations you still want. The new endorsement replaces the old one."]},
+  {id:"solo-night",t:"Solo at night",intro:"Student solo at night, at one named airport.",steps:[[[5],"Requires night training at the airport where the solo will happen."],[[7,6],"A current 90-day solo endorsement must also be in effect."]],tips:[]},
+  {id:"solo-25",t:"Solo to another airport within 25 NM",intro:"Practice takeoffs and landings at a nearby airport without the full cross-country endorsement.",steps:[[[8],"You must have given training in both directions and at the other airport."]],tips:["A current 90-day solo endorsement must be in effect."]},
+  {id:"solo-xc",t:"Solo cross-country",intro:"A flight with a landing more than 25 NM from the departure airport.",
+   steps:[[[9],"The standing endorsement, once per make and model, after the § 61.93(e) cross-country training is logged."],[[10],"For each flight, on the day: review the nav log, weather, NOTAMs, fuel and performance, then endorse that specific route and date."]],
+   tips:["A.10 can be signed by a different instructor than A.9.","For the long cross-country, check the route meets § 61.109 distances before you endorse it."]},
+  {id:"solo-rep",t:"Repeated cross-country, 50 NM or less",intro:"Lets a student fly the same short route repeatedly without a per-flight review.",steps:[[[11],"You must have flown the route with the student in both directions, with landings at both airports."]],tips:[]},
+  {id:"solo-b",t:"Solo in Class B",intro:"Student solo through Class B airspace or at an airport inside it.",steps:[[[12],"For flight in a specific Class B area."],[[13],"For operations at a specific airport in Class B."]],tips:["Both lapse 90 days after the training.","Sport and recreational track students use A.15 and A.16, which also cover Class C, D and towered airports."]}]},
+ {g:"Tests and checkrides",items:[
+  {id:"ppl-kt",t:"Private knowledge test",intro:"Authorizes the applicant to sit the knowledge test.",steps:[[[36],"If you gave or supervised the ground training."],[[86],"Use this one if they studied on their own and you reviewed it."]],tips:["Write the test name the way the testing center lists it, such as Private Pilot Airplane (PAR)."]},
+  {id:"ppl-pt",t:"Private checkride",intro:"What the examiner will look for in the logbook on test day.",
+   steps:[[[37],"Aeronautical experience and flight proficiency are complete."],[[1],"Training within the 2 calendar months before the month of application. § 61.109 calls for 3 hours of it."],[[2],"Review the missed subject codes on the knowledge test report."],[[7,6],"A current solo endorsement, so the applicant can legally fly to the test."]],
+   tips:["Sign the instructor recommendation in IACRA as well.","Add up § 61.109 times in the logbook yourself before you sign."]},
+  {id:"ir",t:"Instrument rating",intro:"Knowledge test and practical test for the instrument rating.",steps:[[[42],"Knowledge test."],[[43],"Practical test: training of § 61.65(c) and (d) complete."],[[44],"Practical test prerequisites, including the knowledge test deficiencies."]],tips:["You need to be a CFII to sign A.43 and A.44."]},
+  {id:"cpl",t:"Commercial pilot",intro:"Knowledge test and practical test for the commercial certificate.",steps:[[[38],"Knowledge test."],[[39],"Practical test."],[[1],"2-calendar-month preparation."],[[2],"Knowledge test deficiencies."]],tips:["The applicant also needs a complex, TAA or turbine training entry that satisfies § 61.129."]},
+  {id:"cfi",t:"Initial flight instructor",intro:"Initial CFI applicant in an airplane.",steps:[[[45],"FOI knowledge test, unless the applicant is exempt under § 61.183(e)."],[[46],"Flight instructor knowledge test."],[[49],"Spin training."],[[47],"Practical test."],[[1],"2-calendar-month preparation."],[[2],"Knowledge test deficiencies, for both tests."]],
+   tips:["To recommend an initial applicant you must meet § 61.195(h). There is no sample for that in the appendix."]},
+  {id:"cfii",t:"Instrument instructor (CFII)",intro:"Adding the instrument rating to a flight instructor certificate.",steps:[[[46],"FII knowledge test."],[[48],"Practical test."],[[1],"2-calendar-month preparation."],[[2],"Knowledge test deficiencies."]],tips:[]},
+  {id:"addon",t:"Additional category or class",intro:"For example, adding multiengine land to a private or commercial certificate.",steps:[[[78],"Training for the additional rating."],[[1],"2-calendar-month preparation."],[[76],"Only if the pilot needs solo time in the new category or class before the test."]],tips:["A.2 applies only if a knowledge test was required."]},
+  {id:"retest",t:"Retest after a failure",intro:"After a failed knowledge test or practical test.",steps:[[[77],"Give the additional training on the failed areas first."],[[1],"For a practical test, check the 2-calendar-month window is still good and write a new A.1 if not."]],tips:["Credit for the areas passed on a practical test lasts 60 days from the first attempt."]},
+  {id:"sport",t:"Sport pilot",intro:"Sport pilot tests, and the privileges added by endorsement afterward.",steps:[[[17],"Knowledge test."],[[20],"Practical test."],[[1,2],"Practical test prerequisites."],[[23,24,25,26,27,28],"Privileges added by training and endorsement, with no checkride."]],tips:["A.21 and A.22 are written by the examiner."]}]},
+ {g:"Rated pilots",items:[
+  {id:"fr",t:"Flight review",intro:"The 24-calendar-month flight review.",steps:[[[69],"After at least 1 hour of ground and 1 hour of flight, and only if performance was satisfactory."]],tips:["If unsatisfactory, log the training given, sign that line, and write no completion endorsement.","A completed WINGS phase (A.70) also satisfies the flight review."]},
+  {id:"ipc",t:"Instrument proficiency check",intro:"For a pilot whose instrument currency has lapsed beyond the grace period.",steps:[[[71],"Cover every area in the Instrument Rating ACS IPC table."]],tips:["Name the aircraft or training device actually used."]},
+  {id:"priv",t:"Complex, high-performance, tailwheel, high-altitude",intro:"One-time endorsements to act as PIC.",steps:[[[72],"Retractable gear, flaps and controllable pitch propeller."],[[73],"More than 200 horsepower."],[[75],"Tailwheel."],[[74],"Pressurized, service ceiling or max operating altitude above 25,000 ft MSL."]],tips:["An airplane that is both complex and high-performance needs both endorsements, written separately."]}]},
+ {g:"Changing category or class",items:[
+  {id:"heli-ppl-a",t:"Commercial helicopter to private airplane",intro:"A commercial pilot with rotorcraft-helicopter wants airplane single-engine land at the private level. This is an additional category rating under § 61.63(b), not a new certificate. The pilot is not a student pilot, so the § 61.87 and § 61.93 student endorsements do not apply.",
+   steps:[[[],"Start with what carries over. No knowledge test: § 61.63(b) waives it because the pilot already holds a rotorcraft rating at or above the private level. Total time, and night or cross-country time that § 61.109(a) does not require in an airplane, counts from helicopters."],
+    [[],"List what must be done in a single-engine airplane under § 61.109(a): 3 hours cross-country training, 3 hours night training with the 100 NM cross-country and 10 full-stop landings, 3 hours of instrument training, 3 hours of test prep, and 10 hours solo including 5 hours solo cross-country, the 150 NM cross-country, and 3 solo landings at a towered airport. Build the training plan around that list."],
+    [[76],"For the solo time. A rated pilot solos in a new category under § 61.31(d)(2). Use the limitations line to set weather limits and to say whether cross-country is included."],
+    [[78],"When the training and experience are complete: the additional category endorsement for the practical test."],
+    [[1],"Training within the 2 calendar months before the month of application."]],
+   tips:["No A.2, because there was no knowledge test.","The new rating goes on the existing certificate as \"private privileges\" for airplane single-engine land. The helicopter stays commercial.","If the airplane is complex, high-performance or tailwheel, the pilot needs that endorsement (A.72, A.73, A.75) before the solo flights."]},
+  {id:"heli-cpl-a",t:"Commercial helicopter to commercial airplane",intro:"The same pilot wants airplane single-engine land at the commercial level. Still an additional category under § 61.63(b), and still no knowledge test.",
+   steps:[[[],"Audit the logbook against § 61.129(a) before the first lesson. Of the 250 hours total, 100 must be in powered aircraft with 50 in airplanes. Of the 100 hours PIC, 50 must be in airplanes. Of the 50 hours cross-country PIC, 10 must be in airplanes. For most helicopter pilots the 50 hours of airplane PIC is the long pole."],
+    [[],"Plan the § 61.129(a)(3) training in an airplane: 10 hours of instrument training with at least 5 in a single-engine airplane, 10 hours in a complex, turbine or technically advanced airplane, the 2-hour day and 2-hour night cross-countries, and 3 hours of test prep."],
+    [[76],"For the airplane solo and PIC time, including the § 61.129(a)(4) solo requirements: the 300 NM cross-country and 5 hours of night VFR with 10 takeoffs and landings at a towered airport."],
+    [[72,73],"If the training airplane is complex or high-performance and the pilot will fly it solo."],
+    [[78],"The additional category endorsement for the practical test."],
+    [[1],"Training within the 2 calendar months before the month of application."]],
+   tips:["Many pilots add private airplane first so the airplane PIC time is flown on a rating instead of a solo endorsement. Either path is legal; compare the cost of one extra checkride against the limits you would put on A.76.","A helicopter instrument rating does not carry over. Without instrument-airplane, the commercial airplane privileges carry the § 61.133(b) limits on carrying passengers for hire at night and beyond 50 NM."]},
+  {id:"heli-ir-a",t:"Instrument helicopter to instrument airplane",intro:"A pilot with an instrument-helicopter rating and an airplane rating wants instrument-airplane.",
+   steps:[[[],"No knowledge test: § 61.65(a)(7) waives it for a pilot who already holds an instrument rating in another category."],
+    [[],"Check § 61.65(d) experience. The 50 hours of cross-country PIC needs 10 in airplanes. Of the 40 hours of instrument time, 15 must be from an instrument-airplane instructor, including the 250 NM IFR cross-country in an airplane and 3 hours of prep."],
+    [[43],"Practical test endorsement."],[[44],"Instrument practical test prerequisites."]],
+   tips:["You need instrument-airplane on your own instructor certificate to give this training."]},
+  {id:"asel-glider",t:"Airplane pilot adding glider",intro:"A private or commercial airplane pilot adds the glider category.",
+   steps:[[[],"No knowledge test under § 61.63(b). Experience is reduced for a pilot with 40 hours in heavier-than-air aircraft: see § 61.109(f)(2) for private or § 61.129(f)(2) for commercial."],
+    [[76],"For solo flights in the glider."],[[83],"For the launch method used: aerotow, ground-tow or self-launch."],[[78],"Practical test."],[[1],"2-calendar-month preparation."]],
+   tips:["You need a glider rating on your instructor certificate to sign these."]},
+  {id:"asel-heli",t:"Airplane pilot adding helicopter",intro:"A private or commercial airplane pilot adds rotorcraft-helicopter. If the trainer is a Robinson R-22 or R-44, SFAR 73 adds its own endorsements on top.",
+   steps:[[[],"No knowledge test under § 61.63(b). Audit § 61.109(c) or § 61.129(c) for the helicopter-specific experience."],
+    [[60],"Robinson only: awareness training before manipulating the controls."],[[61,65],"Robinson only: the SFAR 73 solo endorsement, after at least 20 hours of dual in that model."],
+    [[76],"Solo in the new category."],[[78],"Practical test."],[[1],"2-calendar-month preparation."]],
+   tips:["The instructor must meet SFAR 73 section 2(b)(5) to instruct in the R-22 or R-44."]},
+  {id:"ases",t:"Adding a class: seaplane or multiengine",intro:"A pilot with airplane single-engine land adds single-engine sea or multiengine land. This is an additional class rating under § 61.63(c).",
+   steps:[[[],"No knowledge test, and § 61.63(c) does not require the specified training times for the new class. Train to proficiency on the ACS tasks marked for the added rating."],
+    [[78],"Practical test."],[[1],"2-calendar-month preparation."]],
+   tips:["No solo time is required, so A.76 is rarely needed.","A multiengine trainer is usually complex. The pilot needs A.72 to act as PIC after the checkride, though not to take it with the examiner."]},
+  {id:"cfi-add",t:"Helicopter CFI adding airplane CFI",intro:"A flight instructor with a helicopter rating adds airplane single-engine to the instructor certificate under § 61.191. The pilot must already hold the airplane rating on a commercial certificate, with an instrument-airplane rating.",
+   steps:[[[],"No FOI test: the pilot already holds an instructor certificate."],[[46],"The Flight Instructor Airplane knowledge test is still required."],[[49],"Spin training in an airplane."],[[47],"Practical test."],[[1],"2-calendar-month preparation."],[[2],"Knowledge test deficiencies."]],
+   tips:["§ 61.195(h) applies to initial applicants only, so it does not limit who recommends this one."]},
+  {id:"rusty",t:"Returning after years away",intro:"A certificated pilot who has not flown in years. Certificates do not expire, so there is nothing to re-earn.",
+   steps:[[[],"Confirm a medical or BasicMed, then train to proficiency. Log each flight as training given."],[[69],"When performance is satisfactory, the flight review restores the privilege to act as PIC."],[[71],"If the pilot wants to fly IFR and is more than 6 months past instrument currency."]],
+   tips:["Passenger currency under § 61.57 is the pilot's own responsibility and needs no endorsement."]}]}
+];
+
+const $=s=>document.querySelector(s), esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const GLOBAL={"First name, MI, Last name":"g-name","M/M":"g-mm","grade of pilot certificate":"g-grade","certificate number":"g-cert","date":"g-date"};
+const vals={};
+const fmtDate=v=>{if(!v)return"";const[y,m,d]=v.split("-");return`${m}-${d}-${y}`};
+const gv=id=>{const el=document.getElementById(id);if(!el)return"";return el.type==="date"?fmtDate(el.value):el.value.trim()};
+const optional=l=>/^List a|^optional/.test(l);
+function labels(e){const out=[];e[4].replace(/\[([^\]]+)\]/g,(m,l)=>{if(!(l in GLOBAL)&&!out.includes(l))out.push(l)});return out}
+function fill(e,html,ov){
+  const v=vals[e[0]]||{};
+  let s=e[4].replace(/\s*\[([^\]]+)\]/g,(m,l)=>{
+    const lead=m.match(/^\s*/)[0], val=ov?(ov[l]||""):l in GLOBAL?gv(GLOBAL[l]):(v[l]||"").trim();
+    if(val)return lead+(html?esc(val):val);
+    if(optional(l))return html?lead+`<span class="gap">[${esc(l)}]</span>`:"";
+    return lead+(html?`<span class="gap">[${esc(l)}]</span>`:`[${l}]`);
+  });
+  if(!html)s=s.replace(/\s*The takeoffs and landings at [^.]* are subject to the following conditions:\s*$/,"").replace(/,?\s*(Limitations|subject to the following conditions|under the following conditions):\s*$/,".").replace(/\.\.$/,".");
+  return s;
+}
+function sigLine(){
+  const kind=$("#i-kind").value, n=gv("i-name")||"[your name]", c=gv("i-cert")||"[certificate number]", d=gv("i-signed")||"[date]";
+  if(kind==="GI")return`/s/  ${d}  ${n}  ${c}  (ground instructor)`;
+  return`/s/  ${d}  ${n}  ${c}CFI  ${$("#i-retype").value} ${gv("i-redate")||"[date]"}`;
+}
+function cardHTML(e,ctx,open){
+  const flag=e[6]==="new"?'<span class="tag">New in K</span>':e[6]==="check"?'<span class="tag">Examiner signs</span>':e[6]==="other"?'<span class="tag">Not a CFI endorsement</span>':"";
+  return`<details class="e" data-n="${e[0]}" data-ctx="${ctx}"${open?" open":""}><summary><span class="num">A.${e[0]}</span><span class="ttl">${esc(e[2])}${flag}</span><span class="cite">${esc(e[3])}</span></summary><div class="ebody"></div></details>`;
+}
+function renderBody(d){
+  const e=BYN[d.dataset.n], ctx=d.dataset.ctx, body=d.querySelector(".ebody");
+  const ls=labels(e), v=vals[e[0]]||(vals[e[0]]={});
+  body.innerHTML=(ls.length?`<div class="extra">${ls.map((l,i)=>`<label class="f">${esc(l.replace(/\.$/,""))}<input type="text" id="x-${ctx}-${e[0]}-${i}" data-l="${esc(l)}" value="${esc(v[l]||"")}" autocomplete="off"></label>`).join("")}</div>`:"")+
+    `<div class="slip"></div><div class="acts"><button class="btn" type="button">Copy endorsement</button><span class="said" aria-live="polite"></span></div>`+
+    (e[6]==="new"?`<p class="note">New in revision K. This wording was drafted to the AC's pattern; copy the exact text from Appendix A.</p>`:"")+
+    (e[5]?`<p class="note">${esc(e[5])}</p>`:"");
+  paint(d);
+}
+function paint(d){const e=BYN[d.dataset.n], s=d.querySelector(".slip");if(s)s.innerHTML=fill(e,true)+`\n<span class="sig">${esc(sigLine())}</span>`}
+function whoSum(){const st=[gv("g-name"),gv("g-mm")].filter(Boolean).join(", "), me=[gv("i-name"),gv("i-cert")].filter(Boolean).join(" ");
+  $("#who-sum").innerHTML=`<span>Endorsing <b>${esc(st||"no one yet")}</b></span><span>Signing as <b>${esc(me||"not set")}</b></span>`}
+function repaint(){whoSum();document.querySelectorAll("details.e[open]").forEach(d=>{if(d.querySelector(".slip"))paint(d)})}
+function hydrate(root){root.querySelectorAll("details.e[open]").forEach(renderBody)}
+
+document.addEventListener("toggle",ev=>{const d=ev.target;if(d.matches&&d.matches("details.e")&&d.open&&!d.querySelector(".slip"))renderBody(d)},true);
+document.addEventListener("input",ev=>{
+  const t=ev.target;
+  if(t.dataset&&t.dataset.l){const d=t.closest("details.e");vals[d.dataset.n][t.dataset.l]=t.value;document.querySelectorAll(`details.e[open][data-n="${d.dataset.n}"]`).forEach(o=>{if(o!==d){const m=[...o.querySelectorAll("input[data-l]")].find(i=>i.dataset.l===t.dataset.l);if(m)m.value=t.value}paint(o)});return}
+  if(t.closest(".rail")){repaint();saveMe()}
+  if(t.id==="q")renderLib();
+  if(t.id==="dm")dateMath();
+});
+document.addEventListener("change",ev=>{if(ev.target.closest(".rail")){repaint();saveMe()}});
+document.addEventListener("click",ev=>{
+  const b=ev.target.closest(".btn");
+  if(b){const d=b.closest("details.e"), txt=fill(BYN[d.dataset.n],false)+"\n"+sigLine(), said=d.querySelector(".said");
+    const fb=()=>{const r=document.createRange();r.selectNodeContents(d.querySelector(".slip"));const s=getSelection();s.removeAllRanges();s.addRange(r);said.textContent="Selected. Press Ctrl or Cmd + C."};
+    try{navigator.clipboard.writeText(txt).then(()=>{said.textContent=/\[/.test(txt)?"Copied. Blanks in brackets still need filling.":"Copied."},fb)}catch(x){fb()}
+    return}
+  const s=ev.target.closest(".sbtn");if(s)showScen(s.dataset.id);
+});
+
+/* scenarios */
+const ALLS=SCEN.flatMap(g=>g.items);
+$("#slist").innerHTML=SCEN.map(g=>`<details class="sgroup" name="sg"><summary>${g.g}</summary><div class="sbtns">${g.items.map(s=>`<button class="sbtn" type="button" data-id="${s.id}" aria-pressed="false">${esc(s.t)}</button>`).join("")}</div></details>`).join("");
+function showScen(id){
+  const s=ALLS.find(x=>x.id===id)||ALLS[0];
+  document.querySelectorAll(".sbtn").forEach(b=>b.setAttribute("aria-pressed",b.dataset.id===s.id));
+  document.querySelectorAll("details.sgroup").forEach(d=>{d.open=!!d.querySelector('[aria-pressed="true"]')});
+  $("#sdetail").innerHTML=`<h2 class="sec">${esc(s.t)}</h2><p class="prose">${esc(s.intro)}</p><ol class="steps">${s.steps.map((st,i)=>`<li><div class="stepbody"><p>${esc(st[1])}</p>${st[0].map(n=>cardHTML(BYN[n],"s",false)).join("")}</div></li>`).join("")}</ol>${s.tips.length?`<div class="tips"><ul>${s.tips.map(t=>`<li>${esc(t)}</li>`).join("")}</ul></div>`:""}`;
+  hydrate($("#sdetail"));
+  try{localStorage.setItem("ed.scen",s.id)}catch(x){}
+}
+
+/* library */
+function renderLib(){
+  const q=$("#q").value.trim().toLowerCase(), terms=q.split(/\s+/).filter(Boolean);
+  const hit=e=>{const h=`a.${e[0]} ${e[2]} ${e[3]} ${CATS[e[1]]} ${e[4]}`.toLowerCase();return terms.every(t=>h.includes(t))};
+  const list=E.filter(hit);
+  $("#qcount").textContent=q?`${list.length} of ${E.length}`:"";
+  $("#lib").innerHTML=list.length?CATS.map((c,i)=>{const es=list.filter(e=>e[1]===i);return es.length?`<div class="cat"><h3>${esc(c)}</h3>${es.map(e=>cardHTML(e,"l",false)).join("")}</div>`:""}).join(""):`<p class="note">Nothing matches. Try a regulation number such as 61.87, or a word such as solo.</p>`;
+}
+
+/* date math */
+function dateMath(){
+  const v=$("#dm").value;if(!v){$("#dmt").innerHTML="";return}
+  const[y,m,d]=v.split("-").map(Number), f=dt=>dt.toLocaleDateString("en-US",{year:"numeric",month:"short",day:"numeric"});
+  const days=n=>f(new Date(y,m-1,d+n)), eom=n=>f(new Date(y,m-1+n+1,0));
+  const rows=[["Solo endorsement signed (A.6, A.7), night solo training (A.5), Class B training (A.12, A.13)","90 days",days(90)],
+   ["Checkride prep training (A.1): counts for applications made through","2 calendar months",eom(2)],
+   ["Flight review completed (A.69): next one due by","24 calendar months",eom(24)],
+   ["IPC completed (A.71): instrument current through","6 calendar months",eom(6)],
+   ["Knowledge test passed: results expire","24 calendar months",eom(24)],
+   ["Practical test partly failed: credit for passed areas ends","60 days",days(60)]];
+  $("#dmt").innerHTML=`<tr><th>If this happened on the starting date</th><th>Period</th><th>Date</th></tr>`+rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td class="d">${r[2]}</td></tr>`).join("");
+}
+
+/* practice: need = [number, why]; not = [number, why not]. 0 means no endorsement. */
+const PR=[
+ {s:"Maya L. Chen has 14 hours, all in your school's Cessna 172S. You verified her citizenship and endorsed it at lesson one. Today she passed your pre-solo written, you reviewed the two questions she missed, and her last three lessons of pattern work were consistent and safe. You are about to step out of the airplane for her first solo.",name:"Maya L. Chen",mm:"Cessna 172S",write:6,
+  need:[[3,"The pre-solo knowledge test has to be endorsed, for this make and model."],[4,"Certifies the § 61.87 maneuvers were trained and she is proficient and safe."],[6,"The 90-day solo endorsement for this make and model."]],
+  not:[[7,"That is for each later 90-day period. This is her first."],[9,"Cross-country comes later. This is a local solo."],[5,"Only for solo at night."],[14,"Already done at the first lesson."]]},
+ {s:"Derek P. Osei soloed your Piper PA-28-161 fourteen weeks ago and then left for a work assignment. He is back, you flew an hour of pattern work and maneuvers with him this morning, and he flew well. He wants to fly solo in the pattern tomorrow.",name:"Derek P. Osei",mm:"Piper PA-28-161",write:7,
+  need:[[7,"His first 90 days ran out. This renews solo privileges after the training you just gave."]],
+  not:[[6,"That is the first 90-day period, which he already used."],[3,"The pre-solo knowledge test is already endorsed for this make and model."],[4,"Pre-solo flight training is already endorsed for this make and model."],[10,"Not a cross-country flight."]]},
+ {s:"Priya S. Raman has a current solo endorsement in a Cessna 172S and has finished all of the § 61.93 cross-country training with you, including the dual cross-countries. On Saturday she wants to fly her first solo cross-country, 62 NM each way with a landing at the far end. You have gone over her nav log and the forecast with her.",name:"Priya S. Raman",mm:"Cessna 172S",write:10,
+  need:[[9,"The standing cross-country endorsement for this make and model."],[10,"Every solo cross-country needs its own endorsement after you review the planning for that flight."]],
+  not:[[8,"That covers takeoffs and landings at an airport within 25 NM."],[11,"Repeated flights apply only to routes of 50 NM or less."],[7,"Her solo endorsement is current."],[1,"That is for a practical test."]]},
+ {s:"Luis M. Ortega has a current solo endorsement in a Cessna 152. His home airport's runway will be closed for a week, so you flew with him to a quiet airport 18 NM away, did landings there, and flew back. He wants to go there on his own this week to practice landings.",name:"Luis M. Ortega",mm:"Cessna 152",write:8,
+  need:[[8,"Solo takeoffs and landings at another airport within 25 NM, after training in both directions and at that airport."]],
+  not:[[9,"He has not done cross-country training, and this flight does not need it."],[10,"There is no cross-country planning to review. The landing is within 25 NM."],[11,"That is for a cross-country route out to 50 NM after cross-country training."],[12,"No Class B involved."]]},
+ {s:"Hannah R. Kowalski is a student pilot ready for her private pilot checkride in a Cessna 172S next week. She passed the knowledge test with an 88. You flew three hours of checkride prep with her this month. Her most recent solo endorsement is dated 100 days ago. She will fly herself to the examiner's airport.",name:"Hannah R. Kowalski",mm:"Cessna 172S",write:1,
+  need:[[37,"Certifies the § 61.107 and § 61.109 training and that she is prepared for the practical test."],[1,"Training within 2 calendar months before the month of application."],[2,"She missed questions, so the deficient areas must be reviewed and endorsed."],[7,"Her solo endorsement lapsed at 90 days. She needs a current one to fly to the test and act as PIC on it."]],
+  not:[[36,"She already took the knowledge test."],[6,"She is past her first 90-day period."],[77,"She has not failed anything."],[69,"A flight review is not part of a practical test."]]},
+ {s:"Marcus T. Bell is a private pilot ready for his commercial single-engine checkride in a Piper Arrow. He scored 100 on the commercial knowledge test. You have done his checkride prep over the last three weeks and all of the § 61.129 experience is logged.",name:"Marcus T. Bell",mm:"Piper PA-28R-201",write:39,
+  need:[[39,"Certifies the § 61.127 and § 61.129 training and that he is prepared."],[1,"Training within 2 calendar months before the month of application."]],
+  not:[[2,"With a score of 100 there are no deficient areas to review."],[38,"He already took the knowledge test."],[78,"That is for adding a category or class to an existing certificate."],[37,"That is the private pilot practical test endorsement."]]},
+ {s:"Elena V. Petrova is a private pilot finishing her instrument rating in a Cessna 172S with you. She passed the instrument knowledge test with an 82. You hold a CFII and flew her last five hours of prep in the past two weeks. Her checkride is Friday.",name:"Elena V. Petrova",mm:"Cessna 172S",write:44,
+  need:[[43,"Certifies the § 61.65(c) and (d) training and that she is prepared."],[44,"The instrument version of the prerequisites: 2-calendar-month training and knowledge test deficiencies in one endorsement."]],
+  not:[[1,"A.44 already covers the § 61.39 prerequisites for an instrument practical test."],[2,"A.44 already covers the knowledge test deficiencies."],[42,"She already took the knowledge test."],[71,"An IPC is for a rated pilot whose currency has lapsed."]]},
+ {s:"Tom W. Gallagher, a private pilot, comes to you for a flight review in his Cessna 182. The ground portion goes fine. In the air he loses 300 feet in steep turns, cannot recover from a power-off stall without a secondary stall, and you take the controls on two of four landings. After 1.4 hours you call it a day.",name:"Tom W. Gallagher",mm:"Cessna 182T",write:0,
+  need:[[0,"The flight review was not satisfactory. Log the flight as training given, sign that line, and schedule more training. No logbook entry reflecting unsatisfactory performance is required."]],
+  not:[[69,"That certifies satisfactory completion, and he did not complete it."],[77,"A flight review is not a test. There is no failure to retest."],[70,"He did not complete a WINGS phase."],[73,"A high-performance endorsement does not address the flight review."]]},
+ {s:"Sofia N. Marino, a private pilot with 180 hours in fixed-gear Cessnas, just bought a share in a Cessna R182, a 235-horsepower airplane with retractable gear and a constant-speed propeller. You have given her six hours of ground and flight training and she handles the airplane and its systems well.",name:"Sofia N. Marino",mm:"Cessna R182",write:72,
+  need:[[72,"Retractable gear, flaps and a controllable pitch propeller make it a complex airplane."],[73,"An engine of more than 200 horsepower makes it high-performance. It is a separate endorsement."]],
+  not:[[75,"The R182 has a nosewheel."],[74,"It is not pressurized."],[78,"She is not adding a category or class."],[69,"A flight review was not asked for. You could combine one, but it is not required for this."]]},
+ {s:"Ben A. Whitaker, a commercial pilot, wants to fly his club's Citabria. Over four flights you have trained normal and crosswind takeoffs and landings, wheel landings, and go-arounds, and he is consistent in all of them.",name:"Ben A. Whitaker",mm:"American Champion 7ECA",write:75,
+  need:[[75,"One-time endorsement to act as PIC of a tailwheel airplane."]],
+  not:[[72,"The Citabria has fixed gear and a fixed-pitch propeller."],[73,"It has well under 200 horsepower."],[76,"He already holds the airplane single-engine land rating."],[78,"Tailwheel is not a category or class rating."]]},
+ {s:"Aisha K. Farouk holds a commercial certificate with airplane single-engine land and instrument ratings. You have trained her in a Piper Seminole for the multiengine land add-on, all of it dual, and finished her prep this week. Her checkride is in ten days.",name:"Aisha K. Farouk",mm:"Piper PA-44-180",write:78,
+  need:[[78,"Certifies the training for the additional class rating and that she is prepared for the test."],[1,"Training within 2 calendar months before the month of application."]],
+  not:[[2,"No knowledge test is required for this add-on, so there are no deficiencies to review."],[39,"That is for the initial commercial certificate."],[38,"No knowledge test is required."],[76,"She does not need solo time in the multiengine airplane."]]},
+ {s:"Three weeks ago Owen J. Park failed his private pilot checkride in a Cessna 172S on short-field landings. The examiner gave him a notice of disapproval for that task only. Since then you have flown two lessons of short-field work with him and he is now consistent. Your original practical test endorsements are from five weeks ago and you have flown with him this month.",name:"Owen J. Park",mm:"Cessna 172S",write:77,
+  need:[[77,"Additional training after a failure, and your determination that he is proficient to pass."]],
+  not:[[37,"Already in his logbook from the first attempt."],[2,"Already in his logbook from the first attempt."],[86,"That is for a home-study knowledge test applicant."],[69,"A flight review is not involved."]]},
+ {s:"Grace E. Lindqvist is a commercial pilot going for her initial flight instructor certificate, airplane single-engine. She has passed both the FOI and the Flight Instructor Airplane knowledge tests, missing a few questions on each. You meet § 61.195(h), you have given her all of the § 61.187(b) training and spin training in a Cessna 172, and the checkride is next week.",name:"Grace E. Lindqvist",mm:"Cessna 172S",write:49,
+  need:[[47,"Certifies the § 61.187(b) training and that she is prepared for the CFI practical test."],[49,"Spin training endorsement, required for airplane and glider instructor applicants."],[1,"Training within 2 calendar months before the month of application."],[2,"She missed questions on both tests, so the deficient areas must be reviewed."]],
+  not:[[45,"She already took the FOI test."],[46,"She already took the flight instructor knowledge test."],[48,"That is for the instrument instructor rating."]]},
+ {s:"Raj D. Mehta holds a private certificate with an instrument rating. He has not flown an approach in eleven months. You hold a CFII. Over two sessions in his Cessna 172S you covered every task in the IPC table of the Instrument Rating ACS, and he met the standards on all of them.",name:"Raj D. Mehta",mm:"Cessna 172S",write:71,
+  need:[[71,"Satisfactory completion of the instrument proficiency check."]],
+  not:[[69,"An IPC is not a flight review, and he did not ask for one."],[43,"That is for the instrument rating practical test."],[44,"That is for the instrument rating practical test."],[77,"Nothing was failed."]]},
+ {s:"Chloe B. Tanaka is a student pilot based at a satellite airport under a Class B shelf. She has a current solo endorsement in a Cessna 172S. Last week you flew with her through the Class B and did three landings at the primary airport. She wants to repeat that flight solo next week.",name:"Chloe B. Tanaka",mm:"Cessna 172S",write:12,
+  need:[[12,"Solo flight in that specific Class B airspace, after ground and flight training in it."],[13,"Solo operations at that specific airport inside Class B."]],
+  not:[[15,"That is the version for students on the sport or recreational track."],[16,"That is the version for students on the sport or recreational track."],[8,"The 25 NM endorsement does not authorize Class B."],[7,"Her solo endorsement is current."]]},
+ {s:"Noah F. Abrams has a current solo endorsement in a Diamond DA40 and his instructor's standing solo cross-country endorsement for it. That instructor is away this week. Noah brings you his nav log, weather briefing, and weight and balance for a 75 NM solo cross-country today. You check it all and it is correct.",name:"Noah F. Abrams",mm:"Diamond DA40",write:10,
+  need:[[10,"Any authorized instructor may review the planning and endorse the specific flight."]],
+  not:[[9,"He already has the standing cross-country endorsement, and you did not give that training."],[7,"His solo endorsement is current."],[11,"That is for repeated flights on a route of 50 NM or less."],[6,"His solo endorsement is current."]]},
+ {s:"Isabel C. Moreno has a current solo endorsement in a Cessna 172S at your home airport. Last night you flew with her there for an hour of night takeoffs, landings and go-arounds, plus night navigation in the local area. She did well and wants to fly solo in the pattern there tomorrow night.",name:"Isabel C. Moreno",mm:"Cessna 172S",write:5,
+  need:[[5,"Night solo needs its own endorsement, tied to the airport where the night training was given. It lasts 90 days."]],
+  not:[[6,"She already has a current solo endorsement."],[26,"That is a sport pilot privilege endorsement, not a student solo endorsement."],[9,"Not a cross-country flight."],[4,"Already endorsed for this make and model."]]},
+ {s:"Carlos E. Vega is a commercial helicopter pilot with 1,200 hours and no airplane time before he came to you. He wants airplane single-engine land at the private level. After 12 hours of dual in your Cessna 172S he is safe and consistent, and you are ready to send him around the pattern alone to start his 10 hours of solo.",name:"Carlos E. Vega",mm:"Cessna 172S",write:76,
+  need:[[76,"He is a rated pilot without the airplane category, so he solos under § 61.31(d)(2)."]],
+  not:[[3,"The pre-solo knowledge test is a student pilot requirement. He is not a student pilot."],[4,"§ 61.87 endorsements apply to student pilots."],[6,"The 90-day solo endorsement is for student pilots."],[78,"That comes later, for the practical test."]]},
+ {s:"Carlos E. Vega, the commercial helicopter pilot, now meets every § 61.129(a) requirement for commercial airplane single-engine land, including 50 hours of airplane PIC. You finished three hours of checkride prep in a Piper Arrow this week. He has never taken an airplane knowledge test.",name:"Carlos E. Vega",mm:"Piper PA-28R-201",write:78,
+  need:[[78,"Additional category rating under § 61.63(b)."],[1,"Training within 2 calendar months before the month of application."]],
+  not:[[38,"No knowledge test is required. He already holds a rotorcraft rating at the commercial level."],[2,"There was no knowledge test, so there are no deficiencies to review."],[39,"That is for an initial commercial certificate. He is adding a category to one he holds."],[76,"His solo time is already done."]]},
+ {s:"Nadia H. Brooks holds a commercial certificate with rotorcraft-helicopter, instrument-helicopter, and airplane single-engine land ratings. She wants instrument-airplane. You hold a CFII for airplanes, she meets § 61.65(d), and you finished her prep in a Cessna 172S this week.",name:"Nadia H. Brooks",mm:"Cessna 172S",write:43,
+  need:[[43,"Certifies the § 61.65(c) and (d) training for the airplane instrument rating."],[44,"Instrument practical test prerequisites."]],
+  not:[[42,"No knowledge test is required. She already holds an instrument rating in another category."],[78,"An instrument rating is not a category or class rating."],[71,"An IPC does not add a rating."],[1,"A.44 covers the prerequisites for an instrument practical test."]]}
+];
+const P={order:[],pos:0,right:0,stage:0,opts:[]};
+const NONE="No endorsement. Log the training given and sign that line.";
+function pStart(){P.order=PR.map((_,i)=>i);for(let i=P.order.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[P.order[i],P.order[j]]=[P.order[j],P.order[i]]}P.pos=0;P.right=0;pShow()}
+function pShow(){
+  const w=$("#pwrap");
+  if(P.pos>=P.order.length){w.innerHTML=`<h2 class="sec">Round finished</h2><p class="prose">You picked the exact set of endorsements on ${P.right} of ${PR.length} scenarios. The ones you missed are worth another pass: the order is reshuffled each round.</p><div class="acts"><button class="pbtn" type="button" data-p="restart">Start a new round</button></div>`;return}
+  const s=PR[P.order[P.pos]];P.stage=0;
+  P.opts=[...s.need.map(x=>x[0]),...s.not.map(x=>x[0])].sort((a,b)=>(a||999)-(b||999));
+  if(!P.opts.includes(0))P.opts.push(0);
+  w.innerHTML=`<div class="phead"><h2 class="sec">What do you sign?</h2><span class="pmeta">Scenario ${P.pos+1} of ${PR.length} · ${P.right} exact so far</span></div>
+  <p class="story">${esc(s.s)}</p>
+  <fieldset class="opts"><legend>Pick every endorsement you need to write today.</legend>${P.opts.map(n=>`<label class="opt" data-n="${n}"><input type="checkbox" id="po-${n}" value="${n}"><span>${n?`<span class="num">A.${n}</span> ${esc(BYN[n][2])}<span class="cite">${esc(BYN[n][3])}</span>`:esc(NONE)}<span class="fb"></span></span></label>`).join("")}</fieldset>
+  <div class="acts"><button class="pbtn" type="button" data-p="check">Check my picks</button><button class="pbtn alt" type="button" data-p="skip">Skip</button></div><div id="pafter" class="stack"></div>`;
+}
+function pCheck(){
+  const s=PR[P.order[P.pos]], need=new Map(s.need), not=new Map(s.not);let exact=true;
+  document.querySelectorAll("#pwrap label.opt").forEach(l=>{
+    const n=+l.dataset.n, inp=l.querySelector("input"), on=inp.checked, isNeed=need.has(n);inp.disabled=true;
+    if(on!==isNeed)exact=false;
+    const why=isNeed?need.get(n):(not.get(n)||"An endorsement is needed here.");
+    let v="";if(isNeed&&on){l.classList.add("ok");v="Needed, and you picked it"}else if(isNeed){l.classList.add("bad");v="Needed, and you missed it"}else if(on){l.classList.add("bad");v="Not needed"}
+    if(isNeed||on)l.querySelector(".fb").innerHTML=`<span class="verdict">${v}</span><span class="why">${esc(why)}</span>`;
+  });
+  if(exact)P.right++;P.stage=1;
+  document.querySelectorAll('#pwrap [data-p="check"],#pwrap [data-p="skip"]').forEach(b=>b.remove());
+  const e=BYN[s.write];
+  $("#pafter").innerHTML=`<p class="res ${exact?"ok":"bad"}">${exact?"Exactly right.":"Not quite. Read the notes on the marked choices above."}</p>`+
+   (e?`<h3>Now write A.${e[0]} from memory</h3><p class="note">Write it for ${esc(s.name)} in the ${esc(s.mm)}, the way it would go in the logbook, and finish with your signature line.</p><textarea id="pw" aria-label="Your endorsement"></textarea><div class="acts"><button class="pbtn" type="button" data-p="compare">Compare with the sample</button><button class="pbtn alt" type="button" data-p="next">Next scenario</button></div><div id="pcmp" class="stack"></div>`
+      :`<div class="acts"><button class="pbtn" type="button" data-p="next">Next scenario</button></div>`);
+}
+function pCompare(){
+  const s=PR[P.order[P.pos]], e=BYN[s.write], t=$("#pw").value, low=t.toLowerCase();
+  const sec=(e[3].match(/\d+\.\d+/)||[""])[0], last=s.name.split(" ").pop().toLowerCase();
+  const checks=[["Names the person",low.includes(last)],
+   [e[0]===10?"States that you reviewed the planning":"Starts as a certification (I certify that…)",e[0]===10?/review/.test(low):/i certify/.test(low)],
+   [`Cites § ${sec}`,sec?t.includes(sec):true]];
+  if(e[4].includes("[M/M]"))checks.push(["Names the make and model",low.replace(/[\s-]/g,"").includes(s.mm.toLowerCase().replace(/[\s-]/g,"").slice(-4))]);
+  if(/proficient|prepared|competent/.test(e[4]))checks.push(["States your determination (proficient, prepared or competent)",/proficient|prepared|competent/.test(low)]);
+  checks.push(["Signature line has a date",/\d{1,2}[-\/.]\d{1,2}[-\/.]\d{2,4}/.test(t)],["Signature line has your certificate number and CFI",/\d{6,}\s*cfi/i.test(t)],["Signature line has RE or Exp. with a date",/\b(RE|Exp)\b\.?\s*\d/i.test(t)]);
+  const ov={"First name, MI, Last name":s.name,"M/M":s.mm,"date":gv("g-date")};
+  $("#pcmp").innerHTML=`<ul class="chk">${checks.map(c=>`<li class="${c[1]?"ok":"bad"}"><b>${c[1]?"Found":"Missing"}</b><span>${esc(c[0])}</span></li>`).join("")}</ul><h3>Sample wording</h3><div class="slip">${fill(e,true,ov)}\n<span class="sig">${esc(sigLine())}</span></div><p class="note">The check looks for key elements only. Read your version against the sample for the rest. Yellow blanks are details the scenario leaves to you.${e[5]?" "+esc(e[5]):""}</p>`;
+}
+document.addEventListener("click",ev=>{const b=ev.target.closest("[data-p]");if(!b)return;const a=b.dataset.p;
+  if(a==="check")pCheck();else if(a==="compare")pCompare();else if(a==="restart")pStart();else{P.pos++;pShow();$("#pwrap").scrollIntoView({block:"start"})}});
+pStart();
+
+/* lesson entries: [paragraph, shortened text] */
+const LE=[
+ {c:"§ 61.87(d)",t:"Pre-solo flight training, single-engine airplane",k:"Flight",n:"All 15 must be logged before A.4 and A.6.",i:[
+  ["(1)","flight preparation, preflight planning, powerplant operation and aircraft systems"],["(2)","taxiing and surface operations, including runups"],["(3)","takeoffs and landings, normal and crosswind"],["(4)","straight and level flight and turns in both directions"],["(5)","climbs and climbing turns"],["(6)","airport traffic patterns, entry and departure procedures"],["(7)","collision, windshear and wake turbulence avoidance"],["(8)","descents with and without turns, high and low drag configurations"],["(9)","flight at various airspeeds from cruise to slow flight"],["(10)","stall entries from various attitudes and power settings, recovery at first indication and from a full stall"],["(11)","emergency procedures and equipment malfunctions"],["(12)","ground reference maneuvers"],["(13)","approaches to a landing area with simulated engine malfunctions"],["(14)","slips to a landing"],["(15)","go-arounds"]]},
+ {c:"§ 61.87(b)",t:"Pre-solo aeronautical knowledge",k:"Ground",n:"Log the test and the review of missed questions before A.3.",i:[
+  ["(1)(i)","applicable sections of parts 61 and 91"],["(1)(ii)","airspace rules and procedures for the airport where the solo will be flown"],["(1)(iii)","flight characteristics and operational limitations of the make and model"],["(2)","pre-solo knowledge test administered and all incorrect answers reviewed"]]},
+ {c:"§ 61.87(o)",t:"Pre-solo night training",k:"Flight",n:"Needed before A.5. Name the airport in the route box.",i:[
+  ["(1)(i)","night takeoffs, approaches, landings and go-arounds at the airport where the solo will be flown"],["(1)(ii)","night navigation in the vicinity of the airport"]]},
+ {c:"§ 61.93(e)",t:"Solo cross-country training, single-engine airplane",k:"Flight",n:"All 12 must be logged before A.9.",i:[
+  ["(1)","aeronautical charts for VFR navigation by pilotage and dead reckoning with the magnetic compass"],["(2)","aircraft performance charts for cross-country flight"],["(3)","weather reports and forecasts, recognizing critical weather, estimating visibility in flight"],["(4)","emergency procedures"],["(5)","traffic pattern procedures: area departure, area arrival, pattern entry and approach"],["(6)","collision avoidance, wake turbulence precautions and windshear avoidance"],["(7)","hazardous terrain features in the area of the cross-country"],["(8)","operating the installed instruments and equipment"],["(9)","radios for VFR navigation and two-way communication"],["(10)","short-field, soft-field and crosswind takeoffs, approaches and landings"],["(11)","climbs at best angle and best rate"],["(12)","control and maneuvering solely by reference to instruments: straight and level, turns, climbs, descents, radio aids and ATC directives"]]},
+ {c:"§ 61.95(a)",t:"Class B solo training",k:"Flight",n:"Needed before A.12 and A.13. Name the Class B area and airport.",i:[
+  ["(1)","ground and flight training in that Class B airspace area, with the flight training in the specific area"],["§ 61.95(b)(1)","ground and flight training at the specific airport in Class B"]]},
+ {c:"§ 61.105(b)",t:"Private pilot ground training",k:"Ground",n:"Supports A.36.",i:[
+  ["(1)","regulations on private pilot privileges, limitations and flight operations"],["(2)","NTSB accident reporting requirements"],["(3)","use of the AIM and FAA advisory circulars"],["(4)","aeronautical charts for VFR navigation by pilotage, dead reckoning and navigation systems"],["(5)","radio communication procedures"],["(6)","critical weather recognition, windshear avoidance, weather reports and forecasts"],["(7)","safe and efficient operation, collision avoidance and wake turbulence"],["(8)","effects of density altitude on takeoff and climb performance"],["(9)","weight and balance computations"],["(10)","aerodynamics, powerplants and aircraft systems"],["(11)","stall awareness, spin entry, spins and spin recovery techniques"],["(12)","aeronautical decision making and judgment"],["(13)","preflight action: runway lengths, takeoff and landing distances, weather, fuel requirements, and planning alternatives"]]},
+ {c:"§ 61.107(b)(1)",t:"Private pilot areas of operation, single-engine airplane",k:"Flight",n:"Supports A.37.",i:[
+  ["(i)","preflight preparation"],["(ii)","preflight procedures"],["(iii)","airport and seaplane base operations"],["(iv)","takeoffs, landings and go-arounds"],["(v)","performance maneuvers"],["(vi)","ground reference maneuvers"],["(vii)","navigation"],["(viii)","slow flight and stalls"],["(ix)","basic instrument maneuvers"],["(x)","emergency operations"],["(xi)","night operations"],["(xii)","postflight procedures"]]},
+ {c:"§ 61.109(a)",t:"Private pilot required experience, single-engine airplane",k:"Flight",n:"Tag the flights that count toward each requirement so the totals are easy to add up before A.37.",i:[
+  ["(1)","cross-country flight training (3 hours required)"],["(2)","night flight training (3 hours required)"],["(2)(i)","night cross-country of more than 100 NM total distance"],["(2)(ii)","night takeoffs and landings to a full stop in the traffic pattern (10 required)"],["(3)","control and maneuvering solely by reference to instruments: straight and level, constant airspeed climbs and descents, turns to a heading, unusual attitude recovery, radio communications, navigation systems and radar services (3 hours required)"],["(4)","practical test preparation within the preceding 2 calendar months (3 hours required)"]]},
+ {c:"§ 61.65(c)",t:"Instrument rating flight proficiency",k:"Flight",n:"Supports A.43.",i:[
+  ["(1)","preflight preparation"],["(2)","preflight procedures"],["(3)","ATC clearances and procedures"],["(4)","flight by reference to instruments"],["(5)","navigation systems"],["(6)","instrument approach procedures"],["(7)","emergency operations"],["(8)","postflight procedures"]]},
+ {c:"§ 61.127(b)(1)",t:"Commercial pilot areas of operation, single-engine airplane",k:"Flight",n:"Supports A.39.",i:[
+  ["(i)","preflight preparation"],["(ii)","preflight procedures"],["(iii)","airport and seaplane base operations"],["(iv)","takeoffs, landings and go-arounds"],["(v)","performance maneuvers"],["(vi)","ground reference maneuvers"],["(vii)","navigation"],["(viii)","slow flight and stalls"],["(ix)","emergency operations"],["(x)","high-altitude operations"],["(xi)","postflight procedures"]]},
+ {c:"§ 61.56(a)",t:"Flight review",k:"Flight",n:"Log the ground and flight portions (1 hour each at minimum), then A.69 if satisfactory.",i:[
+  ["(1)","review of the current general operating and flight rules of part 91"],["(2)","review of maneuvers and procedures necessary to safely exercise the privileges of the certificate"]]},
+ {c:"§ 61.31(i)(1)",t:"Tailwheel training",k:"Flight",n:"All three before A.75, unless the manufacturer recommends against wheel landings.",i:[
+  ["(i)","normal and crosswind takeoffs and landings"],["(ii)","wheel landings"],["(iii)","go-around procedures"]]}
+];
+$("#le-set").innerHTML=LE.map((s,i)=>`<option value="${i}">${esc(s.c)}  ${esc(s.t)}</option>`).join("");
+function leItems(){const s=LE[+$("#le-set").value];$("#le-kind").value=s.k;$("#le-note").textContent=s.n;
+  $("#le-items").innerHTML=`<legend>${esc(s.c)}: tick what this lesson covered</legend>`+s.i.map((it,j)=>`<label class="opt"><input type="checkbox" id="le-i-${j}" value="${j}"><span><span class="num">${esc(it[0])}</span> ${esc(it[1])}</span></label>`).join("");leOut()}
+function leText(){const s=LE[+$("#le-set").value], cite=$("#le-cite").checked, picked=[...document.querySelectorAll("#le-items input:checked")].map(x=>s.i[+x.value]);
+  if(!picked.length)return"";
+  const head=`${$("#le-kind").value==="Ground"?"Ground training":"Dual"} ${gv("le-hrs")||"[time]"}${gv("le-route")?", "+gv("le-route"):""}.`;
+  const body=picked.map(it=>cite?(it[0].startsWith("§")?it[0]:it[0])+" "+it[1]:it[1]).join("; ");
+  return`${head} ${cite?s.c+": ":s.t+": "}${body}.${gv("le-remark")?" "+gv("le-remark").replace(/\.?$/,"."):""}`}
+function leOut(){const t=leText();$("#le-out").innerHTML=t?esc(t)+`\n<span class="sig">${esc(sigLine())}</span>`:`<span class="gap">Tick at least one item below to build the entry.</span>`;$("#le-said").textContent=""}
+["input","change"].forEach(evn=>document.addEventListener(evn,ev=>{const t=ev.target;if(t.id==="le-set"&&evn==="change")leItems();else if(t.closest&&(t.closest("#v-entries")||t.closest(".rail")))leOut()}));
+document.addEventListener("click",ev=>{const b=ev.target.closest("[data-le]");if(!b)return;const a=b.dataset.le;
+  if(a==="copy"){const t=leText(), said=$("#le-said");if(!t){said.textContent="Nothing to copy yet.";return}
+    const txt=t+"\n"+sigLine(), fb=()=>{const r=document.createRange();r.selectNodeContents($("#le-out"));const s=getSelection();s.removeAllRanges();s.addRange(r);said.textContent="Selected. Press Ctrl or Cmd + C."};
+    try{navigator.clipboard.writeText(txt).then(()=>{said.textContent="Copied."},fb)}catch(x){fb()}return}
+  document.querySelectorAll("#le-items input").forEach(x=>x.checked=a==="all");leOut()});
+leItems();
+
+/* persistence and routing */
+const ME=["i-name","i-cert","i-kind","i-retype","i-redate"];
+function saveMe(){try{localStorage.setItem("ed.me",JSON.stringify(Object.fromEntries(ME.map(k=>[k,document.getElementById(k).value]))))}catch(x){}}
+function route(){
+  const h=(location.hash||"#scenarios").slice(1), v=["scenarios","practice","entries","library","logbook"].includes(h)?h:"scenarios";
+  ["scenarios","practice","entries","library","logbook"].forEach(k=>{$("#v-"+k).hidden=k!==v});
+  document.querySelectorAll("nav.tabs a").forEach(a=>{if(a.getAttribute("href")==="#"+v)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
+}
+(function start(){
+  const t=new Date(), iso=`${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,"0")}-${String(t.getDate()).padStart(2,"0")}`;
+  $("#i-signed").value=iso;$("#g-date").value=iso;$("#dm").value=iso;
+  let last="first-solo";
+  try{const me=JSON.parse(localStorage.getItem("ed.me")||"{}");ME.forEach(k=>{if(me[k])document.getElementById(k).value=me[k]});last=localStorage.getItem("ed.scen")||last}catch(x){}
+  renderLib();showScen(last);dateMath();route();whoSum();$("#who").open=!gv("i-name");
+  addEventListener("hashchange",route);
+})();
+</script>
+<style>wa-mark{display:block;position:absolute;top:calc(env(safe-area-inset-top,0px) + 3px);right:calc(env(safe-area-inset-right,0px) + 8px);z-index:2147483647;pointer-events:none;-webkit-user-select:none;user-select:none;font:600 10px/1 system-ui,-apple-system,sans-serif;letter-spacing:.4px;text-transform:none;color:#8a8f99;opacity:.75;white-space:nowrap}@media (max-width:600px){wa-mark{top:calc(env(safe-area-inset-top,0px) + 1px);font-size:8.5px}}@media screen and (min-width:601px){wa-mark{position:fixed;top:4px;font-size:12px;padding:3px 7px;border-radius:5px;background:rgba(22,35,58,.6);color:#fff;opacity:.9}}@media print{wa-mark{display:none}}</style>
+<wa-mark>WillemsenAviation&#8482;</wa-mark>
+</body>
+</html>
