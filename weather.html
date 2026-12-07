@@ -242,6 +242,7 @@ td.sym svg { display: block; }
     <p>Weather patterns and how to read METARs, TAFs, PIREPs, AIRMETs and SIGMETs</p>
     <nav class="tabs" role="tablist">
       <button role="tab" data-tab="theory" aria-selected="true">Weather theory</button>
+      <button role="tab" data-tab="winds" aria-selected="false">Winds</button>
       <button role="tab" data-tab="symbols" aria-selected="false">Charts &amp; symbols</button>
       <button role="tab" data-tab="reports" aria-selected="false">METAR, TAF, PIREP</button>
       <button role="tab" data-tab="advisories" aria-selected="false">AIRMET &amp; SIGMET</button>
@@ -295,6 +296,7 @@ td.sym svg { display: block; }
     <summary>2. Pressure, highs, lows and wind</summary>
     <div class="body">
       <p>Air flows from high pressure toward low pressure. The closer the isobars on a surface chart, the stronger the pressure gradient and the stronger the wind.</p>
+      <p class="muted">The Winds tab covers this in detail, with diagrams.</p>
       <p>Because the Earth rotates, the <strong>Coriolis force</strong> deflects moving air to the right in the Northern Hemisphere. Aloft, the wind ends up blowing roughly parallel to the isobars. Near the surface, friction slows the wind, Coriolis weakens, and the wind turns across the isobars toward lower pressure.</p>
       <div class="scroll"><table>
         <tr><th></th><th>High (anticyclone)</th><th>Low (cyclone)</th></tr>
@@ -555,6 +557,126 @@ td.sym svg { display: block; }
       <p>Other restrictions: mist (BR, visibility 5/8 SM or more), haze (HZ), smoke (FU), blowing dust, sand and snow, and precipitation itself.</p>
     </div>
   </details>
+</section>
+
+<!-- ======================= WINDS ======================= -->
+<section class="panel" id="winds">
+  <h2>Winds</h2>
+  <p class="lead">What makes the wind blow, why it curves, and how it shifts with height, time of day and passing weather.</p>
+
+  <div class="card">
+    <h3 style="margin-top:0">What makes the wind blow</h3>
+    <p>The Sun heats the Earth unevenly. Warm air expands and rises, cool air is denser and sinks, and that leaves the air pressure higher in some places than others. Air then flows from higher pressure toward lower pressure. That push is the <strong>pressure gradient force</strong>, and it is what starts every wind.</p>
+    <ul>
+      <li>The bigger the pressure difference over a given distance, the stronger the wind. On a chart, <strong>closely spaced isobars mean strong wind</strong>.</li>
+      <li>If that were the whole story, wind would blow straight from every high into every low. It does not, because the Earth is turning underneath it.</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h3 style="margin-top:0">The Coriolis effect</h3>
+    <div class="diagram" data-diagram="coriolisGlobe"></div>
+    <p>The Earth rotates from west to east. Air moving across it keeps going in a straight line, but the ground turns beneath it, so to someone standing on the ground the air appears to curve. This apparent push is the <strong>Coriolis force</strong>.</p>
+    <ul>
+      <li>In the <strong>Northern Hemisphere</strong> it turns moving air to the <strong>right</strong> of the direction it is travelling. In the Southern Hemisphere, to the left.</li>
+      <li>It is <strong>zero at the equator</strong> and <strong>strongest at the poles</strong>.</li>
+      <li>It grows with <strong>wind speed</strong>: the faster the air moves, the harder it is turned. Still air is not affected at all.</li>
+      <li>It changes the wind's <strong>direction only</strong>, never its speed.</li>
+      <li>It only matters over large distances and long times. It steers weather systems and winds aloft, not the air across a runway.</li>
+    </ul>
+    <div class="key">Coriolis is why air does not flow straight into a low. It gets turned, and ends up circling: counterclockwise around a low and clockwise around a high in the Northern Hemisphere.</div>
+  </div>
+
+  <div class="card">
+    <h3 style="margin-top:0">Three forces decide the wind</h3>
+    <div class="diagram" data-diagram="windForces"></div>
+    <div class="scroll"><table>
+      <tr><th>Force</th><th>What it does</th></tr>
+      <tr><td><strong>Pressure gradient</strong></td><td>Pushes air from high pressure straight toward low pressure, at right angles to the isobars.</td></tr>
+      <tr><td><strong>Coriolis</strong></td><td>Turns the moving air to the right (Northern Hemisphere). Stronger when the wind is faster.</td></tr>
+      <tr><td><strong>Friction</strong></td><td>The ground drags on the air and slows it. It fades out by roughly 2,000 ft above the ground.</td></tr>
+    </table></div>
+    <p><strong>Aloft</strong>, there is no friction. The air speeds up until Coriolis grows strong enough to balance the pressure gradient exactly. At that point the wind is blowing <strong>parallel to the isobars</strong>, with low pressure on its left.</p>
+    <p><strong>Near the surface</strong>, friction slows the wind. A slower wind feels less Coriolis force, so Coriolis can no longer balance the pressure gradient, and the wind <strong>turns across the isobars toward the low</strong>. The rougher the ground, the bigger the turn: a small angle over open water, a large one over hills, forest and cities.</p>
+    <div class="key">This is why surface air spirals <em>into</em> lows (and then has to rise, making cloud) and spirals <em>out of</em> highs (replaced by sinking, clearing air).</div>
+  </div>
+
+  <div class="card">
+    <h3 style="margin-top:0">How the wind shifts with height</h3>
+    <div class="diagram" data-diagram="windShift"></div>
+    <p>Because friction fades as you climb away from the ground, the wind changes in a predictable way in the Northern Hemisphere:</p>
+    <ul>
+      <li><strong>Climbing</strong>: the wind gets <strong>stronger</strong> and <strong>veers</strong>, meaning its direction shifts clockwise (for example from 240&deg; to 280&deg;).</li>
+      <li><strong>Descending to land</strong>: the wind gets <strong>weaker</strong> and <strong>backs</strong>, shifting counterclockwise. The crosswind you had at pattern altitude is not the one you will have in the flare.</li>
+    </ul>
+    <div class="scroll"><table>
+      <tr><th>Term</th><th>Meaning</th><th>Example</th></tr>
+      <tr><td><strong>Veering</strong></td><td>Direction shifts clockwise</td><td>180&deg; &rarr; 230&deg; &rarr; 270&deg;</td></tr>
+      <tr><td><strong>Backing</strong></td><td>Direction shifts counterclockwise</td><td>270&deg; &rarr; 230&deg; &rarr; 180&deg;</td></tr>
+    </table></div>
+    <p class="muted">The numbers in the picture are an example. The size of the shift depends on the terrain and how stable the air is.</p>
+    <h3>Day and night</h3>
+    <ul>
+      <li><strong>Daytime</strong>: the Sun heats the ground and the air mixes vertically. Faster air from above is stirred down to the surface, so surface winds become <strong>stronger and gustier</strong> in the afternoon and swing closer to the direction of the wind aloft.</li>
+      <li><strong>Night</strong>: the ground cools, the air near it becomes stable and stops mixing. The surface wind <strong>dies down and backs</strong>, while the wind a few hundred feet up can stay strong or even speed up. That is a classic setup for <strong>low-level wind shear</strong> on a calm, clear night.</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h3 style="margin-top:0">Wind shifts when a front passes</h3>
+    <p>A wind shift is one of the surest signs that a front has gone through. In the Northern Hemisphere the wind <strong>veers</strong> with every frontal passage.</p>
+    <div class="scroll"><table>
+      <tr><th>Front</th><th>Wind before</th><th>Wind after</th><th>How it feels</th></tr>
+      <tr><td>Cold front</td><td>South to southwest</td><td>West to northwest</td><td>Abrupt, gusty shift, often in minutes</td></tr>
+      <tr><td>Warm front</td><td>East to southeast</td><td>South to southwest</td><td>Gradual shift</td></tr>
+      <tr><td>Occluded front</td><td>East to southeast</td><td>West to northwest</td><td>Varies</td></tr>
+    </table></div>
+    <p>In a METAR, look for <code>WSHFT</code> and <code>FROPA</code> in the remarks. In a TAF, an <code>FM</code> group with a new wind direction often marks the forecast frontal passage. Plan for a different runway and a different crosswind after the front.</p>
+  </div>
+
+  <div class="card">
+    <h3 style="margin-top:0">The global wind belts</h3>
+    <div class="diagram" data-diagram="globalWinds"></div>
+    <p>If the Earth did not rotate, hot air would rise at the equator, flow to the poles aloft, sink, and return along the surface in one big loop per hemisphere. Coriolis breaks that loop into <strong>three cells</strong> in each hemisphere:</p>
+    <div class="scroll"><table>
+      <tr><th>Cell</th><th>Latitudes</th><th>Surface wind</th><th>Notes</th></tr>
+      <tr><td><strong>Hadley</strong></td><td>0&deg; to 30&deg;</td><td>Trade winds, from the northeast in the Northern Hemisphere</td><td>Air rises at the equator (cloud, thunderstorms) and sinks near 30&deg; (clear, dry: most deserts).</td></tr>
+      <tr><td><strong>Ferrel</strong></td><td>30&deg; to 60&deg;</td><td>Prevailing westerlies, from the southwest</td><td>Covers most of the United States. This is why weather generally moves from west to east.</td></tr>
+      <tr><td><strong>Polar</strong></td><td>60&deg; to 90&deg;</td><td>Polar easterlies, from the northeast</td><td>Cold air sinks at the pole and flows outward. It meets the westerlies near 60&deg; along the polar front, where many lows form.</td></tr>
+    </table></div>
+    <p>In every belt the surface air starts out heading north or south and Coriolis turns it to the right, which is what gives each belt its east or west component.</p>
+    <p>The <strong>jet streams</strong> are narrow bands of very strong wind near the tropopause, found where the cells meet and the temperature contrast is greatest. They blow from the west, are stronger and farther south in winter, steer surface lows, and are a common source of clear air turbulence.</p>
+  </div>
+
+  <div class="card">
+    <h3 style="margin-top:0">Local winds</h3>
+    <div class="diagram" data-diagram="seaBreeze"></div>
+    <p>Small-scale winds are driven by local heating and cooling. They are too small and short-lived for Coriolis to matter much.</p>
+    <ul>
+      <li><strong>Sea breeze</strong> (day): land heats faster than water. Air rises over the land and cooler air flows in from the water, usually starting mid-morning and peaking in the afternoon. The leading edge can act like a small cold front, with a wind shift and a line of cumulus.</li>
+      <li><strong>Land breeze</strong> (night): the land cools faster than the water and the flow reverses. It is usually weaker.</li>
+      <li><strong>Valley breeze</strong> (day): sun-heated slopes warm the air, which flows up the valley and up the slopes.</li>
+      <li><strong>Mountain breeze</strong> (night): air chilled against the slopes becomes dense and drains down the valley.</li>
+      <li><strong>Katabatic wind</strong>: any wind blowing down a slope. Cold ones drain off high, snow-covered ground and can be strong. Warm ones, such as the <strong>Chinook</strong>, are air that has dried out crossing a mountain range and warms by compression as it descends the lee side.</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h3 style="margin-top:0">Gusts, wind shear and where wind is reported</h3>
+    <ul>
+      <li><strong>Gusts</strong>: rapid changes in speed, reported when the wind varies by 10 knots or more between peaks and lulls (<code>27015G25KT</code>). Caused by daytime mixing, rough terrain, and thunderstorm outflow.</li>
+      <li><strong>Wind shear</strong>: a change in wind speed or direction over a short distance, vertically or horizontally. Expect it at fronts, near thunderstorms, at the top of a nighttime inversion, and around the jet stream.</li>
+      <li><strong>Mechanical turbulence</strong>: wind tumbling over hangars, trees and ridgelines, strongest downwind of the obstacle.</li>
+    </ul>
+    <div class="scroll"><table>
+      <tr><th>Source</th><th>What it gives you</th><th>Direction is</th></tr>
+      <tr><td>METAR and TAF</td><td>Surface wind at the airport, observed or forecast</td><td>True</td></tr>
+      <tr><td>Winds and temperatures aloft (FB)</td><td>Forecast wind at set altitudes</td><td>True</td></tr>
+      <tr><td>PIREP (<code>/WV</code>)</td><td>Wind a pilot actually found at altitude</td><td>True, or magnetic if the pilot says so</td></tr>
+      <tr><td>Tower, ATIS, AWOS or ASOS by radio</td><td>Current surface wind</td><td>Magnetic, to match the runway numbers</td></tr>
+    </table></div>
+    <div class="key"><strong>Crosswind rule of thumb:</strong> wind 30&deg; off the runway gives about half its speed as crosswind, 45&deg; gives about three-quarters, and 60&deg; or more gives nearly all of it.</div>
+  </div>
 </section>
 
 <!-- ======================= SYMBOLS ======================= -->
@@ -915,10 +1037,14 @@ td.sym svg { display: block; }
     return `<path d="M${x} ${y}L${(bx - uy * s * 0.5).toFixed(1)} ${(by + ux * s * 0.5).toFixed(1)}L${(bx + uy * s * 0.5).toFixed(1)} ${(by - ux * s * 0.5).toFixed(1)}Z" fill="${color}" stroke="none"/>`;
   }
   function arrow(x1, y1, x2, y2, color, width) {
-    return `<path d="M${x1} ${y1}L${x2} ${y2}" stroke="${color}" stroke-width="${width || 2}"/>` + head(x2, y2, x2 - x1, y2 - y1, color);
+    x1 = +x1; y1 = +y1; x2 = +x2; y2 = +y2;
+    const w = width || 2, sz = 4 + w * 1.7, l = Math.hypot(x2 - x1, y2 - y1) || 1, ux = (x2 - x1) / l, uy = (y2 - y1) / l;
+    return `<path d="M${x1} ${y1}L${(x2 - ux * sz * 0.7).toFixed(1)} ${(y2 - uy * sz * 0.7).toFixed(1)}" stroke="${color}" stroke-width="${w}"/>` + head(x2, y2, ux, uy, color, sz);
   }
   function curve(x1, y1, cx, cy, x2, y2, color, width) {
-    return `<path d="M${x1} ${y1}Q${cx} ${cy} ${x2} ${y2}" stroke="${color}" stroke-width="${width || 2}"/>` + head(x2, y2, x2 - cx, y2 - cy, color);
+    x2 = +x2; y2 = +y2; cx = +cx; cy = +cy;
+    const w = width || 2, sz = 4 + w * 1.7, l = Math.hypot(x2 - cx, y2 - cy) || 1, ux = (x2 - cx) / l, uy = (y2 - cy) / l;
+    return `<path d="M${x1} ${y1}Q${cx} ${cy} ${x2} ${y2}" stroke="${color}" stroke-width="${w}"/>` + head(x2 + ux * sz * 0.6, y2 + uy * sz * 0.6, ux, uy, color, sz);
   }
   const text = (x, y, s, opt) => `<text x="${x}" y="${y}" fill="${(opt && opt.fill) || INK}" stroke="none" font-size="${(opt && opt.size) || 13}" font-weight="${(opt && opt.bold) ? 700 : 400}" text-anchor="${(opt && opt.anchor) || "start"}" font-family="inherit">${s}</text>`;
   const cloud = (cx, cy, rx, ry) => `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="${CLOUD}" stroke="none"/>`;
@@ -1024,7 +1150,7 @@ td.sym svg { display: block; }
     const top = o.top || "#5fa8e8", bottom = o.bottom || "#e6f3fd";
     return `<svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" role="img" aria-label="${label}" fill="none" stroke-linecap="round" stroke-linejoin="round">` +
       `<defs><linearGradient id="sky${n}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${top}"/><stop offset="1" stop-color="${bottom}"/></linearGradient>` +
-      `<clipPath id="clip${n}"><rect width="${w}" height="${h}" rx="12"/></clipPath></defs>` +
+      `<clipPath id="clip${n}"><rect width="${w}" height="${h}" rx="12"/></clipPath>${o.defs || ""}</defs>` +
       `<g clip-path="url(#clip${n})"><rect width="${w}" height="${h}" fill="url(#sky${n})"/>${body}</g></svg>`;
   }
   const ground = (w, y, h) => `<path d="M0 ${y}H${w}V${h}H0Z" fill="${GROUND}" stroke="none"/><path d="M0 ${y}H${w}" stroke="${GROUND2}" stroke-width="3"/>`;
@@ -1333,6 +1459,193 @@ td.sym svg { display: block; }
     return scene(660, 322, s, "How temperature layers produce snow, ice pellets, freezing rain or rain");
   }
 
+  /* ================= Coriolis, forces, global winds, wind shift ================= */
+  const AMBER = "#ffb020", PURPLE = "#7b3fc4", BROWN = "#b0661a", NAVY = "#12355b";
+  const TILT = 0.2;
+  function globe(cx, cy, R, id) {
+    const defs =
+      `<radialGradient id="${id}g" cx="0.36" cy="0.3" r="0.8"><stop offset="0" stop-color="#9bdcff"/><stop offset="0.45" stop-color="#2f86d6"/><stop offset="1" stop-color="#0a2f6b"/></radialGradient>` +
+      `<radialGradient id="${id}s" cx="0.36" cy="0.3" r="0.8"><stop offset="0.5" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity="0.5"/></radialGradient>` +
+      `<clipPath id="${id}c"><circle cx="${cx}" cy="${cy}" r="${R}"/></clipPath>` +
+      `<filter id="${id}b" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="7"/></filter>` +
+      `<filter id="${id}d" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="1.5" stdDeviation="1.6" flood-color="#000" flood-opacity="0.55"/></filter>`;
+    let s = `<circle cx="${cx}" cy="${cy}" r="${R + 5}" stroke="#7fc4ff" stroke-width="14" opacity="0.4" filter="url(#${id}b)"/>`;
+    s += `<circle cx="${cx}" cy="${cy}" r="${R}" fill="url(#${id}g)" stroke="none"/>`;
+    s += `<g clip-path="url(#${id}c)"><g transform="translate(${cx} ${cy}) scale(${R})" fill="#58b872" fill-opacity="0.72" stroke="none">` +
+      `<path d="M-0.55 -0.5C-0.3 -0.72 0 -0.62 0.05 -0.4C0.1 -0.2 -0.1 -0.1 -0.25 -0.05C-0.4 0.05 -0.5 -0.1 -0.62 -0.2C-0.7 -0.3 -0.65 -0.42 -0.55 -0.5Z"/>` +
+      `<path d="M0.3 -0.35C0.5 -0.47 0.78 -0.3 0.72 -0.05C0.66 0.15 0.5 0.3 0.4 0.15C0.3 0 0.2 -0.2 0.3 -0.35Z"/>` +
+      `<path d="M-0.3 0.2C-0.1 0.15 0 0.35 -0.08 0.6C-0.15 0.8 -0.3 0.75 -0.35 0.55C-0.4 0.4 -0.42 0.28 -0.3 0.2Z"/>` +
+      `<path d="M0.4 0.5C0.55 0.45 0.65 0.55 0.55 0.68C0.45 0.75 0.35 0.65 0.4 0.5Z"/></g>` +
+      `<ellipse cx="${cx}" cy="${cy - R}" rx="${R * 0.46}" ry="${R * 0.13}" fill="#fff" opacity="0.9" stroke="none"/>` +
+      `<ellipse cx="${cx}" cy="${cy + R}" rx="${R * 0.4}" ry="${R * 0.09}" fill="#fff" opacity="0.9" stroke="none"/></g>`;
+    [-60, -30, 0, 30, 60].forEach(lat => {
+      const p = lat * Math.PI / 180, y = cy - R * Math.sin(p) * 0.98, rx = R * Math.cos(p), ry = rx * TILT;
+      s += `<path d="M${(cx - rx).toFixed(1)} ${y.toFixed(1)}A${rx.toFixed(1)} ${ry.toFixed(1)} 0 0 0 ${(cx + rx).toFixed(1)} ${y.toFixed(1)}" stroke="${lat === 0 ? "#ffe27a" : "#fff"}" stroke-width="${lat === 0 ? 2.4 : 1.2}" opacity="${lat === 0 ? 0.95 : 0.5}" ${lat === 0 ? "" : 'stroke-dasharray="5 6"'}/>`;
+    });
+    s += `<circle cx="${cx}" cy="${cy}" r="${R}" fill="url(#${id}s)" stroke="none"/>`;
+    return { defs, body: s };
+  }
+  // point on the visible face of the globe for a latitude and a horizontal fraction (-1 to 1)
+  function onGlobe(cx, cy, R, lat, f) {
+    const p = lat * Math.PI / 180, rx = R * Math.cos(p);
+    return [cx + rx * f, cy - R * Math.sin(p) * 0.98 + rx * TILT * Math.sqrt(Math.max(0, 1 - f * f))];
+  }
+  const wlab = (x, y, t, o) => lab(x, y, t, Object.assign({ fill: "#fff", plain: true }, o || {}));
+  const SPACE = { top: "#081226", bottom: "#17305c" };
+
+  function coriolisGlobe() {
+    const cx = 350, cy = 244, R = 170, g = globe(cx, cy, R, "cg");
+    let s = g.body;
+    const P = (lat, f) => onGlobe(cx, cy, R, lat, f);
+    const path = (a, b, bend) => {
+      // a -> b is the path the air would take with no rotation; the real path ends displaced sideways by bend
+      const end = [b[0] + bend, b[1]], mid = [(a[0] + b[0]) / 2 + bend * 0.12, (a[1] + b[1]) / 2];
+      return `<path d="M${a[0].toFixed(1)} ${a[1].toFixed(1)}L${b[0].toFixed(1)} ${b[1].toFixed(1)}" stroke="#fff" stroke-width="2.4" stroke-dasharray="6 7" opacity="0.9"/>` +
+        curve(a[0].toFixed(1), a[1].toFixed(1), mid[0].toFixed(1), mid[1].toFixed(1), end[0].toFixed(1), end[1].toFixed(1), AMBER, 5) +
+        `<circle cx="${a[0].toFixed(1)}" cy="${a[1].toFixed(1)}" r="5" fill="#fff" stroke="none"/>`;
+    };
+    s += `<g filter="url(#cgd)">`;
+    s += path(P(58, -0.25), P(8, -0.12), -62);   // NH, moving south: right is west
+    s += path(P(8, 0.3), P(52, 0.5), 58);        // NH, moving north: right is east
+    s += path(P(-12, -0.5), P(-52, -0.5), 58);   // SH, moving south: left is east
+    s += path(P(-56, 0.55), P(-14, 0.42), -58);  // SH, moving north: left is west
+    s += `</g>`;
+    // rotation arrow over the top of the globe
+    s += `<path d="M${cx - 100} ${cy - R - 12}Q${cx} ${cy - R - 44} ${cx + 100} ${cy - R - 12}" stroke="#ffe27a" stroke-width="3"/>` + head(cx + 106, cy - R - 9, 10, 4, "#ffe27a", 12);
+    s += wlab(cx, cy - R - 42, "Earth rotates west to east", { anchor: "middle", size: 12.5, fill: "#ffe27a", bold: true });
+    s += lab(cx, cy - R + 22, "N", { anchor: "middle", bold: true, size: 15, plain: true, fill: NAVY }) + lab(cx, cy + R - 9, "S", { anchor: "middle", bold: true, size: 14, plain: true, fill: NAVY });
+    [[60, "60°N"], [30, "30°N"], [0, "Equator"], [-30, "30°S"], [-60, "60°S"]].forEach(([lat, t]) => {
+      const p = P(lat, 1); s += wlab(p[0] + 10, p[1] + 4, t, { size: 11.5, fill: lat === 0 ? "#ffe27a" : "#cfe3ff" });
+    });
+    s += wlab(22, 96, "NORTHERN HEMISPHERE", { bold: true, size: 14 }) + wlab(22, 116, "moving air is turned", { size: 12.5 }) + wlab(22, 133, "to its RIGHT", { size: 14, bold: true, fill: AMBER });
+    s += wlab(22, 372, "SOUTHERN HEMISPHERE", { bold: true, size: 14 }) + wlab(22, 392, "moving air is turned", { size: 12.5 }) + wlab(22, 409, "to its LEFT", { size: 14, bold: true, fill: AMBER });
+    s += `<path d="M560 384H600" stroke="#fff" stroke-width="2.4" stroke-dasharray="6 7"/>` + wlab(608, 382, "path with no", { size: 11.5 }) + wlab(608, 396, "rotation", { size: 11.5 });
+    s += `<path d="M560 420H600" stroke="${AMBER}" stroke-width="5"/>` + wlab(608, 424, "actual path", { size: 11.5 });
+    s += wlab(680, 100, "No deflection", { anchor: "end", size: 12.5 }) + wlab(680, 117, "at the equator,", { anchor: "end", size: 12.5 }) + wlab(680, 134, "strongest at the poles", { anchor: "end", size: 12.5 });
+    return scene(700, 446, s, "The Coriolis effect: moving air is deflected right in the Northern Hemisphere and left in the Southern Hemisphere", Object.assign({ defs: g.defs }, SPACE));
+  }
+
+  function windForces() {
+    let s = "";
+    const panel = (x0, title, sub, surface) => {
+      const cx = x0 + 165, cy = 178;
+      s += `<rect x="${x0}" y="14" width="330" height="312" rx="12" fill="#fff" stroke="#c9d6e3" stroke-width="1.5"/>`;
+      [[92, "1008"], [178, "1012"], [264, "1016"]].forEach(([y, t]) => {
+        s += `<path d="M${x0 + 14} ${y}H${x0 + 316}" stroke="#9db2c7" stroke-width="1.5"/>` + lab(x0 + 300, y - 5, t, { size: 10.5, fill: "#5b6f84", plain: true, anchor: "end" });
+      });
+      s += lab(x0 + 18, 82, "L", { fill: RED, size: 24, bold: true, plain: true }) + lab(x0 + 44, 80, "lower pressure", { size: 11, fill: RED, plain: true });
+      s += lab(x0 + 18, 300, "H", { fill: BLUE, size: 24, bold: true, plain: true }) + lab(x0 + 44, 298, "higher pressure", { size: 11, fill: BLUE, plain: true });
+      s += lab(x0 + 165, 38, title, { bold: true, size: 15, anchor: "middle", plain: true }) + lab(x0 + 165, 56, sub, { size: 11.5, anchor: "middle", plain: true, fill: "#40536a" });
+      const v = (dx, dy, c, w) => arrow(cx, cy, cx + dx, cy + dy, c, w || 3.6);
+      if (!surface) {
+        s += v(0, -78, RED) + v(0, 78, PURPLE) + v(118, 0, NAVY, 6);
+        s += lab(cx + 8, cy - 58, "pressure gradient", { size: 11.5, fill: RED }) + lab(cx + 8, cy + 66, "Coriolis", { size: 11.5, fill: PURPLE });
+        s += lab(cx + 64, cy - 10, "WIND", { size: 13, bold: true, fill: NAVY, anchor: "middle" });
+      } else {
+        s += v(0, -78, RED) + v(28, 49, PURPLE) + v(-31, 18, BROWN) + v(71, -41, NAVY, 6);
+        s += lab(cx + 8, cy - 62, "pressure gradient", { size: 11.5, fill: RED }) + lab(cx + 34, cy + 58, "Coriolis (weaker)", { size: 11.5, fill: PURPLE });
+        s += lab(cx - 36, cy + 34, "friction", { size: 11.5, fill: BROWN, anchor: "end" }) + lab(cx + 84, cy - 44, "WIND", { size: 13, bold: true, fill: NAVY });
+        s += `<path d="M${cx + 46} ${cy}H${cx + 118}" stroke="${NAVY}" stroke-width="2" stroke-dasharray="5 5" opacity="0.5"/>`;
+      }
+      s += `<circle cx="${cx}" cy="${cy}" r="6" fill="#fff" stroke="${NAVY}" stroke-width="2.5"/>`;
+    };
+    panel(14, "Aloft", "above about 2,000 ft AGL: no friction", false);
+    panel(356, "Near the surface", "friction slows the wind", true);
+    s += lab(179, 316, "Wind blows along the isobars", { anchor: "middle", size: 12, bold: true, plain: true });
+    s += lab(521, 316, "Wind turns across the isobars toward the low", { anchor: "middle", size: 12, bold: true, plain: true });
+    return scene(700, 340, s, "Forces on the wind aloft and near the surface", { top: "#edf3f8", bottom: "#edf3f8" });
+  }
+
+  function globalWinds() {
+    const cx = 385, cy = 235, R = 180, g = globe(cx, cy, R, "gw");
+    let s = g.body;
+    const P = (lat, f) => onGlobe(cx, cy, R, lat, f);
+    const wind = (lat, f, dx, dy, c) => { const p = P(lat, f); return arrow((p[0] - dx / 2).toFixed(1), (p[1] - dy / 2).toFixed(1), (p[0] + dx / 2).toFixed(1), (p[1] + dy / 2).toFixed(1), c, 4); };
+    s += `<g filter="url(#gwd)">`;
+    [-0.62, -0.2, 0.22, 0.62].forEach(f => {
+      s += wind(15, f, -30, 22, "#ffd166") + wind(-15, f, -30, -22, "#ffd166");
+      s += wind(45, f * 0.9, 32, -18, "#fff") + wind(-45, f * 0.9, 32, 18, "#fff");
+    });
+    [-0.45, 0.1, 0.6].forEach(f => { s += wind(71, f, -22, 12, "#bfe6ff") + wind(-71, f, -22, -12, "#bfe6ff"); });
+    s += `</g>`;
+    // circulation cells along the right limb
+    [[15, "Hadley cell", 1], [45, "Ferrel cell", -1], [75, "Polar cell", 1], [-15, "", -1], [-45, "", 1], [-75, "", -1]].forEach(([lat, name, dir]) => {
+      const p = lat * Math.PI / 180, r = R + 30, x = cx + r * Math.cos(p), y = cy - r * Math.sin(p), rot = -(lat + 90);
+      s += `<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="36" ry="13" transform="rotate(${rot} ${x.toFixed(1)} ${y.toFixed(1)})" stroke="#fff" stroke-width="2.2" opacity="0.9"/>`;
+      const ox = x + 13 * Math.cos(p), oy = y - 13 * Math.sin(p);
+      s += head(ox - dir * 7 * Math.sin(p), oy - dir * 7 * Math.cos(p), -dir * Math.sin(p), -dir * Math.cos(p), "#fff", 11);
+      if (name) s += wlab(x + 46, y + 4, name, { size: 12, bold: true });
+    });
+    // pressure belts, left side
+    [[90, "H", "Polar high"], [60, "L", "Subpolar low, 60°"], [30, "H", "Subtropical high, 30°"], [0, "L", "Equatorial low (ITCZ)"], [-30, "H", "Subtropical high, 30°"], [-60, "L", "Subpolar low, 60°"]].forEach(([lat, hl, t]) => {
+      const p = lat * Math.PI / 180, x = cx - (R + 16) * Math.cos(p), y = cy - (R + 16) * Math.sin(p) * 0.98 + (lat === 90 ? -4 : 0);
+      const lx = lat === 90 ? cx - 150 : Math.min(x - 16, 176);
+      s += `<circle cx="${lx}" cy="${y.toFixed(1)}" r="11" fill="${hl === "H" ? BLUE : RED}" stroke="#fff" stroke-width="1.5"/>` + wlab(lx, y + 4.5, hl, { anchor: "middle", bold: true, size: 13 });
+      s += wlab(lx - 18, y + 4, t, { anchor: "end", size: 11.5 });
+      if (lat !== 90) s += `<path d="M${lx + 13} ${y.toFixed(1)}H${(x - 2).toFixed(1)}" stroke="#fff" stroke-width="1.2" opacity="0.5" stroke-dasharray="3 4"/>`;
+    });
+    const k = (y, c, t) => `<path d="M596 ${y}H630" stroke="${c}" stroke-width="4"/>` + head(636, y, 1, 0, c, 10) + wlab(646, y + 4, t, { size: 11.5 });
+    s += k(388, "#bfe6ff", "polar easterlies") + k(410, "#fff", "prevailing westerlies") + k(432, "#ffd166", "trade winds");
+    return scene(790, 460, s, "Global wind belts and circulation cells", Object.assign({ defs: g.defs }, SPACE));
+  }
+
+  function windShift() {
+    let s = "";
+    s += puff(90, 60, 90, 34) + puff(640, 150, 80, 30) + puff(300, 40, 70, 26);
+    s += `<path d="M150 232L360 152L570 72" stroke="#fff" stroke-width="2.4" stroke-dasharray="3 9" opacity="0.9"/>`;
+    const dial = (cx, cy, from, kt, len, name) => {
+      const r = 58, b = (from + 180) * Math.PI / 180, vx = Math.sin(b), vy = -Math.cos(b);
+      s += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="#fff" fill-opacity="0.92" stroke="${NAVY}" stroke-width="2.5"/>`;
+      for (let a = 0; a < 360; a += 30) {
+        const q = a * Math.PI / 180, r0 = a % 90 === 0 ? r - 11 : r - 6;
+        s += `<path d="M${(cx + r0 * Math.sin(q)).toFixed(1)} ${(cy - r0 * Math.cos(q)).toFixed(1)}L${(cx + (r - 1) * Math.sin(q)).toFixed(1)} ${(cy - (r - 1) * Math.cos(q)).toFixed(1)}" stroke="${NAVY}" stroke-width="${a % 90 === 0 ? 2.2 : 1.2}"/>`;
+      }
+      s += lab(cx, cy - r + 24, "N", { anchor: "middle", size: 11.5, bold: true, plain: true, fill: RED });
+      s += lab(cx + r - 19, cy + 4, "E", { anchor: "middle", size: 10.5, plain: true }) + lab(cx, cy + r - 16, "S", { anchor: "middle", size: 10.5, plain: true }) + lab(cx - r + 19, cy + 4, "W", { anchor: "middle", size: 10.5, plain: true });
+      s += arrow((cx - vx * len / 2).toFixed(1), (cy - vy * len / 2).toFixed(1), (cx + vx * len / 2).toFixed(1), (cy + vy * len / 2).toFixed(1), BLUE, 6);
+      s += lab(cx, cy + r + 20, name, { anchor: "middle", bold: true, size: 13 });
+      s += lab(cx, cy + r + 37, `from ${from}° at ${kt} kt`, { anchor: "middle", size: 12.5 });
+    };
+    dial(150, 232, 240, 10, 44, "Surface");
+    dial(360, 152, 260, 20, 68, "1,000 ft AGL");
+    dial(570, 78, 280, 30, 94, "3,000 ft AGL");
+    s += ground(720, 340, 372);
+    s += lab(22, 364, "Climbing: the wind veers (shifts clockwise) and gets stronger.  Descending: it backs and weakens.", { fill: "#fff", plain: true, bold: true, size: 12.5 });
+    return scene(720, 372, s, "Wind direction and speed changing with height above the ground");
+  }
+
+  function seaBreeze() {
+    let s = "";
+    const panel = (x0, day) => {
+      const w = 352, sea = x0 + 150;
+      if (!day) s += `<rect x="${x0}" y="0" width="${w}" height="300" fill="#0d1f45" opacity="0.78" stroke="none"/>`;
+      s += `<path d="M${x0} 232H${sea}V300H${x0}Z" fill="${day ? "#2f7fd0" : "#1c4f8f"}" stroke="none"/>`;
+      s += `<path d="M${sea} 232Q${sea + 20} 222 ${sea + 50} 222H${x0 + w}V300H${sea}Z" fill="${day ? "#c9b27a" : "#7d7355"}" stroke="none"/>`;
+      s += `<path d="M${sea + 60} 222H${x0 + w}V300H${sea + 60}Z" fill="${day ? GROUND : "#3f5f36"}" stroke="none"/>`;
+      for (let i = 0; i < 3; i++) s += `<path d="M${x0 + 20 + i * 42} ${246 + (i % 2) * 14}q10 -6 20 0t20 0" stroke="#fff" stroke-width="1.6" opacity="0.6"/>`;
+      const landX = x0 + 268, seaX = x0 + 78, c = day ? "#fff" : "#fff";
+      if (day) {
+        s += `<circle cx="${x0 + 300}" cy="44" r="20" fill="#ffd24a" stroke="#f0a800" stroke-width="2"/>`;
+        s += puff(landX, 96, 96, 40);
+        s += A(landX, 206, landX, 128, RED) + A(seaX, 96, seaX, 200, BLUE);
+        s += A(seaX + 36, 214, landX - 40, 214, NAVY) + A(landX - 44, 66, seaX + 40, 66, c);
+      } else {
+        s += `<circle cx="${x0 + 300}" cy="44" r="17" fill="#f4f1d8" stroke="none"/><circle cx="${x0 + 308}" cy="39" r="15" fill="#0d1f45" opacity="0.82" stroke="none"/>`;
+        s += puff(seaX, 100, 86, 34, "gray");
+        s += A(seaX, 206, seaX, 130, RED) + A(landX, 96, landX, 200, BLUE);
+        s += A(landX - 40, 214, seaX + 36, 214, "#fff") + A(seaX + 40, 66, landX - 44, 66, "#fff");
+      }
+      const t = day ? "DAY: sea breeze" : "NIGHT: land breeze";
+      s += lab(x0 + 16, 28, t, { bold: true, size: 15, fill: day ? DARK : "#fff", plain: !day });
+      s += lab(x0 + 176, 204, day ? "cool air flows onshore" : "cool air flows offshore", { anchor: "middle", size: 12, halo: day ? "#fff" : "#0d1f45", fill: day ? DARK : "#fff" });
+      s += lab(landX, 288, day ? "land heats fast" : "land cools fast", { anchor: "middle", size: 12, fill: "#fff", plain: true, bold: true });
+      s += lab(seaX, 288, day ? "water stays cool" : "water stays warm", { anchor: "middle", size: 12, fill: "#fff", plain: true, bold: true });
+    };
+    panel(0, true); panel(368, false);
+    s += `<rect x="352" y="0" width="16" height="300" fill="#fff" stroke="none"/>`;
+    return scene(720, 300, s, "Sea breeze by day and land breeze by night");
+  }
+
   /* ---- sample surface chart ---- */
   function bez(P0, P1, P2, t) {
     const u = 1 - t;
@@ -1376,7 +1689,7 @@ td.sym svg { display: block; }
   const tiny = fn => svg(30, 30, fn());
   const barb = fn => svg(62, 40, fn());
   const RENDER = {
-    station, coldFront, warmFront, occluded, highLowPlan, highLowSide, layers, clouds, tstorm, microburst, mountainWave, chart, icingTypes, winterPrecip
+    station, coldFront, warmFront, occluded, highLowPlan, highLowSide, layers, clouds, tstorm, microburst, mountainWave, chart, icingTypes, winterPrecip, coriolisGlobe, windForces, globalWinds, windShift, seaBreeze
   };
   document.querySelectorAll("[data-front]").forEach(el => { el.innerHTML = small(FRONT[el.dataset.front]); });
   document.querySelectorAll("[data-sky]").forEach(el => { el.innerHTML = tiny(SKY[el.dataset.sky]); });
@@ -1766,6 +2079,13 @@ const QUIZ = [
   { q: "Carburetor ice is possible:", o: ["Only in visible moisture below freezing", "Only above 10,000 ft", "In clear air at temperatures well above freezing, when humidity is high", "Only at full power"], a: 2, why: "The carburetor can cool the air by up to 70°F. It is most likely below 70°F with humidity above 80%, especially at reduced power." },
   { q: "Ice pellets reported at the surface tell you that:", o: ["The air above is all below freezing", "There is freezing rain at some altitude above", "Icing is no longer a risk", "Thunderstorms are nearby"], a: 1, why: "Pellets are raindrops that refroze on the way down, so there is a warm layer aloft with freezing rain beneath it." },
   { q: "In severe icing:", o: ["Occasional use of deicing equipment is enough", "Ice builds faster than the ice protection can control; exit immediately", "It is only a problem after an hour", "Only the propeller is affected"], a: 1, why: "Severe means the equipment cannot keep up. Moderate is the level where even short encounters become potentially hazardous." },
+  { q: "In the Northern Hemisphere, the Coriolis force deflects moving air:", o: ["To the left", "To the right", "Straight toward low pressure", "Upward"], a: 1, why: "To the right of its direction of travel in the Northern Hemisphere, to the left in the Southern." },
+  { q: "The Coriolis force is:", o: ["Strongest at the equator", "The same everywhere", "Zero at the equator and strongest at the poles", "Strongest in calm air"], a: 2, why: "It also grows with wind speed, and it changes only the wind's direction, not its speed." },
+  { q: "Why does surface wind cross the isobars toward low pressure?", o: ["The pressure gradient is weaker at the surface", "Friction slows the wind, which weakens the Coriolis force", "Coriolis is stronger near the ground", "The isobars are drawn incorrectly"], a: 1, why: "A slower wind feels less Coriolis force, so the pressure gradient wins and pulls the wind toward the low." },
+  { q: "As you descend toward the runway in the Northern Hemisphere, the wind usually:", o: ["Veers and strengthens", "Backs and weakens", "Stays the same", "Reverses direction"], a: 1, why: "Friction increases near the ground: the wind slows and backs (shifts counterclockwise). Climbing, it veers and strengthens." },
+  { q: "A wind that shifts from 180° to 270° has:", o: ["Backed", "Veered", "Sheared", "Calmed"], a: 1, why: "Veering is a clockwise shift. Backing is counterclockwise." },
+  { q: "Which wind belt covers most of the contiguous United States?", o: ["Trade winds", "Polar easterlies", "Prevailing westerlies", "Doldrums"], a: 2, why: "Between about 30° and 60° the surface winds are generally from the west, which is why weather systems move west to east." },
+  { q: "A sea breeze blows:", o: ["From land to water during the day", "From water to land during the day", "From water to land at night", "Only in winter"], a: 1, why: "Land heats faster than water. Air rises over the land and cooler air flows in from the sea." },
   { q: "Winds aloft show 9900 for your altitude. The wind is:", o: ["090° at 0 kt, missing data", "Light and variable", "From 990° (an error)", "99 kt from the north"], a: 1, why: "9900 is the code for light and variable, less than 5 knots." }
 ];
 
