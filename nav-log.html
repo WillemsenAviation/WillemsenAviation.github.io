@@ -80,11 +80,20 @@ table.log{border-collapse:collapse;width:100%;min-width:1280px;font-variant-nume
 .work .ok{color:var(--ok);font-weight:600}.work .bad{color:var(--bad);font-weight:600}
 #wt{display:block;width:100%;max-width:640px;margin:10px auto 0;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
 #wt[hidden]{display:none}
+.cap{max-width:640px;margin:8px auto 0;font-size:15px}.cap b{color:var(--mag)}.cap[hidden]{display:none}
 .hlbox{outline:4px solid var(--hl);outline-offset:3px;box-shadow:0 0 0 7px light-dark(#e8c94a,#8a7a2a)}
 button[aria-pressed=true]{background:var(--mag);color:#fff;border-color:var(--mag)}
 .quiz .log td.c:not(.shown),.quiz .log tfoot td[id]:not(.shown){color:transparent!important;cursor:pointer;background-image:repeating-linear-gradient(135deg,transparent 0 6px,light-dark(#f3d3e4,#3a2331) 6px 7px)}
 .quiz .log td.c:empty{background-image:none;cursor:default}
 .quiz .sum b{filter:blur(10px);cursor:pointer}.quiz .sum div.shown b{filter:none}
+.quiz .log td.c.qok{box-shadow:inset 0 0 0 3px var(--ok);color:var(--ok)!important}.quiz .log td.c.qtry{box-shadow:inset 0 0 0 3px var(--bad)}.quiz .log td.c.qcur{outline:3px solid var(--mag);outline-offset:-3px}
+.howto{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:6px 22px;border-left:4px solid var(--mag);background:var(--paper);border-radius:0 10px 10px 0;padding:10px 14px;margin:0 0 6px;max-width:1100px}
+.howto>div:first-child{grid-column:1/-1}.howto .lab{font-size:18px;color:var(--ink)}
+.quizinfo{margin:16px 0;border:2px solid var(--mag);border-radius:12px;padding:14px;background:var(--paper)}.quizinfo[hidden]{display:none}.quizinfo .lab{font-size:20px;color:var(--mag)}
+.quizinfo ol{margin:8px 0 6px;padding-left:22px;max-width:90ch}.quizinfo li{margin:4px 0}.qscore{font-variant-numeric:tabular-nums}
+.qpop{position:fixed;left:50%;transform:translateX(-50%);bottom:max(12px,env(safe-area-inset-bottom));width:min(540px,calc(100vw - 20px));z-index:30;background:var(--bg);border:2px solid var(--ink);border-radius:12px;padding:12px 14px;box-shadow:0 12px 36px rgba(0,0,0,.28)}
+.qpop[hidden]{display:none}.qpop .qt{font:700 21px 'Barlow Condensed',sans-serif}.qrow{display:grid;grid-template-columns:1fr auto;gap:8px}.qrow input{font-size:18px;min-height:44px}
+#qR{min-height:22px;margin:8px 0}#qR.ok{color:var(--ok);font-weight:600}#qR.bad{color:var(--bad)}
 @media print{
   @page{size:letter landscape;margin:.35in}
   body{font-size:10px;background:#fff;color:#000}
@@ -105,10 +114,14 @@ button[aria-pressed=true]{background:var(--mag);color:#fff;border-color:var(--ma
 <main class="band">
   <h1>VFR navigation log and flight plan</h1>
   <p class="sub">Type the plain cells. The magenta cells work themselves out: TC ± WCA = TH ± variation = MH ± deviation = CH, then groundspeed, time and fuel. A blank cell repeats the value above it (shown in grey). Your entries stay in this browser.</p>
-  <p class="sub noprint"><b>Teaching?</b> “Run through the nav log” walks a student through every box in order: where the data comes from, which cells it goes in, and the worked math on a leg you choose. “Student mode” hides the magenta answers so the student works them by hand; tap a cell to check it.</p>
+  <div class="howto noprint">
+    <div><span class="lab">Teach it in two parts</span></div>
+    <div><b>1. Show it: “Run through the nav log.”</b> Eleven steps in the order a pilot plans. Each one says where the data comes from (sectional, plotter, POH, briefing), lights up the cells it goes in, works the math on a leg you pick, and draws it.</div>
+    <div><b>2. Let them do it: “Student mode.”</b> The student’s own data stays in view; every magenta answer is hidden. They work each one with the E6B and plotter, tap the cell, type the answer and press Check. Wrong answers get a hint, not the answer.</div>
+  </div>
   <div class="bar">
     <button class="pri" id="bTeach" aria-expanded="false" aria-controls="teach">Run through the nav log</button>
-    <button id="bQuiz" aria-pressed="false">Student mode: hide answers</button>
+    <button id="bQuiz" aria-pressed="false">Student mode: practise</button>
     <button id="bPrint">Print or save as PDF</button>
     <button id="bAdd">Add checkpoint</button>
     <button id="bEx">Load sample (N66589, KHIO to KEUG)</button>
@@ -121,6 +134,18 @@ button[aria-pressed=true]{background:var(--mag);color:#fff;border-color:var(--ma
 
   <div class="sum" id="sum"></div>
 
+  <section class="quizinfo noprint" id="quizInfo" hidden aria-label="Student mode">
+    <div class="trow"><span class="lab">Student mode: the student works the log</span><span id="qScore" class="qscore"></span></div>
+    <ol>
+      <li><b>Plain cells are the data</b> the student collected: checkpoints, altitude, winds, airspeeds, GPH, true course, variation, deviation and distance. Fill or change them first.</li>
+      <li><b>Striped cells are hidden answers</b> (WCA, headings, groundspeed, time, fuel). Work each one by hand with the E6B and plotter, left to right along a leg.</li>
+      <li><b>Tap a striped cell</b>, type the answer and press Check. Green means right (within E6B accuracy, like ±2° or ±2 kt). Red gives a hint; try again or tap Show answer.</li>
+      <li><b>Stuck?</b> “Open this step in the run-through” shows how that number is found, with the working folded away until you open it.</li>
+      <li><b>On paper:</b> print while student mode is on for a worksheet with the answers blank. The totals above the log are blurred too; tap one to see it.</li>
+    </ol>
+    <div class="bar" style="margin-bottom:0"><button id="qAll">Show all answers</button><button id="qReset">Hide all again</button><button id="qOff">Leave student mode</button></div>
+  </section>
+
   <section class="teach" id="teach" hidden aria-label="Nav log run-through">
     <div class="trow"><span class="lab">Run-through: how to fill out the nav log</span>
       <label class="f" style="flex-direction:row;align-items:center;gap:8px"><span class="lab" style="font-size:15px;color:var(--mut)">Worked leg</span><select id="tLeg"></select></label></div>
@@ -128,6 +153,7 @@ button[aria-pressed=true]{background:var(--mag);color:#fff;border-color:var(--ma
     <h3 id="tTitle"></h3>
     <div id="tBody"></div>
     <canvas id="wt" hidden role="img" aria-label="Drawing for this step"></canvas>
+    <p class="cap" id="tCap" hidden></p>
     <div class="bar" style="margin-bottom:0"><button id="tPrev">Back</button><button class="pri" id="tNext">Next step</button><button id="tClose">Close run-through</button></div>
   </section>
 
@@ -176,6 +202,13 @@ button[aria-pressed=true]{background:var(--mag);color:#fff;border-color:var(--ma
   </div>
 
 </main>
+<div class="qpop noprint" id="qpop" hidden role="dialog" aria-labelledby="qT">
+  <div class="trow"><b id="qT" class="qt"></b><button class="x" id="qX" aria-label="Close">×</button></div>
+  <p class="note" id="qL" style="margin:0 0 8px"></p>
+  <div class="qrow"><input id="qIn" inputmode="text" autocomplete="off" autocapitalize="characters" aria-label="Your answer"><button class="pri" id="qGo">Check</button></div>
+  <p id="qR" role="status"></p>
+  <div class="bar" style="margin:0"><button id="qNext">Next cell</button><button id="qShow">Show answer</button><button id="qStep">Open this step in the run-through</button></div>
+</div>
 
 <script>
 {
@@ -294,6 +327,7 @@ function calc(){
   FP.forEach(([k])=>{$(k).placeholder=AUTO[k]||''});
   SUMM={left,need,usable,taxi,tfuel,tmin,lastGph,night:h.rule==='night'};
   if(T.on)renderTeach();
+  if(document.body.classList.contains('quiz'))qApply();
 }
 function all(){drawHdr();drawRows();drawFreq();drawFp();calc()}
 function msg(t){$('msg').textContent=t;clearTimeout(msg.t);msg.t=setTimeout(()=>$('msg').textContent='',4000)}
@@ -419,13 +453,13 @@ function renderTeach(){
       <label class="f">Direction from <b id="wiDv"></b><input type="range" id="wiD" min="0" max="355" step="5" style="padding:8px 0"></label>
       <label class="f">Speed <b id="wiSv"></b><input type="range" id="wiS" min="0" max="40" step="1" style="padding:8px 0"></label>
       <button id="wiR">Back to the logged wind</button></div>`:''}
-    <details class="work" ${open?'open':''}><summary>${st.leg?'Worked on the chosen leg':'Worked on this plan'}</summary>${st.leg?(L?st.work(L,T.leg):NOLEG):st.work()}</details>`;
+    <details class="work" ${open?'open':''}><summary>${document.body.classList.contains('quiz')?'Show the working (after the student has tried)':st.leg?'Worked on the chosen leg':'Worked on this plan'}</summary>${st.leg?(L?st.work(L,T.leg):NOLEG):st.work()}</details>`;
   T.open=T.step;
   hlCss.textContent=(st.cols||[]).map(n=>`#log thead th:nth-child(${n+1}),#rows td:nth-child(${n+1})`).join(',')+(st.cols?'{background-color:var(--hl)!important}':'')+
     (st.leg&&T.leg!=null?`#rows tr:nth-child(${T.leg+1}) td{box-shadow:inset 0 3px 0 var(--mag),inset 0 -3px 0 var(--mag)}`:'');
   document.querySelectorAll('.hlbox').forEach(e=>e.classList.remove('hlbox'));(st.box||[]).forEach(s=>document.querySelector(s)?.classList.add('hlbox'));
   $('tPrev').disabled=T.step===0;$('tNext').textContent=T.step===STEPS.length-1?'Start again':'Next step';
-  $('wt').hidden=!st.g;if(st.wt)wiSync(L);drawG();
+  $('wt').hidden=!st.g;$('tCap').hidden=!st.g;if(st.g)$('tCap').innerHTML='<b>Point out:</b> '+GCAP[st.g];if(st.wt)wiSync(L);drawG();
 }
 function wiSync(L){if(!$('wiD'))return;const w=T.wi||{wd:L.wd??0,ws:L.ws??0};$('wiD').value=r0(w.wd/5)*5%360;$('wiS').value=w.ws;
   $('wiDv').textContent=d3(w.wd)+'° true';$('wiSv').textContent=w.ws+' kt';$('wiR').disabled=!T.wi}
@@ -456,10 +490,14 @@ function arcB(x,cx,cy,r,b1,b2,col,lw){x.strokeStyle=col;x.lineWidth=lw;x.beginPa
 function legend(x,w,y0,items){items.forEach(([col,t],j)=>{const y=y0+j*22;seg(x,[12,y],[32,y],col,5);x.font=F(13);x.fillStyle=col;x.textAlign='left';x.fillText(fit(x,t,w-48),40,y)})}
 function empty(x,w,ht,t){txt(x,t,w/2,ht/2,{c:C.mut,a:'center',f:F(14,500)})}
 function rrect(x,X,Y,ww,hh,r){r=Math.min(r,ww/2,hh/2);x.beginPath();x.moveTo(X+r,Y);x.arcTo(X+ww,Y,X+ww,Y+hh,r);x.arcTo(X+ww,Y+hh,X,Y+hh,r);x.arcTo(X,Y+hh,X,Y,r);x.arcTo(X,Y,X+ww,Y,r);x.closePath()}
-/* top view of a high-wing trainer, nose at (0,-1) before rotating to the heading */
-function plane(x,cx,cy,hdg,s,col){x.save();x.translate(cx,cy);x.rotate(hdg*Math.PI/180);x.scale(s,s);x.beginPath();
-  x.moveTo(0,-1);x.quadraticCurveTo(.14,-.92,.12,-.45);x.lineTo(.09,.55);x.lineTo(.4,.66);x.lineTo(.4,.8);x.lineTo(.05,.8);x.lineTo(0,.94);x.lineTo(-.05,.8);x.lineTo(-.4,.8);x.lineTo(-.4,.66);x.lineTo(-.09,.55);x.lineTo(-.12,-.45);x.quadraticCurveTo(-.14,-.92,0,-1);
-  x.rect(-1,-.42,2,.24);x.strokeStyle=C.bg;x.lineWidth=.16;x.stroke();x.fillStyle=col;x.fill();x.restore()}
+/* top view of a high-wing trainer (C150-like), nose up before rotating to the heading */
+function plane(x,cx,cy,hdg,s,col){x.save();x.translate(cx,cy);x.rotate(hdg*Math.PI/180);x.scale(s,s);
+  const b=new Path2D();
+  b.moveTo(0,-.92);b.bezierCurveTo(.1,-.92,.13,-.75,.13,-.55);b.lineTo(.12,-.1);b.bezierCurveTo(.1,.25,.07,.5,.05,.78);b.lineTo(-.05,.78);b.bezierCurveTo(-.07,.5,-.1,.25,-.12,-.1);b.lineTo(-.13,-.55);b.bezierCurveTo(-.13,-.75,-.1,-.92,0,-.92);b.closePath();
+  b.moveTo(-1,-.42);b.lineTo(1,-.42);b.quadraticCurveTo(1.04,-.42,1.04,-.36);b.lineTo(1.04,-.2);b.quadraticCurveTo(1.04,-.15,1,-.15);b.lineTo(-1,-.15);b.quadraticCurveTo(-1.04,-.15,-1.04,-.2);b.lineTo(-1.04,-.36);b.quadraticCurveTo(-1.04,-.42,-1,-.42);b.closePath();
+  b.moveTo(-.36,.6);b.lineTo(.36,.6);b.lineTo(.36,.74);b.lineTo(-.36,.74);b.closePath();
+  x.strokeStyle=C.bg;x.lineWidth=3/s;x.stroke(b);x.fillStyle=col;x.fill(b);
+  x.strokeStyle=col;x.lineWidth=1.6/s;x.beginPath();x.moveTo(-.22,-.99);x.lineTo(.22,-.99);x.stroke();x.restore()}
 
 function gTank(){const s=SUMM,u=s.usable,w0=W(),ht=180,[x,w]=cv(ht);if(u==null)return empty(x,w,ht,'Type the usable fuel in the header');
   const res=s.lastGph?s.need/60*s.lastGph:0,extra=u-s.taxi-s.tfuel-res,tot=Math.max(u,s.taxi+s.tfuel+res),bx=12,bw=w-24,by=34,bh=36;
@@ -478,10 +516,11 @@ function gProfile(L,tod){const w0=W(),ht=tod?300:280,[x,w]=cv(ht),P=[];
   for(let a=0;a<=maxA;a+=stp){seg(x,[l,Y(a)],[w-rr,Y(a)],C.line,1);txt(x,a.toLocaleString(),l-6,Y(a),{a:'right',c:C.mut,f:F(11,500)})}
   txt(x,'ft MSL',l-6,t-14,{a:'right',c:C.mut,f:F(11,500)});
   x.beginPath();x.moveTo(X(0),Y(0));P.forEach(p=>x.lineTo(X(p.d),Y(p.a)));x.lineTo(X(maxD),Y(0));x.closePath();x.fillStyle=C.head;x.fill();
+  P.forEach(p=>seg(x,[X(p.d),Y(p.a)],[X(p.d),Y(0)],C.line,1,[3,4]));
   x.strokeStyle=C.ink;x.lineWidth=3;x.beginPath();P.forEach((p,k)=>k?x.lineTo(X(p.d),Y(p.a)):x.moveTo(X(p.d),Y(p.a)));x.stroke();
   const ti=P.findIndex(p=>/^TOC/i.test(p.cp)),di=P.findIndex(p=>/^TOD/i.test(p.cp));
   const hi=(a,b2)=>{for(let k=a;k<b2;k++)seg(x,[X(P[k].d),Y(P[k].a)],[X(P[k+1].d),Y(P[k+1].a)],C.mag,6)};
-  if(tod){if(ti>0)hi(0,ti);if(di>0)hi(di,P.length-1)}else if(T.leg!=null){const k=P.findIndex(p=>p.i===T.leg);if(k>0)hi(k-1,k)}
+  if(tod){if(ti>0)hi(0,ti);if(di>0)hi(di,P.length-1)}else if(T.leg!=null){const k=P.findIndex(p=>p.i===T.leg);if(k>0){hi(k-1,k);const mx=(X(P[k-1].d)+X(P[k].d))/2,my=(Y(P[k-1].a)+Y(P[k].a))/2;if(X(P[k].d)-X(P[k-1].d)>70)plane(x,mx,my-16,90,13,C.mag)}}
   let lastX=-99;const cosA=Math.cos(50*Math.PI/180);
   P.forEach((p,k)=>{const sp=/^TO[CD]/i.test(p.cp),px=X(p.d),py=Y(p.a);x.fillStyle=sp?C.mag:C.ink;x.beginPath();x.arc(px,py,sp?6:4,0,7);x.fill();
     if(sp)txt(x,p.cp.slice(0,3).toUpperCase(),px,py-16,{a:'center',f:FC(17),c:C.mag,halo:1});
@@ -492,20 +531,26 @@ function gProfile(L,tod){const w0=W(),ht=tod?300:280,[x,w]=cv(ht),P=[];
     if(w<460){txt(x,a1,12,12,{c:C.mag,f:F(13)});txt(x,a2,12,32,{c:C.mag,f:F(13)})}else{txt(x,a1,l,14,{c:C.mag,f:F(13)});txt(x,a2,w-rr,14,{c:C.mag,f:F(13),a:'right'})}}
   else txt(x,'Side view (height exaggerated)',l,12,{c:C.mut,f:F(11,500)})}
 
-function gTc(L){const w0=W(),ht=310,[x,w]=cv(ht);if(!L||L.tc==null)return empty(x,w,ht,'Type a true course for this leg');
-  const cx=w/2,cy=ht/2+8,r=Math.min(w*.4,ht*.4);
-  x.fillStyle=C.head;x.globalAlpha=.5;x.fillRect(0,0,w,ht);x.globalAlpha=1;
-  for(let k=-2;k<=2;k++)if(k)seg(x,[cx+k*r*.9,0],[cx+k*r*.9,ht],C.line,1);seg(x,[0,cy],[w,cy],C.line,1);
+function gTc(L){const w0=W(),ht=320,[x,w]=cv(ht);if(!L||L.tc==null)return empty(x,w,ht,'Type a true course for this leg');
+  const cx=w/2,cy=ht/2+10,r=Math.min(w*.42,ht*.42),rr=r*.66;
+  x.fillStyle=C.head;x.globalAlpha=.45;x.fillRect(0,0,w,ht);x.globalAlpha=1;
+  for(let k=-2;k<=2;k++)if(k)seg(x,[cx+k*r*.95,0],[cx+k*r*.95,ht],C.line,1);seg(x,[0,cy],[w,cy],C.line,1);
   seg(x,[cx,6],[cx,ht-6],C.ink,2,[7,5]);seg(x,[12,14],[30,14],C.ink,2,[5,4]);txt(x,'meridian = true north',36,14,{c:C.ink,f:F(12),halo:1});
-  x.save();x.translate(cx,cy);x.rotate(L.tc*Math.PI/180);const len=r*1.2;rrect(x,6,-len,34,2*len,4);x.fillStyle=C.bg;x.globalAlpha=.88;x.fill();x.globalAlpha=1;x.strokeStyle=C.mut;x.lineWidth=1.2;x.stroke();
-  for(let y=-len+6;y<len-4;y+=8){x.beginPath();x.moveTo(6,y);x.lineTo((Math.round((y+len)/8)%5)?13:19,y);x.stroke()}x.restore();
-  arrow(x,pol(cx,cy,L.tc+180,r*1.15),pol(cx,cy,L.tc,r*1.15),C.ink,3.5,15);
-  arcB(x,cx,cy,r*.42,0,L.tc,C.mag,3.5);const e=pol(cx,cy,L.tc,r*.42),e0=pol(cx,cy,L.tc-8,r*.42);arrow(x,e0,e,C.mag,3.5,11);
-  const lp=pol(cx,cy,L.tc/2,r*.42+24);txt(x,`TC ${d3(L.tc)}°`,lp[0],lp[1],{a:'center',f:FC(22),c:C.mag,halo:1});
+  /* plotter body along the course line */
+  x.save();x.translate(cx,cy);x.rotate(L.tc*Math.PI/180);const len=r*1.18;rrect(x,8,-len,30,2*len,4);x.fillStyle=C.bg;x.globalAlpha=.85;x.fill();x.globalAlpha=1;x.strokeStyle=C.mut;x.lineWidth=1.2;x.stroke();
+  for(let y=-len+6;y<len-4;y+=8){x.beginPath();x.moveTo(8,y);x.lineTo((Math.round((y+len)/8)%5)?14:20,y);x.stroke()}x.restore();
+  /* degree scale lined up with true north, centred on the plotter hole */
+  x.fillStyle=C.bg;x.globalAlpha=.8;x.beginPath();x.arc(cx,cy,rr,0,7);x.fill();x.globalAlpha=1;x.strokeStyle=C.mut;x.lineWidth=1.2;x.beginPath();x.arc(cx,cy,rr,0,7);x.stroke();
+  for(let d=0;d<360;d+=10){const big=d%30===0;seg(x,pol(cx,cy,d,rr-(big?10:5)),pol(cx,cy,d,rr),C.mut,big?1.6:1);
+    if(big){const p=pol(cx,cy,d,rr-20);txt(x,String(d),p[0],p[1],{a:'center',f:F(10,600),c:C.mut})}}
+  arrow(x,pol(cx,cy,L.tc+180,r*1.12),pol(cx,cy,L.tc,r*1.12),C.ink,3.5,15);
+  arcB(x,cx,cy,rr*.42,0,L.tc,C.mag,3);arrow(x,pol(cx,cy,L.tc-10,rr*.42),pol(cx,cy,L.tc,rr*.42),C.mag,3,10);
+  const rd=pol(cx,cy,L.tc,rr);x.fillStyle=C.mag;x.beginPath();x.arc(rd[0],rd[1],6,0,7);x.fill();
+  const l0=pol(rd[0],rd[1],L.tc-90,44),lp=pol(l0[0],l0[1],L.tc,22);txt(x,`TC ${d3(L.tc)}°`,Math.min(Math.max(lp[0],44),w-44),Math.min(Math.max(lp[1],44),ht-30),{a:'center',f:FC(22),c:C.mag,halo:1});
   x.fillStyle=C.bg;x.strokeStyle=C.ink;x.lineWidth=2;x.beginPath();x.arc(cx,cy,5,0,7);x.fill();x.stroke();
-  const fr=pol(cx,cy,L.tc+180,r*1.15+14),to=pol(cx,cy,L.tc,r*1.15+14);x.font=F(12);
-  txt(x,fit(x,'From '+prevName(T.leg),w/2-10),Math.min(Math.max(fr[0],60),w-60),Math.min(Math.max(fr[1],34),ht-10),{a:'center',f:F(12),halo:1});
-  txt(x,fit(x,'To '+(L.cp||''),w/2-10),Math.min(Math.max(to[0],60),w-60),Math.min(Math.max(to[1],34),ht-10),{a:'center',f:F(12),halo:1})}
+  const fr=pol(cx,cy,L.tc+180,r*1.12+14),to=pol(cx,cy,L.tc,r*1.12+14);x.font=F(12);
+  txt(x,fit(x,'From '+prevName(T.leg),w/2-10),Math.min(Math.max(fr[0],60),w-60),Math.min(Math.max(fr[1],40),ht-10),{a:'center',f:F(12),halo:1});
+  txt(x,fit(x,'To '+(L.cp||''),w/2-10),Math.min(Math.max(to[0],60),w-60),Math.min(Math.max(to[1],40),ht-10),{a:'center',f:F(12),halo:1})}
 
 function gAlt(L){const w0=W(),r=Math.min(w0*.3,100),ht=Math.round(2*r+150),[x,w]=cv(ht);if(!L||L.mc==null)return empty(x,w,ht,'Fill TC and variation to find the magnetic course');
   const cx=w/2,cy=30+r,m=((L.mc%360)+360)%360,odd=m<180;
@@ -526,23 +571,41 @@ function gSpd(L){const w0=W(),ht=200,[x,w]=cv(ht);if(!L||!need(L,['cas','tas','a
     txt(x,`${r0(v)} kt`,18+(w-80)*v/mx,y+23,{f:FC(19),c:col})});
   x.font=F(11,500);txt(x,fit(x,`Thinner air at ${L.alt.toLocaleString()} ft: ${r0(L.tas-L.cas)} kt faster than the indicator shows`,w-24),12,ht-10,{c:C.mut,f:F(11,500)})}
 
-function gWind(L){const w0=W(),ht=Math.round(Math.min(440,Math.max(360,w0*.82))),[x,w]=cv(ht);
+function gWind(L){const w0=W(),wide=w0>=600,triH=wide?400:Math.round(Math.min(420,Math.max(340,w0*.9))),compH=wide?0:270,ht=triH+compH,[x,w]=cv(ht);
   if(!L||!need(L,['tc','tas','wd','th','gs']))return empty(x,w,ht,T.wi&&L&&L.tc!=null?'Wind too strong for this airspeed':'Enter TC, KTAS and wind to draw the wind triangle');
+  const tw=wide?Math.round(w*.58):w;
+  txt(x,'Wind triangle: one hour of flight',12,18,{f:FC(18)});
   const v=(b,l)=>[l*Math.sin(b*Math.PI/180),-l*Math.cos(b*Math.PI/180)],A=v(L.th,L.tas),Wv=v(L.wd+180,L.ws||0),B=[A[0]+Wv[0],A[1]+Wv[1]];
-  const Pp=[[0,0],A,B],xs=Pp.map(p=>p[0]),ys=Pp.map(p=>p[1]),pad=56,top=46,leg=82,bw=Math.max(Math.max(...xs)-Math.min(...xs),1),bh=Math.max(Math.max(...ys)-Math.min(...ys),1);
-  const av=ht-top-leg,k=Math.min((w-2*pad)/bw,av/bh),ox=(w-bw*k)/2-Math.min(...xs)*k,oy=top+(av-bh*k)/2-Math.min(...ys)*k,s=p=>[ox+p[0]*k,oy+p[1]*k],O=s([0,0]),SA=s(A),SB=s(B);
+  const Pp=[[0,0],A,B],xs=Pp.map(p=>p[0]),ys=Pp.map(p=>p[1]),pad=56,top=58,leg=82,bw=Math.max(Math.max(...xs)-Math.min(...xs),1),bh=Math.max(Math.max(...ys)-Math.min(...ys),1);
+  const av=triH-top-leg,k=Math.min((tw-2*pad)/bw,av/bh),ox=(tw-bw*k)/2-Math.min(...xs)*k,oy=top+(av-bh*k)/2-Math.min(...ys)*k,s=p=>[ox+p[0]*k,oy+p[1]*k],O=s([0,0]),SA=s(A),SB=s(B);
   const gl=Math.hypot(SB[0]-O[0],SB[1]-O[1]);
-  seg(x,O,pol(O[0],O[1],L.tc,gl+46),C.line,2,[6,6]);
-  arrow(x,O,pol(O[0],O[1],0,Math.min(60,av*.3)),C.mut,1.5,9);const np=pol(O[0],O[1],0,Math.min(60,av*.3)+10);txt(x,'N',np[0],np[1],{a:'center',f:FC(15),c:C.mut});
-  /* wind streaks in the corner show which way the air moves */
-  for(let j=0;j<3;j++){const c=[w-46+(j-1)*14,30+(j-1)*6];arrow(x,pol(c[0],c[1],L.wd,13),pol(c[0],c[1],L.wd+180,13),C.wind,2,7)}
-  txt(x,'wind',w-46,58,{a:'center',f:F(11),c:C.wind});
+  seg(x,O,pol(O[0],O[1],L.tc,gl+40),C.line,2,[6,6]);
+  const nl=Math.min(54,av*.28,O[1]-46);if(nl>=16){arrow(x,O,pol(O[0],O[1],0,nl),C.mut,1.5,9);const np=pol(O[0],O[1],0,nl+10);txt(x,'N',np[0],np[1],{a:'center',f:FC(15),c:C.mut})}
+  for(let j=0;j<3;j++){const c=[tw-40+(j-1)*13,42+(j-1)*5];arrow(x,pol(c[0],c[1],L.wd,12),pol(c[0],c[1],L.wd+180,12),C.wind,2,7)}
+  txt(x,'wind',tw-40,66,{a:'center',f:F(11),c:C.wind});
   arrow(x,O,SB,C.mag,6,16);arrow(x,O,SA,C.ink,3,13);arrow(x,SA,SB,C.wind,3.5,12);
-  if(Math.abs(L.wca)>=.5){arcB(x,O[0],O[1],48,L.tc,L.th,C.ink,1.8);const lp=pol(O[0],O[1],L.th+(L.wca>=0?1:-1)*24,64);
+  if(Math.abs(L.wca)>=.5){arcB(x,O[0],O[1],46,L.tc,L.th,C.ink,1.8);const lp=pol(O[0],O[1],L.th+(L.wca>=0?1:-1)*26,62);
     txt(x,`WCA ${r0(Math.abs(L.wca))}° ${L.wca>=0?'R':'L'}`,lp[0],lp[1],{a:'center',f:FC(17),halo:1})}
-  const mp=pol(O[0],O[1],L.tc,gl*.55);plane(x,mp[0],mp[1],L.th,Math.max(14,Math.min(22,gl*.1)),C.ink);
   x.fillStyle=C.mag;x.beginPath();x.arc(O[0],O[1],4,0,7);x.fill();
-  legend(x,w,ht-leg+16,[[C.ink,`Nose: TH ${d3(L.th)}°, ${L.tas} KTAS`],[C.wind,`Wind from ${d3(L.wd)}° true, ${L.ws} kt`],[C.mag,`Path over the ground: TC ${d3(L.tc)}°, GS ${r0(L.gs)} kt`]])}
+  const mp=pol(O[0],O[1],L.tc,gl*.55);plane(x,mp[0],mp[1],L.th,Math.max(16,Math.min(24,gl*.11)),C.ink);
+  legend(x,tw,triH-leg+16,[[C.ink,`Nose: TH ${d3(L.th)}°, ${L.tas} KTAS`],[C.wind,`Wind from ${d3(L.wd)}° true, ${L.ws} kt`],[C.mag,`Over the ground: TC ${d3(L.tc)}°, GS ${r0(L.gs)} kt`]]);
+  if(wide)seg(x,[tw,16],[tw,triH-16],C.line,1);else seg(x,[12,triH],[w-12,triH],C.line,1);
+  gComp(x,wide?tw:0,wide?0:triH,wide?w-tw:w,wide?triH:compH,L)}
+
+/* the wind split into headwind and crosswind, drawn course-up */
+function gComp(x,X0,Y0,cw,ch,L){const a=a180(L.wd-L.tc),xw=L.ws*Math.sin(a*Math.PI/180),hw=L.ws*Math.cos(a*Math.PI/180);
+  txt(x,'The wind split up (course up)',X0+12,Y0+18,{f:FC(18)});
+  const cx=X0+cw/2,cy=Y0+ch/2+6,R=Math.max(40,Math.min(cw*.34,ch*.3));
+  arrow(x,[cx,cy+R+14],[cx,cy-R-18],C.line,2,10);txt(x,'course',cx+8,cy-R-14,{f:F(11),c:C.mut});
+  seg(x,[cx-R-14,cy],[cx+R+14,cy],C.line,1.5,[4,4]);
+  const Tp=pol(cx,cy,a,R);
+  seg(x,Tp,[cx,Tp[1]],C.wind,1.2,[3,4]);seg(x,Tp,[Tp[0],cy],C.wind,1.2,[3,4]);
+  arrow(x,Tp,[cx,cy],C.wind,3,12);arrow(x,[cx,Tp[1]],[cx,cy],C.mag,5,12);arrow(x,[Tp[0],cy],[cx,cy],C.ink,5,12);
+  plane(x,cx,cy,0,15,C.ink);
+  const side=Tp[0]>=cx?-1:1;
+  txt(x,`${hw>=0?'Headwind':'Tailwind'} ${f1(Math.abs(hw))} kt`,cx+side*12,(Tp[1]+cy)/2+(Math.abs(Tp[1]-cy)<20?(hw>=0?-22:22):0),{a:side<0?'right':'left',f:FC(17),c:C.mag,halo:1});
+  txt(x,`Crosswind ${f1(Math.abs(xw))} kt`,(Tp[0]+cx)/2,cy+(Tp[1]>cy?-20:22),{a:'center',f:FC(17),c:C.ink,halo:1});
+  txt(x,`Wind ${d3(L.wd)}° at ${L.ws} kt: ${Math.abs(r0(a))}° ${a>=0?'right':'left'} of the course`,X0+12,Y0+ch-14,{f:F(12,500),c:C.mut})}
 
 function gHdg(L){const w0=W(),r=Math.min(w0*.32,105),ht=Math.round(2*r+70+3*22),[x,w]=cv(ht);if(!L||!need(L,['th','va','mh']))return empty(x,w,ht,'Fill the variation for this leg');
   const cx=w/2,cy=34+r,mn=-L.va,E=L.va<0;
@@ -588,6 +651,16 @@ function gFuel(L){const s=SUMM,w0=W(),ht=270,[x,w]=cv(ht),pts=[];
 const GR={tank:gTank,profile:L=>gProfile(L,false),tc:gTc,alt:gAlt,spd:gSpd,tod:L=>gProfile(L,true),wind:gWind,hdg:gHdg,time:gTime,fuel:gFuel};
 const GLAB={tank:'Fuel bar: taxi, trip, reserve and extra fuel',profile:'Side view of the route: altitude against distance',tc:'Plotter on a meridian measuring the true course',alt:'Compass rose for the 91.159 cruising altitude rule',
   spd:'Bars comparing calibrated and true airspeed',tod:'Side view of the climb and the descent',wind:'Wind triangle for the chosen leg',hdg:'True north, magnetic north and the heading',time:'Timeline of each leg with ETAs',fuel:'Fuel remaining through the flight'};
+const GCAP={tank:'the red reserve must still be in the tanks when you land. Green is your margin.',
+  profile:'the climb and the descent take distance, so the log needs a TOC line and a TOD line.',
+  tc:'true course is measured clockwise from true north, where the course line crosses a meridian near the middle of the leg.',
+  alt:'the needle is the magnetic course (not the heading). East half: odd thousands + 500. West half: even + 500.',
+  spd:'the airspeed indicator reads less than your true speed through the air when the air is thinner.',
+  tod:'start down early enough to reach pattern altitude (not field elevation) before the airport.',
+  wind:'the nose (black) points into the wind while the airplane moves along the magenta line. The second drawing splits the wind: the crosswind sets the WCA, the headwind sets how much groundspeed you lose. Try the what-if sliders.',
+  hdg:'true north and magnetic north are two different references. The airplane does not turn; only the number changes with the north you measure from.',
+  time:'each bar is one leg. A diamond to the right of its bar means you are behind, and every later ETA moves too.',
+  fuel:'the line must still be above the red band when you land. The dashed line runs on to dry tanks at cruise burn.'};
 function drawG(){const st=STEPS[T.step];if(!st.g||!T.on)return;const L=T.leg!=null?R[T.leg]:null;$('wt').setAttribute('aria-label',GLAB[st.g]);GR[st.g](st.g==='wind'?whatIf(L):L)}
 const drawWT=L=>gWind(L);
 function teachOpen(on){T.on=on;$('teach').hidden=!on;$('bTeach').setAttribute('aria-expanded',on);
@@ -604,12 +677,54 @@ $('teach').addEventListener('click',e=>{const b=e.target.closest('[data-goto]');
 let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(drawG,150)});
 matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change',()=>setTimeout(drawG,50));
 const themeObs=new MutationObserver(()=>setTimeout(drawG,50));themeObs.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
-/* Student mode: hide the computed cells until tapped */
-$('bQuiz').onclick=()=>{const on=!document.body.classList.contains('quiz');document.body.classList.toggle('quiz',on);$('bQuiz').setAttribute('aria-pressed',on);
-  document.querySelectorAll('.shown').forEach(e=>e.classList.remove('shown'));if(T.on){T.open=null;renderTeach()}
-  msg(on?'Student mode: work each magenta cell by hand, then tap it to check. Printing now gives a worksheet without answers.':'Answers shown.')};
-$('log').addEventListener('click',e=>{if(!document.body.classList.contains('quiz'))return;const td=e.target.closest('td.c,tfoot td[id]');if(td)td.classList.toggle('shown')});
-$('sum').addEventListener('click',e=>{if(!document.body.classList.contains('quiz'))return;const d=e.target.closest('#sum>div');if(d)d.classList.toggle('shown')});
+/* ---------- Student mode: hide the computed cells; the student types an answer and checks it ---------- */
+const QC={wca:{n:'Wind correction angle',u:'degrees, with R or L (like 3 R)',tol:1,k:'wca',st:6,h:'Crosswind = wind speed × sin(wind angle). WCA = arcsin(crosswind ÷ TAS). Wind from the right: R.'},
+  th:{n:'True heading',u:'degrees',tol:2,k:'deg',st:6,h:'TH = TC + WCA right, or TC − WCA left.'},
+  mh:{n:'Magnetic heading',u:'degrees',tol:2,k:'deg',st:7,h:'MH = TH ± variation: east is least (subtract), west is best (add).'},
+  ch:{n:'Compass heading',u:'degrees',tol:2,k:'deg',st:7,h:'CH = MH ± deviation from the compass card.'},
+  mc:{n:'Magnetic course',u:'degrees',tol:2,k:'deg',st:7,h:'MC = TC ± variation (no wind correction).'},
+  cum:{n:'Distance so far',u:'NM',tol:.3,k:'num',st:2,h:'Add this leg’s distance to the total at the last checkpoint.'},
+  gs:{n:'Groundspeed',u:'knots',tol:2,k:'num',st:6,h:'E6B wind side, or GS = TAS × cos WCA − headwind.'},
+  ete:{n:'Time en route for the leg',u:'minutes',tol:1,k:'num',st:8,h:'ETE = distance ÷ GS × 60.'},
+  eta:{n:'ETA',u:'local time, like 2012',tol:1,k:'time',st:8,h:'ETA = time off + all the ETEs so far.'},
+  fu:{n:'Fuel for the leg',u:'gallons',tol:.2,k:'num',st:9,h:'Leg fuel = ETE ÷ 60 × GPH.'},
+  rem:{n:'Fuel remaining',u:'gallons',tol:.3,k:'num',st:9,h:'Remaining = usable − taxi − all the fuel used so far.'}};
+const Q={};let qCell=null;
+const quizOn=()=>document.body.classList.contains('quiz');
+const qKey=id=>id.replace(/\d+$/,'');
+const qParse=(k,t)=>{t=String(t??'').trim().toUpperCase().replace(/−/g,'-');if(!t)return null;
+  if(k==='wca'){const m=t.match(/^([+-]?\d+(\.\d+)?)\s*([LR])?$/);if(!m)return null;let v=+m[1];if(m[3]==='L')v=-Math.abs(v);if(m[3]==='R')v=Math.abs(v);return v}
+  if(k==='time')return tMin(t.replace(/[:Z\s]/g,''));const n=parseFloat(t);return isFinite(n)?n:null};
+const qDiff=(k,a,b)=>k==='deg'?Math.abs(a180(a-b)):k==='time'?Math.abs(((a-b)%1440+2160)%1440-720):Math.abs(a-b);
+function qApply(){document.querySelectorAll('#rows td.c').forEach(td=>{const s=Q[td.id];td.classList.toggle('shown',s==='ok'||s==='shown');td.classList.toggle('qok',s==='ok');td.classList.toggle('qtry',s==='try');td.classList.toggle('qcur',td===qCell)});
+  const cells=[...document.querySelectorAll('#rows td.c')].filter(td=>td.textContent.trim()),ok=cells.filter(td=>Q[td.id]==='ok').length,sh=cells.filter(td=>Q[td.id]==='shown').length;
+  $('qScore').innerHTML=`<b>${ok}</b> right · <b>${sh}</b> shown · <b>${cells.length-ok-sh}</b> still to work`}
+function qOpen(td){qCell=td;const k=qKey(td.id),c=QC[k],row=+td.id.match(/\d+$/)[0];if(!c)return;
+  $('qT').textContent=c.n;$('qL').textContent=`${R[row]?legName(row):'Row '+(row+1)} · answer in ${c.u} · right within ±${c.tol}${({wca:'°',deg:'°',time:' min'})[c.k]||({knots:' kt',NM:' NM',minutes:' min',gallons:' gal'})[c.u]||''}`;
+  $('qIn').value='';$('qR').textContent='';$('qR').className='';$('qShow').disabled=Q[td.id]==='ok'||Q[td.id]==='shown';$('qpop').hidden=false;qApply();try{td.scrollIntoView({block:'center',inline:'nearest'})}catch(e){}try{$('qIn').focus({preventScroll:true})}catch(e){}}
+function qClose(){$('qpop').hidden=true;qCell=null;if(quizOn())qApply()}
+function qCheck(){if(!qCell)return;const k=qKey(qCell.id),c=QC[k],truth=qParse(c.k,qCell.textContent),you=qParse(c.k,$('qIn').value);
+  if(you==null){$('qR').className='bad';$('qR').textContent=c.k==='wca'?'Type a number with R or L, like 3 R.':c.k==='time'?'Type a time like 2012.':'Type a number.';return}
+  const show=c.k==='time'?hhmm(truth):qCell.textContent.trim();
+  if(qDiff(c.k,you,truth)<=c.tol+1e-9){Q[qCell.id]='ok';$('qR').className='ok';$('qR').textContent=`✓ Right. The log has ${show}.`;$('qShow').disabled=true}
+  else{if(Q[qCell.id]!=='shown')Q[qCell.id]='try';$('qR').className='bad';$('qR').innerHTML=`✗ Not yet. Hint: ${esc(c.h)} Try again, or tap “Show answer”.`}
+  qApply()}
+function qNext(){const cells=[...document.querySelectorAll('#rows td.c')].filter(td=>td.textContent.trim()),i=cells.indexOf(qCell);
+  const nx=cells.slice(i+1).concat(cells.slice(0,i+1)).find(td=>Q[td.id]!=='ok'&&Q[td.id]!=='shown');if(nx)qOpen(nx);else{qClose();msg('Every cell is worked. Nice job.')}}
+function setQuiz(on){document.body.classList.toggle('quiz',on);$('bQuiz').setAttribute('aria-pressed',on);$('bQuiz').textContent=on?'Leave student mode':'Student mode: practise';$('quizInfo').hidden=!on;
+  document.querySelectorAll('#sum .shown,.log tfoot .shown').forEach(e=>e.classList.remove('shown'));if(!on)qClose();else{qApply();$('quizInfo').scrollIntoView({behavior:'smooth',block:'start'})}
+  if(T.on){T.open=null;renderTeach()}}
+$('bQuiz').onclick=()=>setQuiz(!quizOn());
+$('qOff').onclick=()=>setQuiz(false);
+$('qReset').onclick=()=>{for(const k in Q)delete Q[k];document.querySelectorAll('#sum .shown,.log tfoot .shown').forEach(e=>e.classList.remove('shown'));qClose();msg('All answers hidden again.')};
+$('qAll').onclick=()=>{document.querySelectorAll('#rows td.c').forEach(td=>{if(td.textContent.trim()&&Q[td.id]!=='ok')Q[td.id]='shown'});qClose();msg('All answers shown. Green cells were worked right.')};
+$('qGo').onclick=qCheck;$('qX').onclick=qClose;$('qNext').onclick=qNext;
+$('qShow').onclick=()=>{if(!qCell)return;Q[qCell.id]='shown';const c=QC[qKey(qCell.id)];$('qR').className='';$('qR').innerHTML=`Answer: <b>${esc(qCell.textContent.trim())}</b>. ${esc(c.h)}`;$('qShow').disabled=true;qApply()};
+$('qStep').onclick=()=>{if(!qCell)return;const c=QC[qKey(qCell.id)],row=+qCell.id.match(/\d+$/)[0];qClose();T.leg=row;T.step=c.st;T.wi=null;if(!T.on)teachOpen(true);else{renderTeach();scrollCols();$('teach').scrollIntoView({behavior:'smooth',block:'start'})}};
+$('qIn').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();qCheck()}else if(e.key==='Escape')qClose()});
+$('log').addEventListener('click',e=>{if(!quizOn())return;const td=e.target.closest('#rows td.c');if(td&&td.textContent.trim()){qOpen(td);return}
+  const f=e.target.closest('tfoot td[id]');if(f)f.classList.toggle('shown')});
+$('sum').addEventListener('click',e=>{if(!quizOn())return;const d=e.target.closest('#sum>div');if(d)d.classList.toggle('shown')});
 all();
 }
 </script>
