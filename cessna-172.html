@@ -69,6 +69,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .read{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:8px}
 .read div{border:1px solid var(--line);border-radius:8px;padding:8px 10px}
 .read b{display:block;font:700 21px/1.15 "Barlow Condensed",sans-serif}.read small{color:var(--mut);font-size:13px}
+.card[hidden]{display:none}
 .note{font-size:13px;color:var(--mut);padding:8px max(3vw,16px) 32px;max-width:90ch}
 /* Laptop and desktop: airplane and controls share one screen; only the side panel scrolls. */
 @media(min-width:701px){
@@ -81,6 +82,7 @@ button{font:inherit;color:inherit;cursor:pointer}
  .panel>*{flex:none}
  .panel #ctl{order:-1}
  .panel #info.sel{order:-2;max-height:200px;overflow-y:auto}
+ body[data-mode=ant] .panel #info.sel{max-height:none}
  .note{flex:none;max-width:none;padding-bottom:8px;border-top:1px solid var(--line)}
 }
 </style>
@@ -108,7 +110,8 @@ ext:{n:'Exterior',t:'Flight controls',d:`Turn and push or pull the yoke, and wor
 link:{n:'Control cables',t:'Cables and linkages',d:`The skin is see-through so you can follow every control run. Red is aileron, blue is elevator, green is rudder, purple is flaps and yellow is trim. The white beads show which way each cable is moving.`,tips:[`"Free and correct" before takeoff: move the yoke and pedals through full travel and confirm each surface moves the right way.`,`Ailerons, elevator, rudder and trim are manual cable systems, so they keep working after a total electrical failure. The flaps do not.`],cam:[[7,4.5,8],[-1,0,0]]},
 fuel:{n:'Fuel',t:'Fuel system',d:`Fuel flows by gravity from the wing tanks to the selector, then through the reservoir, auxiliary pump, shutoff valve and strainer to the engine-driven pump and the injection system. Beads show fuel moving.`,tips:[`Selector on BOTH for takeoff, climb, landing and maneuvering.`,`On BOTH the tanks may not drain evenly. That is normal; in cruise you can feed from the fuller tank to balance them.`,`Pull the shutoff valve or set the mixture to idle cutoff and watch the flow stop.`],cam:[[5.5,5,6.5],[.2,0,0]]},
 elec:{n:'Electrical',t:'Electrical system',d:`28-volt DC system. A 60-amp alternator carries the loads in flight and charges the 24-volt battery. Yellow beads show current flowing. Switch things on and off to see what each one feeds. The magnetos are shown here too: they are a separate, self-powered ignition source.`,tips:[`A low-voltage warning in flight means the alternator is offline and you are on the battery. Shed load and land as soon as practical.`,`The engine keeps running without electrical power because the magnetos are independent. You do lose the flaps, radios, lights and the electric fuel pump.`],cam:[[5.5,3.2,-7.5],[-.3,0,0]]},
-eng:{n:'Engine',t:'Powerplant',d:`Lycoming IO-360-L2A, 180 horsepower. Tap any part to isolate it and read what it does. Use the magneto switch, throttle and mixture to run the engine.`,tips:[`Run-up at 1,800 RPM: each magneto should drop no more than 150 RPM, with no more than 50 RPM between them.`,`Lean the mixture as you climb. Pull it to idle cutoff to shut down.`,`The engine shown is the fuel-injected 172S, which has no carburetor. Carbureted 172s (N, P and earlier) have a CARB HEAT knob: pulling it sends heated, unfiltered air to the carburetor to melt or prevent ice, and RPM drops slightly while it is on.`],cam:[[4.2,.9,2.7],[1.6,-.1,0]]}};
+eng:{n:'Engine',t:'Powerplant',d:`Lycoming IO-360-L2A, 180 horsepower. Tap any part to isolate it and read what it does. Use the magneto switch, throttle and mixture to run the engine.`,tips:[`Run-up at 1,800 RPM: each magneto should drop no more than 150 RPM, with no more than 50 RPM between them.`,`Lean the mixture as you climb. Pull it to idle cutoff to shut down.`,`The engine shown is the fuel-injected 172S, which has no carburetor. Carbureted 172s (N, P and earlier) have a CARB HEAT knob: pulling it sends heated, unfiltered air to the carburetor to melt or prevent ice, and RPM drops slightly while it is on.`],cam:[[4.2,.9,2.7],[1.6,-.1,0]]},
+ant:{n:'Antennas',t:'Antennas and avionics',d:`Every radio, navigator and surveillance box needs an antenna. The airplane is see-through so you can find the ones on the roof, the tail and the belly. Pick one from the strip under the airplane. Placement and equipment differ between individual airplanes.`,tips:[`On preflight, check that each antenna is secure, not bent or cracked, and free of ice and heavy oil film.`,`VHF radio and VOR signals travel line of sight, so range improves as you climb.`,`Some airplanes also carry DME (a small blade on the belly) or ADF (a loop under the belly and a sense wire).`],cam:[[-8.5,5.5,8.5],[-1.8,.1,0]]}};
 
 const DEF=[
 ['ail','Ailerons',['ext','link'],`Hinged surfaces on the outboard trailing edge of each wing. They move in opposite directions to roll the airplane about its longitudinal axis. Travel is about 20° up and 15° down. The extra up travel and the shape of the aileron nose cut down adverse yaw.`,{skin:1}],
@@ -177,9 +180,23 @@ const DEF=[
 ['exh','Exhaust and muffler',['eng'],`Exhaust stacks from each cylinder feed a muffler and tailpipe under the engine. A shroud around the muffler heats the cabin air, so an exhaust leak can put carbon monoxide in the cabin.`],
 ['vac','Vacuum pump',['eng'],`Engine-driven vacuum pump on the accessory case. On airplanes with conventional gyros it powers the attitude and heading indicators.`],
 ['mount','Engine mount',['eng'],`Welded steel-tube mount that attaches the engine to the firewall through rubber vibration isolators.`],
-['fw','Firewall',['eng'],`Stainless-steel bulkhead that separates the engine compartment from the cabin.`,{ctx:['fuel','elec']}]];
+['fw','Firewall',['eng'],`Stainless-steel bulkhead that separates the engine compartment from the cabin.`,{ctx:['fuel','elec']}],
+['vor','VOR / localizer antenna',['ant'],`The V-shaped "cat whiskers" on the vertical fin. It receives VOR (108.00 to 117.95 MHz), including the ILS localizer. On many airplanes a splitter also feeds the glideslope receiver (329.15 to 335.00 MHz) from it. Using VOR for IFR requires an equipment check within the preceding 30 days (14 CFR 91.171).`,{skin:true}],
+['com','COM antennas',['ant'],`Two blade antennas on top of the cabin, one each for COM 1 and COM 2. They send and receive VHF voice from 118.000 to 136.975 MHz. If one radio sounds weak or dead, try the other radio, which uses its own antenna.`,{skin:true}],
+['gps','GPS antenna',['ant'],`A low, flat puck on top of the cabin with a clear view of the sky. It receives satellite signals for the GPS navigator. A WAAS-capable unit also supplies the accurate position that ADS-B Out depends on, sometimes through its own antenna.`,{skin:true}],
+['xpdr','Transponder antenna',['ant'],`A short blade or stub on the belly. It hears radar interrogations on 1030 MHz and replies on 1090 MHz with your squawk code and, with Mode C, your pressure altitude. The transponder must be tested every 24 calendar months (14 CFR 91.413).`,{skin:true}],
+['adsb','ADS-B antenna',['ant'],`ADS-B Out broadcasts your GPS position, altitude, velocity and identity about once a second. It uses either a Mode S transponder with 1090 MHz extended squitter, which shares the transponder antenna, or a 978 MHz UAT with a belly antenna like the one shown. ADS-B In is optional and displays traffic; weather (FIS-B) comes only on 978 MHz.`,{skin:true}],
+['mkr','Marker beacon antenna',['ant'],`A long, low "canoe" on the belly, aimed straight down. It receives the 75 MHz markers along an ILS: outer (blue, dashes), middle (amber, dots and dashes) and inner (white, dots). Many markers have been decommissioned.`,{skin:true}],
+['elt','ELT and antenna',['ant'],`The emergency locator transmitter sits in the tail cone with a whip antenna on top of the fuselage. An impact switches it on, or you can use the panel switch. It transmits on 121.5 MHz and, on newer units, 406 MHz, which satellites monitor. Inspect every 12 calendar months; replace or recharge the battery after 1 hour of total use or half its useful life (14 CFR 91.207).`,{skin:true}]];
 
 const HOW={
+vor:`The ground station sends two signals. The receiver compares their phase to work out which radial you are on. The antenna is horizontal, like the signal, and the fin keeps it high and clear.`,
+com:`The blade stands vertically because aircraft voice signals are vertically polarized. When you key the mic the same antenna transmits.`,
+gps:`The receiver times signals from several satellites and works out position from the differences. The signals are very weak, so the antenna goes on top where the airframe does not block them.`,
+xpdr:`Radar sends an interrogation, the transponder answers, and the controller sees your code and altitude beside your target. It goes on the belly to face ground stations.`,
+adsb:`Your airplane works out its own position from GPS and announces it. Ground stations and nearby aircraft with ADS-B In receive it, without waiting for a radar sweep.`,
+mkr:`Each marker sends a narrow beam straight up. As you cross it, a light flashes and a tone sounds, telling you your distance along the approach.`,
+elt:`A G-switch senses the sudden deceleration of a crash and starts the transmitter, which sends a siren-like sweeping tone that searchers can home in on. Test only in the first 5 minutes after the hour, for no more than three sweeps.`,
 ail:`A bellcrank in each wing pushes or pulls a short rod fixed to the aileron, swinging it about its hinge. The two bellcranks are tied together by the carry-through cable, so the circuit is a closed loop: cable pulled on one side is always fed out on the other.`,
 flap:`Each flap hangs on rollers that ride in slotted tracks. A push-pull rod from the drive pulley shoves the flap aft along the tracks, and the shape of the tracks tilts it down as it goes. That opens a slot which lets fast air over the top of the flap and keeps the flow attached.`,
 elev:`A push-pull rod from the rear bellcrank moves an arm on the elevator torque tube. The torque tube joins the left and right halves, so they always move as one.`,
@@ -272,6 +289,7 @@ MDT={fuel:[`Selector on BOTH for takeoff, climb, landing and maneuvering.`,`On B
 elec:[`A steady discharge on the ammeter, or the red over-voltage light, means the alternator is offline and you are on the battery. Shed load and land as soon as practical.`,`The engine keeps running without electrical power because the magnetos are independent. You do lose the flaps, radios and lights.`],
 eng:[`Run-up at 1,700 RPM: each magneto should drop no more than 125 RPM, with no more than 50 RPM between them. Check carb heat for an RPM drop too. Confirm the figures in the POH and the engine-conversion supplement for your airplane.`,`Lean the mixture as you climb. Pull it to idle cutoff to shut down.`,`Use carb heat as the POH directs, typically before reducing power for descent and landing.`]};
 const MHOW={
+ant:[`An antenna turns radio waves into electrical signals, and the reverse when transmitting. A coaxial cable joins it to its box.`,`Its length and shape suit its frequency: long whips and blades for VHF, small stubs and pucks for higher frequencies.`,`It is placed to face what it talks to: GPS looks up, transponder and marker beacon look down.`,`ADS-B Out is required in Class A, B and C airspace, above Class B and C up to 10,000 ft MSL, inside the 30 NM Mode C veil, in Class E at and above 10,000 ft MSL (except at and below 2,500 ft AGL), and over the Gulf of Mexico at and above 3,000 ft MSL out to 12 NM (14 CFR 91.225).`],
 ext:[`Ailerons roll the airplane about its longitudinal axis, nose to tail.`,`The elevator pitches it about the lateral axis, wingtip to wingtip.`,`The rudder yaws it about the vertical axis.`,`Flaps reshape the wing to add lift and drag for slower, steeper approaches.`,`Trim holds the elevator where you want it, so you are not holding pressure on the yoke.`],
 link:[`Cables can only pull. Every surface therefore has two cables, or a loop, so one side pulls while the other pays out.`,`Pulleys carry a cable round corners. They change its direction, not its force or travel.`,`Bellcranks are pivoted plates that turn cable pull into a push or pull in another direction and set how far the surface moves.`,`Push-pull rods are rigid tubes with a bearing at each end. They make the short final link to a surface, where a rod can both push and pull.`,`Turnbuckles set the cable tension, and stops limit how far each surface can travel.`],
 fuel:[`Gravity moves fuel from each wing tank down the door-post lines to the selector valve.`,`The selector sends fuel from the left tank, the right tank or both into the reservoir tank.`,`From the reservoir it passes through the auxiliary pump, the shutoff valve and the strainer, which traps water and dirt.`,`The engine-driven pump pressurises the fuel, and the fuel/air control unit meters it to match the air going into the engine.`,`The flow divider shares the metered fuel between four nozzles, one at each cylinder.`,`Vents let air into the tanks to replace the fuel that leaves.`],
@@ -302,7 +320,7 @@ function ctl(){let h='';
  if(mode==='elec')h=`<h3>Switches</h3><div class="btns">${sw('bat','Master BAT')}${sw('alt','Master ALT')}${sw('avi','Avionics')}${sw('bcn','Beacon')}${sw('nav','Nav lights')}${sw('strobe','Strobes')}${sw('land','Landing light')}${sw('taxi','Taxi light')}${sw('pitot','Pitot heat')}${sw('aux','Fuel pump')}</div><h3>Magnetos</h3>${seg('key',[['off','Off'],['r','R'],['l','L'],['both','Both']])}<h3>Flaps</h3>${seg('flap',FL())}`+THR()+VS();
  if(mode==='eng')h=`<h3>Engine type</h3>${seg('var',[['carb','172M (carbureted)'],['inj','172S (injected)']])}`+`<h3>Magnetos</h3>${seg('key',[['off','Off'],['r','R'],['l','L'],['both','Both']])}`+THR()+MIX()+`<div class="btns">${sw('carb','Carb heat on')}</div>`;
  if(cab)h+=THR()+MIX()+`<div class="btns">${sw('carb','Carb heat on')}${S.var==='carb'?'':sw('shut','Fuel shutoff open')}</div><h3>Fuel selector</h3>${seg('sel',[['left','Left'],['both','Both'],['right','Right']])}<h3>Magnetos</h3>${seg('key',[['off','Off'],['r','R'],['l','L'],['both','Both']])}`;
- ctlEl.innerHTML=h;const p=$('#pad');
+ ctlEl.innerHTML=h;ctlEl.hidden=!h;document.body.dataset.mode=mode;const p=$('#pad');
  if(p){const mv=e=>{const r=p.getBoundingClientRect();S.roll=Math.max(-1,Math.min(1,((e.clientX-r.left)/r.width-.5)*2.3));S.pitch=Math.max(-1,Math.min(1,((e.clientY-r.top)/r.height-.5)*2.3));knob();};
   p.onpointerdown=e=>{p.setPointerCapture(e.pointerId);mv(e);p.onpointermove=mv;};p.onpointerup=p.onpointercancel=()=>{p.onpointermove=null;};p.ondblclick=()=>{S.roll=S.pitch=0;knob();};}
  knob();}
@@ -438,7 +456,16 @@ function fusTex(kind){const c=cvs(4096,1024),x=c.getContext('2d'),Wd=4096,H=1024
 /* cowl inlets, antenna, dorsal fin */
 [1,-1].forEach(s=>sk(new THREE.BoxGeometry(.05,.1,.15),M.dark).position.set(1.985,.03,s*.17));
 sk(new THREE.BoxGeometry(.05,.06,.2),M.dark).position.set(1.975,-.27,0);
-[-.05,-.6].forEach(x0=>{const sh=new THREE.Shape();[[0,0],[.09,0],[-.1,.3],[-.15,.3]].forEach((q,i)=>i?sh.lineTo(q[0],q[1]):sh.moveTo(q[0],q[1]));const g=new THREE.ExtrudeGeometry(sh,{depth:.012,bevelEnabled:false});g.translate(x0,.65,-.006);sk(g,M.paint);});
+/* antennas: z positive is the right side */
+{const top=x=>sec(x).cy+sec(x).h,bot=x=>sec(x).cy-sec(x).h;
+ const blade=(id,c,x,y,z,h,dir)=>{rod(id,c,[x,y-.02*dir,z],[x-.14,y+h*dir,z],.018);sph(id,c,.018,[x-.14,y+h*dir,z]);box(id,0x30343a,[.14,.02,.07],[x,y,z]);};
+ [.3,-.3].forEach(z=>blade('com',0xf2f4f6,-.1,.64,z,.3,1));
+ cyl('gps',0xf2f4f6,.085,.035,'y',[.18,.67,0]);sph('gps',0xcfd4da,.05,[.18,.68,0]);
+ [1,-1].forEach(m=>{rod('vor',0xff8a1f,[-5.28,1.28,m*.03],[-5.62,1.3,m*.55],.014);sph('vor',0xff8a1f,.02,[-5.62,1.3,m*.55]);});cyl('vor',0x30343a,.035,.1,'z',[-5.28,1.28,0]);
+ blade('xpdr',0x3b82f6,.15,bot(.15),.18,.14,-1);
+ blade('adsb',0x22c55e,-1.15,bot(-1.15),0,.18,-1);
+ cap('mkr',0x9b5de5,.04,.34,'x',[-2.15,bot(-2.15)-.045,0]);[-2.02,-2.28].forEach(x=>rod('mkr',0x30343a,[x,bot(x),0],[x,bot(x)-.045,0],.012));
+ box('elt',0xff8a1f,[.26,.1,.12],[-3,top(-3)-.14,0]);rod('elt',0x30343a,[-3,top(-3)-.1,0],[-2.8,top(-2.8),0],.007);rod('elt',0xf2c230,[-2.8,top(-2.8),0],[-3.12,top(-2.8)+.5,0],.011);sph('elt',0xf2c230,.018,[-3.12,top(-2.8)+.5,0]);}
 {const ds=new THREE.Shape();[[-3.3,.29],[-4.68,.6],[-4.68,.2],[-3.3,.2]].forEach((q,i)=>i?ds.lineTo(q[0],q[1]):ds.moveTo(q[0],q[1]));const dg=new THREE.ExtrudeGeometry(ds,{depth:.03,bevelEnabled:false});dg.translate(0,0,-.015);sk(dg,M.paint);}
 
 /* propeller and spinner */
@@ -746,6 +773,7 @@ function frame(){
  if(mode==='ext'||mode==='link')rd=[['Left aileron',ud(aL)],['Right aileron',ud(aR)],['Elevator',ud(el)],['Rudder',Math.abs(ru)<.5?'0°':`${Math.abs(ru).toFixed(0)}° ${ru>0?'right':'left'}`],['Flaps',`${A.flap.toFixed(0)}°`],['Trim tab',ud(tb)]];
  else if(mode==='fuel')rd=[['Feeding from',{left:'Left tank',both:'Both tanks',right:'Right tank'}[S.sel]],['Fuel to engine',!S.shut&&S.var!=='carb'?'Shut off':S.mix<=.08?'Idle cutoff':rpm>80||S.aux?'Flowing':'None'],['Engine',rpm>80?`${rpm.toLocaleString()} RPM`:'Stopped']];
  else if(mode==='elec')rd=[['Bus voltage',bus?`${S.var==='carb'?bus/2:bus} V`:'0 V'],['Power source',bus===28?'Alternator':bus?'Battery only':'None'],['Battery',bus===28?'Charging':bus?'Discharging':'Off line'],['Low volts warning',bus===24?'On':'Off'],['Engine',rpm>80?`${rpm.toLocaleString()} RPM`:'Stopped']];
+ else if(mode==='ant')rd=[];
  else rd=[['RPM',rpm.toLocaleString()],['Ignition',{off:'Off',r:'Right only',l:'Left only',both:'Both'}[S.key]],['Mixture',S.mix<=.08?'Idle cutoff':S.mix>.92?'Full rich':`Leaned ${Math.round((1-S.mix)*100)}%`]];
  const hs=rd.map(q=>`<div><small>${q[0]}</small><b>${q[1]}</b></div>`).join('');if(hs!==lastR){$('#read').innerHTML=hs;lastR=hs;}
  requestAnimationFrame(frame);}
