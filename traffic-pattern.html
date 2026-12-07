@@ -82,7 +82,7 @@ svg text{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:60
     <div class="f"><label for="wdir">Wind from °</label><input id="wdir" type="number" min="0" max="360" step="10" value="50"></div>
     <div class="f"><label for="wspd">Wind kt</label><input id="wspd" type="number" min="0" max="40" value="10"></div>
     <div class="f"><label for="elev">Field elev ft</label><input id="elev" type="number" min="-200" max="12000" step="10" value="170"></div>
-    <div class="f"><label for="tpa">Pattern ft AGL</label><input id="tpa" type="number" min="600" max="1500" step="10" value="1030"></div>
+    <div class="f"><label for="tpa">Pattern ft MSL</label><input id="tpa" type="number" step="10" value="1200"></div>
     <div class="f"><label for="apt">Airport name</label><input id="apt" type="text" value="Twin Oaks" size="13" maxlength="24"></div>
   </div>
   <p class="windline" id="windline" aria-live="polite"></p>
@@ -578,8 +578,10 @@ $("side").addEventListener("click", e => {
   if(li){ setPlay(false); S.s = total ? stepAt[+li.dataset.i]/total : 0; place(); }
 });
 $("side").addEventListener("keydown", e => { if((e.key==="Enter"||e.key===" ") && e.target.matches("ol.steps li")){ e.preventDefault(); e.target.click(); } });
-for(const [id,key,lo,hi] of [["wdir","wd",0,360],["wspd","ws",0,40],["elev","elev",-200,12000],["tpa","tpa",600,1500]])
-  $(id).onchange = e => { const v = parseFloat(e.target.value); if(!isNaN(v)) S[key] = Math.min(hi,Math.max(lo,v)); e.target.value = S[key]; reset(); };
+for(const [id,key,lo,hi] of [["wdir","wd",0,360],["wspd","ws",0,40],["elev","elev",-200,12000]])
+  $(id).onchange = e => { const v = parseFloat(e.target.value); if(!isNaN(v)) S[key] = Math.min(hi,Math.max(lo,v)); e.target.value = S[key]; $("tpa").value = S.elev + S.tpa; reset(); };
+// the box shows MSL; the app keeps height above the field (600 to 1,500 ft)
+$("tpa").onchange = e => { const v = parseFloat(e.target.value); if(!isNaN(v)) S.tpa = Math.min(1500, Math.max(600, v - S.elev)); e.target.value = S.elev + S.tpa; reset(); };
 $("apt").onchange = e => { S.apt = e.target.value.trim() || "Twin Oaks"; reset(); };
 $("play").onclick = () => { if(!S.playing && S.s >= 1) S.s = 0; setPlay(!S.playing); };
 $("scrub").oninput = e => { setPlay(false); S.s = e.target.value/1000; place(); };
