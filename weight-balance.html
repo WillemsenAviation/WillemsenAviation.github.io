@@ -67,6 +67,50 @@ select{font:16px Barlow,sans-serif;padding:8px;border:1px solid var(--line);bord
 .side{width:100%;height:auto;display:block;margin-top:8px}
 @media(max-width:600px){th,td{padding:7px 3px}input[type=number]{width:74px}.read{grid-template-columns:1fr 1fr}}
 @media(prefers-reduced-motion:no-preference){svg circle.dot{transition:cx .25s,cy .25s}}
+/* Form, weight change, effects, run-through */
+:root{--hl:light-dark(#fff0b3,#4a4010)}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
+button.pri{background:var(--band);color:#fff;border-color:var(--band)}
+button[aria-pressed=true]{background:var(--land);color:light-dark(#fff,#111);border-color:var(--land)}
+.teach{margin:0 0 24px;border:2px solid var(--band);border-radius:12px;padding:14px 16px;background:var(--panel)}
+.teach[hidden]{display:none}
+.teach h2,.teach h3{font-family:"Barlow Semi Condensed",sans-serif;margin:4px 0 8px;line-height:1.15}
+.teach h3{font-size:24px}.teach h2{font-size:19px;color:var(--mute)}
+.steps{display:flex;gap:6px;overflow-x:auto;padding:4px 2px 8px;margin:0;list-style:none}
+.steps button{min-width:44px;flex:none;padding:0 10px}
+.steps button[aria-current=step]{background:var(--band);color:#fff;border-color:var(--band)}
+.tcols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:8px 24px}
+.tcols h4{font:600 15px Barlow,sans-serif;color:var(--mute);margin:4px 0 2px}
+.tcols ul{margin:0;padding-left:20px}.tcols p{margin:0 0 8px}
+.ask{font-weight:600}
+.work{margin-top:10px;border-left:4px solid var(--land);background:var(--bg);border-radius:0 8px 8px 0;padding:8px 12px}
+.work summary{cursor:pointer;font-weight:600;min-height:32px}
+.work p{margin:4px 0;font-variant-numeric:tabular-nums}
+.pic{display:block;width:100%;max-width:640px;height:auto;margin:10px auto;background:var(--bg);border:1px solid var(--line);border-radius:10px}
+.hlrow td{background:var(--hl)!important}
+.hlbox{outline:4px solid light-dark(#e8c94a,#8a7a2a);outline-offset:3px}
+.scroll{overflow-x:auto}
+.form{background:var(--bg);border:1px solid var(--line);border-radius:10px;margin-top:10px}
+.form th,.form td{border:1px solid var(--line);padding:7px 10px;font-variant-numeric:tabular-nums}
+.form tr.sum td{font-weight:700;background:var(--panel)}
+.range{width:100%;min-height:44px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0}
+.stats div{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.stats span{display:block;font-size:13px;color:var(--mute)}
+.eff td,.eff th{white-space:normal;text-align:left;vertical-align:top;font-size:15px}
+.msg{font-weight:600;min-height:24px;margin:0}
+.quiz [id^="m-"],.quiz #tW,.quiz #tA,.quiz #tM,.quiz .read b,.quiz #status,.quiz #fTable td.calc,.quiz #eq,.quiz #eq2,.quiz #mList li{filter:blur(7px);cursor:pointer;user-select:none}
+.quiz .shown{filter:none!important}
+.quiz #env .dot,.quiz #env .path{display:none}
+.quiz #env.shown .dot,.quiz #env.shown .path{display:inline}
+.quiz #env{filter:none;cursor:pointer}
+.quiz #chPic,.quiz #chStats,.quiz #sideview,.quiz #sBase,.quiz #tGross{display:none}
+@media print{
+ header,.foot,.math:not(#form),.grid,.teach,.bar,.noprint{display:none!important}
+ :root{color-scheme:light!important}
+ .band{padding:0}.math{background:none;padding:0;margin:0}
+ .form th,.form td{padding:6px 8px;font-size:12px}
+}
 </style>
 </head>
 <body>
@@ -76,6 +120,22 @@ select{font:16px Barlow,sans-serif;padding:8px;border:1px solid var(--line);bord
 </div></header>
 
 <main class="band"><div class="wrap">
+<div class="bar">
+ <button type="button" class="pri" id="bTeach" aria-expanded="false" aria-controls="teach">Student walk-through</button>
+ <button type="button" id="bQuiz" aria-pressed="false">Student mode: hide answers</button>
+ <button type="button" data-go="form">The form</button>
+ <button type="button" data-go="changes">How weight changes</button>
+ <button type="button" data-go="effects">Effects of weight and CG</button>
+</div>
+<p class="msg" id="msg" role="status"></p>
+<section class="teach" id="teach" hidden aria-label="Student walk-through">
+ <h2>Walk-through: filling out the weight and balance form</h2>
+ <ol class="steps" id="tSteps"></ol>
+ <h3 id="tTitle"></h3>
+ <svg class="pic" id="tPic" viewBox="0 0 640 260" role="img" aria-label="Picture for this step"></svg>
+ <div id="tBody"></div>
+ <div class="bar" style="margin:12px 0 0"><button type="button" id="tPrev">Back</button><button type="button" class="pri" id="tNext">Next step</button><button type="button" id="tClose">Close walk-through</button></div>
+</section>
 <div class="grid">
  <section aria-label="Loading">
   <div class="presets" id="presets"></div>
@@ -85,14 +145,16 @@ select{font:16px Barlow,sans-serif;padding:8px;border:1px solid var(--line);bord
   </table>
   <div class="ac">
    <label><input type="checkbox" id="lr"> Long-range tanks (35 gal usable)</label>
-   <label>Fuel burn <input type="number" id="burn" min="0" step="0.5" value="5" aria-label="Fuel burned, gallons"> gal</label>
+   <label>Runup fuel <input type="number" id="taxi" min="0" step="0.1" aria-label="Start, taxi and runup fuel, gallons"> gal</label>
+   <label>Fuel burned in flight <input type="number" id="burn" min="0" step="0.5" aria-label="Fuel burned in flight, gallons"> gal</label>
+   <label><input type="checkbox" id="oil"> Add oil line (only if the empty weight leaves oil out)</label>
   </div>
  </section>
 
  <section aria-label="Results">
   <div class="fig"><svg id="env" role="img" aria-label="CG envelope chart"></svg></div>
   <div class="read">
-   <div><span>Takeoff weight</span><b class="big num" id="tw">0</b></div>
+   <div><span>Takeoff weight (after runup)</span><b class="big num" id="tw">0</b></div>
    <div><span>Takeoff CG</span><b class="big num" id="tcg">0</b></div>
    <div><span>Useful load left</span><b class="big num" id="left">0</b></div>
   </div>
@@ -100,11 +162,54 @@ select{font:16px Barlow,sans-serif;padding:8px;border:1px solid var(--line);bord
  </section>
 </div>
 
+<section class="math" id="form" aria-label="Weight and balance form">
+ <h2>Weight and balance form: N66589</h2>
+ <p>Fills in from the loads above. Date: ______ &nbsp; Pilot: ______________ &nbsp; Route: ______________</p>
+ <div class="scroll"><table class="form" id="fTable"><thead><tr><th>Item</th><th>Weight (lb)</th><th>Arm (in)</th><th>Moment (lb-in)</th><th>Moment / 1000</th></tr></thead><tbody></tbody></table></div>
+ <p id="fRange"></p>
+ <div class="bar noprint" style="margin:10px 0 0"><button type="button" id="bPrint">Print the form</button></div>
+</section>
+<section class="math" id="changes" aria-label="How the airplane changes weight">
+ <h2>How the airplane changes weight</h2>
+ <p><b>In flight, fuel is what changes.</b> Drag the time and watch the airplane get lighter. Our fuel sits at 42.0 in, <b>aft</b> of the usual CG, so burning it moves the CG <b>forward</b>.</p>
+ <label>Time flown after takeoff: <b id="tmLbl"></b><input type="range" class="range" id="tm" min="0" max="300" step="5" value="60"></label>
+ <label>Fuel flow <input type="number" id="gph" min="1" step="0.1" value="4.7"> gal per hour (POH cruise chart)</label>
+ <div class="stats" id="chStats"></div>
+ <svg class="pic" id="chPic" viewBox="0 0 640 260" role="img" aria-label="Path of weight and CG as fuel burns"></svg>
+ <h2 style="margin-top:22px">Everything else that changes it</h2>
+ <div class="scroll"><table class="eff"><thead><tr><th>Change</th><th>Weight</th><th>What to do</th></tr></thead><tbody>
+  <tr><td>Different people or bags</td><td>Up or down; CG moves toward added weight</td><td>Rework the form for every loading</td></tr>
+  <tr><td>Refueling</td><td>+6 lb per gallon at 42.0 in</td><td>Rework the form with the fuel actually on board</td></tr>
+  <tr><td>Oil used or added</td><td>About 1.9 lb per quart, far forward (−13.5 in)</td><td>Check the oil at preflight</td></tr>
+  <tr><td>Equipment added or removed (radios, ADS-B, seats)</td><td>Changes <b>empty</b> weight and moment</td><td>Mechanic revises the weight and balance record; use the newest one</td></tr>
+  <tr><td>Repairs, new paint, trapped dirt and water</td><td>Airplanes tend to gain weight with age</td><td>Reweigh when the records are in doubt</td></tr>
+  <tr><td>Frost, ice or snow</td><td>Adds weight and, worse, spoils lift and adds drag</td><td>Remove all of it before takeoff</td></tr>
+ </tbody></table></div>
+</section>
+<section class="math" id="effects" aria-label="Effects of weight and CG">
+ <h2>What weight does to the airplane</h2>
+ <label>Weight: <b id="ewLbl"></b><input type="range" class="range" id="ewt" min="1150" max="1800" step="10" value="1600"></label>
+ <label>Bank angle in a level turn: <b id="bkLbl"></b><input type="range" class="range" id="bank" min="0" max="60" step="5" value="0"></label>
+ <p><button type="button" id="useMine">Use my takeoff weight</button></p>
+ <div class="stats" id="effStats"></div>
+ <p id="effNote"></p>
+ <p>POH speeds at 1,600 lb (check them against the airplane's POH): stall clean <input type="number" id="vs1" value="48"> KCAS, stall full flaps <input type="number" id="vs0" value="42"> KCAS, maneuvering speed V<sub>A</sub> <input type="number" id="va" value="97"> kt.</p>
+ <p><code>Speed at new weight = Speed at 1,600 × √(New weight ÷ 1,600)</code>. In a turn, stall speed is also × √(load factor), and load factor = 1 ÷ cos(bank). V<sub>A</sub> goes <b>down</b> as the airplane gets lighter.</p>
+ <p>Distances are PHAK (Chapter 11) rules of thumb for estimating, not POH figures: takeoff distance changes about with weight squared (10% heavier = at least 21% longer), landing distance about with weight (10% heavier = 10% longer).</p>
+ <div class="terms">
+  <div class="card"><h3>Heavier airplane</h3><ul>
+   <li>Longer takeoff run, higher liftoff speed</li><li>Slower climb, lower ceiling</li><li>Needs more angle of attack: higher stall speed</li><li>Slower cruise, less range</li><li>Longer landing roll, faster approach</li><li>Over max: the structure's G margin is gone</li></ul></div>
+  <div class="card"><h3>CG forward</h3><ul>
+   <li>More stable in pitch</li><li>Higher stall speed (tail pushes down harder, wing carries more)</li><li>Slower cruise (more drag)</li><li>Heavy on the controls; may run out of elevator to rotate or flare</li><li>Past the limit: can't hold the nose up on landing</li></ul></div>
+  <div class="card"><h3>CG aft</h3><ul>
+   <li>Less stable in pitch; light controls</li><li>Lower stall speed, faster cruise</li><li>Easy to over-rotate or overstress</li><li>Stall and spin recovery harder, maybe impossible</li><li>Past the limit: may not be able to get the nose down</li></ul></div>
+ </div>
+</section>
 <section class="math" aria-label="How it's worked out">
  <h2>How it's worked out</h2>
  <p><code>Moment = Weight × Arm</code> for each line. Add up the weights and the moments.</p>
  <p><code>CG = Total moment ÷ Total weight</code> = <span id="eq"></span></p>
- <p>Landing: take the burned fuel off (6 lb per gallon at arm 42.0): <span id="eq2"></span></p>
+ <p>Landing: take the runup and in-flight fuel off (6 lb per gallon at arm 42.0): <span id="eq2"></span></p>
  <p>Limits (POH Section 2, utility category): max 1,600 lb. CG forward limit 31.5 in at 1,280 lb or less, straight line to 32.9 in at 1,600 lb. Aft limit 37.5 in at all weights. Baggage area 1: 120 lb, area 2: 40 lb, both together 120 lb.</p>
 </section>
 <section class="math" id="terms" aria-label="Weight and balance terms">
@@ -157,7 +262,7 @@ select{font:16px Barlow,sans-serif;padding:8px;border:1px solid var(--line);bord
 </section>
 <section class="math" id="shift" aria-label="Weight shift">
  <h2>Weight shift: what do we need to move?</h2>
- <p>Starts from the takeoff loading above (<span id="sBase"></span>). Pick where the weight moves from and to.</p>
+ <p>Starts from the loaded airplane above (<span id="sBase"></span>). Pick where the weight moves from and to.</p>
  <div class="ac">
   <label>From <select id="sFrom"></select></label>
   <label>To <select id="sTo"></select></label>
@@ -183,7 +288,7 @@ select{font:16px Barlow,sans-serif;padding:8px;border:1px solid var(--line);bord
 <script>
 {
 const ARM = {pilot:39, pass:39, bag1:64, bag2:84, fuel:42};
-const DEF = {ew:1104.0, em:37060.2, pilot:170, pass:0, bag1:0, bag2:0, gal:18, burn:5, lr:false};
+const DEF = {ew:1104.0, em:37060.2, pilot:170, pass:0, bag1:0, bag2:0, gal:18, burn:5, taxi:0.8, lr:false, oil:false};
 const PRESETS = [
  ["Solo student", {pilot:170, pass:0, bag1:10, bag2:0, gal:22.5, burn:5}],
  ["Instructor + student, full fuel", {pilot:170, pass:160, bag1:0, bag2:0, gal:22.5, burn:5}],
@@ -213,11 +318,12 @@ $("presets").innerHTML = PRESETS.map((p, i) => `<button type="button" data-p="${
 
 function fill() {
  for (const [k] of ROWS) $("i-" + k).value = s[k];
- $("burn").value = s.burn; $("lr").checked = s.lr;
+ $("burn").value = s.burn; $("taxi").value = s.taxi; $("lr").checked = s.lr; $("oil").checked = s.oil;
 }
 function read() {
  for (const [k] of ROWS) { const v = parseFloat($("i-" + k).value); s[k] = isFinite(v) && v >= 0 ? v : 0; }
- const b = parseFloat($("burn").value); s.burn = isFinite(b) && b >= 0 ? b : 0; s.lr = $("lr").checked;
+ const b = parseFloat($("burn").value); s.burn = isFinite(b) && b >= 0 ? b : 0; s.lr = $("lr").checked; s.oil = $("oil").checked;
+ const t = parseFloat($("taxi").value); s.taxi = isFinite(t) && t >= 0 ? t : 0;
  try { localStorage.setItem("c150wb", JSON.stringify(s)); } catch (e) {}
 }
 function calc() {
@@ -225,22 +331,26 @@ function calc() {
  const items = {ew:[s.ew, s.ew ? s.em / s.ew : 0, s.em], pilot:[s.pilot, ARM.pilot], pass:[s.pass, ARM.pass], bag1:[s.bag1, ARM.bag1], bag2:[s.bag2, ARM.bag2], gal:[fuelLb, ARM.fuel]};
  let W = 0, M = 0;
  for (const k in items) { const it = items[k]; if (it[2] === undefined) it[2] = it[0] * it[1]; W += it[0]; M += it[2]; }
- const burnLb = Math.min(s.burn, s.gal) * 6, LW = W - burnLb, LM = M - burnLb * ARM.fuel;
- return {items, W, M, cg: W ? M / W : 0, LW, LM, lcg: LW ? LM / LW : 0, burnLb, fuelLb};
+ const oilW = s.oil ? 9.4 : 0, oilM = oilW * -13.5; W += oilW; M += oilM;
+ const taxiLb = Math.min(s.taxi, s.gal) * 6, TW = W - taxiLb, TM = M - taxiLb * ARM.fuel;
+ const burnLb = Math.min(s.burn, Math.max(0, s.gal - s.taxi)) * 6, LW = TW - burnLb, LM = TM - burnLb * ARM.fuel;
+ return {items, oilW, oilM, W, M, cg: W ? M / W : 0, taxiLb, TW, TM, tcg: TW ? TM / TW : 0, LW, LM, lcg: LW ? LM / LW : 0, burnLb, fuelLb};
 }
 function checks(r) {
  const e = [], maxGal = s.lr ? 35 : 22.5;
- r = {...r, cg: Math.round(r.cg * 100) / 100, lcg: Math.round(r.lcg * 100) / 100};
- if (r.W > 1600) e.push(["gal", `Takeoff weight ${f1(r.W)} lb is ${f1(r.W - 1600)} lb over the 1,600 lb maximum.`]);
+ r = {...r, tcg: Math.round(r.tcg * 100) / 100, cg: Math.round(r.cg * 100) / 100, lcg: Math.round(r.lcg * 100) / 100};
+ if (r.W > 1600) e.push(["gal", `Loaded weight ${f1(r.W)} lb is ${f1(r.W - 1600)} lb over the 1,600 lb maximum.`]);
  if (r.cg < fwdLimit(r.W)) e.push(["", `Takeoff CG ${r.cg.toFixed(2)} in is forward of the ${fwdLimit(r.W).toFixed(2)} in limit.`]);
  if (r.cg > 37.5) e.push(["", `Takeoff CG ${r.cg.toFixed(2)} in is aft of the 37.5 in limit.`]);
+ if (r.tcg > 37.5 && r.cg <= 37.5) e.push(["", `CG after runup ${r.tcg.toFixed(2)} in is aft of the 37.5 in limit.`]);
+ if (r.tcg < fwdLimit(r.TW) && r.cg >= fwdLimit(r.W)) e.push(["", `CG after runup ${r.tcg.toFixed(2)} in is forward of the limit.`]);
  if (r.lcg > 37.5) e.push(["", `Landing CG ${r.lcg.toFixed(2)} in is aft of the 37.5 in limit.`]);
  if (r.lcg < fwdLimit(r.LW)) e.push(["", `Landing CG ${r.lcg.toFixed(2)} in is forward of the limit.`]);
  if (s.bag1 > 120) e.push(["bag1", "Baggage area 1 is over 120 lb."]);
  if (s.bag2 > 40) e.push(["bag2", "Baggage area 2 is over 40 lb."]);
  if (s.bag1 + s.bag2 > 120) e.push(["bag2", "Baggage areas 1 and 2 together are over 120 lb."]);
  if (s.gal > maxGal) e.push(["gal", `Fuel is more than the ${maxGal} gal usable.`]);
- if (s.burn > s.gal) e.push(["", "Fuel burn is more than the fuel on board."]);
+ if (s.burn + s.taxi > s.gal) e.push(["", "Runup plus flight fuel is more than the fuel on board."]);
  return e;
 }
 function draw(r) {
@@ -253,14 +363,14 @@ function draw(r) {
  let g = "";
  for (let c = 31; c <= 38; c += (small ? 2 : 1)) g += `<line x1="${X(c)}" x2="${X(c)}" y1="${T}" y2="${H - B}" stroke="var(--line)"/><text x="${X(c)}" y="${H - B + 18}" text-anchor="middle" font-size="13" fill="var(--mute)">${c}</text>`;
  for (let w = 1000; w <= 1700; w += 100) g += `<line x1="${L}" x2="${W - R}" y1="${Y(w)}" y2="${Y(w)}" stroke="var(--line)"/><text x="${L - 6}" y="${Y(w) + 4}" text-anchor="end" font-size="13" fill="var(--mute)">${small ? w / 1000 + "k" : w.toLocaleString()}</text>`;
- const cx = Math.max(L, Math.min(W - R, X(r.cg))), cy = Math.max(T, Math.min(H - B, Y(r.W)));
+ const cx = Math.max(L, Math.min(W - R, X(r.tcg))), cy = Math.max(T, Math.min(H - B, Y(r.TW)));
  const lx = Math.max(L, Math.min(W - R, X(r.lcg))), ly = Math.max(T, Math.min(H - B, Y(r.LW)));
  svg.innerHTML = g +
   `<polygon points="${env}" fill="var(--okfill)" stroke="var(--ok)" stroke-width="2.5"/>
    <text x="${X(34.2)}" y="${Y(1080)}" text-anchor="middle" font-size="14" fill="var(--ok)" font-weight="600">Utility category envelope (C150M)</text>
    <line x1="${X(32.9)}" x2="${X(37.5)}" y1="${Y(1600)}" y2="${Y(1600)}" stroke="var(--bad)" stroke-width="2" stroke-dasharray="6 5"/>
    <text x="${X(37.4)}" y="${Y(1600) - 7}" text-anchor="end" font-size="13" fill="var(--bad)">Max 1,600 lb</text>
-   <line x1="${lx}" y1="${ly}" x2="${cx}" y2="${cy}" stroke="var(--mute)" stroke-width="2" stroke-dasharray="4 4"/>
+   <line class="path" x1="${lx}" y1="${ly}" x2="${cx}" y2="${cy}" stroke="var(--mute)" stroke-width="2" stroke-dasharray="4 4"/>
    <circle class="dot" cx="${lx}" cy="${ly}" r="8" fill="var(--land)"/>
    <circle class="dot" cx="${cx}" cy="${cy}" r="11" fill="${ok ? "var(--ok)" : "var(--bad)"}" stroke="var(--bg)" stroke-width="3"/>
    <text x="${L + 8}" y="${T + 16}" font-size="13" fill="var(--ink)"><tspan fill="${ok ? "var(--ok)" : "var(--bad)"}">●</tspan> Takeoff   <tspan fill="var(--land)">●</tspan> Landing</text>
@@ -277,7 +387,7 @@ function update() {
  }
  $("fuelLb").textContent = f1(r.fuelLb) + " lb";
  $("tW").textContent = f1(r.W); $("tA").textContent = r.cg.toFixed(2); $("tM").textContent = f1(r.M);
- $("tw").textContent = f0(r.W) + " lb"; $("tcg").textContent = r.cg.toFixed(2) + " in";
+ $("tw").textContent = f0(r.TW) + " lb"; $("tcg").textContent = r.tcg.toFixed(2) + " in";
  $("left").textContent = f0(1600 - r.W) + " lb";
  $("left").style.color = r.W > 1600 ? "var(--bad)" : "";
  const e = checks(r);
@@ -288,10 +398,14 @@ function update() {
  st.innerHTML = e.length ? "Out of limits<ul>" + e.map(x => `<li>${x[1]}</li>`).join("") + "</ul>"
   : `Within limits. Landing: ${f0(r.LW)} lb at ${r.lcg.toFixed(2)} in.`;
  $("eq").textContent = `${f1(r.M)} ÷ ${f1(r.W)} = ${r.cg.toFixed(2)} in`;
- $("eq2").textContent = `${f1(r.W)} − ${f1(r.burnLb)} = ${f1(r.LW)} lb; ${f1(r.M)} − ${f1(r.burnLb * 42)} = ${f1(r.LM)} lb-in; CG ${r.lcg.toFixed(2)} in`;
+ $("eq2").textContent = `${f1(r.W)} − ${f1(r.taxiLb + r.burnLb)} = ${f1(r.LW)} lb; ${f1(r.M)} − ${f1((r.taxiLb + r.burnLb) * 42)} = ${f1(r.LM)} lb-in; CG ${r.lcg.toFixed(2)} in`;
  draw(r);
  shift(r);
  side(r);
+ form(r);
+ changes(r);
+ effects();
+ teach();
 }
 
 function side(r) {
@@ -315,7 +429,7 @@ function side(r) {
  $("tGross").textContent = f1(r.W) + " lb"; $("tZfw").textContent = f1(r.W - r.fuelLb) + " lb";
  const names = {ew:"Empty airplane", pilot:"Pilot", pass:"Passenger", bag1:"Baggage area 1", bag2:"Baggage area 2", gal:"Fuel"};
  $("mList").innerHTML = Object.entries(r.items).filter(([k, it]) => it[0] > 0).map(([k, it]) =>
-  `<li>${names[k]}: ${f1(it[0])} lb × ${it[1].toFixed(k === "ew" ? 2 : 1)} in = ${f1(it[2])} lb-in</li>`).join("");
+  `<li>${names[k]}: ${f1(it[0])} lb × ${it[1].toFixed(k === "ew" ? 2 : 1)} in = ${f1(it[2])} lb-in</li>`).join("") + (r.oilW ? `<li>Oil: 9.4 lb × −13.5 in = −126.9 lb-in</li>` : "");
 }
 const ST = [["Seats", 39], ["Baggage area 1", 64], ["Baggage area 2", 84], ["Fuel", 42]];
 const opts = ST.map((x, i) => `<option value="${i}">${x[0]} (${x[1]} in)</option>`).join("");
@@ -351,10 +465,190 @@ document.addEventListener("input", update);
 document.addEventListener("change", update);
 $("presets").addEventListener("click", ev => {
  const b = ev.target.closest("button"); if (!b) return;
- if (b.id === "reset") s = {...DEF, pilot:0, gal:0, burn:0};
+ if (b.id === "reset") s = {...DEF, pilot:0, gal:0, burn:0, taxi:0};
  else s = {...s, ...PRESETS[+b.dataset.p][1]};
  fill(); update();
 });
+/* ---------- The form ---------- */
+const neg = (n, d = 1) => (n < 0 ? "−" : "") + Math.abs(n).toLocaleString("en-US", {minimumFractionDigits:d, maximumFractionDigits:d});
+function form(r) {
+ const it = r.items;
+ const row = (key, name, w, arm, m, cls = "", given = false) => `<tr class="${cls}" data-f="${key}"><td>${name}</td><td>${neg(w)}</td><td>${arm === "" ? "" : neg(arm, 2)}</td><td class="${given ? "" : "calc"}">${neg(m)}</td><td class="calc">${neg(m / 1000, 2)}</td></tr>`;
+ const tot = (key, name, w, m) => `<tr class="sum" data-f="${key}"><td>${name}</td><td class="calc">${neg(w)}</td><td class="calc">${w ? neg(m / w, 2) : ""}</td><td class="calc">${neg(m)}</td><td class="calc">${neg(m / 1000, 2)}</td></tr>`;
+ $("fTable").tBodies[0].innerHTML =
+  row("ew", "Basic empty weight", it.ew[0], it.ew[1], it.ew[2], "", true) +
+  row("gal", `Fuel, ${s.gal} gal × 6 lb`, it.gal[0], 42, it.gal[2]) +
+  (s.oil ? row("oil", "Oil, 5 qt × 7.5 lb/gal", r.oilW, -13.5, r.oilM) : `<tr data-f="oil"><td>Oil</td><td colspan="4">Included in the empty weight (not added)</td></tr>`) +
+  row("seats", "Pilot and copilot", it.pilot[0] + it.pass[0], 39, it.pilot[2] + it.pass[2]) +
+  row("bag1", "Baggage area 1", it.bag1[0], 64, it.bag1[2]) +
+  row("bag2", "Baggage area 2", it.bag2[0], 84, it.bag2[2]) +
+  tot("total", "Total weight and moment", r.W, r.M) +
+  row("taxi", "Less fuel used on runup", -r.taxiLb, 42, -r.taxiLb * 42) +
+  tot("to", "New total: takeoff", r.TW, r.TM) +
+  row("burn", "Less fuel used in flight", -r.burnLb, 42, -r.burnLb * 42) +
+  tot("ld", "Landing", r.LW, r.LM);
+ $("fRange").innerHTML = `CG range at takeoff weight: <b>${fwdLimit(r.TW).toFixed(2)} to 37.50 in</b>. Max weight 1,600 lb.`;
+}
+
+/* ---------- Pictures ---------- */
+function envPic(r, pts) {
+ const X = v => 60 + (v - 30.5) / 8 * 560, Y = w => 220 - (w - 1000) / 700 * 200;
+ let g = "";
+ for (let c = 31; c <= 38; c++) g += `<text x="${X(c)}" y="238" text-anchor="middle" font-size="13" fill="var(--mute)">${c}</text>`;
+ for (let w = 1000; w <= 1600; w += 200) g += `<text x="52" y="${Y(w) + 4}" text-anchor="end" font-size="13" fill="var(--mute)">${w}</text>`;
+ g += `<polygon points="${[[31.5,1000],[31.5,1280],[32.9,1600],[37.5,1600],[37.5,1000]].map(p => X(p[0]) + "," + Y(p[1])).join(" ")}" fill="var(--okfill)" stroke="var(--ok)" stroke-width="2"/>
+  <text x="340" y="254" text-anchor="middle" font-size="13" fill="var(--mute)">CG (in) across, weight (lb) up</text>`;
+ const p = pts.map(([n, w, c, col]) => [n, Math.max(60, Math.min(620, X(c))), Math.max(14, Math.min(220, Y(w))), col, w, c]);
+ g += `<polyline points="${p.map(q => q[1] + "," + q[2]).join(" ")}" fill="none" stroke="var(--mute)" stroke-width="2" stroke-dasharray="4 4"/>`;
+ p.forEach(([n, x, y, col, w, c], i) => {
+  g += `<circle cx="${x}" cy="${y}" r="7" fill="${col}"/><text x="470" y="${150 + i * 20}" font-size="13" fill="var(--ink)"><tspan fill="${col}">●</tspan> ${n} ${f0(w)} lb, ${c.toFixed(2)}</text>`;
+ });
+ return g;
+}
+/* side view with the beam balancing at the CG; hi = highlighted stations */
+function planePic(r, hi, showCg) {
+ const X = v => 150 + v * 4.8;
+ let g = `<path d="M${X(-24)} 112 Q${X(-18)} 88 ${X(8)} 88 L${X(24)} 64 L${X(50)} 64 L${X(64)} 90 L${X(86)} 94 L${X(91)} 52 L${X(100)} 52 L${X(98)} 112 L${X(46)} 132 L${X(4)} 132 Q${X(-22)} 130 ${X(-24)} 112 Z" fill="var(--panel)" stroke="var(--mute)" stroke-width="2"/>
+  <line x1="${X(-27)}" x2="${X(-27)}" y1="76" y2="140" stroke="var(--mute)" stroke-width="4"/>
+  <circle cx="${X(-8)}" cy="146" r="11" fill="var(--mute)"/><circle cx="${X(42)}" cy="146" r="13" fill="var(--mute)"/>
+  <line x1="${X(0)}" x2="${X(0)}" y1="34" y2="190" stroke="var(--ink)" stroke-width="2" stroke-dasharray="6 4"/>
+  <text x="${X(0)}" y="26" text-anchor="middle" font-size="14" font-weight="600" fill="var(--ink)">Datum 0</text>`;
+ const st = [["oil", "Oil", -13.5, r.oilW], ["seats", "Seats", 39, s.pilot + s.pass], ["gal", "Fuel", 42, r.fuelLb], ["bag1", "Bag 1", 64, s.bag1], ["bag2", "Bag 2", 84, s.bag2]];
+ st.forEach(([k, n, a, w]) => {
+  const on = hi.includes(k), ty = {oil:188, seats:188, gal:212, bag1:188, bag2:212}[k];
+  const tx = X(a) + (k === "seats" ? -22 : k === "gal" ? 10 : 0);
+  g += `<line x1="${X(a)}" y1="110" x2="${tx}" y2="${ty - 13}" stroke="${on ? "var(--land)" : "var(--line)"}" stroke-width="2"/>
+   <circle cx="${X(a)}" cy="110" r="${on ? 13 : 6}" fill="${on ? "var(--land)" : "var(--band)"}"/>
+   <text x="${tx}" y="${ty}" text-anchor="middle" font-size="${on ? 15 : 13}" font-weight="${on ? 700 : 400}" fill="var(--ink)">${n} @ ${String(a).replace("-", "−")}</text>`;
+ });
+ if (hi.includes("ew")) g += `<circle cx="${X(r.items.ew[1])}" cy="110" r="16" fill="var(--land)"/><text x="320" y="240" text-anchor="middle" font-size="15" font-weight="700" fill="var(--ink)">Empty airplane ${f1(s.ew)} lb @ ${r.items.ew[1].toFixed(2)}</text>`;
+ if (showCg && !document.body.classList.contains("quiz")) g += `<polygon points="${X(r.cg)},134 ${X(r.cg) - 14},162 ${X(r.cg) + 14},162" fill="var(--ok)"/><text x="320" y="246" text-anchor="middle" font-size="16" font-weight="700" fill="var(--ink)">Balances at ${r.cg.toFixed(2)} in</text>`;
+ return g;
+}
+
+/* ---------- How weight changes ---------- */
+function changes(r) {
+ const gph = Math.max(1, parseFloat($("gph").value) || 4.7);
+ const avail = Math.max(0, s.gal - s.taxi);
+ const max = Math.max(5, Math.floor(avail / gph * 60 / 5) * 5);
+ $("tm").max = max;
+ const min = Math.min(+$("tm").value, max), gal = Math.min(avail, min / 60 * gph);
+ const w = r.TW - gal * 6, c = w ? (r.TM - gal * 6 * 42) / w : 0, left = avail - gal, mins = left / gph * 60;
+ $("tmLbl").textContent = `${Math.floor(min / 60)} h ${min % 60} min`;
+ const bad = w > 1600 || c > 37.5 || c < fwdLimit(w);
+ const box = (n, v, col = "") => `<div><span>${n}</span><b class="big" style="color:${col}">${v}</b></div>`;
+ $("chStats").innerHTML = box("Weight now", f0(w) + " lb") + box("Weight lost since takeoff", f1(gal * 6) + " lb") +
+  box("CG now", c.toFixed(2) + " in", bad ? "var(--bad)" : "var(--ok)") +
+  box(`Fuel left${mins < 30 ? " (under 30 min reserve)" : ""}`, f1(left) + " gal", mins < 30 ? "var(--bad)" : "");
+ $("chPic").innerHTML = envPic(r, [["Loaded", r.W, r.cg, "var(--mute)"], ["Takeoff", r.TW, r.tcg, "var(--ok)"], ["Now", w, c, "var(--land)"]]);
+}
+
+/* ---------- Effects ---------- */
+function effects() {
+ const w = +$("ewt").value, bk = +$("bank").value, n = 1 / Math.cos(bk * Math.PI / 180), k = Math.sqrt(w / 1600);
+ const v = id => parseFloat($(id).value) || 0;
+ $("ewLbl").textContent = f0(w) + " lb"; $("bkLbl").textContent = `${bk}° (load factor ${n.toFixed(2)} G, the wing carries ${f0(w * n)} lb)`;
+ const pct = x => (x >= 1 ? "+" : "−") + Math.abs(Math.round((x - 1) * 100)) + "%";
+ const box = (t, val) => `<div><span>${t}</span><b class="big">${val}</b></div>`;
+ $("effStats").innerHTML = box("Stall, clean", Math.round(v("vs1") * k * Math.sqrt(n)) + " kt") + box("Stall, full flaps", Math.round(v("vs0") * k * Math.sqrt(n)) + " kt") +
+  box("Maneuvering speed", Math.round(v("va") * k) + " kt") + box("Takeoff distance vs 1,600 lb", pct((w / 1600) ** 2)) + box("Landing distance vs 1,600 lb", pct(w / 1600));
+ $("effNote").innerHTML = w > 1600 ? `<b style="color:var(--bad)">${f0(w - 1600)} lb over maximum: not legal to fly. Shown only to explain the trend.</b>` : "";
+}
+
+/* ---------- Student walk-through ---------- */
+const T = {on:false, step:0};
+const q = () => document.body.classList.contains("quiz");
+const STEPS = [
+ {t:"Find the empty weight and moment", rows:["ew"], f:["ew"], pic:r => planePic(r, ["ew"], false),
+  get:["The airplane's current weight and balance record (not the sample in the POH).", "Basic empty weight and its moment. The arm is moment ÷ weight."],
+  fill:"Empty weight line of the form.", ask:"Why can't we use the sample airplane in the POH?",
+  work:r => `<p>N66589: ${f1(s.ew)} lb, moment ${f1(s.em)} lb-in. Arm = ${f1(s.em)} ÷ ${f1(s.ew)} = <b>${r.items.ew[1].toFixed(2)} in</b>.</p>`},
+ {t:"Fuel: gallons into pounds", rows:["gal"], f:["gal"], pic:r => planePic(r, ["gal"], false),
+  get:["Fuel on board in usable gallons (standard tanks hold 22.5).", "Avgas weighs 6 lb per gallon. Fuel arm 42.0 in."],
+  fill:"Type gallons in the Fuel line; the form shows pounds and moment.", ask:"What do full standard tanks weigh?",
+  work:r => `<p>${s.gal} gal × 6 = <b>${f1(r.fuelLb)} lb</b>. Moment ${f1(r.fuelLb)} × 42 = <b>${f1(r.fuelLb * 42)}</b>.</p>`},
+ {t:"Oil: is it already counted?", rows:[], f:["oil"], pic:r => planePic(r, ["oil"], false),
+  get:["Read the weight and balance record: does the empty weight include full oil?", "If it does not, add 5 qt = 1.25 gal × 7.5 lb = 9.4 lb at −13.5 in."],
+  fill:"Tick “Add oil line” only if the record leaves oil out. Never count it twice.", ask:"The engine is ahead of the datum. What sign is the oil's moment?",
+  work:r => s.oil ? `<p>9.4 × −13.5 = <b>−126.9 lb-in</b>.</p>` : `<p>Not added: treated as part of the empty weight.</p>`},
+ {t:"Pilot and passenger", rows:["pilot", "pass"], f:["seats"], pic:r => planePic(r, ["seats"], false),
+  get:["Actual weights, with clothing and flight bags.", "Seat arm 39.0 in."], fill:"Pilot and Passenger lines.", ask:"Why use actual weights instead of guesses?",
+  work:r => `<p>(${s.pilot} + ${s.pass}) = ${s.pilot + s.pass} lb × 39 = <b>${f1((s.pilot + s.pass) * 39)} lb-in</b>.</p>`},
+ {t:"Baggage and its limits", rows:["bag1", "bag2"], f:["bag1", "bag2"], pic:r => planePic(r, ["bag1", "bag2"], false),
+  get:["Weigh the bags.", "Area 1 (64 in): 120 lb max. Area 2 (84 in): 40 lb max. Together: 120 lb max."], fill:"Baggage lines.", ask:"Which area moves the CG more per pound, and why?",
+  work:r => `<p>Area 1: ${s.bag1} × 64 = <b>${f1(s.bag1 * 64)}</b>. Area 2: ${s.bag2} × 84 = <b>${f1(s.bag2 * 84)}</b>. Together ${s.bag1 + s.bag2} lb: ${s.bag1 > 120 || s.bag2 > 40 || s.bag1 + s.bag2 > 120 ? "<b>over a limit</b>" : "within limits"}.</p>`},
+ {t:"Add it up", rows:[], f:["total"], pic:r => planePic(r, [], false),
+  get:["Every weight and every moment on the form."], fill:"Total weight and moment line. Check it against 1,600 lb.", ask:"Can we add up the arms too? Why not?",
+  work:r => `<p>Total weight <b>${f1(r.W)} lb</b>, total moment <b>${f1(r.M)} lb-in</b>. ${r.W > 1600 ? `Over by ${f1(r.W - 1600)} lb.` : `${f1(1600 - r.W)} lb to spare.`}</p>`},
+ {t:"Find the CG", rows:[], f:["total"], pic:r => planePic(r, [], true),
+  get:["Total moment and total weight."], fill:"CG = total moment ÷ total weight.", ask:"If we add weight behind the CG, which way does it move?",
+  work:r => `<p>${f1(r.M)} ÷ ${f1(r.W)} = <b>${r.cg.toFixed(2)} in</b> aft of the datum.</p>`},
+ {t:"Take off the runup fuel", rows:[], f:["taxi", "to"], pic:r => envPic(r, [["Loaded", r.W, r.cg, "var(--mute)"], ["Takeoff", r.TW, r.tcg, "var(--ok)"]]),
+  get:["POH climb chart note: 0.8 gal for start, taxi and takeoff."], fill:"Subtract its weight and moment to get the new total.", ask:"Why subtract the moment as well as the weight?",
+  work:r => `<p>${f1(r.taxiLb)} lb × 42 = ${f1(r.taxiLb * 42)}. Takeoff: <b>${f1(r.TW)} lb</b>, ${f1(r.TM)} lb-in, CG <b>${r.tcg.toFixed(2)} in</b>.</p>`},
+ {t:"Check the envelope", rows:[], f:["to"], box:".fig", pic:r => envPic(r, [["Takeoff", r.TW, r.tcg, "var(--ok)"]]),
+  get:["CG envelope (POH). Aft limit 37.5 in. Forward limit 31.5 in up to 1,280 lb, moving to 32.9 in at 1,600 lb."], fill:"Write the CG range on the form and compare.", ask:"Is it enough to be under 1,600 lb?",
+  work:r => { const e = checks(r); return `<p>Allowed at ${f0(r.TW)} lb: ${fwdLimit(r.TW).toFixed(2)} to 37.50 in. Ours: ${r.tcg.toFixed(2)} in.</p><p><b>${e.length ? "NO GO: " + e.map(x => x[1]).join(" ") : "Within limits."}</b></p>`; }},
+ {t:"Landing: what the flight changes", rows:[], f:["burn", "ld"], pic:r => envPic(r, [["Takeoff", r.TW, r.tcg, "var(--ok)"], ["Landing", r.LW, r.lcg, "var(--land)"]]),
+  get:["Fuel to be burned, from the nav log."], fill:"Fuel used in flight and Landing lines.", ask:"Which way did the CG move as fuel burned, and why?",
+  work:r => `<p>${f1(r.burnLb)} lb burned. Landing: <b>${f1(r.LW)} lb</b> at <b>${r.lcg.toFixed(2)} in</b>. CG moved ${Math.abs(r.lcg - r.tcg).toFixed(2)} in ${r.lcg < r.tcg ? "forward" : "aft"}.</p>`},
+ {t:"What this loading does to the airplane", rows:[], f:["to"], box:"#effects", pic:r => envPic(r, [["Takeoff", r.TW, r.tcg, "var(--ok)"]]),
+  get:["Takeoff weight and CG.", "The effects section: stall speed, V_A, takeoff and landing distance."], fill:"Brief the performance before you go.", ask:"Heavier or lighter: which has the lower maneuvering speed?",
+  work:r => { const k = Math.sqrt(r.TW / 1600); return `<p>At ${f0(r.TW)} lb: stall clean about <b>${Math.round((+$("vs1").value) * k)} kt</b>, V<sub>A</sub> about <b>${Math.round((+$("va").value) * k)} kt</b>. CG is ${r.tcg > 35.2 ? "toward the aft side: lighter pitch feel, less stable" : "toward the forward side: more stable, heavier pitch feel"}.</p>`; }},
+ {t:"Out of limits? Fix it", rows:[], f:["total"], box:"#shift", pic:r => planePic(r, ["seats", "bag1", "bag2"], true),
+  get:["Too heavy: remove weight (bags or fuel, keeping the reserve).", "CG out: move weight, or remove it. Use the weight shift tool."], fill:"Rework the whole form after any change.", ask:"Try the “Over gross” button. What would you take off?",
+  work:r => `<p>Weight moved ÷ total weight = change in CG ÷ distance moved. Moving 10 lb from bag area 2 to the seats (45 in) shifts the CG ${r.W ? (10 * 45 / r.W).toFixed(2) : 0} in forward.</p>`},
+];
+function mark() {
+ document.querySelectorAll(".hlrow,.hlbox").forEach(e => e.classList.remove("hlrow", "hlbox"));
+ if (!T.on) return;
+ const st = STEPS[T.step];
+ st.rows.forEach(k => $("r-" + k).classList.add("hlrow"));
+ st.f.forEach(k => document.querySelector(`[data-f="${k}"]`)?.classList.add("hlrow"));
+ if (st.box) document.querySelector(st.box).classList.add("hlbox");
+}
+function teach() {
+ if (!T.on || !last) return mark();
+ const st = STEPS[T.step], r = last, old = $("tBody").querySelector("details");
+ const open = old && old.dataset.step == T.step ? old.open : !q();
+ $("tSteps").innerHTML = STEPS.map((x, i) => `<li><button type="button" data-step="${i}" title="${x.t}" ${i === T.step ? 'aria-current="step"' : ""}>${i + 1}</button></li>`).join("");
+ $("tTitle").textContent = `Step ${T.step + 1} of ${STEPS.length}: ${st.t}`;
+ $("tPic").innerHTML = st.pic(r);
+ /* envelope pictures would give the answer away in student mode */
+ $("tPic").style.display = q() && $("tPic").querySelector("polyline") ? "none" : "";
+ $("tBody").innerHTML = `<div class="tcols"><div><h4>Collect it</h4><ul>${st.get.map(x => `<li>${x}</li>`).join("")}</ul></div>
+  <div><h4>Fill it in</h4><p>${st.fill}</p><p class="ask">Ask: ${st.ask}</p></div></div>
+  <details class="work" data-step="${T.step}" ${open ? "open" : ""}><summary>Worked with the loads entered now</summary>${st.work(r)}</details>`;
+ $("tPrev").disabled = T.step === 0;
+ $("tNext").textContent = T.step === STEPS.length - 1 ? "Start again" : "Next step";
+ mark();
+}
+const go = id => $(id).scrollIntoView({behavior:"smooth", block:"start"});
+function teachOpen(on) {
+ T.on = on; $("teach").hidden = !on; $("bTeach").setAttribute("aria-expanded", on);
+ teach(); if (on) go("teach");
+}
+$("bTeach").onclick = () => teachOpen(!T.on);
+$("tClose").onclick = () => teachOpen(false);
+$("tPrev").onclick = () => { T.step = Math.max(0, T.step - 1); teach(); };
+$("tNext").onclick = () => { T.step = (T.step + 1) % STEPS.length; teach(); };
+$("tSteps").addEventListener("click", e => { const b = e.target.closest("[data-step]"); if (b) { T.step = +b.dataset.step; teach(); } });
+document.querySelectorAll("[data-go]").forEach(b => b.onclick = () => go(b.dataset.go));
+$("useMine").onclick = () => { $("ewt").value = Math.round(last.TW / 10) * 10; effects(); };
+$("bQuiz").onclick = () => {
+ const on = !q(); document.body.classList.toggle("quiz", on); $("bQuiz").setAttribute("aria-pressed", on);
+ document.querySelectorAll(".shown").forEach(e => e.classList.remove("shown"));
+ const d = $("tBody").querySelector("details"); if (d) d.remove();
+ update();
+ $("msg").textContent = on ? "Student mode: work each blurred number by hand, then tap it to check. Tap the chart to plot the dots. Printing gives a blank-answer worksheet." : "";
+};
+document.addEventListener("click", e => {
+ if (!q()) return;
+ const t = e.target.closest('[id^="m-"],#tW,#tA,#tM,.read b,#status,#fTable td.calc,#eq,#eq2,#mList li,#env');
+ if (t) t.classList.toggle("shown");
+});
+$("bPrint").onclick = () => { try { window.print(); } catch (e) {} setTimeout(() => $("msg").textContent = "If no print window opened, open the copy in your Aviation Apps folder and print from the browser.", 400); };
+
 const ro = new ResizeObserver(() => last && draw(last)); ro.observe($("env"));
 fill(); update();
 }
