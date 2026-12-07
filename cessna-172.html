@@ -179,7 +179,7 @@ const DEF=[
 ['case','Crankcase',['eng'],`Lycoming IO-360-L2A: four cylinders, horizontally opposed, air-cooled, fuel-injected and direct-drive. 360 cubic inches, rated at 180 horsepower at 2,700 RPM. The crankshaft drives the propeller directly, with no gearbox.`,{ctx:['fuel','elec']}],
 ['cyl','Cylinders',['eng'],`Four finned cylinders, two per side. Cooling air enters the cowl inlets, is forced down past the fins by baffles and exits at the bottom of the cowl. There are no cowl flaps, so you manage temperature with airspeed, power and mixture.`,{ctx:['fuel','elec']}],
 ['spin','Spinner',['eng'],`Streamlined fairing over the propeller hub. Check it for cracks and security during preflight.`,{skin:1}],
-['mag','Magnetos',['eng','elec'],`Two engine-driven magnetos make their own spark, so the engine keeps running with the master switch off. Each one fires one spark plug in every cylinder through four ignition leads: the top plugs on its own side and the bottom plugs on the other. Blue is the right magneto, green the left. Moving dots show which magneto is firing. A P-lead wire runs from each magneto to the ignition switch, which turns a magneto off by grounding it. A broken P-lead leaves that magneto live even with the key off.`],
+['mag','Magnetos',['eng','elec'],`Two engine-driven magnetos make their own spark, so the engine keeps running with the master switch off. Each one fires one spark plug in every cylinder through four ignition leads: the bottom plugs on its own side and the top plugs on the other side. Blue is the right magneto, green the left. Moving dots show which magneto is firing. A P-lead wire runs from each magneto to the ignition switch, which turns a magneto off by grounding it. A broken P-lead leaves that magneto live even with the key off.`],
 ['sfly','SureFly ignition module',['eng','elec'],`An electronic ignition module that takes the place of one magneto, usually the left one. It uses the same engine drive pad, ignition leads, spark plugs and P-lead, but it needs electrical power. The red wire runs from the battery through its own fuse, so turning the master switch off does not stop it. The black hose carries manifold pressure for variable timing.`,{ign:'sf'}],
 ['plug','Spark plugs',['eng'],`Two spark plugs in every cylinder head, eight in total: one on top of the head and one underneath. Each magneto fires one plug in every cylinder, so losing a magneto still leaves a spark in all four. Dual ignition gives redundancy and more complete combustion.`,{ctx:['elec']}],
 ['sump','Oil sump',['eng'],`Wet-sump oil system holding 8 quarts. Do not operate with less than 5 quarts; fill to 8 for long flights. The oil lubricates, cools, cleans and seals.`],
@@ -485,12 +485,16 @@ function fusTex(kind){const c=cvs(4096,1024),x=c.getContext('2d'),Wd=4096,H=1024
  const yu=xx=>-.12+(2.1-xx)*.03,yl=xx=>-.28+(2.1-xx)*.05;
  if(!kind){x.fillStyle='#cdd1d6';for(let xx=-4.7;xx<2.1;xx+=.46)x.fillRect(px([xx,0])[0],0,2,H);[.07,.19,.31,.43,.57,.69,.81,.93].forEach(v=>x.fillRect(0,v*H,Wd,2));}
  poly(band(yu,yl),col('#1d4e89',base),1,0);poly(band(xx=>yl(xx)-.03,xx=>yl(xx)-.06+(1.9-xx)*.004),col('#c8102e',base),1,0);poly(band(xx=>-.9,xx=>-.44-(2.1-xx)*.012),col('#1d4e89',base),1,0);
+ /* glass is painted last so panel seams and rivets never cross it */
+ const win=()=>{
  poly([[1.05,.41],[1.05,.59],[.62,1-vAt(.62,.14)],[.62,vAt(.62,.14)]],glass,0,12);
  poly([[-1.08,.4],[-1.08,.6],[-1.5,.575],[-1.5,.425]],glass,0,12);
  poly([sd(.5,.13),sd(.5,.47),sd(-.38,.47),sd(-.38,.11)],glass,1,12);
  poly([sd(-.5,.11),sd(-.5,.47),sd(-.92,.43),sd(-1.36,.26),sd(-1.36,.13)],glass,1,12);
+ };win();
  if(!kind){x.fillStyle='#b4b9bf';for(let xx=-4.7;xx<2.1;xx+=.46){const X=px([xx,0])[0];for(let y=4;y<H;y+=11){x.fillRect(X-7,y,2,2);x.fillRect(X+7,y,2,2);}}[.07,.19,.31,.43,.57,.69,.81,.93].forEach(v=>{for(let X=3;X<Wd;X+=13)x.fillRect(X,v*H+6,2,2);});
   poly(band(yu,yl),'#1d4e89',1,0);poly(band(xx=>yl(xx)-.03,xx=>yl(xx)-.06+(2.1-xx)*.004),'#c8102e',1,0);
+  win();
   poly([[-1.06,1-vAt(-1.06,.06)],[-1.06,1-vAt(-1.06,-.4)],[-1.46,1-vAt(-1.46,-.35)],[-1.46,1-vAt(-1.46,.06)]],null,0);poly([sd(-.3,-.02),sd(-.3,-.05),sd(-.39,-.05),sd(-.39,-.02)],'#3a4047',1,0);poly([sd(1.9,.0),sd(1.9,-.012),sd(1.27,.012),sd(1.27,.024)],'#9aa0a7',1,0);
   poly([sd(.56,-.58),sd(.56,.52),sd(-.44,.52),sd(-.44,-.58)],null,1);x.fillStyle='#8f969d';x.fillRect(px([1.25,0])[0]-1,0,3,H);
 }
@@ -727,8 +731,8 @@ cyl('case',0x4a5058,.15,.008,'x',[1.935,EY,0]);{const sh=new THREE.Shape(),T=120
  tube('intake',C.alu,[[x+.03,-.27,s*.07],[x+.03,-.25,s*.2],[x+.03,-.15,s*.31]],.018);cyl('intake',0x23272b,.021,.05,'z',[x+.03,-.262,s*.115]);[.095,.135].forEach(z=>tor('intake',0xd9dde2,.022,.003,'z',[x+.03,-.262,s*z]));
  tube('exh',0x8a5a3c,[[x-.05,-.15,s*.33],[x-.05,-.3,s*.31],[x-.05,-.42,s*.16],[x-.05,-.45,s*.04]],.02);cyl('exh',0x6e4a35,.03,.01,'y',[x-.05,-.152,s*.33]);tor('exh',0x5c4033,.022,.004,'y',[x-.05,-.23,s*.325]);
  [1,-1].forEach(d=>{const y=EY+d*.092,q=[x+.04,0,s*.372];cyl('plug',0x8d96a0,.012,.014,'y',[q[0],y+d*.004,q[2]]);nut('plug',0xb9c0c7,.017,.014,'y',[q[0],y+d*.016,q[2]]);cyl('plug',0xf7f7f2,.011,.04,'y',[q[0],y+d*.042,q[2]]);[.034,.044,.054].forEach(k=>tor('plug',0xd9d9d0,.0112,.0018,'y',[q[0],y+d*k,q[2]]));cyl('plug',0xd4a017,.006,.012,'y',[q[0],y+d*.068,q[2]]);});
- /* ignition leads: each magneto fires the top plugs on its own side and the bottom plugs on the other (m: 1 right magneto, -1 left) */
- [1,-1].forEach(m=>{const top=m===s,k=m>0?'r':'l',c=m>0?0x3b82f6:0x22c55e,px=x+.04,
+ /* ignition leads: each magneto fires the bottom plugs on its own side and the top plugs on the other, per the 172S manual (m: 1 right magneto, -1 left) */
+ [1,-1].forEach(m=>{const top=m!==s,k=m>0?'r':'l',c=m>0?0x3b82f6:0x22c55e,px=x+.04,
   pts=top?[[1.3,.2,m*.09],[1.33,.24,m*.09],[1.36,.24,s*.2],[px,.2,s*.372],[px,.118,s*.372]]
          :[[1.3,.2,m*.09],[1.32,.27,m*.09],[1.34,.27,s*.2],[px+.025,.21,s*.47],[px+.025,-.29,s*.47],[px,-.29,s*.372],[px,-.218,s*.372]];
   line('mag',c,pts,P,()=>A.rpm>80&&(k==='l'?leftLive():rightLive())?.5:0,{flow:1,r:.0055,bead:0xfff3a0,smooth:.04});});
