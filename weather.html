@@ -428,16 +428,93 @@ td.sym svg { display: block; }
   <details class="lesson">
     <summary>7. Icing</summary>
     <div class="body">
-      <p>Structural icing needs two things: the aircraft must be flying through <strong>visible moisture</strong> (cloud or precipitation), and the temperature where the moisture strikes the aircraft must be <strong>0&deg;C or colder</strong>. Liquid droplets that stay liquid below freezing are called <em>supercooled</em>.</p>
+      <p>Aircraft icing comes in three families: <strong>structural</strong> icing on the outside of the airframe, <strong>induction</strong> icing in the engine's air intake and carburetor, and <strong>instrument</strong> icing on the pitot tube, static ports and antennas.</p>
+
+      <h3>Structural icing: what it needs</h3>
+      <p>Two things at the same time: the aircraft must be flying through <strong>visible moisture</strong> (cloud or precipitation), and the temperature where the water strikes the aircraft must be <strong>0&deg;C or colder</strong>. Liquid droplets that stay liquid below freezing are called <em>supercooled</em>. They freeze when something disturbs them, such as a wing.</p>
+      <p>Most icing occurs between <strong>0&deg;C and &minus;20&deg;C</strong>. Colder than that, more and more of the cloud is already ice crystals, which mostly bounce off. Below about &minus;40&deg;C there is practically no liquid water left.</p>
+
+      <h3>The three types of structural ice</h3>
+      <div class="diagram" data-diagram="icingTypes"></div>
       <div class="scroll"><table>
-        <tr><th>Type</th><th>How it forms</th><th>Look</th></tr>
-        <tr><td>Rime</td><td>Small droplets freeze instantly on impact. Common in stratiform cloud.</td><td>Rough, milky, opaque</td></tr>
-        <tr><td>Clear (glaze)</td><td>Large droplets spread before freezing. Common in cumuliform cloud and freezing rain.</td><td>Smooth, clear, heavy, hard to remove</td></tr>
-        <tr><td>Mixed</td><td>Both at once.</td><td>Rough and hard</td></tr>
+        <tr><th></th><th>Rime</th><th>Clear (glaze)</th><th>Mixed</th></tr>
+        <tr><td>Droplets</td><td>Small</td><td>Large</td><td>A range of sizes, or droplets mixed with snow or ice particles</td></tr>
+        <tr><td>How it freezes</td><td>Instantly on impact, trapping air</td><td>Slowly. Part freezes on impact and the rest flows back before freezing.</td><td>Both at once</td></tr>
+        <tr><td>Look</td><td>Rough, milky, opaque white</td><td>Smooth, glossy, clear or translucent</td><td>Rough, lumpy, whitish</td></tr>
+        <tr><td>Shape</td><td>Builds forward into the airflow on the leading edge</td><td>Spreads back over the surface. Can form &ldquo;horns&rdquo; above and below the leading edge.</td><td>Irregular, sometimes mushroom-shaped</td></tr>
+        <tr><td>Most common at</td><td>Colder temperatures, about &minus;15 to &minus;20&deg;C</td><td>Near freezing, about 0 to &minus;10&deg;C</td><td>In between, about &minus;10 to &minus;15&deg;C</td></tr>
+        <tr><td>Typical cloud</td><td>Stratiform</td><td>Cumuliform, and freezing rain or drizzle</td><td>Either</td></tr>
+        <tr><td>Weight and removal</td><td>Light, brittle, easier to remove</td><td>Heavy, dense, hard, clings tightly</td><td>Hard, difficult to remove</td></tr>
+        <tr><td>Hazard</td><td>Disturbs airflow; the least dangerous of the three</td><td>The most dangerous: builds fast, heavy, badly distorts the wing shape, and can spread behind the deicing boots</td><td>Serious: rough shape disrupts airflow and it bonds hard</td></tr>
       </table></div>
-      <p><strong>Freezing rain</strong> at your altitude means there is a layer of above-freezing air above you: rain fell from the warm layer into cold air. <strong>Ice pellets</strong> at the surface mean freezing rain exists at some altitude above.</p>
-      <p>Intensity is reported as trace, light, moderate or severe. Severe means the rate of accumulation is more than the ice protection system can handle and an immediate exit is required.</p>
-      <p><strong>Frost</strong> on the wings disrupts smooth airflow and must be removed before takeoff.</p>
+      <p class="muted">The temperature ranges are the ones most often taught. Droplet size and how much liquid water the cloud holds matter as much as temperature, so any type can turn up outside its usual range.</p>
+
+      <h3>Freezing rain, freezing drizzle and large droplets</h3>
+      <div class="diagram" data-diagram="winterPrecip"></div>
+      <p class="muted" style="font-size:.88rem">Orange marks air warmer than 0&deg;C. Stars are snow, drops are rain, circles are ice pellets.</p>
+      <p>What reaches you depends on the layers of air the precipitation falls through. Snow that falls into a layer of above-freezing air melts into rain. If it then falls into below-freezing air again, it becomes supercooled:</p>
+      <ul>
+        <li><strong>Freezing rain (FZRA)</strong>: the cold layer near the ground is shallow, so the drops stay liquid and freeze on contact. This produces heavy clear ice very quickly, over the whole airframe.</li>
+        <li><strong>Ice pellets (PL)</strong>: the cold layer is deep enough for the drops to refreeze before landing. Ice pellets at the surface mean freezing rain exists at some altitude above.</li>
+        <li><strong>Freezing drizzle (FZDZ)</strong>: can form with no warm layer at all, by small droplets merging inside a cloud that is entirely below freezing.</li>
+      </ul>
+      <div class="key">Freezing rain at your altitude means there is warmer, above-freezing air <strong>above</strong> you. Climbing may be the way out, which is the opposite of most icing encounters.</div>
+      <p>Freezing rain and freezing drizzle are <strong>supercooled large droplets (SLD)</strong>. Because the drops are big, they strike and run back behind the areas that ice protection covers, forming ridges of ice that boots and heated leading edges cannot remove. Signs of SLD include ice on side windows, ice far back on the wing or on areas that normally stay clean, and droplets that splash or splatter on the windscreen. No small aircraft is certified for it: leave immediately.</p>
+
+      <h3>How much: icing intensity</h3>
+      <div class="scroll"><table>
+        <tr><th>Intensity</th><th>What it means</th></tr>
+        <tr><td>Trace</td><td>Ice becomes noticeable. It builds only slightly faster than it sublimates. Not a hazard unless you stay in it for over an hour.</td></tr>
+        <tr><td>Light</td><td>Could become a problem if the flight continues in it for more than an hour. Occasional use of deicing or anti-icing equipment handles it.</td></tr>
+        <tr><td>Moderate</td><td>Even a short encounter becomes potentially hazardous. Use of ice protection, or a change of altitude or route, is necessary.</td></tr>
+        <tr><td>Severe</td><td>Ice builds faster than the ice protection can remove or control it. An immediate exit is required.</td></tr>
+      </table></div>
+      <p>AIRMET Zulu covers moderate icing. A SIGMET covers severe icing. PIREPs report it as intensity and type, for example <code>/IC LGT RIME</code> or <code>/IC MOD CLR</code>.</p>
+
+      <h3>What ice does to the airplane</h3>
+      <ul>
+        <li><strong>Lift decreases</strong>: the wing's shape is spoiled and it stalls at a lower angle of attack and a higher airspeed, often with no warning from the stall horn.</li>
+        <li><strong>Drag increases</strong>, <strong>weight increases</strong>, and <strong>thrust decreases</strong> as the propeller ices up.</li>
+        <li>Even a thin, rough layer matters. Frost or ice about as rough as coarse sandpaper can cut lift by around 30% and raise drag by around 40%.</li>
+        <li><strong>Tailplane icing</strong>: the tail is thinner than the wing, so it collects ice sooner and faster, often where you cannot see it. A tailplane stall pitches the nose down, typically when flaps are extended on approach.</li>
+        <li>Windscreen, antennas, landing gear and control hinges can ice over as well.</li>
+      </ul>
+
+      <h3>Induction icing</h3>
+      <p>Ice in the engine's air supply can form in <strong>clear air</strong>, with no visible moisture, and at temperatures well above freezing.</p>
+      <ul>
+        <li><strong>Carburetor ice</strong>: fuel evaporating and air expanding in the carburetor venturi can drop the temperature by as much as 70&deg;F (about 40&deg;C). Moisture in the air freezes on the throttle valve and chokes the engine. It is most likely below 70&deg;F (21&deg;C) with relative humidity above 80%, but it can occur at temperatures as high as 100&deg;F (38&deg;C). It is most likely at reduced power, such as during a descent.</li>
+        <li><strong>Signs</strong>: with a fixed-pitch propeller, a drop in RPM. With a constant-speed propeller, a drop in manifold pressure. Engine roughness follows.</li>
+        <li><strong>Remedy</strong>: full carburetor heat. Expect a further drop in RPM and some roughness at first as the ice melts and passes through the engine, then a rise.</li>
+        <li><strong>Intake (impact) ice</strong>: structural-type ice or snow blocking the air filter or intake. Fuel-injected engines do not get carburetor ice but can get this; the remedy is alternate air.</li>
+      </ul>
+
+      <h3>Instrument icing</h3>
+      <ul>
+        <li><strong>Pitot tube</strong>: if it ices over, the airspeed indicator becomes unreliable. With the ram air inlet and drain hole both blocked, it behaves like an altimeter, reading higher as you climb. Pitot heat prevents this; turn it on before entering visible moisture.</li>
+        <li><strong>Static port</strong>: if blocked, the altimeter freezes at its last reading, the VSI reads zero and the airspeed reads wrong. Use the alternate static source.</li>
+        <li><strong>Antennas</strong> can collect ice, vibrate and break, or lose radio performance.</li>
+      </ul>
+
+      <h3>Frost and ice on the ground</h3>
+      <p><strong>Frost</strong> forms on clear, calm nights when the aircraft's skin cools to the dewpoint and that dewpoint is below freezing, so water vapor turns straight to ice. It looks harmless but it roughens the wing, which delays or prevents liftoff. All frost, snow and ice must be removed from wings, tail and control surfaces before takeoff.</p>
+
+      <h3>Where icing is most likely</h3>
+      <ul>
+        <li><strong>Fronts</strong>: ahead of warm fronts (wide areas, including freezing rain) and along cold fronts (narrower but often more intense).</li>
+        <li><strong>Mountains</strong>: air forced up the windward side holds more liquid water. The worst icing is often just above the ridges and on the windward side.</li>
+        <li><strong>Cumuliform cloud</strong>: strong updrafts carry large droplets high. Expect clear or mixed ice, heaviest in the upper part of the cloud.</li>
+        <li><strong>Stratiform cloud</strong>: usually rime, in layers a few thousand feet thick, so a change of 3,000 ft often gets you out.</li>
+        <li><strong>Downwind of large lakes</strong> in cold air.</li>
+      </ul>
+
+      <h3>Getting out</h3>
+      <ul>
+        <li>Act at the first sign of ice. Do not wait to see whether it gets worse.</li>
+        <li>Options: <strong>turn around</strong> to where you know it was clear, <strong>descend</strong> into above-freezing air if terrain allows, or <strong>climb</strong> above the cloud tops or into warmer air aloft (the case with freezing rain).</li>
+        <li>Know the freezing level and cloud tops before you go, from the freezing level and icing forecasts on aviationweather.gov and from PIREPs.</li>
+        <li>Keep your speed up, avoid abrupt maneuvers and large flap extensions, and tell ATC. Then give a PIREP.</li>
+      </ul>
     </div>
   </details>
 
@@ -1205,6 +1282,57 @@ td.sym svg { display: block; }
     return scene(640, 290, s, "Mountain wave with lenticular and rotor clouds");
   }
 
+  /* ---- structural ice types ---- */
+  function icingTypes() {
+    let s = "";
+    const body = `<path d="M118 -25C60 -32 0 -24 0 0C0 20 60 27 118 22Z" fill="#56616f" stroke="#39424e" stroke-width="1.5"/>`;
+    const ICE = {
+      rime: `<path d="M3 -15L-6 -13L-10 -8L-17 -9L-14 -4L-23 -3L-18 0L-24 4L-15 5L-17 10L-10 8L-6 13L3 15C-3 7 -3 -7 3 -15Z" fill="#fbfcfe" stroke="#7f97b0" stroke-width="1.5"/>`,
+      clear: `<path d="M22 -26C10 -30 -7 -32 -15 -28C-10 -22 -8 -14 -8 -7C-9 -2 -9 2 -8 7C-8 14 -10 22 -15 28C-7 32 10 30 22 25C6 17 -1 8 -1 0C-1 -8 6 -18 22 -26Z" fill="#a9d4f7" fill-opacity="0.8" stroke="#3f7fc0" stroke-width="1.5"/>`,
+      mixed: `<path d="M10 -21C2 -27 -8 -25 -10 -19C-18 -21 -23 -13 -17 -8C-26 -6 -26 4 -17 6C-23 12 -17 21 -9 18C-6 25 3 25 10 21C1 13 -2 6 -2 0C-2 -6 1 -13 10 -21Z" fill="#dde8f2" stroke="#7189a3" stroke-width="1.5"/>`
+    };
+    [["rime", 80, "RIME", "rough, milky, opaque", "small droplets freeze instantly"],
+     ["clear", 295, "CLEAR", "smooth, glossy, heavy", "large droplets flow back, then freeze"],
+     ["mixed", 510, "MIXED", "rough, lumpy, hard", "both at once"]].forEach(([k, x, name, a, b]) => {
+      s += `<g transform="translate(${x} 92) scale(1.25)">${body}${ICE[k]}</g>`;
+      s += A(x - 62, 80, x - 38, 80, "#5b6f84") + A(x - 62, 104, x - 38, 104, "#5b6f84");
+      s += lab(x + 60, 172, name, { bold: true, size: 16, anchor: "middle", plain: true });
+      s += lab(x + 60, 191, a, { size: 12.5, anchor: "middle", plain: true }) + lab(x + 60, 208, b, { size: 11.5, anchor: "middle", plain: true, fill: "#40536a" });
+    });
+    s += lab(330, 24, "Ice on the leading edge of a wing, seen from the side. Airflow is from the left.", { size: 12, anchor: "middle", plain: true, fill: "#40536a" });
+    return scene(660, 226, s, "Rime, clear and mixed ice shapes on a wing leading edge", { top: "#edf3f8", bottom: "#edf3f8" });
+  }
+
+  /* ---- winter precipitation and temperature layers ---- */
+  function winterPrecip() {
+    let s = "";
+    const flake = (x, y) => `<path d="M${x - 5} ${y}H${x + 5}M${x - 2.5} ${y - 4.3}L${x + 2.5} ${y + 4.3}M${x + 2.5} ${y - 4.3}L${x - 2.5} ${y + 4.3}" stroke="#fff" stroke-width="2"/>`;
+    const drop = (x, y, c) => `<path d="M${x} ${y - 6}q5 7 0 10q-5 -3 0 -10z" fill="${c || "#1b4fc4"}" stroke="none"/>`;
+    const pellet = (x, y) => `<circle cx="${x}" cy="${y}" r="3.2" fill="#fff" stroke="#1b4fc4" stroke-width="1.5"/>`;
+    const G = 268, cols = [[85, "Snow", null], [250, "Ice pellets", [108, 158]], [415, "Freezing rain", [92, 218]], [580, "Rain", [120, G]]];
+    cols.forEach(([x, name, warm], i) => {
+      if (warm) s += `<rect x="${x - 72}" y="${warm[0]}" width="144" height="${warm[1] - warm[0]}" fill="#f2913d" fill-opacity="0.42" stroke="none"/>`;
+      s += puff(x, 44, 150, 50, "dark");
+      for (let k = 0; k < 3; k++) {
+        const px = x - 30 + k * 30;
+        for (let y = 84 + (k % 2) * 12; y < G - 6; y += 30) {
+          const inWarm = warm && y >= warm[0] && y <= warm[1], below = warm && y > warm[1];
+          if (!warm || (!inWarm && !below)) s += flake(px, y);
+          else if (inWarm) s += drop(px, y);
+          else if (i === 1) s += (y - warm[1] < 34 ? drop(px, y, "#5d8fe6") : pellet(px, y));
+          else s += drop(px, y, "#5d8fe6");
+        }
+      }
+      if (i < 3) s += `<path d="M${x + 82.5} 20V${G}" stroke="#fff" stroke-width="2" stroke-dasharray="4 8" opacity="0.6"/>`;
+    });
+    s += ground(660, G, 322);
+    s += `<path d="M343 ${G}H487" stroke="#bfe1ff" stroke-width="5"/>`;
+    s += lab(250, 137, "above freezing", { anchor: "middle", size: 11.5 }) + lab(415, 110, "above freezing", { anchor: "middle", size: 11.5 }) + lab(580, 140, "above freezing", { anchor: "middle", size: 11.5 });
+    const sub = ["below freezing all the way", "deep cold layer: refreezes", "shallow cold layer: stays liquid", "above freezing to the ground"];
+    cols.forEach(([x, name], i) => { s += lab(x, 291, name, { anchor: "middle", fill: "#fff", plain: true, bold: true, size: 14 }) + lab(x, 309, sub[i], { anchor: "middle", fill: "#fff", plain: true, size: 10.5 }); });
+    return scene(660, 322, s, "How temperature layers produce snow, ice pellets, freezing rain or rain");
+  }
+
   /* ---- sample surface chart ---- */
   function bez(P0, P1, P2, t) {
     const u = 1 - t;
@@ -1248,7 +1376,7 @@ td.sym svg { display: block; }
   const tiny = fn => svg(30, 30, fn());
   const barb = fn => svg(62, 40, fn());
   const RENDER = {
-    station, coldFront, warmFront, occluded, highLowPlan, highLowSide, layers, clouds, tstorm, microburst, mountainWave, chart
+    station, coldFront, warmFront, occluded, highLowPlan, highLowSide, layers, clouds, tstorm, microburst, mountainWave, chart, icingTypes, winterPrecip
   };
   document.querySelectorAll("[data-front]").forEach(el => { el.innerHTML = small(FRONT[el.dataset.front]); });
   document.querySelectorAll("[data-sky]").forEach(el => { el.innerHTML = tiny(SKY[el.dataset.sky]); });
@@ -1633,6 +1761,11 @@ const QUIZ = [
   { q: "Why is the weather usually fair in a high pressure area?", o: ["Air rises and cools", "Air sinks, is compressed and warms, which evaporates cloud", "There is no water vapor in a high", "The Coriolis force is weaker"], a: 1, why: "Sinking air warms and dries. The same sinking can trap haze and fog under an inversion, though." },
   { q: "About how much of dry air is oxygen?", o: ["78%", "50%", "21%", "4%"], a: 2, why: "Nitrogen is about 78%, oxygen about 21%, and the last 1% is argon, carbon dioxide and trace gases. Water vapor varies from 0 to about 4%." },
   { q: "In the Northern Hemisphere, with the wind at your back, low pressure is:", o: ["Ahead of you", "Behind you", "To your left", "To your right"], a: 2, why: "Buys Ballot's law. Wind circles counterclockwise around a low, so the low is on your left." },
+  { q: "Which type of structural ice is generally the most dangerous?", o: ["Rime", "Clear", "Frost", "Trace"], a: 1, why: "Clear ice is heavy, hard, builds quickly, distorts the wing shape and can spread back behind the protected leading edge." },
+  { q: "Rime ice forms when:", o: ["Large droplets flow back before freezing", "Small supercooled droplets freeze instantly on impact", "Water vapor deposits on a cold wing on the ground", "Rain falls through warm air"], a: 1, why: "Instant freezing traps air, which is why rime is rough, milky and opaque." },
+  { q: "Carburetor ice is possible:", o: ["Only in visible moisture below freezing", "Only above 10,000 ft", "In clear air at temperatures well above freezing, when humidity is high", "Only at full power"], a: 2, why: "The carburetor can cool the air by up to 70°F. It is most likely below 70°F with humidity above 80%, especially at reduced power." },
+  { q: "Ice pellets reported at the surface tell you that:", o: ["The air above is all below freezing", "There is freezing rain at some altitude above", "Icing is no longer a risk", "Thunderstorms are nearby"], a: 1, why: "Pellets are raindrops that refroze on the way down, so there is a warm layer aloft with freezing rain beneath it." },
+  { q: "In severe icing:", o: ["Occasional use of deicing equipment is enough", "Ice builds faster than the ice protection can control; exit immediately", "It is only a problem after an hour", "Only the propeller is affected"], a: 1, why: "Severe means the equipment cannot keep up. Moderate is the level where even short encounters become potentially hazardous." },
   { q: "Winds aloft show 9900 for your altitude. The wind is:", o: ["090° at 0 kt, missing data", "Light and variable", "From 990° (an error)", "99 kt from the north"], a: 1, why: "9900 is the code for light and variable, less than 5 knots." }
 ];
 
