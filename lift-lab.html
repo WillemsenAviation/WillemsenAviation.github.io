@@ -44,6 +44,14 @@
   .eq .rho { color:var(--acc); font-weight:700; }
   .charts { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
   .charts canvas { width:100%; display:block; }
+  .ldcard .sub { font-size:12.5px; color:var(--mut); margin:0 0 8px; }
+  .ldgrid { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+  .ldgrid h3 { font-size:13px; margin:2px 0 4px; }
+  .ldgrid canvas { width:100%; display:block; }
+  .ldgrid .cap2 { font-size:12px; color:var(--mut); margin-top:4px; line-height:1.45; }
+  .ldtext { font-size:13.5px; line-height:1.55; margin-top:10px; background:#f6f9f6; border:1px solid #dbe8df; border-radius:7px; padding:10px 12px; }
+  .ldtext p { margin:0 0 6px; } .ldtext p:last-child { margin:0; }
+  .ldkey { display:inline-block; width:14px; height:3px; border-radius:2px; vertical-align:middle; margin:0 4px 0 2px; }
   table.num { width:100%; border-collapse:collapse; font-variant-numeric:tabular-nums; }
   table.num td { padding:3px 0; border-bottom:1px solid #eef1f5; }
   table.num td:last-child { text-align:right; font-weight:600; }
@@ -118,9 +126,9 @@
     .o1{order:1}.o2{order:2}.o3{order:3}.o4{order:4}.o5{order:5}.o6{order:6}.o7{order:7}.o8{order:8}.o9{order:9}.o10{order:10} .defs{order:11}
   }
   @media (max-width:1250px) { main { grid-template-columns:minmax(0,1fr) minmax(0,1fr); } main > section:nth-child(2) { display:contents; }
-    main > section:nth-child(2) > * { grid-column:1 / -1; } .tcard { order:-2; } .o5 { order:-1; } .spincard { order:8; } .charts { order:9; } .defs { order:10; }
+    main > section:nth-child(2) > * { grid-column:1 / -1; } .tcard { order:-2; } .o5 { order:-1; } .spincard { order:8; } .charts, .ldcard { order:9; } .defs { order:10; }
     main > section:first-child { display:flex; flex-direction:column; } main > section:first-child > .o2 { order:-1; } }
-  @media (max-width:760px) { main { grid-template-columns:1fr; } .charts { grid-template-columns:1fr; } }
+  @media (max-width:760px) { main { grid-template-columns:1fr; } .charts, .ldgrid { grid-template-columns:1fr; } }
   /* reference: altitudes and airspeeds */
   .defs h2 { margin-bottom:4px; }
   .defs .sub { font-size:12.5px; color:var(--mut); margin:0 0 8px; }
@@ -244,6 +252,17 @@
     <div class="charts o10">
       <div class="card"><h2>Lift vs density altitude (this airspeed and AoA)</h2><canvas id="chDA" width="440" height="230"></canvas></div>
       <div class="card"><h2>Lift coefficient vs angle of attack</h2><canvas id="chCL" width="440" height="230"></canvas></div>
+    </div>
+    <div class="card ldcard o10" id="liftdrag">
+      <h2>Lift and drag: the FAA charts</h2>
+      <p class="sub">Drawn like the lift/drag figures in the PHAK (FAA-H-8083-25, chapter 5), live with the wing, flaps, weight and airspeed you set. <b>Lift</b> acts at right angles to the relative wind; <b>drag</b> acts along it, opposing the airplane's motion.</p>
+      <div class="ldgrid">
+        <div><h3>Drag vs airspeed (level flight)</h3><canvas id="chDrag" width="440" height="250"></canvas>
+          <div class="cap2"><span class="ldkey" style="background:#d98a00"></span>parasite <span class="ldkey" style="background:#7b4fbf"></span>induced <span class="ldkey" style="background:#c0392b;height:4px"></span>total drag. Red dot = your airspeed, holding altitude at your weight.</div></div>
+        <div><h3>Lift, drag and L/D vs angle of attack</h3><canvas id="chLD" width="440" height="250"></canvas>
+          <div class="cap2"><span class="ldkey" style="background:#1f8a3b"></span>C<sub>L</sub> (left scale) <span class="ldkey" style="background:#c0392b"></span>C<sub>D</sub> (right scale) <span class="ldkey" style="background:#1f5fbf"></span>L/D (own scale). Dots = your angle of attack.</div></div>
+      </div>
+      <div class="ldtext" id="ldText"></div>
     </div>
     <div class="card defs" id="defs">
       <h2>Altitudes and airspeeds</h2>
@@ -621,7 +640,7 @@ function configure() {        // phone: squarer tunnel cropped around the wing, 
 const F = (n, b) => `${b ? "bold " : ""}${Math.round(n * FZ)}px ui-monospace, Menlo, Consolas, monospace`;
 configure();
 window.addEventListener("resize", configure);
-["chDA", "chCL", "boxes"].forEach(id => hidpi(document.getElementById(id)));
+["chDA", "chCL", "chDrag", "chLD", "boxes"].forEach(id => hidpi(document.getElementById(id)));
 const field = document.createElement("canvas"); field.width = NX; field.height = NY;
 const fctx = field.getContext("2d"), img = fctx.createImageData(NX, NY);
 function lerp(a, b, t) { return a + (b - a) * t; }
@@ -1190,6 +1209,104 @@ function chart(id, xs, ys, mark, xlab, ylab, fmtx, fmty, extra) {
   g.save(); g.translate(12, (T + H - B) / 2); g.rotate(-Math.PI / 2); g.textAlign = "center"; g.fillStyle = "#5b6675"; g.fillText(ylab, 0, 0); g.restore();
 }
 
+// ======================= lift and drag charts (PHAK chapter 5 style) =======================
+function ldAxes(g, W, H, L, R, T, B) { g.clearRect(0, 0, W, H); g.font = "11px -apple-system, system-ui, sans-serif"; g.lineWidth = 1; }
+function ldLine(g, xs, ys, X, Y, col, w, dash) {
+  g.strokeStyle = col; g.lineWidth = w; g.setLineDash(dash || []); g.beginPath();
+  xs.forEach((x, i) => i ? g.lineTo(X(x), Y(ys[i])) : g.moveTo(X(x), Y(ys[i]))); g.stroke(); g.setLineDash([]); g.lineWidth = 1;
+}
+function ldTag(g, t, x, y, col, align, W) {     // label with a white backing, kept inside the chart
+  g.font = "bold 11px -apple-system, system-ui, sans-serif"; const w = g.measureText(t).width;
+  let x0 = align === "right" ? x - w : align === "center" ? x - w / 2 : x; x0 = Math.max(2, Math.min(W - w - 2, x0));
+  g.fillStyle = "rgba(255,255,255,.88)"; g.fillRect(x0 - 2, y - 10, w + 4, 14); g.fillStyle = col; g.textAlign = "left"; g.fillText(t, x0, y);
+}
+// level-flight drag of the whole airplane at an indicated airspeed (sea-level density, so the curve is the same at any altitude in KIAS)
+function dragModel() {
+  const f = flapNow(), cd0 = CD0 + f.dcd, k = 1 / (Math.PI * ARw * OSW), Wt = S.wt;
+  const clMax = CLA * (f.stall - nacaA0()) + f.dcl;
+  const vs = Math.sqrt(2 * Wt / (RHO0 * AREA * clMax)) / 1.68781;
+  const clMd = Math.min(clMax, Math.sqrt(cd0 / k)), vmd = Math.sqrt(2 * Wt / (RHO0 * AREA * clMd)) / 1.68781;
+  const at = kias => { const q = 0.5 * RHO0 * (kias * 1.68781) ** 2, cl = Wt / (q * AREA); return { par: q * AREA * cd0, ind: q * AREA * k * cl * cl }; };
+  const md = at(vmd);
+  return { f, cd0, vs, vmd, dmin: md.par + md.ind, ldmax: Wt / (md.par + md.ind), at };
+}
+function drawDragChart(sp, M) {
+  const c = $("chDrag"), g = c.getContext("2d"), W = +c.dataset.w, H = +c.dataset.h, L = 50, R = 12, T = 14, B = 34;
+  ldAxes(g, W, H);
+  const x0 = 30, x1 = 140, v0 = Math.max(x0, M.vs), xs = [], par = [], ind = [], tot = [];
+  for (let v = v0; v <= x1 + 0.01; v += 1) { const d = M.at(v); xs.push(v); par.push(d.par); ind.push(d.ind); tot.push(d.par + d.ind); }
+  const y1 = Math.ceil(Math.max(...tot) * 1.05 / 100) * 100;
+  const X = x => L + (x - x0) / (x1 - x0) * (W - L - R), Y = y => H - B - Math.min(y, y1) / y1 * (H - T - B);
+  g.strokeStyle = "#e3e7ee"; g.fillStyle = "#5b6675";
+  for (let k = 0; k <= 4; k++) { const yv = y1 * k / 4; g.beginPath(); g.moveTo(L, Y(yv)); g.lineTo(W - R, Y(yv)); g.stroke(); g.textAlign = "right"; g.fillText(fmt(yv), L - 6, Y(yv) + 4); }
+  for (let v = 40; v <= 140; v += 20) { g.textAlign = "center"; g.fillText(v, X(v), H - B + 15); }
+  g.fillText("indicated airspeed (KIAS)", (L + W - R) / 2, H - 4);
+  g.save(); g.translate(12, (T + H - B) / 2); g.rotate(-Math.PI / 2); g.fillText("drag (lb)", 0, 0); g.restore();
+  if (M.vs > x0) {     // below the stall speed the wing cannot hold altitude
+    g.fillStyle = "rgba(179,38,30,.08)"; g.fillRect(L, T, X(M.vs) - L, H - T - B);
+    g.fillStyle = "#b3261e"; g.textAlign = "center"; g.fillText("stall", (L + X(M.vs)) / 2, T + 12);
+  }
+  ldLine(g, xs, par, X, Y, "#d98a00", 2); ldLine(g, xs, ind, X, Y, "#7b4fbf", 2); ldLine(g, xs, tot, X, Y, "#c0392b", 3);
+  // L/D max: lowest total drag, where parasite = induced
+  g.strokeStyle = "#1f5fbf"; g.setLineDash([4, 4]); g.beginPath(); g.moveTo(X(M.vmd), Y(M.dmin)); g.lineTo(X(M.vmd), H - B); g.stroke(); g.setLineDash([]);
+  g.fillStyle = "#1f5fbf"; g.beginPath(); g.arc(X(M.vmd), Y(M.dmin), 4.5, 0, 7); g.fill();
+  ldTag(g, `L/D max ≈ ${fmt(M.vmd)} KIAS`, X(M.vmd), Y(M.dmin) + 18, "#1f5fbf", "center", W);
+  ldTag(g, "parasite", X(x1) - 4, Y(par[par.length - 1]) + 14, "#b36f00", "right", W);
+  ldTag(g, "induced", X(x1) - 4, Y(ind[ind.length - 1]) - 6, "#7b4fbf", "right", W);
+  ldTag(g, "total", X(x1) - 4, Y(tot[tot.length - 1]) - 6, "#c0392b", "right", W);
+  if (sp.kias >= M.vs && sp.kias <= x1) { const d = M.at(sp.kias); g.fillStyle = "#b3261e"; g.strokeStyle = "#fff"; g.lineWidth = 2; g.beginPath(); g.arc(X(sp.kias), Y(d.par + d.ind), 6, 0, 7); g.fill(); g.stroke(); g.lineWidth = 1; }
+}
+function drawLDChart() {
+  const c = $("chLD"), g = c.getContext("2d"), W = +c.dataset.w, H = +c.dataset.h, L = 40, R = 44, T = 14, B = 34;
+  ldAxes(g, W, H);
+  const x0 = -4, x1 = 22, as = [], cl = [], cd = [], ld = [];
+  for (let a = x0; a <= x1 + 1e-6; a += 0.25) { const l = clS(a), d = airCD(a); as.push(a); cl.push(l); cd.push(d); ld.push(Math.max(0, l / d)); }
+  const clTop = Math.ceil(Math.max(0.5, ...cl) * 1.08 / 0.4) * 0.4, clBot = 0, cdTop = Math.ceil(Math.max(...cd) * 1.08 / 0.04) * 0.04;
+  let iBest = 0; ld.forEach((v, i) => { if (v > ld[iBest]) iBest = i; });
+  const ldTop = Math.max(1, ld[iBest]) * 1.25;
+  const X = a => L + (a - x0) / (x1 - x0) * (W - L - R), PH = H - T - B;
+  const Ycl = y => H - B - (y - clBot) / (clTop - clBot) * PH, Ycd = y => H - B - y / cdTop * PH, Yld = y => H - B - y / ldTop * PH;
+  g.strokeStyle = "#e3e7ee";
+  for (let k = 0; k <= 4; k++) { const yy = T + PH * k / 4; g.beginPath(); g.moveTo(L, yy); g.lineTo(W - R, yy); g.stroke();
+    const fr = 1 - k / 4; g.textAlign = "right"; g.fillStyle = "#1f8a3b"; g.fillText((clBot + (clTop - clBot) * fr).toFixed(1), L - 5, yy + 4);
+    g.textAlign = "left"; g.fillStyle = "#c0392b"; g.fillText((cdTop * fr).toFixed(2), W - R + 5, yy + 4); }
+  g.fillStyle = "#5b6675"; g.textAlign = "center";
+  for (let a = 0; a <= 20; a += 5) g.fillText(a + "°", X(a), H - B + 15);
+  g.fillText("angle of attack", (L + W - R) / 2, H - 4);
+  const [CLM, aM] = shapeMax();
+  if (aM < x1) {       // critical angle of attack
+    g.strokeStyle = "#b3261e"; g.setLineDash([5, 4]); g.beginPath(); g.moveTo(X(aM), T); g.lineTo(X(aM), H - B); g.stroke(); g.setLineDash([]);
+    ldTag(g, `critical AoA ${aM.toFixed(0)}°`, X(aM) + 4, T + 12, "#b3261e", "left", W - R);
+  }
+  g.save(); g.beginPath(); g.rect(L, T - 4, W - L - R, PH + 4); g.clip();     // keep negative lift below the axis out of view
+  ldLine(g, as, cd, X, Ycd, "#c0392b", 2.2); ldLine(g, as, ld, X, Yld, "#1f5fbf", 2.2); ldLine(g, as, cl, X, Ycl, "#1f8a3b", 3);
+  g.restore();
+  const ab = as[iBest];
+  g.fillStyle = "#1f5fbf"; g.beginPath(); g.arc(X(ab), Yld(ld[iBest]), 4.5, 0, 7); g.fill();
+  ldTag(g, `L/D max ${ld[iBest].toFixed(1)} at ${ab.toFixed(1)}°`, X(ab), Yld(ld[iBest]) - 9, "#1f5fbf", "center", W - R);
+  const a = Math.max(x0, Math.min(x1, S.aoa)), l = clS(a), d = airCD(a);
+  g.strokeStyle = "#fff"; g.lineWidth = 2;
+  [[Ycl(l), "#1f8a3b"], [Ycd(d), "#c0392b"], [Yld(Math.max(0, l / d)), "#1f5fbf"]].forEach(([y, col]) => { g.fillStyle = col; g.beginPath(); g.arc(X(a), y, 5.5, 0, 7); g.fill(); g.stroke(); });
+  g.lineWidth = 1;
+  return { ab, ldBest: ld[iBest] };
+}
+function liftDragText(sp, M, best) {
+  const a = S.aoa, cl = clS(a), cd = airCD(a), ldNow = cl / cd, wing = S.shape === "naca";
+  const dNow = sp.kias >= M.vs ? M.at(sp.kias) : null;
+  let t = `<p><b>Right now</b> (${wing ? "your wing" : "a " + SHAPE_NAME()}, ${a.toFixed(1)}° angle of attack): C<sub>L</sub> ${cl.toFixed(2)}, C<sub>D</sub> ${cd.toFixed(3)}, so the wing makes <b>${ldNow > 0 ? ldNow.toFixed(1) : "no"} pounds of lift for every pound of drag</b> (L/D). The best this ${wing ? "wing" : "shape"} can do is <b>L/D max ${best.ldBest.toFixed(1)}</b> at about ${best.ab.toFixed(1)}°.</p>`;
+  t += `<p><b>Angle of attack chart.</b> Lift (C<sub>L</sub>) rises steadily with angle of attack up to the <b>critical angle</b>, then the wing stalls and lift falls off. Drag (C<sub>D</sub>) climbs slowly at first and then steeply, because induced drag grows with lift. L/D peaks at a fairly low angle of attack: that is <b>L/D max</b>, the most lift for the least drag.</p>`;
+  t += `<p><b>Drag curve.</b> Total drag is two kinds added together. <b>Parasite drag</b> (form, skin friction, interference) grows with the <b>square of the airspeed</b>: twice as fast, four times the parasite drag. <b>Induced drag</b>, the by-product of making lift, is greatest when slow (high angle of attack) and falls with the square of the airspeed. Total drag is lowest where the two are equal: <b>L/D max, about ${fmt(M.vmd)} KIAS</b> at ${fmt(S.wt)} lb${S.shape === "naca" && S.flap ? ` with flaps ${S.flap}°` : ""} (model value; the C172 POH best-glide speed is 68 KIAS at max weight). At L/D max you glide farthest and get the best range: about ${M.ldmax.toFixed(1)} miles forward per mile of height, in still air (model).</p>`;
+  if (dNow) {
+    const tot = dNow.par + dNow.ind, slow = sp.kias < M.vmd - 2, fast = sp.kias > M.vmd + 2;
+    t += `<p><b>At ${fmt(sp.kias)} KIAS</b> in level flight the airplane has about ${fmt(tot)} lb of drag (${fmt(dNow.par)} parasite + ${fmt(dNow.ind)} induced). ` +
+      (slow ? `You are <b>slower</b> than L/D max: induced drag dominates, so slowing down further <b>adds</b> drag, and holding altitude takes more power, not less.`
+       : fast ? `You are <b>faster</b> than L/D max: parasite drag dominates and grows fast with every extra knot, which is why cruise speed costs so much power.`
+       : `You are right at <b>L/D max</b>: the least total drag this airplane can have at this weight.`) + `</p>`;
+  } else t += `<p><b>At ${fmt(sp.kias)} KIAS</b> the wing cannot hold altitude: that is below the stall speed (about ${fmt(M.vs)} KIAS) at ${fmt(S.wt)} lb.</p>`;
+  t += `<p><b>What moves the curve.</b> More <b>weight</b> needs more lift, so more induced drag and a <b>higher</b> L/D max speed (best glide speed goes up with weight). <b>Flaps</b> add parasite drag, so L/D gets worse and the minimum-drag speed moves lower. In indicated airspeed the curve is the same at any density altitude, but the true airspeed is higher.</p>`;
+  if ($("ldText").innerHTML !== t) $("ldText").innerHTML = t;
+}
+
 // ======================= numbers + text =======================
 const $ = id => document.getElementById(id);
 const fmt = (v, d = 0) => v.toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d });
@@ -1280,6 +1397,7 @@ function update() {
   const as = [], cs = [];
   for (let a = -6; a <= 22; a += 0.5) { as.push(a); cs.push(clS(a)); }
   chart("chCL", as, cs, [S.aoa, clS(S.aoa)], "angle of attack (deg)", "C_L", v => fmt(v) + "°", v => v.toFixed(1), { y: CLM, label: "max CL (" + SHAPE_NAME() + ")" });
+  { const M = dragModel(); drawDragChart(sp, M); liftDragText(sp, M, drawLDChart()); }
   boxes(A.sigma);
   syncMols(A.sigma);
   return { A, sp };
