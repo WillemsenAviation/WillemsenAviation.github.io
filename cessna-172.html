@@ -1,0 +1,759 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cessna 172 Controls</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a calm, exact flight-instructor briefing; facts first.
+   IDEA: the maintenance-manual cutaway — the real airplane, skin peeled back so each system can be traced by eye.
+   PICTURE: a lit, orbitable 3D Cessna 172 that turns see-through to show cables, fuel, wiring and the engine, every part tappable.
+   COLOUR and TYPE: aircraft white on open sky, Cessna blue support, safety-orange for whatever is selected; Barlow / Barlow Condensed placard lettering.
+   LAYOUT: system tabs, big 3D view with a parts strip, then the part briefing and cockpit controls beside it (stacked on phones). */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e1216);--ink:light-dark(#14181c,#eef1f4);--mut:light-dark(#5a6570,#9aa6b2);--line:light-dark(#e2e6ea,#252c33);--card:light-dark(#f5f7f9,#161c22);--acc:#ff6a13;--blue:light-dark(#1d4e89,#7fb2ef);--sky:radial-gradient(circle at 50% 46%,#4b4c4e 0%,#333435 45%,#232425 100%)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;line-height:1.05;margin:0;text-wrap:balance}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{padding:14px max(3vw,16px) 10px;display:grid;gap:10px}
+.top h1{font-size:clamp(28px,4vw,40px)}
+.modes,.chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}.modes button,.chips button{flex:none}
+.modes button{min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--line);background:var(--card);font-weight:600}
+.modes button[aria-selected=true]{background:var(--blue);border-color:var(--blue);color:var(--bg)}
+.app{display:grid;grid-template-columns:minmax(0,1fr) 410px;border-top:1px solid var(--line)}
+@media(max-width:700px){.app{grid-template-columns:minmax(0,1fr)}}
+.view{position:relative;height:min(80vh,780px);min-height:440px;background:var(--sky);overflow:hidden;touch-action:none}
+@media(max-width:700px){.view{height:46vh;min-height:300px;position:sticky;top:0;z-index:5}.panel #ctl{order:-1}.panel #info.sel{order:-2}}
+.view canvas{position:absolute;inset:0;width:100%!important;height:100%!important;display:block}
+#load{position:absolute;inset:0;display:grid;place-items:center;padding:20px;text-align:center;color:#fff;font-weight:600;text-shadow:0 1px 3px #0006}
+.lbl{position:absolute;left:0;top:0;pointer-events:none;font:600 14px/1 Barlow,sans-serif;color:#fff;background:var(--acc);padding:6px 9px;border-radius:4px;white-space:nowrap;box-shadow:0 1px 4px #0003}
+.cams{position:absolute;left:10px;top:10px;display:flex;flex-wrap:wrap;gap:6px;max-width:calc(100% - 20px)}
+.cams button,.chips button{min-height:40px;padding:0 13px;border-radius:20px;border:0;background:#ffffffe6;color:#14181c;font-weight:600;font-size:14px;box-shadow:0 1px 4px #0002}
+.chips{position:absolute;left:0;right:0;bottom:0;padding:26px 10px 10px;touch-action:pan-x;background:linear-gradient(transparent,#0006)}
+.chips button[aria-pressed=true]{background:var(--acc);color:#fff}
+</style>
+<header class="top"><h1>Cessna 172 controls and systems</h1><nav class="modes" id="modes" role="tablist" aria-label="System"></nav></header>
+<main class="app">
+<section class="view" id="view" aria-label="3D Cessna 172 model">
+<div id="load">Loading 3D model…</div>
+<div class="cams" id="cams" aria-label="Section of the airplane"></div>
+<div class="chips" id="chips" aria-label="Parts in this system"></div>
+<div class="lbl" id="lbl" hidden></div>
+</section>
+<style>
+.panel{padding:16px max(2vw,16px) 24px;border-left:1px solid var(--line);display:flex;flex-direction:column;gap:14px}
+@media(max-width:700px){.panel{border-left:0}}
+.card{background:var(--card);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.card h2{font-size:28px}.card h3{font-size:20px}.card p,.card ul,.card ol{margin:0}.card ul,.card ol{padding-left:22px}.card li{margin-bottom:6px}
+#info{border-left:4px solid var(--blue)}#info.sel{border-left-color:var(--acc)}
+.row{display:flex;justify-content:space-between;gap:10px;font-size:13px;color:var(--mut)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) 112px;gap:14px;align-items:start}
+.pad{position:relative;width:100%;max-width:230px;aspect-ratio:1;border-radius:16px;background:radial-gradient(circle,var(--bg) 0 60%,var(--card) 100%);border:2px solid var(--line);touch-action:none;cursor:grab;margin-top:8px}
+
+.knob{position:absolute;left:14%;top:20%;width:72%;z-index:1;filter:drop-shadow(0 3px 5px #0005);pointer-events:none}
+.pad span{position:absolute;font-size:12px;color:var(--mut);white-space:nowrap}
+.rg{display:grid;gap:0;font-weight:600}.rg input{width:100%;height:40px;accent-color:var(--acc)}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px}.seg.v{grid-auto-flow:row;margin-top:8px}
+.seg button,.btns button{min-height:46px;padding:0 12px;border-radius:8px;border:1px solid var(--line);background:var(--bg);font-weight:600}
+.seg button[aria-pressed=true],.btns button[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:var(--bg)}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+.read{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:8px}
+.read div{border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+.read b{display:block;font:700 21px/1.15 "Barlow Condensed",sans-serif}.read small{color:var(--mut);font-size:13px}
+.note{font-size:13px;color:var(--mut);padding:8px max(3vw,16px) 32px;max-width:90ch}
+/* Laptop and desktop: airplane and controls share one screen; only the side panel scrolls. */
+@media(min-width:701px){
+ body{height:100vh;height:100dvh;display:flex;flex-direction:column}
+ .top{flex:none;display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;padding-top:10px}
+ .top h1{font-size:28px}
+ .app{flex:1 0 440px;height:0;grid-template-columns:minmax(0,1fr) clamp(320px,34vw,410px);grid-template-rows:minmax(0,1fr)}
+ .view{height:auto;min-height:0}
+ .panel{overflow-y:auto}
+ .panel>*{flex:none}
+ .panel #ctl{order:-1}
+ .panel #info.sel{order:-2;max-height:200px;overflow-y:auto}
+ .note{flex:none;max-width:none;padding-bottom:8px;border-top:1px solid var(--line)}
+}
+</style>
+<section class="panel" aria-label="Details and controls">
+<div class="card" id="info" aria-live="polite"></div>
+<div class="card" id="ctl"></div>
+<div class="read" id="read"></div>
+</section>
+</main>
+<p class="note">Teaching model: shapes, routing and cable movement are simplified and cable sizes are exaggerated so they can be seen. Figures are typical values for the Cessna 172M and 172S. Always use the POH and maintenance manual for your specific aircraft.</p>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s),PI=Math.PI,D=PI/180;
+const S={roll:0,pitch:0,rud:0,flap:0,trim:0,thr:.15,mix:1,key:'both',sel:'both',shut:true,aux:false,bat:true,alt:true,avi:true,bcn:true,nav:false,strobe:false,land:false,taxi:false,pitot:false,resp:false,tint:true,carb:false,var:'carb'};
+const A={r:0,p:0,y:0,t:0,flap:0,rpm:0,bank:0,pit:0,yaw:0,lift:0};
+let mode='ext',sel=null,cab=false;
+const hooks={look(){},focus(){},cam(){},cab(){}};
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+const MODES={
+ext:{n:'Exterior',t:'Flight controls',d:`Turn and push or pull the yoke, and work the pedals, flaps and trim, to watch each surface respond. The moving surfaces are colour-coded: red ailerons, purple flaps, blue elevator, green rudder and a yellow trim tab. You can switch the colours off below. Tap a surface on the airplane, or pick one from the strip under it, to read what it does.`,tips:[`Turn the yoke right: the right aileron rises, the left one drops and the airplane rolls right. The down-going aileron adds drag, so use rudder to stay coordinated.`,`Flaps pitch the nose up as they extend. Hold forward pressure and re-trim. On a go-around: full power, flaps to 20° at once, then retract the rest once you have a positive climb.`,`Trim sets an airspeed, not an altitude. Set pitch and power first, then trim the pressure away.`],cam:[[8.5,3,9.5],[-.8,-.1,0]]},
+link:{n:'Control cables',t:'Cables and linkages',d:`The skin is see-through so you can follow every control run. Red is aileron, blue is elevator, green is rudder, purple is flaps and yellow is trim. The white beads show which way each cable is moving.`,tips:[`"Free and correct" before takeoff: move the yoke and pedals through full travel and confirm each surface moves the right way.`,`Ailerons, elevator, rudder and trim are manual cable systems, so they keep working after a total electrical failure. The flaps do not.`],cam:[[7,4.5,8],[-1,0,0]]},
+fuel:{n:'Fuel',t:'Fuel system',d:`Fuel flows by gravity from the wing tanks to the selector, then through the reservoir, auxiliary pump, shutoff valve and strainer to the engine-driven pump and the injection system. Beads show fuel moving.`,tips:[`Selector on BOTH for takeoff, climb, landing and maneuvering.`,`On BOTH the tanks may not drain evenly. That is normal; in cruise you can feed from the fuller tank to balance them.`,`Pull the shutoff valve or set the mixture to idle cutoff and watch the flow stop.`],cam:[[5.5,5,6.5],[.2,0,0]]},
+elec:{n:'Electrical',t:'Electrical system',d:`28-volt DC system. A 60-amp alternator carries the loads in flight and charges the 24-volt battery. Yellow beads show current flowing. Switch things on and off to see what each one feeds. The magnetos are shown here too: they are a separate, self-powered ignition source.`,tips:[`A low-voltage warning in flight means the alternator is offline and you are on the battery. Shed load and land as soon as practical.`,`The engine keeps running without electrical power because the magnetos are independent. You do lose the flaps, radios, lights and the electric fuel pump.`],cam:[[5.5,3.2,-7.5],[-.3,0,0]]},
+eng:{n:'Engine',t:'Powerplant',d:`Lycoming IO-360-L2A, 180 horsepower. Tap any part to isolate it and read what it does. Use the magneto switch, throttle and mixture to run the engine.`,tips:[`Run-up at 1,800 RPM: each magneto should drop no more than 150 RPM, with no more than 50 RPM between them.`,`Lean the mixture as you climb. Pull it to idle cutoff to shut down.`,`The engine shown is the fuel-injected 172S, which has no carburetor. Carbureted 172s (N, P and earlier) have a CARB HEAT knob: pulling it sends heated, unfiltered air to the carburetor to melt or prevent ice, and RPM drops slightly while it is on.`],cam:[[4.2,.9,2.7],[1.6,-.1,0]]}};
+
+const DEF=[
+['ail','Ailerons',['ext','link'],`Hinged surfaces on the outboard trailing edge of each wing. They move in opposite directions to roll the airplane about its longitudinal axis. Travel is about 20° up and 15° down. The extra up travel and the shape of the aileron nose cut down adverse yaw.`,{skin:1}],
+['flap','Flaps',['ext','link'],`Single-slot flaps on the inboard trailing edge. They slide aft on tracks as they lower, adding wing area and camber. Settings are 0°, 10°, 20° and 30°. Limit speeds: 110 KIAS for 10°, 85 KIAS beyond that.`,{skin:1}],
+['elev','Elevator',['ext','link'],`Hinged to the horizontal stabilizer; controls pitch about the lateral axis. Pulling the yoke raises the trailing edge, which pushes the tail down and the nose up. Travel is about 28° up and 23° down.`,{skin:1}],
+['rud','Rudder',['ext','link'],`Hinged to the vertical fin; controls yaw about the vertical axis. Right pedal swings the trailing edge right and the nose yaws right. Travel is roughly 17° each way. It is for coordination, crosswinds and left-turning tendencies, not for turning the airplane.`,{skin:1}],
+['tab','Trim tab',['ext','link'],`Small tab on the right elevator. Nose-up trim drives the tab down. Airflow on the tab then holds the elevator up, so the airplane flies hands-off at the trimmed airspeed.`,{skin:1}],
+['prop','Propeller',['ext','eng'],`McCauley two-blade, fixed-pitch aluminum propeller, 76 inches in diameter, bolted directly to the crankshaft. With a fixed pitch, RPM is your power reference, and it rises with airspeed.`,{skin:1}],
+['yoke','Control yokes',['link'],`Two interconnected control wheels. Turning either one rolls the airplane; pushing or pulling pitches it. Each yoke shaft passes through the instrument panel to the control column behind it.`],
+['column','Control column',['link'],`A U-shaped tube assembly behind the panel that pivots near the floor. Pushing or pulling tilts the whole column, which moves the elevator push-pull tube. Turning a yoke rotates sprockets and chains on the column that pull the aileron cables.`],
+['pulley','Pulleys',['link'],`Grooved wheels that let a cable change direction with very little friction. You will find one at every corner of every cable run.`],
+['turnb','Turnbuckles',['link'],`Threaded barrels spliced into each cable run. Mechanics use them to set the cable tension when the controls are rigged.`],
+['ailc','Aileron cables',['link'],`Steel cables run from the control column, around pulleys, up the door posts and out through each wing to an aileron bellcrank. A carry-through cable across the cabin roof links the two bellcranks, so one aileron always rises as the other drops.`],
+['ailb','Aileron bellcranks',['link'],`A bellcrank in each wing turns the spanwise cable pull into fore-and-aft motion. A short push-pull rod connects it to the aileron.`],
+['elevc','Elevator tube and cables',['link'],`A push-pull tube links the control column to a bellcrank under the floor. From there two cables run aft through the tailcone, one pulling for nose-up and the other for nose-down.`],
+['elevb','Elevator bellcrank',['link'],`The rear bellcrank in the tailcone turns cable pull into push-pull rod movement. The rod rotates the elevator torque tube, so both elevator halves move together.`],
+['pedals','Rudder pedals',['link'],`Each pilot has two pedals mounted on rudder bars under the panel. Pushing a pedal pulls its rudder cable. Pressing the top of a pedal works that side's brake master cylinder for the main wheel.`],
+['rudc','Rudder cables',['link'],`Two cables run from the rudder bars under the floor and through the tailcone to the horn at the base of the rudder, one for each direction.`],
+['steer','Nosewheel steering',['link'],`Spring-loaded steering rods connect the rudder bars to the nose gear. The pedals steer the nosewheel about 10° each side. Differential braking increases that to about 30°.`],
+['flapsw','Flap lever',['link'],`Lever on the right side of the panel with detents at 0°, 10°, 20° and 30°. Select a position and a follow-up system stops the motor when the flaps get there. An indicator beside the lever shows actual flap position.`],
+['flapm','Flap motor and jackscrew',['link','elec'],`One electric motor and jackscrew actuator in the right wing drives both flaps. Because it is electric, the flaps will not move without electrical power.`],
+['flapc','Flap pulleys and cables',['link'],`The actuator turns a drive pulley in the right wing. Push-pull rods move the flap, and cables across the cabin roof drive a matching pulley in the left wing so both flaps travel together.`],
+['trimw','Trim wheel',['link'],`Vertical wheel on the pedestal. Roll it forward for nose-down and back for nose-up. A chain and sprocket move the trim cables, and a pointer beside the wheel shows the setting, including the takeoff mark.`],
+['trimc','Trim cables',['link'],`Cables run from the trim wheel sprocket aft through the tailcone and into the right horizontal stabilizer.`],
+['trima','Trim tab actuator',['link'],`A screw-jack actuator in the right stabilizer, turned by the trim cables. A push-pull rod connects it to the tab. The screw holds the tab wherever you leave it.`],
+['tanks','Wing fuel tanks',['fuel'],`Two integral tanks, one inside each wing, hold 28 gallons each: 56 total and 53 usable on the 172S. Because the wing is above the engine, fuel flows by gravity from the tanks down to the selector valve.`],
+['caps','Filler caps',['fuel'],`One filler cap on top of each wing. The caps are vented to help keep pressure in the tanks equal to the outside air. Check that both are secure during preflight.`,{skin:1}],
+['vent','Fuel vents',['fuel'],`A vent line from the left tank ends in a small tube under the left wing, behind the strut. A crossover line vents the right tank to the left. If the vent is blocked, a vacuum forms in the tanks and fuel flow can stop.`],
+['send','Quantity senders',['fuel'],`A float-type transmitter in each tank feeds the fuel quantity indicators. Treat the gauges as a cross-check and confirm the fuel level visually before every flight.`],
+['lines','Tank supply lines',['fuel'],`Each tank has a forward and an aft outlet with a screen. The supply lines run down inside the door posts to the selector valve under the floor.`],
+['sel','Fuel selector valve',['fuel'],`Three positions: LEFT, BOTH and RIGHT. Use BOTH for takeoff, climb, landing and maneuvering. LEFT or RIGHT can be used in cruise to balance the tanks. The 172S selector has no OFF position; that is the job of the shutoff valve.`],
+['res','Reservoir tank',['fuel'],`A small tank under the floor, downstream of the selector. It keeps a steady supply of fuel available to the pumps.`,{var:'inj'}],
+['aux','Auxiliary fuel pump',['fuel','elec'],`Electric pump controlled by the FUEL PUMP switch. It primes the engine for start and backs up the engine-driven pump if that fails or fuel flow fluctuates.`,{var:'inj'}],
+['shut','Fuel shutoff valve',['fuel'],`Red push-pull knob near the selector. It stays full in for all normal operations. Pulling it out cuts all fuel to the engine, for example during an engine fire or before a forced landing.`,{var:'inj'}],
+['strain','Fuel strainer',['fuel'],`The strainer sits at the lowest point of the system on the firewall and traps water and sediment. Drain it during preflight.`],
+['edp','Engine-driven fuel pump',['fuel','eng'],`Mechanical pump on the engine accessory case. It supplies fuel under pressure to the fuel/air control unit whenever the engine is turning.`,{var:'inj'}],
+['servo','Fuel/air control unit',['fuel','eng'],`Mounted under the engine. It measures induction airflow and meters fuel to match. The throttle moves its butterfly valve and the mixture control moves its metering valve.`,{var:'inj'}],
+['fdiv','Flow divider and nozzles',['fuel','eng'],`The flow divider on top of the engine splits the metered fuel evenly among four lines, each feeding an injector nozzle at a cylinder intake port. It also gives a clean fuel cutoff at shutdown.`,{var:'inj'}],
+['gline','Gravity feed line',['fuel'],`On carbureted 172s there are no fuel pumps. Fuel runs by gravity from the selector straight to the strainer and on to the carburetor.`,{var:'carb'}],
+['carb','Carburetor',['fuel','eng'],`Float-type, updraft carburetor bolted under the engine on carbureted 172s. It mixes fuel with air, and the mixture then travels up the intake pipes to the cylinders.`,{var:'carb'}],
+['cheat','Carburetor heat',['fuel','eng'],`A valve in the carburetor air box. Pulling CARB HEAT shuts off the filtered outside air and takes in air warmed by a shroud around the exhaust. Use it whenever carburetor ice is suspected, and as your POH directs for low-power descents.`,{var:'carb'}],
+['primer','Primer',['fuel','eng'],`A small hand pump on the panel. It draws fuel from the strainer and squirts it straight into the cylinder intake ports to help a cold engine start. Lock it in after use.`,{var:'carb'}],
+['drains','Sump drains',['fuel'],`Thirteen drain points: five under each wing tank and three under the fuselage for the selector, reservoir and strainer. Sample every one before the first flight of the day and after refueling. Look for blue 100LL with no water or sediment.`],
+['bat','Main battery',['elec'],`24-volt battery on the left forward side of the firewall. It powers the starter, and it can run the electrical system for a limited time if the alternator fails.`],
+['alt','Alternator',['elec','eng'],`Belt-driven, 28-volt, 60-amp alternator on the front of the engine. Once the engine is running it carries all the electrical loads and recharges the battery.`],
+['acu','Alternator control unit',['elec'],`Regulates bus voltage, takes the alternator offline if voltage goes too high, and triggers the low-voltage warning when the bus falls below about 24.5 volts.`],
+['jbox','Power distribution box',['elec'],`Mounted on the firewall. It contains the battery contactor, starter contactor, alternator contactor and the current sensor for the ammeter.`],
+['starter','Starter',['elec','eng'],`Electric starter on the front of the engine. Turning the key to START closes the starter contactor, and the starter spins the engine through the ring gear. It draws heavy current, so limit cranking time.`],
+['master','Master switch',['elec'],`Split rocker switch. The BAT half closes the battery contactor and powers the buses. The ALT half brings the alternator online. ALT cannot be on by itself. If the alternator fails, switch ALT off and reduce the electrical load.`],
+['buses','Breakers and buses',['elec'],`Power is split between buses, each protected by circuit breakers on the lower left panel. They feed the lights, flaps, fuel pump, pitot heat and instruments. A tripped breaker can be reset once after it cools; if it trips again, leave it.`],
+['avi','Avionics buses',['elec'],`The avionics master switch feeds the avionics buses for the radios, navigation and transponder. Keep it off during engine start and shutdown to protect the avionics from voltage spikes.`],
+['gpu','External power plug',['elec'],`External power receptacle on the left side of the cowl. A ground power unit can be plugged in for cold-weather starts or long maintenance work.`,{skin:1}],
+['lights','Exterior lights',['elec'],`Navigation lights (red left, green right, white tail), a flashing beacon on top of the fin, wingtip strobes, and the landing and taxi lights in the left wing leading edge.`,{skin:1}],
+['pitot','Pitot heat',['elec'],`The pitot tube under the left wing has an electric heating element to keep ice from blocking it. Check it briefly during preflight when icing or visible moisture is expected.`,{skin:1}],
+['wires','Wiring to the loads',['elec'],`Wiring from the circuit breakers to the loads: up the door post and out both wings for the lights, pitot heat and flap motor, aft through the tailcone for the beacon and tail light, and under the floor to the fuel pump.`],
+['case','Crankcase',['eng'],`Lycoming IO-360-L2A: four cylinders, horizontally opposed, air-cooled, fuel-injected and direct-drive. 360 cubic inches, rated at 180 horsepower at 2,700 RPM. The crankshaft drives the propeller directly, with no gearbox.`,{ctx:['fuel','elec']}],
+['cyl','Cylinders',['eng'],`Four finned cylinders, two per side. Cooling air enters the cowl inlets, is forced down past the fins by baffles and exits at the bottom of the cowl. There are no cowl flaps, so you manage temperature with airspeed, power and mixture.`,{ctx:['fuel','elec']}],
+['spin','Spinner',['eng'],`Streamlined fairing over the propeller hub. Check it for cracks and security during preflight.`,{skin:1}],
+['mag','Magnetos',['eng','elec'],`Two engine-driven magnetos make their own spark, so the engine keeps running with the master switch off. Each one fires one spark plug in every cylinder through four ignition leads: the top plugs on its own side and the bottom plugs on the other. Blue is the right magneto, green the left. Moving dots show which magneto is firing. A P-lead wire runs from each magneto to the ignition switch, which turns a magneto off by grounding it. A broken P-lead leaves that magneto live even with the key off.`],
+['plug','Spark plugs',['eng'],`Two spark plugs per cylinder, eight in total, one fired by each magneto. Dual ignition gives redundancy and more complete combustion.`,{ctx:['elec']}],
+['sump','Oil sump',['eng'],`Wet-sump oil system holding 8 quarts. Do not operate with less than 5 quarts; fill to 8 for long flights. The oil lubricates, cools, cleans and seals.`],
+['ofilt','Oil filter and dipstick',['eng'],`Full-flow oil filter on the rear accessory case. The dipstick and filler tube are reached through the door on top of the cowl.`],
+['ocool','Oil cooler',['eng'],`Small radiator for the oil. Hot oil is routed through it to keep oil temperature in the green.`],
+['airf','Induction air filter',['eng'],`Induction air enters through a filter at the front of the lower cowl. If the filter becomes blocked, a spring-loaded alternate air door opens automatically and draws air from inside the cowl, at a cost of about 10% of full-throttle power.`],
+['intake','Intake pipes',['eng'],`Induction pipes carry air from the fuel/air control unit to each cylinder. Fuel is injected right at the intake port.`],
+['exh','Exhaust and muffler',['eng'],`Exhaust stacks from each cylinder feed a muffler and tailpipe under the engine. A shroud around the muffler heats the cabin air, so an exhaust leak can put carbon monoxide in the cabin.`],
+['vac','Vacuum pump',['eng'],`Engine-driven vacuum pump on the accessory case. On airplanes with conventional gyros it powers the attitude and heading indicators.`],
+['mount','Engine mount',['eng'],`Welded steel-tube mount that attaches the engine to the firewall through rubber vibration isolators.`],
+['fw','Firewall',['eng'],`Stainless-steel bulkhead that separates the engine compartment from the cabin.`,{ctx:['fuel','elec']}]];
+
+const HOW={
+ail:`A bellcrank in each wing pushes or pulls a short rod fixed to the aileron, swinging it about its hinge. The two bellcranks are tied together by the carry-through cable, so the circuit is a closed loop: cable pulled on one side is always fed out on the other.`,
+flap:`Each flap hangs on rollers that ride in slotted tracks. A push-pull rod from the drive pulley shoves the flap aft along the tracks, and the shape of the tracks tilts it down as it goes. That opens a slot which lets fast air over the top of the flap and keeps the flow attached.`,
+elev:`A push-pull rod from the rear bellcrank moves an arm on the elevator torque tube. The torque tube joins the left and right halves, so they always move as one.`,
+rud:`The two rudder cables attach to either side of a horn, a double-ended arm at the bottom of the rudder. Pulling the right cable swings the horn and the rudder to the right while the left cable pays out the same amount.`,
+tab:`The tab is a tiny elevator on the elevator. Deflected down, the air pushes its trailing edge up, and that pushes the whole elevator up. It always moves opposite to the way you want the elevator to go.`,
+prop:`Each blade is a twisted wing. The twist keeps the angle of attack roughly even from the slow-moving root to the fast-moving tip. A fixed pitch is a compromise between good climb and good cruise.`,
+yoke:`Turning the wheel rotates its shaft, and a sprocket on the shaft drives a chain behind the panel. Pushing or pulling slides the shaft through a bearing in the panel and tilts the column it is attached to.`,
+column:`For roll, a chain runs over the sprocket on each yoke shaft and connects to the aileron cables, which also makes both yokes turn together. For pitch, the column is a lever pivoted at the floor, and its lower arm pushes or pulls the elevator tube.`,
+pulley:`The cable wraps part-way round the groove and the pulley turns on a bearing as the cable moves. A pulley only redirects the pull; it does not change the force or the travel. A guard pin sits close to the groove so a slack cable cannot jump off.`,
+turnb:`The barrel has a right-hand thread at one end and a left-hand thread at the other, so turning it draws the two cable ends together or lets them out. Once the tension is set it is locked with safety wire or clips. Too loose and the controls feel sloppy; too tight and they are heavy and wear quickly.`,
+ailc:`A cable can only pull. Turn the yoke right and one direct cable is pulled, rotating its bellcrank. The carry-through cable then pulls the opposite bellcrank the other way, and the second direct cable pays out back to the column. Pulleys take the cable round each corner.`,
+ailb:`A bellcrank is a pivoted plate with arms set at an angle to each other. Cable pulling on one arm rotates the plate, and another arm moves the pushrod at about 90° to the cable. The arm lengths set how far the aileron moves for a given yoke movement, and they produce the differential travel.`,
+elevc:`Pull the yoke and the column moves the tube, which rotates the forward bellcrank. One cable is pulled forward while the other pays out aft, and that rotates the rear bellcrank. Two cables are needed because each one can only pull.`,
+elevb:`The cables attach to the top and bottom arms of the bellcrank. Whichever cable is pulled rotates it, and a third arm drives the pushrod to the elevator. Stops limit how far the elevator can travel.`,
+pedals:`The pedals are mounted on two bars so that both left pedals move together, and both right pedals move together. Pushing one side forward brings the other side back. The brake cylinders behind the pedal tops are hydraulic and separate from the cables.`,
+rudc:`Right pedal forward pulls the right cable, which pulls the right arm of the rudder horn forward. The left cable is drawn aft by the same amount, and that pushes the left pedals back toward you.`,
+steer:`The rods have springs in them, so the nosewheel is steered through a spring and not rigidly. When the nose strut extends in flight the nosewheel centers itself, leaving the pedals to move only the rudder.`,
+flapsw:`Moving the lever closes a switch that runs the motor up or down. As the flaps move, a follow-up cable moves the switch assembly until it opens again at the selected position, and the motor stops.`,
+flapm:`The motor spins a threaded jackscrew. A nut on the screw travels along it and moves an arm on the drive pulley. Air loads cannot drive a screw backwards, so the flaps stay where they are when the motor stops. Limit switches cut power at full up and full down.`,
+flapc:`The actuator turns the right drive pulley. Two cables wrapped round it cross the cabin roof to the left pulley and turn it by the same amount. An arm on each pulley moves the pushrod to its flap.`,
+trimw:`Turning the wheel turns a sprocket, and a chain on the sprocket pulls one trim cable while letting out the other.`,
+trimc:`Like the other circuits this is a closed loop: one cable pulls while the other pays out. At the tail the cables turn the actuator in the stabilizer.`,
+trima:`The cables rotate a drum on the actuator, which turns a screw. The screw extends or retracts a rod connected to the tab. Air loads on the tab cannot turn the screw back, so the trim stays set.`,
+tanks:`Fuel leaves through screened outlets at the front and back of each tank, so it is available whether the nose is high or low. Outside air comes in through the vent to replace the fuel that is used.`,
+caps:`A small valve in the cap lets air in as fuel is used but stops fuel from sloshing out.`,
+vent:`As fuel leaves the tank, air has to replace it. The vent tube faces into the airflow, so ram air keeps a slight positive pressure in the tanks. The crossover line lets both tanks share that vent.`,
+send:`A float on a pivoting arm rides on the fuel surface. The arm moves a variable resistor, and the gauge reads the change in resistance as fuel quantity.`,
+lines:`Gravity does the work, because the tanks sit above the engine. The two outlets from each tank join before the selector valve.`,
+sel:`A rotating plug inside the valve body lines up its passages with the left line, the right line or both.`,
+res:`Fuel from the selector fills the reservoir by gravity and the pumps draw from the bottom of it. A short interruption in supply from the tanks, in a slip or with low fuel, is absorbed here and does not reach the engine.`,
+aux:`An electric motor drives the pump. When it is switched off, fuel passes through a bypass so the engine-driven pump can still draw through it.`,
+shut:`A simple valve worked by a push-pull cable from the red knob. Pushed in, the valve is open. Pulled out, it blocks the line completely.`,
+strain:`Fuel enters a bowl and passes up through a fine screen. Water and dirt are heavier than fuel, so they settle at the bottom of the bowl, where the drain valve lets you remove them.`,
+edp:`It is driven mechanically from the accessory case, so it pumps whenever the engine turns. It delivers more than the engine needs, and the fuel/air control unit uses only what is required.`,
+servo:`Air flowing through the unit creates a pressure difference that a diaphragm senses. The diaphragm opens a fuel valve in proportion: more air, more fuel. The mixture control trims that fuel flow, and at idle cutoff it closes the fuel off completely.`,
+fdiv:`A spring-loaded valve in the divider opens when metered fuel pressure arrives and snaps shut when it drops, so the engine stops cleanly. Each nozzle has a small air bleed that helps break the fuel into a fine spray.`,
+drains:`Each drain is a spring-loaded valve. Pushing up on it with the sampler cup opens it. Water is heavier than fuel, so it collects at the low points, which is where the drains are placed.`,
+bat:`Lead-acid cells store energy chemically. The battery connects to the airplane through the battery contactor, a heavy relay that the BAT switch closes.`,
+alt:`A belt from the engine spins a rotor. A small field current, fed through the ALT switch and the control unit, turns the rotor into an electromagnet. As it spins it induces alternating current in the fixed windings, and diodes convert that to DC. The alternator needs battery power to get its field started.`,
+acu:`It measures bus voltage and adjusts the alternator field current to hold about 28 volts, whatever the RPM or the load. More field current gives more output.`,
+jbox:`A contactor is a remote-controlled heavy switch. A small current from a cockpit switch energises an electromagnet that closes large contacts. This keeps the heavy cables short and forward of the firewall, with only light wires running to the panel.`,
+starter:`A powerful DC motor. When it is energised, its drive gear moves out to mesh with the ring gear behind the propeller and cranks the engine. It disengages once the engine fires.`,
+master:`Each half is a small switch. BAT energises the coil of the battery contactor. ALT supplies the alternator field circuit and the control unit.`,
+buses:`A bus is a metal bar that shares power out: one feed in, many circuits out. Each circuit leaves through its own breaker. Inside a breaker, excess current heats a strip that bends and pops the button out, opening the circuit before the wire can overheat.`,
+avi:`The avionics buses are fed from the primary buses through the avionics master switch. Splitting the radios across two buses means a single fault does not take out all of them.`,
+gpu:`Plugging in external power energises a relay that connects the outside source to the airplane's electrical system, so it can power the buses and assist the battery for starting.`,
+lights:`Each light circuit runs from a bus through a breaker and switch to the lamp on one wire. The return path is the metal airframe itself, which is connected to battery negative.`,
+pitot:`It is a resistance heating element, like a small electric heater. It draws a lot of current, so switch it on when it is needed.`,
+wires:`The airplane uses a single-wire system: one wire takes power out to each load and the airframe is the return. Wires are bundled into harnesses, and each is sized to match its breaker.`,
+case:`The two crankcase halves bolt together around the crankshaft and camshaft. Pistons in opposing cylinders push on the crankshaft through connecting rods. Each cylinder runs the four-stroke cycle: intake, compression, power, exhaust. The camshaft opens the valves through pushrods and rocker arms.`,
+cyl:`Each cylinder is a steel barrel screwed into an aluminum head that holds an intake valve, an exhaust valve and two spark plugs. The fins give a large surface area for the cooling air to carry heat away. The thin tubes on top hold the pushrods that work the valves.`,
+spin:`As well as fairing the hub, it smooths the airflow going into the cowl inlets just behind it.`,
+mag:`A spinning permanent magnet induces current in a coil. Breaker points interrupt that current at the right moment, the magnetic field collapses, and the coil's secondary winding produces around 20,000 volts. A distributor inside the magneto sends each pulse to the right cylinder.`,
+plug:`High voltage from the magneto jumps the gap at the plug tip and ignites the fuel-air mixture. With two plugs the flame starts from two sides and the charge burns faster and more evenly.`,
+sump:`An engine-driven gear pump draws oil from the sump through a screen and sends it to the filter, the cooler and then the bearings. The oil drains back to the sump by gravity. A relief valve limits the pressure.`,
+ofilt:`All the oil from the pump passes through the filter element before it reaches the bearings. If the element clogs, a bypass valve opens so the engine still gets oil.`,
+ocool:`Hot oil flows through small finned passages while cooling air passes over them, the same way a car radiator works.`,
+airf:`The filter stops dust and grit from reaching the cylinders. The alternate air door is held shut by a spring and by normal airflow; when the filter is blocked, suction pulls the door open.`,
+intake:`The pistons draw air in on the intake stroke. Because fuel is added only at the intake port, the pipes carry plain air, and there is no carburetor to collect ice.`,
+exh:`Hot gas leaves each cylinder on the exhaust stroke, and the muffler smooths the pressure pulses to cut noise. Fresh air ducted between the muffler and its shroud picks up heat for the cabin and the defroster.`,
+vac:`A rotor with sliding carbon vanes draws air through the gyro instruments. The drive coupling is designed to shear if the pump seizes, which protects the engine.`,
+mount:`The mount carries thrust, torque and the weight of the engine into the firewall structure. The rubber isolators stop engine vibration from reaching the airframe.`,
+fw:`It is sealed around every cable, wire and line that passes through it, to keep fire, fumes and heat out of the cabin.`};
+Object.assign(HOW,{
+gline:`The tanks sit well above the engine, and that height gives enough pressure to feed the carburetor without a pump.`,
+carb:`Air speeds up through a narrow venturi in the throat. The drop in pressure there draws fuel from the float bowl through a jet. A float and needle valve keep the bowl level constant. The throttle is a butterfly valve above the venturi, and the mixture control restricts the fuel going to the jet. The pressure drop and the evaporating fuel chill the throat, which is why ice can form even on a warm, humid day.`,
+cheat:`Hot air melts ice in the venturi. Hot air is also less dense, so the mixture gets richer and RPM drops a little when you apply it. If ice was present, RPM drops, the engine may run rough as the ice melts, and then RPM rises above where it started. The heated air bypasses the filter, so limit its use on the ground.`,
+primer:`Pulling the plunger out fills it with fuel from the strainer. Pushing it in sends that fuel through small lines to the intake ports. A primer left unlocked can let extra fuel be drawn in and make the engine run rough.`});
+const MD={
+flap:`Single-slot flaps on the inboard trailing edge, electrically driven from 0° to 40°. They slide aft on tracks as they lower. Maximum flap speed is 85 KIAS (100 mph) at any setting. Full 40° gives a steep approach and a lot of drag, so on a go-around bring them to 20° promptly.`,
+prop:`McCauley two-blade, fixed-pitch aluminum propeller, about 75 inches in diameter, bolted directly to the crankshaft. With a fixed pitch, RPM is your power reference, and it rises with airspeed.`,
+tanks:`Two tanks, one in each wing, hold 21 gallons each with standard tanks: 42 total and 38 usable. Optional long-range tanks hold 52 total, 48 usable. Fuel flows by gravity from the tanks down to the selector valve.`,
+sel:`Four positions: BOTH, LEFT, RIGHT and OFF. Use BOTH for takeoff, climb, landing and maneuvering. LEFT or RIGHT can be used in cruise to balance the tanks. OFF shuts off all fuel to the engine.`,
+drains:`Three sample points: one quick-drain under each wing tank and the fuel strainer drain at the nose. The fuel selector also has a drain plug under the belly, used if water is found. Sample each before the first flight of the day and after refueling. Look for the correct fuel color with no water or sediment.`,
+bat:`12-volt battery on the firewall. It powers the starter, and it can run the electrical system for a limited time if the alternator fails.`,
+alt:`Belt-driven, 14-volt, 60-amp alternator on the front of the engine. Once the engine is running it carries all the electrical loads and recharges the battery.`,
+acu:`On the 172M this job is done by a voltage regulator and a separate over-voltage sensor. The regulator holds the bus at about 14 volts. If voltage goes too high, the sensor shuts the alternator off and a red warning light comes on.`,
+lights:`Navigation lights (red left, green right, white tail), a flashing beacon on top of the fin and optional wingtip strobes. On the 172M the landing and taxi lights are in the nose cowl; this model draws them in the later wing position.`,
+case:`Lycoming O-320-D2J: four cylinders, horizontally opposed, air-cooled, carbureted and direct-drive. 320 cubic inches, rated at 160 horsepower at 2,700 RPM. This is an upgrade; a stock 172M left the factory with the 150-horsepower O-320-E2D. The crankshaft drives the propeller directly, with no gearbox.`,
+sump:`Wet-sump oil system holding 8 quarts. Do not operate with less than 6 quarts; fill to 8 for long flights. The oil lubricates, cools, cleans and seals.`,
+airf:`Induction air enters through a filter at the front of the lower cowl and goes to the carburetor air box. If the filter is blocked, pulling carb heat gives the engine an alternate, unfiltered source of air.`,
+intake:`Induction pipes carry the fuel-air mixture from the carburetor up to each cylinder.`},
+MDD={
+fuel:`172M: fuel flows by gravity from the wing tanks to the selector, through the strainer and into the carburetor. There are no fuel pumps. Standard tanks hold 42 gallons, 38 usable. Beads show fuel moving.`,
+elec:`172M: 14-volt DC system. A 60-amp alternator carries the loads in flight and charges the 12-volt battery. Yellow beads show current flowing. Switch things on and off to see what each one feeds. The magnetos are shown here too: they are a separate, self-powered ignition source.`,
+eng:`172M with the 160-horsepower Lycoming O-320-D2J, carbureted. Tap any part to isolate it and read what it does. Use the magneto switch, throttle, mixture and carb heat to run the engine.`},
+MDH={fuel:[`Gravity moves fuel from each wing tank down the door-post lines to the selector valve.`,`The selector sends fuel from the left tank, the right tank or both on toward the engine, or shuts it off.`,`The strainer at the firewall traps water and dirt.`,`The carburetor mixes the fuel with air, and the mixture goes up the intake pipes to the cylinders.`,`The primer squirts fuel straight into the intake ports for starting.`,`Vents let air into the tanks to replace the fuel that leaves.`],
+eng:[`Each cylinder runs four strokes: intake, compression, power, exhaust.`,`Air comes in through the filter to the carburetor, where fuel is added. Carb heat swaps in warm air to deal with ice.`,`Two magnetos fire two spark plugs in every cylinder.`,`The pistons turn the crankshaft, which turns the propeller directly.`,`Oil from the sump lubricates and cools the moving parts, and air over the fins cools the cylinders.`,`Burned gas leaves through the exhaust stacks and muffler.`]},
+MDT={fuel:[`Selector on BOTH for takeoff, climb, landing and maneuvering.`,`On BOTH the tanks may not drain evenly. That is normal; in cruise you can feed from the fuller tank to balance them.`,`Carburetor ice shows up as a slow drop in RPM. Apply full carb heat and leave it on until the engine runs smoothly.`],
+elec:[`A steady discharge on the ammeter, or the red over-voltage light, means the alternator is offline and you are on the battery. Shed load and land as soon as practical.`,`The engine keeps running without electrical power because the magnetos are independent. You do lose the flaps, radios and lights.`],
+eng:[`Run-up at 1,700 RPM: each magneto should drop no more than 125 RPM, with no more than 50 RPM between them. Check carb heat for an RPM drop too. Confirm the figures in the POH and the engine-conversion supplement for your airplane.`,`Lean the mixture as you climb. Pull it to idle cutoff to shut down.`,`Use carb heat as the POH directs, typically before reducing power for descent and landing.`]};
+const MHOW={
+ext:[`Ailerons roll the airplane about its longitudinal axis, nose to tail.`,`The elevator pitches it about the lateral axis, wingtip to wingtip.`,`The rudder yaws it about the vertical axis.`,`Flaps reshape the wing to add lift and drag for slower, steeper approaches.`,`Trim holds the elevator where you want it, so you are not holding pressure on the yoke.`],
+link:[`Cables can only pull. Every surface therefore has two cables, or a loop, so one side pulls while the other pays out.`,`Pulleys carry a cable round corners. They change its direction, not its force or travel.`,`Bellcranks are pivoted plates that turn cable pull into a push or pull in another direction and set how far the surface moves.`,`Push-pull rods are rigid tubes with a bearing at each end. They make the short final link to a surface, where a rod can both push and pull.`,`Turnbuckles set the cable tension, and stops limit how far each surface can travel.`],
+fuel:[`Gravity moves fuel from each wing tank down the door-post lines to the selector valve.`,`The selector sends fuel from the left tank, the right tank or both into the reservoir tank.`,`From the reservoir it passes through the auxiliary pump, the shutoff valve and the strainer, which traps water and dirt.`,`The engine-driven pump pressurises the fuel, and the fuel/air control unit meters it to match the air going into the engine.`,`The flow divider shares the metered fuel between four nozzles, one at each cylinder.`,`Vents let air into the tanks to replace the fuel that leaves.`],
+elec:[`The battery supplies power for starting. Its contactor, a heavy relay, is closed by the BAT switch.`,`Once the engine runs, the alternator makes the power. The control unit holds it at 28 volts, a little above battery voltage, so the battery charges.`,`Power goes to the buses: metal bars that share it out to the individual circuits.`,`Each circuit has its own breaker and switch, runs out to its load on a single wire and returns through the metal airframe.`,`The magnetos are not part of this circuit. They generate their own ignition spark.`],
+eng:[`Each cylinder runs four strokes: intake, compression, power, exhaust.`,`Air comes in through the filter and the fuel/air control unit, and fuel is sprayed in at each intake port.`,`Two magnetos fire two spark plugs in every cylinder.`,`The pistons turn the crankshaft, which turns the propeller directly.`,`Oil from the sump lubricates and cools the moving parts, and air over the fins cools the cylinders.`,`Burned gas leaves through the exhaust stacks and muffler.`]};
+const PARTS={},ORDER=[];
+DEF.forEach(([id,name,modes,desc,o={}])=>{ORDER.push(PARTS[id]={id,name,modes,desc,objs:[],mats:{},skin:!!o.skin,ctx:o.ctx||[],var:o.var});});
+
+/* ---------- UI ---------- */
+const MK=Object.keys(MODES),ctlEl=$('#ctl');
+$('#modes').innerHTML=MK.map(k=>`<button role="tab" data-m="${k}">${MODES[k].n}</button>`).join('');
+$('#modes').onclick=e=>{const b=e.target.closest('button');if(b)setMode(b.dataset.m);};
+$('#chips').onclick=e=>{const b=e.target.closest('button');if(b)pick(sel&&sel.id===b.dataset.p?null:b.dataset.p);};
+function chips(){$('#chips').innerHTML=ORDER.filter(p=>p.modes.includes(mode)&&(!p.var||p.var===S.var)).map(p=>`<button data-p="${p.id}" aria-pressed="${sel===p}">${p.name}</button>`).join('');}
+function info(){const M=MODES[mode],el=$('#info');el.classList.toggle('sel',!!sel);
+ const cb=S.var==='carb';
+ el.innerHTML=sel?`<h2>${sel.name}</h2><p>${cb&&MD[sel.id]||sel.desc}</p>${HOW[sel.id]?`<h3>How it works</h3><p>${HOW[sel.id]}</p>`:''}<div class="btns"><button id="all">Show all parts</button></div>`:`<h2>${M.t}</h2><p>${cb&&MDD[mode]||M.d}</p><h3>How it works</h3><ol>${(cb&&MDH[mode]||MHOW[mode]).map(x=>`<li>${x}</li>`).join('')}</ol><h3>Pilot notes</h3><ul>${(cb&&MDT[mode]||M.tips).map(x=>`<li>${x}</li>`).join('')}</ul>`;
+ const a=$('#all');if(a)a.onclick=()=>pick(null);}
+function setMode(m){mode=m;sel=null;$('#modes').querySelectorAll('button').forEach(b=>b.setAttribute('aria-selected',b.dataset.m===m));chips();info();ctl();hooks.cab(false);hooks.look();hooks.cam();}
+function pick(id){const p=id&&PARTS[id];sel=p&&p.modes.includes(mode)&&(!p.var||p.var===S.var)?p:null;chips();info();hooks.look();if(sel)hooks.focus();}
+const sw=(k,l)=>`<button data-s="${k}" aria-pressed="${!!S[k]}">${l}</button>`;
+const seg=(k,o,v)=>`<div class="seg${v?' v':''}" data-k="${k}">${o.map(([x,l])=>`<button data-v="${x}" aria-pressed="${String(S[k])===String(x)}">${l}</button>`).join('')}</div>`;
+const rng=(k,min,l,lo,hi)=>`<label class="rg">${l}<input type="range" data-r="${k}" min="${min}" max="100" value="${S[k]*100}"><span class="row"><span>${lo}</span><span>${hi}</span></span></label>`;
+const FL=()=>[[0,'Up'],[10,'10°'],[20,'20°'],[30,'30°']].concat(S.var==='carb'?[[40,'Full 40°']]:[]),VS=()=>`<h3>Airplane</h3>${seg('var',[['carb','172M (carbureted)'],['inj','172S (injected)']])}`,THR=()=>rng('thr',0,'Throttle','Idle','Full power'),MIX=()=>rng('mix',0,'Mixture','Idle cutoff','Full rich');
+function ctl(){let h='';
+ if(mode==='ext'||mode==='link')h=`<div class="two"><div><h3>Yoke</h3><div class="pad" id="pad" role="slider" aria-label="Yoke: drag left or right to turn it, up to push, down to pull" aria-valuenow="0" tabindex="0"><span style="left:50%;top:3px;transform:translateX(-50%)">Push</span><span style="left:50%;bottom:3px;transform:translateX(-50%)">Pull</span><svg class="knob" id="knob" viewBox="-64 -48 128 96" aria-hidden="true"><path d="M-46,-30 L-46,2 Q-46,22 -24,22 L24,22 Q46,22 46,2 L46,-30" fill="none" stroke="#1c1f23" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/><path d="M-46,-30 L-46,-6 M46,-30 L46,-6" stroke="#3a4047" stroke-width="9" stroke-linecap="round"/><rect x="-19" y="6" width="38" height="30" rx="7" fill="#2a2e33"/><circle cx="0" cy="21" r="8" fill="#ff6a13"/></svg></div></div><div><h3>Flaps</h3>${seg('flap',FL(),1)}</div></div>`+rng('rud',-100,'Rudder pedals','Left pedal','Right pedal')+rng('trim',-100,'Elevator trim','Nose down','Nose up')+`<div class="btns"><button data-act="c">Center controls</button>${mode==='ext'?sw('resp','Show flight response')+sw('tint','Colour-code surfaces'):''}</div>`+(cab?'':VS());
+ if(mode==='fuel')h=`<h3>Airplane</h3>${seg('var',[['carb','172M (carbureted)'],['inj','172S (injected)']])}`+`<h3>Fuel selector</h3>${seg('sel',[['left','Left'],['both','Both'],['right','Right']])}<div class="btns">${S.var==='carb'?sw('carb','Carb heat on'):sw('shut','Shutoff valve open')+sw('aux','Aux fuel pump')}</div>`+THR()+MIX();
+ if(mode==='elec')h=`<h3>Switches</h3><div class="btns">${sw('bat','Master BAT')}${sw('alt','Master ALT')}${sw('avi','Avionics')}${sw('bcn','Beacon')}${sw('nav','Nav lights')}${sw('strobe','Strobes')}${sw('land','Landing light')}${sw('taxi','Taxi light')}${sw('pitot','Pitot heat')}${sw('aux','Fuel pump')}</div><h3>Magnetos</h3>${seg('key',[['off','Off'],['r','R'],['l','L'],['both','Both']])}<h3>Flaps</h3>${seg('flap',FL())}`+THR()+VS();
+ if(mode==='eng')h=`<h3>Engine type</h3>${seg('var',[['carb','172M (carbureted)'],['inj','172S (injected)']])}`+`<h3>Magnetos</h3>${seg('key',[['off','Off'],['r','R'],['l','L'],['both','Both']])}`+THR()+MIX()+`<div class="btns">${sw('carb','Carb heat on')}</div>`;
+ if(cab)h+=THR()+MIX()+`<div class="btns">${sw('carb','Carb heat on')}${S.var==='carb'?'':sw('shut','Fuel shutoff open')}</div><h3>Fuel selector</h3>${seg('sel',[['left','Left'],['both','Both'],['right','Right']])}<h3>Magnetos</h3>${seg('key',[['off','Off'],['r','R'],['l','L'],['both','Both']])}`;
+ ctlEl.innerHTML=h;const p=$('#pad');
+ if(p){const mv=e=>{const r=p.getBoundingClientRect();S.roll=Math.max(-1,Math.min(1,((e.clientX-r.left)/r.width-.5)*2.3));S.pitch=Math.max(-1,Math.min(1,((e.clientY-r.top)/r.height-.5)*2.3));knob();};
+  p.onpointerdown=e=>{p.setPointerCapture(e.pointerId);mv(e);p.onpointermove=mv;};p.onpointerup=p.onpointercancel=()=>{p.onpointermove=null;};p.ondblclick=()=>{S.roll=S.pitch=0;knob();};}
+ knob();}
+function knob(){const k=$('#knob');if(k)k.style.transform=`translateY(${S.pitch*24}%) rotate(${S.roll*75}deg) scale(${1+S.pitch*.14})`;}
+function sync(){ctlEl.querySelectorAll('[data-s]').forEach(b=>b.setAttribute('aria-pressed',!!S[b.dataset.s]));ctlEl.querySelectorAll('.seg button').forEach(b=>b.setAttribute('aria-pressed',String(S[b.parentNode.dataset.k])===b.dataset.v));ctlEl.querySelectorAll('[data-r]').forEach(i=>i.value=S[i.dataset.r]*100);knob();}
+ctlEl.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.s){const k=b.dataset.s;S[k]=!S[k];if(k==='tint')hooks.look();if(k==='alt'&&S.alt)S.bat=true;if(k==='bat'&&!S.bat)S.alt=false;}
+ else if(b.dataset.v!==undefined){const k=b.parentNode.dataset.k;S[k]=k==='flap'?+b.dataset.v:b.dataset.v;if(k==='var'){if(S.flap>30&&S.var==='inj')S.flap=30;pick(null);ctl();return;}}
+ else if(b.dataset.act)S.roll=S.pitch=S.rud=0;
+ sync();});
+ctlEl.addEventListener('input',e=>{const k=e.target.dataset.r;if(k)S[k]=e.target.value/100;});
+addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'||!$('#pad'))return;const m={ArrowLeft:['roll',-.1],ArrowRight:['roll',.1],ArrowUp:['pitch',-.1],ArrowDown:['pitch',.1]}[e.key];if(!m)return;e.preventDefault();S[m[0]]=Math.max(-1,Math.min(1,S[m[0]]+m[1]));knob();});
+setMode('ext');
+
+/* ---------- 3D ---------- */
+function init3D(){
+const view=$('#view'),coarse=matchMedia('(pointer:coarse)').matches,CABP=['yoke','pedals','trimw','flapsw','sel','shut'];
+const R=new THREE.WebGLRenderer({antialias:true,alpha:true});
+R.setPixelRatio(Math.min(devicePixelRatio||1,2.5));R.outputEncoding=THREE.sRGBEncoding;R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=.95;
+R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;view.prepend(R.domElement);
+const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(32,1,.05,300);cam.position.set(8.5,3,9.5);
+const oc=new THREE.OrbitControls(cam,R.domElement);oc.target.set(-.8,-.1,0);oc.enableDamping=true;oc.minDistance=.7;oc.maxDistance=34;oc.maxPolarAngle=PI*.62;oc.enablePan=false;
+const maxA=R.capabilities.getMaxAnisotropy();
+const cvs=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c;};
+/* sky reflections */
+{const c=cvs(512,256),x=c.getContext('2d'),g=x.createLinearGradient(0,0,0,256);[[0,'#3f7fd0'],[.45,'#bcdcf7'],[.5,'#f4f1e6'],[.56,'#8d9186'],[1,'#5d6058']].forEach(q=>g.addColorStop(...q));x.fillStyle=g;x.fillRect(0,0,512,256);
+ const s=x.createRadialGradient(330,58,0,330,58,64);s.addColorStop(0,'rgba(255,255,255,1)');s.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=s;x.fillRect(0,0,512,256);
+ const es=new THREE.Scene();es.add(new THREE.Mesh(new THREE.SphereGeometry(50,32,16),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c),side:THREE.BackSide})));
+ scene.environment=new THREE.PMREMGenerator(R).fromScene(es,.03).texture;}
+scene.add(new THREE.HemisphereLight(0xdcecff,0x6a5a40,.35));
+const sun=new THREE.DirectionalLight(0xfff4e6,2.3);sun.position.set(5,13,7);sun.castShadow=true;sun.shadow.mapSize.set(coarse?2048:4096,coarse?2048:4096);
+Object.assign(sun.shadow.camera,{left:-9,right:9,top:9,bottom:-9,near:1,far:40});sun.shadow.bias=-.0004;sun.shadow.normalBias=.02;scene.add(sun);
+/* ramp */
+{const c=cvs(1024,1024),x=c.getContext('2d'),g=x.createRadialGradient(512,512,40,512,512,512);g.addColorStop(0,'rgba(122,126,128,1)');g.addColorStop(.62,'rgba(104,108,110,.9)');g.addColorStop(1,'rgba(104,108,110,0)');x.fillStyle=g;x.fillRect(0,0,1024,1024);
+ for(let i=0;i<26000;i++){const v=Math.random()<.5?0:255;x.fillStyle=`rgba(${v},${v},${v},${Math.random()*.07})`;x.fillRect(Math.random()*1024,Math.random()*1024,2,2);}
+ x.globalCompositeOperation='source-atop';x.fillStyle='rgba(240,200,40,.85)';x.fillRect(507,0,10,1024);
+ const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.anisotropy=maxA;
+ const m=new THREE.Mesh(new THREE.CircleGeometry(15,96),new THREE.MeshStandardMaterial({map:t,transparent:true,roughness:.93,metalness:0,depthWrite:false}));m.rotation.x=-PI/2;m.rotation.z=PI/2;m.position.y=-1.262;m.receiveShadow=true;scene.add(m);
+ const s=new THREE.Mesh(new THREE.CircleGeometry(30,64),new THREE.ShadowMaterial({opacity:.34}));s.rotation.x=-PI/2;s.position.y=-1.25;s.receiveShadow=true;scene.add(s);}
+
+const std=(c,r=.4,m=.1,o)=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:r,metalness:m,side:THREE.DoubleSide,emissive:0xff6a13,emissiveIntensity:0},o||{}));
+const M={paint:std(0xe4e7ea,.36,.1),blue:std(0x1d4e89,.32,.15),dark:std(0x24282d,.6,.2),tire:std(0x131313,.92,0),metal:std(0xb9c0c7,.3,.8)};
+{const c=cvs(128,128),x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,128,128);x.fillStyle='#c6cad0';x.fillRect(0,0,2,128);x.fillRect(0,96,128,1.5);x.fillRect(0,38,128,1);
+ const t=new THREE.CanvasTexture(c);t.wrapS=THREE.RepeatWrapping;t.anisotropy=maxA;t.encoding=THREE.sRGBEncoding;M.wing=std(0xe4e7ea,.36,.1,{map:t});}
+const SKIN=[M.paint,M.wing,M.blue,M.dark,M.tire,M.metal],PICK=[],LINES=[],SURF={},AN={pedL:[],pedR:[],fp:[],fpr:[]},LT={};
+const C={ail:0xe5484d,elev:0x3b82f6,rud:0x2fa84f,flap:0x9b5de5,trim:0xf2c230,fuel:0x2f9bff,wire:0xff9f1c,steel:0x9aa3ad,dark:0x2a2e33,alu:0xc9cfd6};
+const UP=new THREE.Vector3(0,1,0),ZA=new THREE.Vector3(0,0,1);
+let camTo=null,tgtTo=null,lblPos=null;const W=new THREE.Group();scene.add(W);const P=new THREE.Group();W.add(P);
+const mk=(g,m)=>{const x=new THREE.Mesh(g,m);x.castShadow=x.receiveShadow=true;return x;};
+const sk=(g,m,par)=>{const x=mk(g,m);(par||P).add(x);return x;};
+const at=(m,p)=>{m.position.set(...p);return m;};
+const rodM=(a,b,r,m)=>{const a1=new THREE.Vector3(...a),b1=new THREE.Vector3(...b),d=b1.clone().sub(a1),x=mk(new THREE.CylinderGeometry(r,r,d.length(),10),m);x.position.copy(a1).add(b1).multiplyScalar(.5);x.quaternion.setFromUnitVectors(UP,d.normalize());return x;};
+function pm(id,c,o){const p=PARTS[id],k=c+(o?JSON.stringify(o):'');if(p.mats[k])return p.mats[k];const m=p.mats[k]=std(c,.5,.3,o);if(o&&o.opacity){m.userData.tr=true;m.userData.op=o.opacity;}return m;}
+let VAR=null;function add(id,mesh,par){const p=PARTS[id];mesh.userData.part=id;mesh.userData.var=VAR||p.var;if(!p.skin)mesh.castShadow=mesh.receiveShadow=false;p.objs.push(mesh);PICK.push(mesh);(par||P).add(mesh);return mesh;}
+const reg=(id,g)=>g.children.forEach(m=>{if(m.isMesh){m.userData.part=id;PARTS[id].objs.push(m);PICK.push(m);}});
+function rbox(w,h,d){const b=Math.min(w,h,d)*.2,w1=w-2*b,h1=h-2*b,r=Math.min(w1,h1)*.3,x=-w1/2,y=-h1/2,sh=new THREE.Shape();
+ sh.moveTo(x+r,y);sh.lineTo(x+w1-r,y);sh.absarc(x+w1-r,y+r,r,-PI/2,0,false);sh.lineTo(x+w1,y+h1-r);sh.absarc(x+w1-r,y+h1-r,r,0,PI/2,false);sh.lineTo(x+r,y+h1);sh.absarc(x+r,y+h1-r,r,PI/2,PI,false);sh.lineTo(x,y+r);sh.absarc(x+r,y+r,r,PI,PI*1.5,false);
+ const g=new THREE.ExtrudeGeometry(sh,{depth:d-2*b,bevelEnabled:true,bevelThickness:b,bevelSize:b,bevelSegments:3,curveSegments:5});g.translate(0,0,-(d-2*b)/2);return g;}
+const box=(id,c,sz,pos,par,o)=>add(id,at(mk(rbox(...sz),pm(id,c,o)),pos),par);
+const cyl=(id,c,r,len,ax,pos,par,o)=>{const m=mk(new THREE.CylinderGeometry(r,r,len,24),pm(id,c,o));if(ax==='x')m.rotation.z=PI/2;if(ax==='z')m.rotation.x=PI/2;return add(id,at(m,pos),par);};
+const sph=(id,c,r,pos,par,o)=>add(id,at(mk(new THREE.SphereGeometry(r,16,12),pm(id,c,o)),pos),par);
+const rod=(id,c,a,b,r,par,o)=>add(id,rodM(a,b,r,pm(id,c,o)),par);
+const tube=(id,c,pts,r,par,o)=>add(id,mk(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map(q=>new THREE.Vector3(...q))),pts.length*8,r,10,false),pm(id,c,o)),par);
+const cap=(id,c,r,len,ax,pos,par,o)=>{const d=ax==='x'?[len/2,0,0]:ax==='z'?[0,0,len/2]:[0,len/2,0];[1,-1].forEach(s=>sph(id,c,r,[pos[0]+s*d[0],pos[1]+s*d[1],pos[2]+s*d[2]],par,o));return cyl(id,c,r,len,ax,pos,par,o);};
+const tor=(id,c,R1,r,ax,pos,par,o)=>{const m=mk(new THREE.TorusGeometry(R1,r,8,28),pm(id,c,o));if(ax==='x')m.rotation.y=PI/2;if(ax==='y')m.rotation.x=PI/2;return add(id,at(m,pos),par);};
+const plate=(id,c,pts,th,par,o)=>{const sh=new THREE.Shape();pts.forEach((q,i)=>i?sh.lineTo(q[0],q[1]):sh.moveTo(q[0],q[1]));const g=new THREE.ExtrudeGeometry(sh,{depth:th,bevelEnabled:false});g.translate(0,0,-th/2);return add(id,mk(g,pm(id,c,o)),par);};
+function pulley(v0,v1,v2,par){const a=v0.clone().sub(v1).normalize(),b=v2.clone().sub(v1).normalize(),ax=a.clone().cross(b);if(ax.length()<.06)return;ax.normalize();const g=new THREE.Group(),Rr=.035;
+ g.position.copy(v1).addScaledVector(a.add(b).normalize(),Rr);g.quaternion.setFromUnitVectors(UP,ax);par.add(g);
+ cyl('pulley',0xe3e6ea,Rr*.9,.008,'y',[0,0,0],g);[1,-1].forEach(s=>cyl('pulley',0x8d96a0,Rr*1.14,.003,'y',[0,s*.0055,0],g));cyl('pulley',0x30343a,.008,.032,'y',[0,0,0],g);box('pulley',0x6b7480,[.012,.004,.09],[0,.018,0],g);}
+const BG=new THREE.SphereGeometry(.017,8,6);
+function line(id,c,pts,par,drive,o={}){const r=o.r||.008,V=pts.map(q=>new THREE.Vector3(...q)),cum=[0],p=PARTS[id];
+ for(let i=1;i<V.length;i++){rod(id,c,pts[i-1],pts[i],r,par);cum[i]=cum[i-1]+V[i].distanceTo(V[i-1]);}
+ if(o.pulleys)for(let i=1;i<V.length-1;i++)pulley(V[i-1],V[i],V[i+1],par);
+ if(o.tb){let bi=1;for(let i=2;i<V.length;i++)if(cum[i]-cum[i-1]>cum[bi]-cum[bi-1])bi=i;const sl=(cum[bi]-cum[bi-1])||1,a=V[bi-1].clone().lerp(V[bi],.36),b=V[bi-1].clone().lerp(V[bi],.36+Math.min(.3,.1/sl));if(a.distanceTo(b)>.01){rod('turnb',0xc9a227,a.toArray(),b.toArray(),.015,par);[a,b].forEach(q=>sph('turnb',C.steel,.012,q.toArray(),par));}}
+ if(!drive)return;const L=cum[cum.length-1],n=Math.max(1,Math.floor(L/.3)),beads=[],bk='b'+(o.bead||0xffffff);
+ const bm=p.mats[bk]||(p.mats[bk]=new THREE.MeshBasicMaterial({color:o.bead||0xffffff}));
+ for(let i=0;i<n;i++){beads.push(add(id,new THREE.Mesh(BG,bm),par));beads[i].scale.setScalar(o.bs||1);}
+ LINES.push({V,cum,L,n,beads,drive,flow:!!o.flow,shift:0});}
+
+/* lofting */
+function loft(rings,o={}){const closed=o.closed!==false,N=rings[0].length,pos=[],idx=[];
+ rings.forEach(r=>r.forEach(q=>pos.push(q[0],q[1],q[2])));
+ const n=closed?N:N-1;
+ for(let i=0;i<rings.length-1;i++)for(let j=0;j<n;j++){const a=i*N+j,b=i*N+(j+1)%N,c=a+N,d=b+N;idx.push(a,c,b,b,c,d);}
+ if(o.caps)[0,rings.length-1].forEach(i=>{const r=rings[i],c=[0,0,0];r.forEach(q=>{c[0]+=q[0]/N;c[1]+=q[1]/N;c[2]+=q[2]/N;});const k=pos.length/3;pos.push(c[0],c[1],c[2]);if(o.uv)o.uv.push(0,.5);for(let j=0;j<N;j++)idx.push(k,i*N+j,i*N+(j+1)%N);});
+ if(pos.some(v=>v!==v))console.error('loft: bad coordinate');
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));if(o.uv)g.setAttribute('uv',new THREE.Float32BufferAttribute(o.uv,2));g.setIndex(idx);g.computeVertexNormals();return g;}
+const camb=(u,m)=>u<.4?m/.16*(.8*u-u*u):m/.36*(.2+.8*u-u*u);
+const yth=(u,t)=>5*t*(.2969*Math.sqrt(u)-.126*u-.3516*u*u+.2843*u**3-.1036*u**4);
+function piece(St,n=14){const uv=[];return loft(St.map(s=>{const T=[],B=[],tu=[],bu=[],le=s.le,c=s.c,y=s.y||0,ua=s.ua||0,ub=s.ub===undefined?1:s.ub;
+ for(let i=0;i<=n;i++){let k=i/n;if(!ua)k*=k;const u=ua+(ub-ua)*k,yc=camb(u,s.m||0),th=Math.max(0,yth(u,s.t));T.push([le-u*c,y+(yc+th)*c,s.z]);B.push([le-u*c,y+(yc-th)*c,s.z]);tu.push(s.z/.34,u);bu.unshift(s.z/.34,u);}
+ uv.push(...tu,...bu);return T.concat(B.reverse());}),{caps:true,uv});}
+function hinged(par,geom,a,b,mat){const M0=par.userData.toLocal,a1=new THREE.Vector3(...a),b1=new THREE.Vector3(...b);
+ if(M0){geom.applyMatrix4(M0);a1.applyMatrix4(M0);b1.applyMatrix4(M0);}
+ const outer=new THREE.Group();outer.position.copy(a1);outer.quaternion.setFromUnitVectors(ZA,b1.clone().sub(a1).normalize());outer.updateMatrix();
+ const inv=new THREE.Matrix4().copy(outer.matrix).invert();geom.applyMatrix4(inv);
+ const g=new THREE.Group();g.userData.toLocal=M0?inv.clone().multiply(M0):inv;g.userData.outer=outer;g.add(mk(geom,mat));outer.add(g);par.add(outer);return g;}
+const addTo=(g,geom,mat)=>{geom.applyMatrix4(g.userData.toLocal);g.add(mk(geom,mat));};
+const white={flatShading:true,roughness:.4,metalness:.1};
+
+/* fuselage: x, top, bottom, half-width, squareness */
+const ST=[[2.03,.14,-.28,.2,2.3],[1.98,.2,-.37,.31,2.5],[1.85,.235,-.45,.41,2.5],[1.55,.24,-.52,.49,2.6],[1.25,.25,-.58,.53,2.7],[.9,.47,-.61,.545,2.9],[.55,.66,-.62,.55,3],[-.3,.66,-.62,.55,3],[-1,.64,-.58,.53,2.9],[-1.7,.47,-.5,.44,2.7],[-2.6,.36,-.38,.31,2.6],[-3.8,.28,-.2,.18,2.3],[-5,.22,-.02,.08,2.1],[-5.55,.2,.07,.035,2]].reverse();
+const SX=ST.map(s=>s[0]);
+const mono=k=>{const y=ST.map(s=>s[k]),n=y.length,d=[],m=[];for(let i=0;i<n-1;i++)d[i]=(y[i+1]-y[i])/(SX[i+1]-SX[i]);
+ for(let i=0;i<n;i++)m[i]=i===0?d[0]:i===n-1?d[n-2]:d[i-1]*d[i]<=0?0:2*d[i-1]*d[i]/(d[i-1]+d[i]);
+ return x=>{let i=0;while(i<n-2&&x>SX[i+1])i++;const h=SX[i+1]-SX[i],t=Math.max(0,Math.min(1,(x-SX[i])/h)),t2=t*t,t3=t2*t;return(2*t3-3*t2+1)*y[i]+(t3-2*t2+t)*h*m[i]+(3*t2-2*t3)*y[i+1]+(t3-t2)*h*m[i+1];};};
+const fT=mono(1),fB=mono(2),fW=mono(3),fN=mono(4),X0=-5.56,X1=2.04;
+const sec=x=>{const T=fT(x),B=fB(x);return{cy:(T+B)/2,h:(T-B)/2,w:fW(x),n:fN(x)};};
+const vAt=(x,y)=>{const s=sec(x),yp=Math.max(-.97,Math.min(.97,(y-s.cy)/s.h)),zp=Math.pow(1-Math.pow(Math.abs(yp),s.n),1/s.n);return Math.atan2(zp,-yp)/(2*PI);};
+function fusTex(kind){const c=cvs(4096,1024),x=c.getContext('2d'),Wd=4096,H=1024,px=q=>[(q[0]-X0)/(X1-X0)*Wd,(1-q[1])*H],col=(a,b)=>kind?b:a;
+ const poly=(pts,fill,mir,st)=>{(mir?[0,1]:[0]).forEach(k=>{x.beginPath();pts.forEach((q,i)=>{const w=px(k?[q[0],1-q[1]]:q);i?x.lineTo(w[0],w[1]):x.moveTo(w[0],w[1]);});x.closePath();x.lineJoin='round';
+  if(fill){x.fillStyle=x.strokeStyle=fill;x.fill();if(st){x.lineWidth=st;x.stroke();}}else{x.strokeStyle='#8f969d';x.lineWidth=3;x.stroke();}});};
+ const sd=(xx,y)=>[xx,vAt(xx,y)];
+ const band=(f0,f1)=>{const a=[],b=[];for(let i=0;i<=48;i++){const xx=-5.35+7.3*i/48;a.push(sd(xx,f0(xx)));b.push(sd(xx,f1(xx)));}return a.concat(b.reverse());};
+ const base=kind===2?'#fff':col('#e6e9ec','rgb(0,92,26)'),glass=kind===2?'#000':col('#141e28','rgb(0,12,232)');
+ x.fillStyle=base;x.fillRect(0,0,Wd,H);
+ const yu=xx=>-.1+(1.9-xx)*.03,yl=xx=>-.26+(1.9-xx)*.05;
+ if(!kind){x.fillStyle='#cdd1d6';for(let xx=-5.1;xx<2;xx+=.46)x.fillRect(px([xx,0])[0],0,2,H);[.07,.19,.31,.43,.57,.69,.81,.93].forEach(v=>x.fillRect(0,v*H,Wd,2));}
+ poly(band(yu,yl),col('#1d4e89',base),1,0);poly(band(xx=>yl(xx)-.03,xx=>yl(xx)-.06+(1.9-xx)*.004),col('#c8102e',base),1,0);poly(band(xx=>-.9,xx=>-.36-(1.9-xx)*.012),col('#1d4e89',base),1,0);
+ poly([[1.2,.42],[1.2,.58],[.62,1-vAt(.62,.16)],[.62,vAt(.62,.16)]],glass,0,12);
+ poly([[-1.1,.4],[-1.1,.6],[-1.62,.585],[-1.62,.415]],glass,0,12);
+ poly([sd(.5,.14),sd(.5,.56),sd(-.42,.56),sd(-.42,.12)],glass,1,12);
+ poly([sd(-.52,.12),sd(-.52,.56),sd(-1,.5),sd(-1.32,.3),sd(-1.32,.14)],glass,1,12);
+ if(!kind){poly([sd(.56,-.5),sd(.56,.6),sd(-.47,.6),sd(-.47,-.5)],null,1);x.fillStyle='#8f969d';x.fillRect(px([1.25,0])[0]-1,0,3,H);
+}
+ const t=new THREE.CanvasTexture(c);t.anisotropy=maxA;if(!kind)t.encoding=THREE.sRGBEncoding;return t;}
+{const rings=[],uv=[],NR=64,NX=120;
+ const ring=(x,k)=>{const s=sec(x),r=[];for(let j=0;j<=NR;j++){const a=2*PI*j/NR,sn=Math.sin(a),cs=Math.cos(a),rr=k/Math.pow(Math.pow(Math.abs(sn),s.n)+Math.pow(Math.abs(cs),s.n),1/s.n);r.push([x,s.cy-s.h*rr*cs,s.w*rr*sn]);uv.push((x-X0)/(X1-X0),j/NR);}rings.push(r);};
+ ring(-5.55,0);for(let i=0;i<=NX;i++)ring(-5.55+7.58*i/NX,1);ring(2.03,0);
+ const g=loft(rings,{closed:false,uv}),nA=g.attributes.normal,N=NR+1;
+ for(let i=0;i<rings.length;i++){const a=i*N,b=a+NR,nx=nA.getX(a)+nA.getX(b),ny=nA.getY(a)+nA.getY(b),nz=nA.getZ(a)+nA.getZ(b),l=Math.hypot(nx,ny,nz)||1;nA.setXYZ(a,nx/l,ny/l,nz/l);nA.setXYZ(b,nx/l,ny/l,nz/l);}
+ const rm=fusTex(1);M.fus=new THREE.MeshStandardMaterial({map:fusTex(0),roughnessMap:rm,metalnessMap:rm,roughness:1,metalness:1,side:THREE.DoubleSide});SKIN.push(M.fus);sk(g,M.fus);AN.fusA=fusTex(2);AN.liner=sk(g,new THREE.MeshStandardMaterial({color:0xb9b4a8,roughness:.9,metalness:0,side:THREE.BackSide,alphaMap:AN.fusA,alphaTest:.5}));AN.liner.visible=AN.liner.castShadow=false;}
+/* cowl inlets, antenna, dorsal fin */
+[1,-1].forEach(s=>sk(new THREE.BoxGeometry(.05,.1,.15),M.dark).position.set(1.985,.03,s*.17));
+sk(new THREE.BoxGeometry(.05,.06,.2),M.dark).position.set(1.975,-.27,0);
+[-.05,-.6].forEach(x0=>{const sh=new THREE.Shape();[[0,0],[.09,0],[-.1,.3],[-.15,.3]].forEach((q,i)=>i?sh.lineTo(q[0],q[1]):sh.moveTo(q[0],q[1]));const g=new THREE.ExtrudeGeometry(sh,{depth:.012,bevelEnabled:false});g.translate(x0,.65,-.006);sk(g,M.paint);});
+{const ds=new THREE.Shape();[[-3.3,.29],[-4.68,.6],[-4.68,.2],[-3.3,.2]].forEach((q,i)=>i?ds.lineTo(q[0],q[1]):ds.moveTo(q[0],q[1]));const dg=new THREE.ExtrudeGeometry(ds,{depth:.03,bevelEnabled:false});dg.translate(0,0,-.015);sk(dg,M.paint);}
+
+/* propeller and spinner */
+const prop=new THREE.Group();prop.position.set(2.05,-.05,0);P.add(prop);
+{const rings=[];for(let i=0;i<=14;i++){const f=i/14,r=.1+.865*f,c=(.085+.07*Math.sin(PI*Math.pow(f,.7)))*(i===14?.55:1),th=c*(.34-.24*f),b=Math.atan(1.5/(2*PI*r)),ring=[];
+  for(let j=0;j<12;j++){const a=2*PI*j/12,pc=Math.cos(a)*c/2,pt=Math.sin(a)*th/2;ring.push([pc*Math.sin(b)+pt*Math.cos(b),r,pc*Math.cos(b)-pt*Math.sin(b)]);}rings.push(ring);}
+ const bm=pm('prop',0x26282b,{roughness:.38,metalness:.7}),g=loft(rings,{caps:true});
+ [0,PI].forEach(a=>{const m=mk(g,bm);m.rotation.x=a;prop.add(m);});reg('prop',prop);
+ const sp=[];for(let i=0;i<=14;i++){const s=i/14;sp.push(new THREE.Vector2(.15*Math.pow(1-Math.pow(s,2.2),.6)+.001,s*.34));}
+ const sg=new THREE.LatheGeometry(sp,36);sg.rotateZ(-PI/2);const sm=mk(sg,pm('spin',0xeef0f2,{roughness:.2,metalness:.5}));sm.position.x=-.03;prop.add(sm);PARTS.spin.objs.push(sm);sm.userData.part='spin';PICK.push(sm);}
+const disc=new THREE.Mesh(new THREE.CircleGeometry(.965,56),new THREE.MeshBasicMaterial({color:0x1a1a1a,transparent:true,opacity:0,depthWrite:false,side:THREE.DoubleSide}));disc.rotation.y=PI/2;prop.add(disc);
+
+/* lights */
+const lamp=(k,on,r,pos,par)=>{const m=new THREE.Mesh(new THREE.SphereGeometry(r,12,8),new THREE.MeshBasicMaterial({color:0x2a2d30}));m.userData.on=on;m.userData.part='lights';m.position.set(...pos);(par||P).add(m);PARTS.lights.objs.push(m);PICK.push(m);(LT[k]=LT[k]||[]).push(m);return m;};
+
+/* wings */
+const wst=z=>{const f=Math.max(0,(z-2.6)/2.75);return{z,le:-.1*f,c:1.63-.48*f,t:.12,m:.02};},Ws=(z,o)=>Object.assign(wst(z),o),hp=(z,u)=>{const s=wst(z);return[s.le-u*s.c,camb(u,.02)*s.c,z];};
+const busOn=()=>S.bat,flowing=()=>S.var==='carb'?(A.rpm>80?.25+S.thr*.5:0):S.shut&&(A.rpm>80||S.aux)?.25+S.thr*.5*(A.rpm>80?1:.3):0;
+['R','L'].forEach(sd=>{const Rt=sd==='R',sg=Rt?1:-1,mir=new THREE.Group();mir.scale.z=sg;P.add(mir);
+ const g=new THREE.Group();g.position.set(.55,.52,0);g.rotation.set(-1.7*D,0,1.5*D);mir.add(g);const H=.7;
+ sk(piece([Ws(0,{ub:H}),Ws(2.6,{ub:H}),Ws(5.35,{ub:H})],18),M.wing,g);
+ sk(piece([Ws(0,{ua:H}),Ws(.54,{ua:H})]),M.wing,g);sk(piece([Ws(5.02,{ua:H}),Ws(5.35,{ua:H})]),M.wing,g);
+ const tp=wst(5.35);sk(piece([tp,{z:5.45,le:tp.le-.05,c:tp.c*.92,t:.1,m:.02},{z:5.52,le:tp.le-.18,c:tp.c*.7,t:.05,m:.02}],18),M.blue,g);
+ const fl=hinged(g,piece([Ws(.56,{ua:H}),Ws(2.58,{ua:H})]),hp(.56,H),hp(2.58,H),pm('flap',0x9b5de5,white));reg('flap',fl);fl.userData.base=fl.userData.outer.position.clone();SURF['flap'+sd]=fl;
+ const al=hinged(g,piece([Ws(2.62,{ua:H}),Ws(5,{ua:H})]),hp(2.62,H),hp(5,H),pm('ail',0xe5484d,white));reg('ail',al);SURF['ail'+sd]=al;
+ /* aileron run */
+ const ab=new THREE.Group();ab.position.set(-.75,.02,3.8);g.add(ab);plate('ailb',C.alu,[[-.09,-.025],[.09,-.025],[.025,.08],[-.025,.08]],.012,ab).rotation.x=PI/2;cyl('ailb',0x30343a,.014,.04,'y',[0,0,0],ab);[[-.075,0,-.01],[.075,0,-.01],[0,0,.065]].forEach(q=>sph('ailb',C.steel,.012,q,ab));AN['ab'+sd]=ab;
+ const ap=new THREE.Group();g.add(ap);rod('ailb',C.ail,[-.8,0,3.8],[-1.07,-.05,3.8],.011,ap);sph('ailb',C.steel,.016,[-.8,0,3.8],ap);sph('ailb',C.steel,.016,[-1.07,-.05,3.8],ap);AN['ap'+sd]=ap;
+ line('ailc',C.ail,[[-.05,0,.5],[-.3,.02,.9],[-.3,.02,3.75],[-.7,.02,3.8]],g,()=>sg*A.r*.12,{pulleys:1});
+ line('ailc',C.ail,[[-.8,.03,3.76],[-.9,.04,3.5],[-.9,.05,0]],g,()=>sg*A.r*.12,{pulleys:1,tb:1});
+ /* flap run */
+ const fpu=new THREE.Group();fpu.position.set(-.98,.02,1.55);g.add(fpu);cyl('flapc',0xe3e6ea,.055,.012,'y',[0,0,0],fpu);tor('flapc',0x8d96a0,.06,.006,'y',[0,0,0],fpu);box('flapc',C.steel,[.16,.014,.024],[-.03,0,0],fpu);cyl('flapc',0x30343a,.012,.04,'y',[0,0,0],fpu);AN.fp.push(fpu);
+ const fpr=new THREE.Group();g.add(fpr);rod('flapc',C.flap,[-1,0,1.55],[-1.2,-.04,1.55],.011,fpr);sph('flapc',C.steel,.016,[-1,0,1.55],fpr);sph('flapc',C.steel,.016,[-1.2,-.04,1.55],fpr);AN.fpr.push(fpr);
+ line('flapc',C.flap,[[-.98,.03,1.5],[-.98,.05,0]],g,()=>sg*(A.flap/30)*.2);line('flapc',C.flap,[[-1.03,.03,1.5],[-1.03,.05,0]],g,()=>-sg*(A.flap/30)*.2);
+ if(Rt){cap('flapm',C.dark,.036,.12,'z',[-.98,.02,.88],g);box('flapm',0x6b7480,[.08,.07,.06],[-.98,.02,.99],g);cyl('flapm',C.alu,.011,.42,'z',[-.98,.02,1.23],g);for(let q=0;q<16;q++)tor('flapm',0x8d96a0,.012,.003,'z',[-.98,.02,1.04+q*.025],g);AN.nut=box('flapm',0xff6a13,[.05,.05,.05],[-.98,.02,1.1],g);
+  line('flapm',C.wire,[[-.15,.03,.9],[-.9,.02,.9]],g,()=>busOn()&&Math.abs(S.flap-A.flap)>.5?.6:0,{flow:1,bead:0xffe066});
+  line('wires',C.wire,[[-.15,.04,0],[-.15,.03,.5],[-.12,0,5.3],[-.4,0,5.45]],g,()=>busOn()&&(S.nav||S.strobe)?.6:0,{flow:1,bead:0xffe066});}
+ else{line('wires',C.wire,[[-.1,0,.5],[-.12,0,3.5],[-.12,0,5.3],[-.4,0,5.45]],g,()=>busOn()&&(S.nav||S.strobe||S.land||S.taxi||S.pitot)?.6:0,{flow:1,bead:0xffe066});
+  line('wires',C.wire,[[-.15,.03,.5],[-.15,.04,0]],g,()=>busOn()&&(S.nav||S.strobe||Math.abs(S.flap-A.flap)>.5)?.6:0,{flow:1,bead:0xffe066});
+  rod('pitot',C.steel,[-.25,-.07,2.75],[-.25,-.16,2.75],.012,g);rod('pitot',C.steel,[-.3,-.16,2.75],[-.08,-.16,2.75],.011,g);rod('pitot',C.wire,[-.12,0,2.75],[-.24,-.07,2.75],.007,g);
+  lamp('land',0xfffbe0,.045,[-.035,0,3.45],g).scale.set(.5,1,1.5);lamp('taxi',0xfffbe0,.045,[-.04,0,3.64],g).scale.set(.5,1,1.5);
+  const bm=new THREE.Mesh(new THREE.ConeGeometry(.7,5,24,1,true),new THREE.MeshBasicMaterial({color:0xfff6c8,transparent:true,opacity:.1,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}));bm.rotation.z=PI/2;bm.position.set(2.45,-.1,3.45);g.add(bm);AN.beam=bm;
+  line('vent',C.steel,[[-.5,.09,2],[-.6,.06,2.55],[-.6,-.13,2.55],[-.52,-.14,2.55]],g,null,{r:.009});}
+ lamp(Rt?'navR':'navL',Rt?0x35ff6e:0xff3030,.035,[-.33,0,5.54],g);lamp('strobe',0xffffff,.03,[-.5,0,5.54],g);
+ /* fuel in the wing */
+ add('tanks',mk(piece([Ws(.7,{ua:.2,ub:.62,t:.1}),Ws(2,{ua:.2,ub:.62,t:.1})]),pm('tanks',C.fuel,{opacity:.5,roughness:.15})),g);cyl('caps',C.alu,.034,.05,'y',[-.6,.11,1.3],g);cyl('caps',0xb83227,.045,.02,'y',[-.6,.138,1.3],g);tor('caps',0x7a1f1f,.045,.006,'y',[-.6,.145,1.3],g);cyl('send',C.trim,.03,.012,'z',[-.6,.07,.72],g);rod('send',C.steel,[-.6,.06,.74],[-.6,.03,.95],.005,g);sph('send',0xe0a030,.022,[-.6,.03,.95],g);
+ const tf=()=>(Rt?S.sel!=='left':S.sel!=='right')?flowing()*.6:0;
+ line('lines',C.fuel,[[-.38,-.03,.72],[-.38,-.03,.5]],g,tf,{flow:1,r:.012});line('lines',C.fuel,[[-.92,-.03,.72],[-.92,-.03,.5]],g,tf,{flow:1,r:.012});
+ line('vent',C.steel,[[-.5,.09,.72],[-.5,.09,0]],g,null,{r:.009});
+ [[-.65,.75],[-.4,.75],[-.9,.75],[-.65,1.35],[-.4,1.95],[-.9,1.95]].forEach((q,i)=>{if(i===1)VAR='inj';if(i===0)VAR='carb';cyl('drains',C.trim,.015,.03,'y',[q[0],-.08,q[1]],g);cyl('drains',C.steel,.005,.02,'y',[q[0],-.1,q[1]],g);});VAR=null;
+ /* fuselage side of the runs */
+ line('ailc',C.ail,[[1,.08,sg*.27],[1,-.46,sg*.12],[.6,-.46,sg*.4],[.5,-.3,sg*.46],[.5,.53,sg*.43]],P,()=>sg*A.r*.12,{pulleys:1});
+ line('lines',C.fuel,[[.17,.49,sg*.48],[.5,.45,sg*.45],[.5,-.4,sg*.45],[.27,-.5,sg*.1],[.25,-.5,0]],P,tf,{flow:1,r:.012});
+ line('lines',C.fuel,[[-.37,.49,sg*.48],[-.5,.45,sg*.45],[-.5,-.4,sg*.45],[.18,-.52,sg*.08],[.25,-.5,0]],P,tf,{flow:1,r:.012});
+ /* strut and main gear */
+ const st=sk(rodM([.42,-.5,sg*.5],[.1,.5,sg*2.75],.036,M.paint).geometry,M.paint);const sr=rodM([.42,-.5,sg*.5],[.1,.5,sg*2.75],.036,M.paint);st.position.copy(sr.position);st.quaternion.copy(sr.quaternion);st.scale.set(2.2,1,.7);
+ P.add(rodM([-.3,-.5,sg*.38],[-.38,-.98,sg*1.2],.034,M.paint));wheel(.2,[-.38,-1.05,sg*1.27]);pant([.4,.19,.1],[-.33,-.98,sg*1.27]);});
+function wheel(r,pos){sk(new THREE.TorusGeometry(r*.68,r*.32,12,28),M.tire).position.set(...pos);const h=sk(new THREE.CylinderGeometry(r*.42,r*.42,r*.5,20),M.metal);h.rotation.x=PI/2;h.position.set(...pos);}
+function pant(sc,pos){const m=sk(new THREE.SphereGeometry(1,28,16),M.paint);m.scale.set(...sc);m.position.set(...pos);}
+P.add(rodM([1.3,-.5,0],[1.38,-.72,0],.042,M.metal));P.add(rodM([1.36,-.68,0],[1.48,-1,0],.026,M.metal));wheel(.17,[1.5,-1.08,0]);pant([.33,.16,.085],[1.53,-1.02,0]);
+
+/* tail */
+const hst=z=>{const f=z/1.72;return{z,le:-4.45-.29*f,c:1.2-.48*f,t:.09,m:0};},Hs=(z,o)=>Object.assign(hst(z),o),hh=(z,u)=>{const s=hst(z);return[s.le-u*s.c,0,z];};
+['R','L'].forEach(sd=>{const mir=new THREE.Group();mir.scale.z=sd==='R'?1:-1;mir.position.y=.17;P.add(mir);
+ sk(piece([Hs(0,{ub:.6}),Hs(1.72,{ub:.6})]),M.wing,mir);const e0=hst(1.72);sk(piece([e0,{z:1.78,le:e0.le-.06,c:e0.c*.8,t:.05,m:0}]),M.blue,mir);
+ const em=pm('elev',0x3b82f6,white);let e;
+ if(sd==='L')e=hinged(mir,piece([Hs(.1,{ua:.6}),Hs(1.72,{ua:.6})]),hh(.1,.6),hh(1.72,.6),em);
+ else{e=hinged(mir,piece([Hs(.1,{ua:.6}),Hs(.2,{ua:.6})]),hh(.1,.6),hh(1.72,.6),em);
+  addTo(e,piece([Hs(.2,{ua:.6,ub:.88}),Hs(.9,{ua:.6,ub:.88})]),em);addTo(e,piece([Hs(.9,{ua:.6}),Hs(1.72,{ua:.6})]),em);
+  const tb=hinged(e,piece([Hs(.2,{ua:.88}),Hs(.9,{ua:.88})]),hh(.2,.88),hh(.9,.88),pm('tab',0xf2c230,white));reg('tab',tb);SURF.tab=tb;}
+ reg('elev',e);SURF['elev'+sd]=e;});
+{const f0={z:.05,le:-4.33,c:1.41,t:.08,m:0},f1={z:1.47,le:-5.25,c:.68,t:.08,m:0};
+ const fg=piece([Object.assign({},f0,{ub:.745}),Object.assign({},f1,{ub:.515})]);fg.rotateX(-PI/2);sk(fg,M.wing);
+ const rg=piece([Object.assign({},f0,{ua:.745}),Object.assign({},f1,{ua:.515})]);rg.rotateX(-PI/2);
+ SURF.rud=hinged(P,rg,[-5.38,.05,0],[-5.6,1.47,0],pm('rud',0x2fa84f,white));reg('rud',SURF.rud);}
+lamp('bcn',0xff2a2a,.05,[-5.42,1.51,0]);lamp('tail',0xffffff,.03,[-5.57,.14,0]);
+
+/* cockpit (shown only in the see-through views) */
+const cock=new THREE.Group();P.add(cock);
+{const im=AN.im=std(0x6b7785,.8,0,{transparent:true,opacity:.2,depthWrite:false}),ib=(sz,pos,rz)=>{const m=new THREE.Mesh(rbox(...sz),im);m.position.set(...pos);if(rz)m.rotation.z=rz;cock.add(m);return m;};
+ AN.front=[ib([.03,.44,1],[.86,.1,0])];[-.27,.27].forEach(z=>{ib([.46,.12,.44],[.1,-.3,z]);ib([.1,.56,.42],[-.15,.02,z],.14);ib([.07,.16,.2],[-.2,.36,z],.14);});ib([.46,.12,.98],[-.78,-.3,0]);ib([.1,.56,.96],[-1.04,0,0],.14);AN.front.push(ib([.3,.2,.12],[.72,-.33,0]));
+ const kn=(c,z,sq)=>{const g=new THREE.Group(),sh=new THREE.Mesh(new THREE.CylinderGeometry(.006,.006,.14,10),std(0xc9cfd6,.3,.8));sh.rotation.z=PI/2;sh.position.set(.83,-.16,z);g.add(sh);
+  const k=new THREE.Mesh(sq?rbox(.03,.042,.042):new THREE.SphereGeometry(.024,18,14),std(c,.45,.1));k.position.set(.755,-.16,z);if(!sq)k.scale.x=.8;g.add(k);cock.add(g);return g;};
+ AN.carb=kn(0x111111,-.05,1);AN.thr=kn(0x111111,.05);AN.mixk=kn(0xc8102e,.14);AN.front.push(AN.carb,AN.thr,AN.mixk);}
+/* cabin interior for the cockpit view */
+const cabin=new THREE.Group();cabin.visible=false;P.add(cabin);
+{const c=cvs(2048,926),x=c.getContext('2d');x.scale(2,926/480);
+ const T=(t,px,py,sz,col)=>{x.fillStyle=col||'#d9dde2';x.font=`600 ${sz||8}px Arial,sans-serif`;x.textAlign='center';x.textBaseline='middle';x.fillText(t,px,py);};
+ const rr=(px,py,w,h,r,f)=>{x.beginPath();x.moveTo(px+r,py);x.arcTo(px+w,py,px+w,py+h,r);x.arcTo(px+w,py+h,px,py+h,r);x.arcTo(px,py+h,px,py,r);x.arcTo(px,py,px+w,py,r);x.closePath();x.fillStyle=f;x.fill();};
+ const arc=(cx,cy,r,a0,a1,col,w)=>{x.beginPath();x.arc(cx,cy,r,a0*D,a1*D);x.strokeStyle=col;x.lineWidth=w;x.stroke();};
+ const dial=(cx,cy,r,kind,lab)=>{x.beginPath();x.arc(cx,cy,r+7,0,7);x.fillStyle='#090a0b';x.fill();x.beginPath();x.arc(cx,cy,r+3,0,7);x.fillStyle='#2b2e32';x.fill();x.beginPath();x.arc(cx,cy,r,0,7);x.fillStyle='#101214';x.fill();
+  if(kind==='asi'){arc(cx,cy,r-5,-50,95,'#f2f2f2',5);arc(cx,cy,r-11,-20,190,'#35c46a',5);arc(cx,cy,r-11,190,245,'#f2c230',5);arc(cx,cy,r-9,245,249,'#e5484d',9);}
+  if(kind==='tc'){x.fillStyle='#e8e8e8';x.fillRect(cx-r*.55,cy-2,r*1.1,4);x.fillRect(cx-3,cy-r*.3,6,r*.3);rr(cx-r*.4,cy+r*.45,r*.8,9,4,'#e8e8e8');x.beginPath();x.arc(cx,cy+r*.45+4.5,3.5,0,7);x.fillStyle='#111';x.fill();}
+  x.strokeStyle='#e8e8e8';for(let i=0;i<36;i++){const a=i*PI/18,l=i%3?.9:.8;x.lineWidth=i%3?1:2;x.beginPath();x.moveTo(cx+Math.cos(a)*r*l,cy+Math.sin(a)*r*l);x.lineTo(cx+Math.cos(a)*r*.97,cy+Math.sin(a)*r*.97);x.stroke();}
+  if(kind==='alt')for(let i=0;i<10;i++){const a=(i*36-90)*D;T(String(i),cx+Math.cos(a)*r*.64,cy+Math.sin(a)*r*.64,9);}
+  if(kind==='cdi'){x.strokeStyle='#e8e8e8';x.lineWidth=2;x.beginPath();x.moveTo(cx+4,cy-r*.6);x.lineTo(cx+4,cy+r*.6);x.stroke();for(let i=-2;i<=2;i++){x.beginPath();x.arc(cx+i*r*.25,cy,1.6,0,7);x.fillStyle='#e8e8e8';x.fill();}}
+  if(kind!=='tc'&&kind!=='cdi'){x.strokeStyle='#fff';x.lineWidth=3;x.lineCap='round';x.beginPath();x.moveTo(cx,cy);x.lineTo(cx+r*(kind==='vsi'?-.7:.35),cy-r*(kind==='vsi'?0:.6));x.stroke();if(kind==='alt'){x.lineWidth=4;x.beginPath();x.moveTo(cx,cy);x.lineTo(cx-r*.3,cy-r*.3);x.stroke();}x.lineCap='butt';}
+  x.beginPath();x.arc(cx,cy,3,0,7);x.fillStyle='#888';x.fill();if(lab)T(lab,cx,cy+r*.45,6,'#9aa3ad');};
+ x.fillStyle='#3a3d42';x.fillRect(0,0,1024,480);x.fillStyle='#16181b';x.fillRect(440,20,236,312);x.fillStyle='#a9adb2';x.fillRect(690,20,334,312);
+ x.fillStyle='#0e0f11';x.fillRect(0,332,1024,148);x.fillStyle='#1b1d20';x.fillRect(0,0,1024,20);
+ dial(70,105,46,'asi','KNOTS');dial(70,235,46,'tc','TURN COORDINATOR');dial(290,105,46,'alt','ALT');dial(290,235,46,'vsi','VERTICAL SPEED');dial(396,105,36,'cdi','NAV 1');dial(396,235,36,'cdi','NAV 2');
+ /* two electronic flight displays */
+ rr(132,52,92,108,8,'#0b0c0d');x.save();x.beginPath();x.rect(140,60,76,84);x.clip();x.fillStyle='#2f7fd6';x.fillRect(140,60,76,42);x.fillStyle='#8a5a2b';x.fillRect(140,102,76,42);x.strokeStyle='#fff';x.lineWidth=1.5;x.beginPath();x.moveTo(140,102);x.lineTo(216,102);x.stroke();
+ for(let i=1;i<=2;i++){x.beginPath();x.moveTo(178-8*i,102-9*i);x.lineTo(178+8*i,102-9*i);x.moveTo(178-8*i,102+9*i);x.lineTo(178+8*i,102+9*i);x.stroke();}
+ x.fillStyle='rgba(0,0,0,.45)';x.fillRect(140,60,14,84);x.fillRect(202,60,14,84);x.strokeStyle='#ffd23a';x.lineWidth=3;x.beginPath();x.moveTo(160,104);x.lineTo(172,104);x.lineTo(178,110);x.lineTo(184,104);x.lineTo(196,104);x.stroke();x.restore();
+ rr(132,180,92,108,8,'#0b0c0d');x.fillStyle='#050607';x.fillRect(140,188,76,84);arc(178,232,30,0,360,'#e8e8e8',1.5);for(let i=0;i<12;i++){const q=i*30*D;x.strokeStyle='#e8e8e8';x.lineWidth=1.5;x.beginPath();x.moveTo(178+Math.cos(q)*26,232+Math.sin(q)*26);x.lineTo(178+Math.cos(q)*30,232+Math.sin(q)*30);x.stroke();}
+ x.strokeStyle='#e04bd0';x.lineWidth=3;x.beginPath();x.moveTo(178,206);x.lineTo(178,258);x.stroke();T('N',178,198,7);T('HDG 360',160,266,6,'#35d0e0');
+ /* radio stack */
+ for(let i=0;i<8;i++){x.beginPath();x.arc(462+i*27,10,5,0,7);x.fillStyle='#2a2d31';x.fill();}
+ rr(448,26,220,34,3,'#0a0b0c');for(let i=0;i<9;i++)rr(456+i*23,36,17,12,2,i===3?'#35d0e0':'#2c3035');
+ rr(448,66,220,104,3,'#0a0b0c');x.fillStyle='#2d6b3f';x.fillRect(458,74,150,88);x.fillStyle='#3f8a52';for(let i=0;i<14;i++)x.fillRect(458+((i*37)%140),74+((i*23)%76),18,10);x.strokeStyle='#e04bd0';x.lineWidth=2.5;x.beginPath();x.moveTo(470,150);x.lineTo(540,112);x.lineTo(596,84);x.stroke();x.fillStyle='#0d2a45';x.fillRect(612,74,48,88);T('GPS',636,84,7,'#35d0e0');T('122.80',636,104,8);T('118.30',636,120,8,'#35d0e0');
+ rr(448,176,220,44,3,'#0a0b0c');x.fillStyle='#07180d';x.fillRect(458,184,150,28);T('127.65   118.52',533,198,13,'#58e07c');x.beginPath();x.arc(640,198,12,0,7);x.fillStyle='#3a3d42';x.fill();
+ rr(448,226,220,44,3,'#0a0b0c');x.fillStyle='#07180d';x.fillRect(458,234,150,28);T('XPDR  1200',533,248,13,'#58e07c');x.beginPath();x.arc(640,248,12,0,7);x.fillStyle='#3a3d42';x.fill();
+ rr(448,276,220,50,3,'#0a0b0c');for(let i=0;i<6;i++)rr(458+i*34,290,26,20,3,'#22262b');
+ /* right panel */
+ [[720,'FUEL L'],[790,'FUEL R'],[860,'OIL T'],[930,'OIL P']].forEach(q=>{rr(q[0],46,58,50,3,'#17191c');x.strokeStyle='#e8e8e8';x.lineWidth=2;x.beginPath();x.moveTo(q[0]+29,90);x.lineTo(q[0]+42,58);x.stroke();T(q[1],q[0]+29,104,7,'#17191c');});
+ dial(770,190,46,'tach','RPM x100');dial(890,190,40,'gen','SUCTION');dial(975,190,30,'gen','AMPS');rr(720,258,280,60,4,'#9da1a6');x.strokeStyle='#7d8186';x.lineWidth=2;x.strokeRect(722,260,276,56);
+ /* lower switch panel */
+ rr(40,346,34,44,3,'#c8102e');T('MASTER',57,398,7);x.beginPath();x.arc(120,372,17,0,7);x.fillStyle='#b9c0c7';x.fill();x.beginPath();x.arc(120,372,6,0,7);x.fillStyle='#17191c';x.fill();T('MAGNETOS',120,398,7);
+ ['BCN','NAV','STROBE','LAND','TAXI','PITOT','PUMP'].forEach((q,i)=>{rr(182+i*36,350,20,34,3,'#e3e6ea');T(q,192+i*36,394,6.5);});
+ for(let i=0;i<15;i++){x.beginPath();x.arc(48+i*27,440,9,0,7);x.fillStyle='#050506';x.fill();x.beginPath();x.arc(48+i*27,440,5,0,7);x.fillStyle='#2b2e32';x.fill();}T('CIRCUIT BREAKERS',236,462,7,'#9aa3ad');
+ [[463,'CARB HEAT'],[561,'THROTTLE'],[650,'MIXTURE'],[837,'FLAPS']].forEach(q=>{x.beginPath();x.arc(q[0],403,17,0,7);x.fillStyle='#2b2e32';x.fill();x.beginPath();x.arc(q[0],403,10,0,7);x.fillStyle='#050506';x.fill();T(q[1],q[0],372,7.5);});
+ rr(868,356,20,84,3,'#17191c');['UP','10','20','30','40'].forEach((q,i)=>T(q,902,364+i*17,6.5));
+ const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.anisotropy=maxA;
+ const m=new THREE.Mesh(new THREE.PlaneGeometry(1.04,.47),new THREE.MeshStandardMaterial({map:t,roughness:.7,metalness:.1,emissive:0xffffff,emissiveMap:t,emissiveIntensity:.3}));m.rotation.y=-PI/2;m.position.set(.84,0,0);cabin.add(m);AN.pm=m;
+ const cm=new THREE.Mesh(rbox(.07,.06,.08),std(0x111315,.5,.2));cm.position.set(.7,.52,0);cabin.add(cm);const cg=new THREE.Mesh(new THREE.CircleGeometry(.022,20),new THREE.MeshBasicMaterial({color:0xcfe8ff}));cg.rotation.y=-PI/2;cg.position.set(.664,.52,0);cabin.add(cg);
+ AN.cabL=new THREE.PointLight(0xfff4e6,.9,4);AN.cabL.position.set(.15,.4,0);AN.cabL.visible=false;P.add(AN.cabL);
+ const gs=new THREE.Mesh(rbox(.34,.06,1.06),std(0x17191c,.9,0));gs.position.set(.96,.245,0);cabin.add(gs);
+ const fl=new THREE.Mesh(new THREE.BoxGeometry(2.7,.02,.98),std(0x4a4e55,.95,0));fl.position.set(-.2,-.51,0);cabin.add(fl);}
+function setCab(on){if(cab===on)return;cab=on;M.fus.side=on?THREE.FrontSide:THREE.DoubleSide;M.fus.alphaMap=on?AN.fusA:null;M.fus.alphaTest=on?.5:0;M.fus.needsUpdate=true;AN.liner.visible=cabin.visible=AN.cabL.visible=on;
+ const im=AN.im;im.transparent=!on;im.opacity=on?1:.2;im.depthWrite=on;im.color.setHex(on?0x2f3b52:0x6b7785);im.needsUpdate=true;
+ oc.enableZoom=!on;oc.minDistance=on?.01:.7;cam.fov=on?64:view.clientWidth<520?42:32;cam.updateProjectionMatrix();
+ if(on){camTo=null;cam.position.set(0,.3,-.27);oc.target.set(.05,.296,-.27);}hooks.look();ctl();}
+hooks.cab=setCab;
+/* yokes, column, elevator */
+const yokes=[-1,1].map(s=>{const g=new THREE.Group();g.position.set(.55,.08,s*.27);P.add(g);rod('yoke',0x4a5058,[0,0,0],[.45,0,0],.014,g);
+ box('yoke',0x1c1f23,[.05,.09,.17],[-.01,0,0],g);box('yoke',0x8d96a0,[.01,.03,.07],[-.037,0,0],g);[1,-1].forEach(q=>{tube('yoke',0x1c1f23,[[-.01,-.02,q*.07],[-.01,-.01,q*.13],[-.015,.06,q*.165],[-.02,.13,q*.16]],.02,g);cap('yoke',0x111315,.024,.07,'y',[-.02,.14,q*.16],g);});return g;});
+const col=new THREE.Group();col.position.set(1,-.5,0);P.add(col);
+[-1,1].forEach(s=>{rod('column',C.steel,[0,.2,s*.27],[0,.58,s*.27],.017,col);cyl('column',C.alu,.042,.014,'x',[0,.58,s*.27],col);});
+rod('column',C.steel,[0,.2,-.27],[0,.2,.27],.017,col);tube('column',0x30343a,[[.02,.58,-.27],[.02,.5,-.16],[.02,.47,0],[.02,.5,.16],[.02,.58,.27]],.007,col);[-1,1].forEach(s=>tor('column',0x6b7480,.042,.006,'x',[.02,.58,s*.27],col));sph('column',0x30343a,.03,[0,0,0],col);rod('column',C.steel,[0,0,0],[0,.2,0],.021,col);
+AN.ep=new THREE.Group();P.add(AN.ep);rod('elevc',C.elev,[1,-.42,0],[.3,-.46,0],.013,AN.ep);
+AN.fb=new THREE.Group();AN.fb.position.set(.3,-.5,0);P.add(AN.fb);plate('elevc',C.alu,[[-.03,-.085],[.03,-.085],[.03,.085],[-.03,.085],[-.065,0]],.012,AN.fb);cyl('elevc',0x30343a,.012,.04,'z',[0,0,0],AN.fb);sph('elevc',C.steel,.016,[1,-.42,0],AN.ep);sph('elevc',C.steel,.016,[.3,-.46,0],AN.ep);
+line('elevc',C.elev,[[.3,-.44,.03],[-1.6,-.4,.03],[-4.95,.11,.02]],P,()=>A.p*.12,{pulleys:1,tb:1});line('elevc',C.elev,[[.3,-.56,-.03],[-1.6,-.45,-.03],[-4.95,.03,-.02]],P,()=>-A.p*.12,{pulleys:1,tb:1});
+AN.rb=new THREE.Group();AN.rb.position.set(-4.95,.07,0);P.add(AN.rb);plate('elevb',C.alu,[[-.025,-.07],[.025,-.07],[.025,.07],[-.025,.07],[-.07,.05]],.012,AN.rb);cyl('elevb',0x30343a,.012,.04,'z',[0,0,0],AN.rb);sph('elevb',C.steel,.015,[-4.95,.12,0]);sph('elevb',C.steel,.015,[-5.2,.13,0]);box('rudc',C.steel,[.03,.014,.2],[-5.42,.07,0]);rod('elevb',C.elev,[-4.95,.12,0],[-5.2,.13,0],.011);
+/* rudder */
+[1.05,1.12].forEach(x=>rod('pedals',C.steel,[x,-.42,-.45],[x,-.42,.45],.014));
+[[-.37,'pedL'],[-.17,'pedR'],[.17,'pedL'],[.37,'pedR']].forEach(([z,k])=>{const g=new THREE.Group();P.add(g);const m=box('pedals',0x30343a,[.02,.13,.09],[.97,-.27,z],g);m.rotation.z=-.3;[-.04,0,.04].forEach(d=>box('pedals',0x8d96a0,[.008,.006,.08],[.955+d*.3,-.27+d,z],g));cyl('pedals',0xc8102e,.012,.07,'y',[1.0,-.2,z],g);rod('pedals',C.steel,[.98,-.3,z],[1.06,-.42,z],.01,g);AN[k].push(g);});
+[1,-1].forEach(s=>{line('rudc',C.rud,[[1.05,-.48,s*.12],[-1.5,-.44,s*.1],[-5.25,.04,s*.04],[-5.42,.07,s*.08]],P,()=>-s*A.y*.12,{pulleys:1,tb:1});rod('steer',C.steel,[1.12,-.44,s*.06],[1.32,-.52,s*.03],.01);});
+/* trim */
+AN.tw=new THREE.Group();AN.tw.position.set(.8,-.25,0);P.add(AN.tw);cyl('trimw',0x1c1f23,.075,.026,'z',[0,0,0],AN.tw);box('trimw',0xffffff,[.014,.03,.03],[0,.065,0],AN.tw);for(let q=0;q<24;q++){const a=q*PI/12;box('trimw',0x3a4047,[.01,.01,.03],[Math.cos(a)*.078,Math.sin(a)*.078,0],AN.tw);}tor('trimw',0x6b7480,.03,.006,'z',[.8,-.5,.03]);
+rod('trimw',C.steel,[.8,-.25,.03],[.8,-.5,.03],.006);
+line('trimc',C.trim,[[.8,-.5,.04],[-1.6,-.4,.14],[-4.85,.12,.05],[-5.02,.17,.5]],P,()=>A.t*.12,{pulleys:1,tb:1});line('trimc',C.trim,[[.8,-.5,.08],[-1.6,-.4,.18],[-4.85,.08,.06],[-5.02,.17,.56]],P,()=>-A.t*.12,{pulleys:1});
+cyl('trima',C.steel,.022,.14,'x',[-5.07,.17,.53]);for(let q=0;q<6;q++)tor('trima',0x30343a,.024,.004,'x',[-5.12+q*.02,.17,.53]);sph('trima',C.steel,.014,[-5.47,.15,.53]);rod('trima',C.trim,[-5.12,.17,.53],[-5.47,.15,.53],.008);
+box('flapsw',0x30343a,[.02,.11,.035],[.845,-.1,.33]);AN.fsw=new THREE.Group();AN.fsw.position.set(.83,-.06,.33);P.add(AN.fsw);rod('flapsw',0xffffff,[0,0,0],[-.07,0,0],.009,AN.fsw);
+
+/* fuel under the floor */
+cyl('sel',C.alu,.045,.05,'y',[.25,-.5,0]);cyl('sel',0x23272b,.065,.005,'y',[.25,-.473,0]);[1,-1].forEach(q=>cyl('sel',C.alu,.016,.05,'z',[.25,-.5,q*.06]));cyl('sel',C.alu,.016,.05,'x',[.31,-.5,0]);
+AN.selh=new THREE.Group();AN.selh.position.set(.25,-.462,0);P.add(AN.selh);box('sel',0xc8102e,[.1,.016,.024],[.02,0,0],AN.selh);cyl('sel',0xc8102e,.018,.02,'y',[0,0,0],AN.selh);
+cap('res',C.alu,.045,.1,'x',[.55,-.53,0]);cyl('res',C.steel,.008,.05,'y',[.55,-.47,0]);
+cyl('aux',0x30343a,.032,.08,'x',[.78,-.53,0]);cyl('aux',C.alu,.037,.035,'x',[.835,-.53,0]);box('aux',C.steel,[.02,.012,.09],[.78,-.565,0]);
+cyl('shut',C.alu,.024,.06,'x',[1,-.53,0]);AN.shk=new THREE.Group();P.add(AN.shk);cyl('shut',C.steel,.005,.07,'y',[1,-.48,0],AN.shk);cyl('shut',0xc8102e,.018,.025,'y',[1,-.44,0],AN.shk);
+cyl('strain',C.alu,.04,.02,'y',[1.3,-.445,-.12]);cap('strain',0xd9dde2,.032,.04,'y',[1.3,-.49,-.12]);cyl('strain',C.trim,.008,.02,'y',[1.3,-.55,-.12]);
+const ff=()=>flowing(),ef=()=>S.var==='inj'&&S.shut&&A.rpm>80&&S.mix>.08?.3+S.thr*.5:0;
+VAR='inj';line('lines',C.fuel,[[.25,-.5,0],[.48,-.53,0]],P,ff,{flow:1,r:.012});line('res',C.fuel,[[.62,-.53,0],[.75,-.53,0]],P,ff,{flow:1,r:.012});
+line('aux',C.fuel,[[.85,-.53,0],[.98,-.53,0]],P,ff,{flow:1,r:.012});line('strain',C.fuel,[[1.02,-.53,0],[1.2,-.53,-.1],[1.3,-.5,-.12]],P,ff,{flow:1,r:.012});
+line('edp',C.fuel,[[1.3,-.44,-.12],[1.3,-.18,-.08]],P,ef,{flow:1,r:.011});line('servo',C.fuel,[[1.3,-.14,-.04],[1.37,-.28,0]],P,ef,{flow:1,r:.011});line('fdiv',C.fuel,[[1.37,-.28,.05],[1.36,.02,.13],[1.6,.11,.02]],P,ef,{flow:1,r:.009});VAR=null;
+/* carbureted version */
+{const cf=()=>A.rpm>80?.3+S.thr*.5:0;
+ cyl('carb',C.alu,.042,.1,'y',[1.37,-.335,0]);cyl('carb',0x8d96a0,.052,.012,'y',[1.37,-.28,0]);cap('carb',0xb4bbc3,.034,.03,'x',[1.435,-.35,0]);rod('carb',0x30343a,[1.37,-.31,.045],[1.37,-.38,.09],.008);rod('carb',0xc8102e,[1.37,-.31,-.045],[1.37,-.25,-.09],.008);
+ box('cheat',0x4a5058,[.11,.07,.11],[1.37,-.425,0]);tube('cheat',0xc65d1e,[[1.52,-.51,.04],[1.46,-.53,.08],[1.41,-.45,.06]],.022);tor('cheat',0x5c4033,.06,.009,'x',[1.53,-.45,0]);
+ line('gline',C.fuel,[[.25,-.5,0],[1,-.53,0],[1.2,-.53,-.1],[1.3,-.5,-.12]],P,cf,{flow:1,r:.012});line('carb',C.fuel,[[1.3,-.44,-.12],[1.33,-.37,-.06],[1.39,-.35,-.03]],P,cf,{flow:1,r:.011});
+ /* primer: locking plunger on the panel, pump barrel behind it, supply from the strainer, one line to each intake port */
+ cyl('primer',0xd9dde2,.026,.012,'x',[.84,-.2,-.3]);cyl('primer',0x8d96a0,.018,.08,'x',[.885,-.2,-.3]);cyl('primer',0xd9dde2,.007,.045,'x',[.815,-.2,-.3]);cyl('primer',0x111111,.025,.022,'x',[.785,-.2,-.3]);cyl('primer',0xd9dde2,.004,.056,'y',[.805,-.2,-.3]);
+ tube('primer',0xb87333,[[1.3,-.46,-.14],[1.12,-.4,-.26],[.96,-.27,-.3],[.915,-.215,-.3]],.006);
+ tube('primer',0xb87333,[[.915,-.185,-.3],[1.05,-.13,-.28],[1.24,-.17,-.24],[1.38,-.2,-.19]],.006);sph('primer',0xd4a017,.016,[1.38,-.2,-.19]);
+ [1.5,1.74].forEach(sx=>[1,-1].forEach(s=>{const px=sx+(s>0?.03:.07);
+  tube('primer',0xb87333,s<0?[[1.38,-.2,-.19],[px-.05,-.2,-.22],[px,-.17,-.28]]:[[1.38,-.2,-.19],[1.37,-.22,0],[1.39,-.21,.18],[px-.05,-.2,.22],[px,-.17,.28]],.005);
+  cyl('primer',0xd4a017,.012,.03,'z',[px,-.165,s*.29]);}));}
+[[.25,-.585,0],[.55,-.6,0],[1.3,-.55,-.12]].forEach((q,i)=>{VAR=i<2?'inj':null;cyl('drains',C.trim,.015,.03,'y',q);cyl('drains',C.steel,.005,.02,'y',[q[0],q[1]-.022,q[2]]);});VAR=null;
+
+/* engine */
+const EY=-.05;
+cyl('case',C.alu,.125,.58,'x',[1.62,EY,0]).scale.z=.9;box('case',C.alu,[.5,.05,.1],[1.62,EY+.115,0]);cyl('case',0xb4bbc3,.135,.05,'x',[1.325,EY,0]);
+cyl('case',C.alu,.085,.1,'x',[1.95,EY,0]);cyl('case',0xd9dde2,.06,.05,'x',[2.01,EY,0]);cyl('case',0x4a5058,.15,.008,'x',[1.935,EY,0]);tor('case',0x30343a,.155,.011,'x',[1.935,EY,0]);
+[1.5,1.74].forEach(sx=>[1,-1].forEach(s=>{const x=sx+(s>0?0:.04);
+ cyl('cyl',C.steel,.07,.2,'z',[x,EY,s*.21]);for(let q=0;q<7;q++)cyl('cyl',0x4a5058,.094-.002*q,.007,'z',[x,EY,s*(.125+.026*q)]);
+ box('cyl',C.alu,[.19,.2,.09],[x,EY,s*.35]);for(let q=0;q<5;q++)box('cyl',0x8d96a0,[.2,.006,.085],[x,EY-.08+.04*q,s*.35]);
+ cap('cyl',0x3a4047,.03,.1,'x',[x,EY,s*.405]);
+ [-.03,-.075].forEach(d=>rod('cyl',0xd9dde2,[x+d,EY+.09,s*.11],[x+d,EY+.075,s*.33],.009));
+ tube('intake',C.alu,[[x+.03,-.27,s*.07],[x+.03,-.25,s*.2],[x+.03,-.15,s*.31]],.018);
+ tube('exh',0x8a5a3c,[[x-.05,-.15,s*.33],[x-.05,-.3,s*.31],[x-.05,-.42,s*.16],[x-.05,-.45,s*.04]],.02);
+ [.07,-.17].forEach(y=>cyl('plug',0xeeeeee,.011,.05,'y',[x+.04,y,s*.34]));
+ /* ignition leads: each magneto fires the top plugs on its own side and the bottom plugs on the other (m: 1 right magneto, -1 left) */
+ [1,-1].forEach(m=>{const top=m===s,k=m>0?'r':'l',c=m>0?0x3b82f6:0x22c55e,px=x+.04,
+  pts=top?[[1.3,.19,m*.09],[1.36,.22,s*.2],[px,.17,s*.34],[px,.095,s*.34]]
+         :[[1.3,.19,m*.09],[1.34,.25,s*.2],[px+.025,.19,s*.45],[px+.025,-.23,s*.45],[px,-.23,s*.34],[px,-.195,s*.34]];
+  line('mag',c,pts,P,()=>A.rpm>80&&(S.key==='both'||S.key===k)?.5:0,{flow:1,r:.006,bead:0xfff3a0,bs:.45});});
+ tube('fdiv',C.steel,[[1.62,.14,0],[x,.14,s*.15],[x,.07,s*.3]],.005);cyl('fdiv',0xd4a017,.011,.03,'y',[x,.06,s*.3]);}));
+cyl('fdiv',C.alu,.03,.045,'y',[1.62,.135,0]);cyl('fdiv',0xd4a017,.012,.02,'y',[1.62,.165,0]);
+cyl('sump',0x7b8794,.1,.4,'x',[1.6,-.22,0]).scale.x=.62;cyl('sump',0xd4a017,.012,.02,'y',[1.6,-.285,0]);
+cap('exh',0x8a5a3c,.052,.3,'x',[1.58,-.45,0]);[1.47,1.69].forEach(x=>tor('exh',0x5c4033,.056,.006,'x',[x,-.45,0]));tube('exh',0x8a5a3c,[[1.42,-.45,0],[1.36,-.5,.06],[1.34,-.64,.12]],.024);
+box('airf',0x30343a,[.035,.12,.24],[1.94,-.27,0]);for(let q=0;q<10;q++)box('airf',0xd9c9a3,[.012,.1,.012],[1.96,-.27,-.1+q*.0222]);tube('airf',0x3a4047,[[1.92,-.29,0],[1.7,-.345,0],[1.43,-.34,0]],.03);
+box('servo',C.alu,[.1,.1,.1],[1.37,-.33,0]);cyl('servo',0x8d96a0,.04,.12,'x',[1.37,-.33,0]);rod('servo',0x30343a,[1.37,-.33,.05],[1.37,-.4,.09],.008);rod('servo',0xc8102e,[1.37,-.33,-.05],[1.37,-.26,-.09],.008);
+box('edp',0xd4a017,[.06,.08,.06],[1.3,-.14,-.07]);cyl('edp',C.alu,.035,.03,'x',[1.275,-.14,-.07]);
+[1,-1].forEach(s=>{cyl('mag',0x30343a,.04,.08,'x',[1.3,.11,s*.09]);box('mag',0x7a1f1f,[.06,.03,.06],[1.3,.16,s*.09]);[[.018,.018],[.018,-.018],[-.018,.018],[-.018,-.018]].forEach(q=>cyl('mag',0x23272b,.007,.025,'y',[1.3+q[0],.185,s*.09+q[1]]));
+ line('mag',s>0?0x3b82f6:0x22c55e,[[1.27,.11,s*.09],[1.22,.14,-.2],[.845,-.02,-.36]],P,null,{r:.005});});
+box('mag',0x7b8794,[.02,.045,.045],[.845,-.02,-.36]);cyl('mag',0xd9dde2,.012,.02,'x',[.83,-.02,-.36]);
+cyl('vac',0x7b8794,.038,.05,'x',[1.285,-.09,.08]);cyl('vac',0xd4a017,.01,.03,'y',[1.285,-.04,.08]);
+cyl('ofilt',0x1d4e89,.04,.09,'x',[1.3,.02,0]);sph('ofilt',0x1d4e89,.04,[1.26,.02,0]);tube('ofilt',C.steel,[[1.5,.07,.06],[1.48,.15,.1],[1.46,.2,.12]],.01);sph('ofilt',C.trim,.018,[1.46,.2,.12]);
+box('ocool',0x4a5058,[.04,.14,.18],[1.29,.03,.33]);for(let q=0;q<9;q++)box('ocool',0xb4bbc3,[.05,.13,.004],[1.29,.03,.25+q*.02]);tube('ocool',0x30343a,[[1.29,.1,.3],[1.36,.12,.2],[1.4,.06,.1]],.01);tube('ocool',0x30343a,[[1.29,-.04,.3],[1.36,-.1,.2],[1.4,-.1,.11]],.01);
+cyl('starter',0x30343a,.045,.16,'x',[1.82,-.21,-.15]);cyl('starter',0x8d96a0,.025,.09,'x',[1.8,-.14,-.17]);cyl('starter',0xd9dde2,.02,.04,'x',[1.92,-.21,-.15]);
+cyl('alt',0x8d96a0,.06,.08,'x',[1.85,-.19,.19]);[1.82,1.84,1.86,1.88].forEach(x=>tor('alt',0x4a5058,.06,.005,'x',[x,-.19,.19]));cyl('alt',0x30343a,.032,.02,'x',[1.92,-.19,.19]);
+rod('alt',0x1c1f23,[1.925,EY+.08,.04],[1.925,-.165,.205],.006);rod('alt',0x1c1f23,[1.925,EY-.07,.06],[1.925,-.215,.17],.006);
+tor('mount',0xd9dde2,.165,.012,'x',[1.345,EY,0]);[[.16,.3],[.16,-.3],[-.4,.3],[-.4,-.3]].forEach(q=>{const e=[1.345,EY+(q[0]>0?.11:-.11),q[1]>0?.12:-.12];rod('mount',0xd9dde2,[1.25,q[0],q[1]],e,.012);sph('mount',0x1c1f23,.02,e);});
+{const q=sec(1.25),pts=[];for(let j=0;j<48;j++){const a=2*PI*j/48,sn=Math.sin(a),cs=Math.cos(a),rr=.97/Math.pow(Math.pow(Math.abs(sn),q.n)+Math.pow(Math.abs(cs),q.n),1/q.n);pts.push([q.w*rr*sn,q.cy-q.h*rr*cs]);}const m=plate('fw',0xb8bec5,pts,.012,P,{opacity:.55});m.rotation.y=-PI/2;m.position.x=1.25;}
+
+/* electrical */
+const cu={roughness:.3,metalness:.9};
+box('bat',0x23272b,[.12,.13,.18],[1.34,-.06,-.34]);box('bat',0x3a4047,[.126,.02,.186],[1.34,.012,-.34]);
+for(let i=0;i<6;i++)[.03,-.03].forEach(d=>cyl('bat',0xf2c230,.009,.012,'y',[1.34+d,.027,-.41+i*.028]));
+cyl('bat',0xc8102e,.012,.03,'y',[1.3,.035,-.265]);cyl('bat',0x111111,.012,.03,'y',[1.38,.035,-.265]);box('bat',0x8d96a0,[.13,.012,.02],[1.34,.03,-.34]);
+box('jbox',0x8d96a0,[.05,.14,.14],[1.29,.13,-.33]);box('jbox',0x6b7480,[.056,.146,.004],[1.29,.13,-.258]);[.17,.13,.09].forEach(y=>{cyl('jbox',0x30343a,.016,.03,'x',[1.33,y,-.33]);cyl('jbox',0xb87333,.005,.012,'x',[1.35,y,-.33],P,cu);});
+box('acu',0x4a5058,[.03,.09,.12],[1.2,0,-.3]);for(let q=0;q<6;q++)box('acu',0x6b7480,[.012,.085,.004],[1.18,0,-.35+q*.02]);cyl('acu',0x111111,.012,.02,'y',[1.2,-.055,-.3]);
+box('master',0x23272b,[.008,.06,.075],[.85,-.06,-.42]);AN.ma=new THREE.Group();AN.mb=new THREE.Group();[[AN.ma,-.437],[AN.mb,-.403]].forEach(q=>{q[0].position.set(.842,-.06,q[1]);P.add(q[0]);box('master',0xc8102e,[.014,.045,.03],[0,0,0],q[0]);});
+box('buses',0x23272b,[.006,.11,.44],[.85,-.17,-.2]);
+[-.145,-.195].forEach(y=>{box('buses',0xb87333,[.006,.014,.4],[.885,y,-.2],P,cu);
+ for(let i=0;i<9;i++){const z=-.38+i*.045;cyl('buses',0x111111,.012,.034,'x',[.866,y,z]);cyl('buses',0xe8e8e8,.0075,.012,'x',[.841,y,z]);tor('buses',0x8d96a0,.011,.002,'x',[.846,y,z]);}});
+box('buses',0xb87333,[.006,.064,.014],[.885,-.17,-.02],P,cu);cyl('buses',0xb87333,.008,.02,'x',[.9,-.17,-.02],P,cu);
+[.19,.115,.04,-.035].forEach(y=>{box('avi',0x23272b,[.06,.065,.2],[.87,y,0]);box('avi',0x0d2a45,[.004,.04,.1],[.838,y,-.03]);[.05,.08].forEach(z=>cyl('avi',0x8d96a0,.009,.014,'x',[.834,y,z]));});
+[-.02,.02].forEach(z=>box('avi',0xb87333,[.006,.3,.012],[.905,.08,z],P,cu));
+cyl('gpu',C.steel,.04,.02,'z',[1.5,-.2,-.49]);[-.015,0,.015].forEach(d=>cyl('gpu',0xb87333,.005,.03,'z',[1.5+d,-.2,-.5],P,cu));
+const wb={flow:1,bead:0xffe066};
+rod('bat',0xc8102e,[1.34,.04,-.34],[1.29,.1,-.33],.012);
+line('alt',C.wire,[[1.86,-.19,.19],[1.86,.15,.1],[1.36,.17,-.2],[1.29,.14,-.33]],P,()=>S.bat&&S.alt&&A.rpm>500?.6:0,wb);
+line('starter',0xc8102e,[[1.29,.1,-.33],[1.5,-.28,-.3],[1.83,-.21,-.15]],P,null,{r:.012});
+line('buses',C.wire,[[1.29,.12,-.33],[1.2,-.1,-.36],[1,-.2,-.2],[.9,-.17,-.02]],P,()=>busOn()?.6:0,wb);
+line('avi',C.wire,[[.845,-.17,-.2],[.9,-.02,-.1],[.86,.08,0]],P,()=>busOn()&&S.avi?.6:0,wb);
+line('wires',C.wire,[[.845,-.17,-.25],[.5,-.48,-.3],[-1.6,-.42,-.2],[-5,.08,-.03],[-5.3,.2,0],[-5.44,1.4,0]],P,()=>busOn()&&(S.bcn||S.nav)?.6:0,wb);
+line('wires',C.wire,[[.845,-.17,-.3],[.7,-.2,-.47],[.52,-.2,-.47],[.52,.5,-.43]],P,()=>busOn()&&(S.nav||S.strobe||S.land||S.taxi||S.pitot||Math.abs(S.flap-A.flap)>.5)?.6:0,wb);
+line('aux',C.wire,[[.845,-.17,-.15],[.8,-.45,-.1],[.8,-.5,0]],P,()=>busOn()&&S.aux?.6:0,wb);
+
+/* looks */
+function setOp(m,op){const tr=op<1||!!m.userData.tr;if(m.transparent!==tr){m.transparent=tr;m.needsUpdate=true;}m.opacity=op*(m.userData.op||1);m.depthWrite=!tr;}
+const TINT={ail:0xe5484d,flap:0x9b5de5,elev:0x3b82f6,rud:0x2fa84f,tab:0xf2c230};
+hooks.look=()=>{const ghost=mode!=='ext';for(const id in TINT)for(const q in PARTS[id].mats)PARTS[id].mats[q].color.setHex(S.tint||mode==='link'?TINT[id]:0xe4e7ea);SKIN.forEach(m=>setOp(m,ghost?.1:1));cock.visible=ghost||cab;AN.front.forEach(o=>o.visible=!(cab&&AN.photo));
+ ORDER.forEach(p=>{const on=p.modes.includes(mode),cx=p.ctx.includes(mode),cp=cab&&!AN.photo&&CABP.includes(p.id),vis=on||cx||p.skin||cp;p.objs.forEach(o=>o.visible=vis&&(!o.userData.var||o.userData.var===S.var));
+  const op=cp?1:on?(sel&&sel!==p&&ghost&&!(sel.id==='mag'&&p.id==='plug')?.14:1):cx?.3:ghost?.1:1;for(const k in p.mats){const m=p.mats[k];setOp(m,op);if(m.emissive)m.emissiveIntensity=0;}});};
+const lbl=$('#lbl');
+hooks.focus=()=>{scene.updateMatrixWorld(true);const b=new THREE.Box3();sel.objs.forEach(o=>{if(o.visible)b.expandByObject(o);});if(b.isEmpty())return;
+ tgtTo=b.getCenter(new THREE.Vector3());const d=Math.max(1.5,Math.min(15,b.getSize(new THREE.Vector3()).length()*1.25+.8));
+ camTo=cam.position.clone().sub(oc.target).normalize().multiplyScalar(d).add(tgtTo);lblPos=tgtTo.clone();
+ if(sel.id==='mag'&&mode==='eng'){tgtTo=new THREE.Vector3(1.5,0,0);camTo=new THREE.Vector3(2.9,.9,1.3);lblPos=new THREE.Vector3(1.3,.2,0);}};
+hooks.cam=()=>{const c=MODES[mode].cam;camTo=new THREE.Vector3(...c[0]);tgtTo=new THREE.Vector3(...c[1]);};
+const CAMS=[['Whole aircraft',null],['Cockpit','cab'],['Nose',[4.6,.8,3],[1.6,-.2,0]],['Cabin',[2.8,1.4,3.8],[.4,-.1,0]],['Left wing',[1.5,3.2,-9],[-.2,.5,-3]],['Right wing',[1.5,3.2,9],[-.2,.5,3]],['Tail',[-9,2.2,3.8],[-4.8,.5,0]],['Top',[.2,19,.1],[-.8,0,0]]];
+$('#cams').innerHTML=CAMS.map((c,i)=>`<button data-i="${i}">${c[0]}</button>`).join('');
+$('#cams').onclick=e=>{const b=e.target.closest('button');if(!b)return;const c=CAMS[b.dataset.i];if(c[1]==='cab'){if(mode!=='ext')setMode('ext');setCab(true);return;}setCab(false);if(c[1]){camTo=new THREE.Vector3(...c[1]);tgtTo=new THREE.Vector3(...c[2]);}else hooks.cam();};
+oc.addEventListener('start',()=>{camTo=null;});oc.rotateSpeed=1;
+/* tap to pick */
+{const ray=new THREE.Raycaster(),cv=R.domElement;let dn=null;
+ cv.addEventListener('pointerdown',e=>{dn=[e.clientX,e.clientY,performance.now()];});
+ cv.addEventListener('pointerup',e=>{if(!dn||Math.hypot(e.clientX-dn[0],e.clientY-dn[1])>7||performance.now()-dn[2]>600)return;const b=cv.getBoundingClientRect();
+  ray.setFromCamera({x:(e.clientX-b.left)/b.width*2-1,y:1-(e.clientY-b.top)/b.height*2},cam);
+  const h=ray.intersectObjects(PICK,false).find(i=>i.object.visible&&PARTS[i.object.userData.part].modes.includes(mode));pick(h?h.object.userData.part:null);});}
+const ro=new ResizeObserver(()=>{const w=view.clientWidth,h=view.clientHeight;if(!w||!h)return;R.setSize(w,h,false);cam.aspect=w/h;cam.fov=cab?64:w<520?42:32;cam.updateProjectionMatrix();});ro.observe(view);
+hooks.look();{const c=MODES[mode].cam;cam.position.set(...c[0]);oc.target.set(...c[1]);}
+$('#load').remove();
+
+const clk=new THREE.Clock(),v3=new THREE.Vector3();let ang=0,t=0,lastR='';
+const ud=x=>Math.abs(x)<.5?'0°':`${Math.abs(x).toFixed(0)}° ${x>0?'down':'up'}`;
+function frame(){
+ const dt=Math.min(clk.getDelta(),.05);t+=dt;const k=reduce?1:Math.min(1,dt*8);
+ A.r+=(S.roll-A.r)*k;A.p+=(S.pitch-A.p)*k;A.y+=(S.rud-A.y)*k;A.t+=(S.trim-A.t)*k;
+ const run=S.key!=='off'&&S.mix>.08&&(S.shut||S.var==='carb'),tgt=run?(650+S.thr*1750)*(.88+.12*Math.min(1,S.mix/.7))-(S.key==='both'?0:90)-(S.carb?80:0):0;
+ A.rpm+=(tgt-A.rpm)*Math.min(1,dt*(run?2:.9));
+ const bus=S.bat?(S.alt&&A.rpm>500?28:24):0;
+ if(bus)A.flap+=(S.flap-A.flap)*(reduce?1:Math.min(1,dt*1.5));
+ const r=A.r,p=A.p,aR=r>0?-r*20:-r*15,aL=r>0?r*15:r*20,el=p>0?-p*28:-p*23,ru=A.y*17,tb=A.t>0?A.t*19:A.t*22,f=A.flap/30;
+ SURF.ailR.rotation.z=aR*D;SURF.ailL.rotation.z=aL*D;SURF.elevR.rotation.z=SURF.elevL.rotation.z=el*D;SURF.tab.rotation.z=tb*D;SURF.rud.rotation.z=ru*D;
+ [SURF.flapR,SURF.flapL].forEach(g=>{g.rotation.z=A.flap*D;const b=g.userData.base;g.userData.outer.position.set(b.x-.2*f,b.y-.05*f,b.z);});
+ ang+=dt*Math.min(A.rpm/60*2*PI*(reduce?.02:.1),30);prop.rotation.x=ang;disc.material.opacity=Math.min(.2,A.rpm/2400*.22);
+ /* linkages */
+ yokes.forEach(g=>{g.position.x=.55-(p>0?p*.09:p*.07);g.rotation.x=r*75*D;});col.rotation.z=(p>0?p*9:p*7)*D;
+ AN.ep.position.x=-p*.03;AN.fb.rotation.z=p*.3;AN.rb.rotation.z=-p*.3;
+ AN.pedL.forEach(g=>g.position.x=-A.y*.06);AN.pedR.forEach(g=>g.position.x=A.y*.06);
+ AN.tw.rotation.z=A.t*2.2;AN.nut.position.z=1.1+f*.3;AN.fp.forEach(g=>g.rotation.y=f*.9);AN.fpr.forEach(g=>g.position.x=-f*.12);
+ AN.abR.rotation.y=r*.4;AN.abL.rotation.y=-r*.4;AN.apR.position.x=r*.03;AN.apL.position.x=-r*.03;
+ AN.fsw.rotation.z=f*.7;AN.thr.position.x=-(1-S.thr)*.07;AN.mixk.position.x=-(1-S.mix)*.07;AN.carb.position.x=S.carb?-.06:0;AN.selh.rotation.y=({left:1,both:0,right:-1})[S.sel]*1.05;AN.shk.position.y=S.shut?0:.045;AN.mb.rotation.z=S.bat?.3:-.3;AN.ma.rotation.z=S.alt?.3:-.3;
+ /* lights */
+ const on=(k,v)=>(LT[k]||[]).forEach(m=>m.material.color.setHex(v?m.userData.on:0x2a2d30)),tt=t%1.3;
+ on('navL',bus&&S.nav);on('navR',bus&&S.nav);on('tail',bus&&S.nav);on('bcn',bus&&S.bcn&&(reduce||t%1.1<.14));on('strobe',bus&&S.strobe&&(reduce||tt<.05||(tt>.13&&tt<.18)));
+ on('land',bus&&S.land);on('taxi',bus&&S.taxi);AN.beam.visible=!!(bus&&S.land);
+ /* cable beads and flow */
+ LINES.forEach(l=>{if(!l.beads[0].visible)return;const d=l.drive();l.shift=l.flow?l.shift+d*dt:d;const span=l.L/l.n;
+  l.beads.forEach((b,i)=>{let s=((i+.5)*span+l.shift)%l.L;if(s<0)s+=l.L;let q=1;while(q<l.cum.length-1&&l.cum[q]<s)q++;b.position.lerpVectors(l.V[q-1],l.V[q],(s-l.cum[q-1])/((l.cum[q]-l.cum[q-1])||1));});});
+ /* flight response */
+ const fr=mode==='ext'&&S.resp&&!cab,L=(a,b)=>A[a]+=(b-A[a])*k;
+ L('bank',fr?r*35:0);L('pit',fr?p*12+A.t*3:0);L('yaw',fr?-A.y*10+r*3:0);L('lift',fr?1.1:0);
+ W.rotation.set(A.bank*D,A.yaw*D,A.pit*D,'YZX');W.position.y=A.lift;
+ if(sel)for(const q in sel.mats){const m=sel.mats[q];if(m.emissive)m.emissiveIntensity=.45+(reduce?0:.2*Math.sin(t*5));}
+ if(camTo){const kc=reduce?1:Math.min(1,dt*3.5);cam.position.lerp(camTo,kc);oc.target.lerp(tgtTo,kc);if(cam.position.distanceTo(camTo)<.03)camTo=null;}
+ oc.update();R.render(scene,cam);
+ if(sel&&lblPos){v3.copy(lblPos).project(cam);const w=view.clientWidth,h=view.clientHeight;lbl.hidden=!(v3.z<1&&Math.abs(v3.x)<1&&Math.abs(v3.y)<1);lbl.textContent=sel.name;lbl.style.transform=`translate(${(v3.x*.5+.5)*w}px,${(-v3.y*.5+.5)*h}px) translate(-50%,-190%)`;}else lbl.hidden=true;
+ /* readouts */
+ const rpm=Math.round(A.rpm/10)*10;let rd;
+ if(mode==='ext'||mode==='link')rd=[['Left aileron',ud(aL)],['Right aileron',ud(aR)],['Elevator',ud(el)],['Rudder',Math.abs(ru)<.5?'0°':`${Math.abs(ru).toFixed(0)}° ${ru>0?'right':'left'}`],['Flaps',`${A.flap.toFixed(0)}°`],['Trim tab',ud(tb)]];
+ else if(mode==='fuel')rd=[['Feeding from',{left:'Left tank',both:'Both tanks',right:'Right tank'}[S.sel]],['Fuel to engine',!S.shut&&S.var!=='carb'?'Shut off':S.mix<=.08?'Idle cutoff':rpm>80||S.aux?'Flowing':'None'],['Engine',rpm>80?`${rpm.toLocaleString()} RPM`:'Stopped']];
+ else if(mode==='elec')rd=[['Bus voltage',bus?`${S.var==='carb'?bus/2:bus} V`:'0 V'],['Power source',bus===28?'Alternator':bus?'Battery only':'None'],['Battery',bus===28?'Charging':bus?'Discharging':'Off line'],['Low volts warning',bus===24?'On':'Off'],['Engine',rpm>80?`${rpm.toLocaleString()} RPM`:'Stopped']];
+ else rd=[['RPM',rpm.toLocaleString()],['Ignition',{off:'Off',r:'Right only',l:'Left only',both:'Both'}[S.key]],['Mixture',S.mix<=.08?'Idle cutoff':S.mix>.92?'Full rich':`Leaned ${Math.round((1-S.mix)*100)}%`]];
+ const hs=rd.map(q=>`<div><small>${q[0]}</small><b>${q[1]}</b></div>`).join('');if(hs!==lastR){$('#read').innerHTML=hs;lastR=hs;}
+ requestAnimationFrame(frame);}
+requestAnimationFrame(frame);
+}
+if(!window.THREE||!THREE.OrbitControls)$('#load').textContent='The 3D library could not load. Check your connection and reload.';
+else try{init3D();}catch(e){console.error(e);const l=$('#load');if(l)l.textContent='The 3D view could not start on this device.';}
+}
+</script>
+</body>
+</html>
