@@ -1008,12 +1008,12 @@ figure.live figcaption { font-size: 0.88rem; margin-top: 6px; }
   <h2>METAR decoder</h2>
   <p class="lead">Paste any METAR and get it explained piece by piece.</p>
   <div class="card">
-    <textarea id="metarIn" spellcheck="false" aria-label="METAR text">METAR KJFK 071851Z 30020G38KT 10SM FEW055 SCT080 SCT250 17/02 A2963 RMK AO2 PK WND 29045/1814 PRESRR SLP034 T01720017</textarea>
+    <textarea id="metarIn" spellcheck="false" aria-label="METAR text">METAR KPDX 071953Z 09006KT 10SM SCT021 OVC050 09/04 A3047 RMK AO2 SLP317 T00890039 $</textarea>
     <div class="row">
       <button class="btn" id="decodeBtn">Decode</button>
-      <button class="btn ghost" data-sample="KORD 121951Z 04012KT 1 1/2SM -RA BR BKN008 OVC015 06/05 A2978 RMK AO2 SLP089 T00610050">Sample: IFR in rain</button>
-      <button class="btn ghost" data-sample="SPECI KDEN 150312Z 35022G34KT 1/2SM R35L/2400V4000FT +SN BLSN FZFG VV004 M06/M07 A2991 RMK AO2 PK WND 36038/0258 P0002">Sample: snow</button>
-      <button class="btn ghost" data-sample="KMIA 201753Z VRB04KT 10SM VCTS SCT035CB BKN250 31/24 A3004 RMK AO2 LTG DSNT W TSB32 SLP172 T03110239">Sample: thunderstorm</button>
+      <button class="btn ghost" data-sample="KHIO 121953Z 17008KT 1 1/2SM -RA BR BKN008 OVC015 06/05 A2978 RMK AO2 SLP089 T00610050">Sample: Hillsboro, IFR in rain</button>
+      <button class="btn ghost" data-sample="SPECI KTTD 150312Z 08022G34KT 1/2SM FZRA BR VV004 M02/M03 A2991 RMK AO2 PK WND 09038/0258 P0008">Sample: Troutdale, freezing rain</button>
+      <button class="btn ghost" data-sample="KRDM 202053Z VRB04KT 10SM VCTS SCT060CB BKN120 31/09 A3004 RMK AO2 LTG DSNT W TSB32 SLP140 T03110089">Sample: Redmond, thunderstorm</button>
     </div>
     <div id="decodeOut"></div>
   </div>
@@ -1021,7 +1021,7 @@ figure.live figcaption { font-size: 0.88rem; margin-top: 6px; }
     <h3 style="margin-top:0">Look up a live report</h3>
     <p>Enter an airport identifier to open its current METAR and TAF on aviationweather.gov, then paste the METAR above.</p>
     <div class="row">
-      <input type="text" id="stationIn" value="KJFK" maxlength="4" style="max-width:120px" aria-label="Airport identifier">
+      <input type="text" id="stationIn" value="KPDX" maxlength="4" style="max-width:120px" aria-label="Airport identifier">
       <button class="btn ghost" id="openLive">Open on aviationweather.gov</button>
     </div>
   </div>
@@ -1812,57 +1812,49 @@ if (location.hash && document.getElementById(location.hash.slice(1))) showTab(lo
 const EXAMPLES = {
   metar: [
     ["METAR", "Report type. METAR is the routine hourly report; SPECI is an unscheduled special report."],
-    ["KJFK", "Station: New York John F. Kennedy. Identifiers in the contiguous U.S. start with K."],
-    ["071851Z", "Day and time: the 7th day of the month at 1851 Zulu (UTC)."],
-    ["30020G38KT", "Wind from 300° true at 20 knots, gusting to 38 knots."],
+    ["KPDX", "Station: Portland International, Oregon. Identifiers in the contiguous U.S. start with K."],
+    ["071953Z", "Day and time: the 7th day of the month at 1953 Zulu (UTC)."],
+    ["09006KT", "Wind from 090° true (east) at 6 knots. A G and a second number would mean gusts."],
     ["10SM", "Visibility 10 statute miles (the most an automated station reports)."],
-    ["FEW055", "Few clouds (1/8 to 2/8 of the sky) at 5,500 ft AGL."],
-    ["SCT080", "Scattered clouds (3/8 to 4/8) at 8,000 ft AGL."],
-    ["SCT250", "Scattered clouds at 25,000 ft AGL. No BKN or OVC layer, so there is no ceiling."],
-    ["17/02", "Temperature 17°C, dewpoint 2°C. A 15° spread: dry air, no fog concern."],
-    ["A2963", "Altimeter setting 29.63 inHg."],
+    ["SCT021", "Scattered clouds (3/8 to 4/8 of the sky) at 2,100 ft AGL. Scattered is not a ceiling."],
+    ["OVC050", "Overcast at 5,000 ft AGL. This is the ceiling. Above 3,000 ft with more than 5 SM visibility, so the airport is VFR."],
+    ["09/04", "Temperature 9°C, dewpoint 4°C. A 5° spread."],
+    ["A3047", "Altimeter setting 30.47 inHg. That is high pressure."],
     ["RMK", "Remarks follow."],
     ["AO2", "Automated station with a precipitation discriminator (can tell rain from snow). AO1 has none."],
-    ["PK WND 29045/1814", "Peak wind since the last METAR: from 290° at 45 knots, at 1814Z."],
-    ["PRESRR", "Pressure rising rapidly."],
-    ["SLP034", "Sea-level pressure 1003.4 hPa. Put a 10 or 9 in front, whichever lands nearest 1000, and a decimal before the last digit."],
-    ["T01720017", "Exact temperature and dewpoint in tenths: 17.2°C and 1.7°C. A 1 after the T (or in the 5th position) would mean below zero."]
+    ["SLP317", "Sea-level pressure 1031.7 hPa. Put a 10 or 9 in front, whichever lands nearest 1000, and a decimal before the last digit."],
+    ["T00890039", "Exact temperature and dewpoint in tenths: 8.9°C and 3.9°C. A 1 after the T (or in the 5th position) would mean below zero."],
+    ["$", "Maintenance indicator: the automated station needs service, so treat the data with a little caution."]
   ],
   taf: [
     ["TAF", "Terminal Aerodrome Forecast. TAF AMD is an amended forecast."],
-    ["KPIT", "Station: Pittsburgh International."],
-    ["091730Z", "Issued on the 9th at 1730Z."],
-    ["0918/1024", "Valid from the 9th at 18Z to the 10th at 24Z (30 hours)."],
-    ["15005KT", "Wind 150° true at 5 knots."],
-    ["5SM", "Visibility 5 statute miles."],
-    ["HZ", "Haze."],
-    ["FEW020", "Few clouds at 2,000 ft AGL."],
-    ["WS010/31022KT", "Low-level wind shear (not from thunderstorms) at 1,000 ft AGL: wind there is 310° at 22 knots."],
-    ["FM091930", "FROM the 9th at 1930Z: a rapid change. Everything that follows replaces the earlier conditions."],
-    ["30015G25KT", "Wind 300° at 15 gusting 25 knots: a frontal wind shift."],
-    ["3SM", "Visibility 3 statute miles."],
-    ["SHRA", "Moderate rain showers."],
-    ["OVC015", "Overcast at 1,500 ft AGL. This is the ceiling: MVFR."],
-    ["TEMPO 0920/0922", "Temporarily, between 20Z and 22Z on the 9th (each occurrence generally under an hour):"],
-    ["1/2SM", "Visibility one-half statute mile."],
-    ["+TSRA", "Thunderstorm with heavy rain."],
-    ["OVC008CB", "Overcast at 800 ft AGL with cumulonimbus. CB is the only cloud type named in a TAF."],
-    ["FM100100", "From the 10th at 0100Z:"],
-    ["27008KT", "Wind 270° at 8 knots."],
-    ["5SM SHRA", "5 statute miles in moderate rain showers."],
-    ["BKN020 OVC040", "Broken at 2,000 ft (the ceiling), overcast at 4,000 ft AGL."],
-    ["PROB30 1004/1007", "A 30% probability, between 04Z and 07Z on the 10th, of:"],
-    ["1SM -RA BR", "Visibility 1 statute mile in light rain and mist."],
-    ["FM101015", "From the 10th at 1015Z:"],
-    ["18005KT 6SM -SHRA OVC020", "Wind 180° at 5 knots, 6 statute miles, light rain showers, overcast at 2,000 ft."],
-    ["BECMG 1013/1015", "Becoming, gradually between 13Z and 15Z on the 10th:"],
+    ["KPDX", "Station: Portland International."],
+    ["071730Z", "Issued on the 7th at 1730Z."],
+    ["0718/0824", "Valid from the 7th at 18Z to the 8th at 24Z (30 hours)."],
+    ["10008KT", "Wind 100° true at 8 knots: a light east wind out of the Columbia River Gorge."],
     ["P6SM", "Visibility greater than 6 statute miles (P = plus)."],
-    ["NSW", "No significant weather: the showers end."],
-    ["SKC", "Sky clear."]
+    ["SCT025 OVC050", "Scattered at 2,500 ft, overcast at 5,000 ft AGL. The overcast layer is the ceiling: VFR."],
+    ["FM072200", "FROM the 7th at 2200Z: a rapid change. Everything that follows replaces the earlier conditions."],
+    ["12010G18KT", "Wind 120° at 10 gusting 18 knots."],
+    ["5SM -RA BR", "Visibility 5 statute miles in light rain and mist."],
+    ["BKN015 OVC030", "Broken at 1,500 ft (now the ceiling: MVFR), overcast at 3,000 ft AGL."],
+    ["TEMPO 0800/0804", "Temporarily, between 00Z and 04Z on the 8th (each occurrence generally under an hour):"],
+    ["2SM RA BR", "Visibility 2 statute miles in moderate rain and mist."],
+    ["OVC008", "Overcast at 800 ft AGL: IFR during those periods."],
+    ["FM080600", "From the 8th at 0600Z:"],
+    ["17012KT", "Wind 170° at 12 knots. The wind has veered from east to south as the front approaches."],
+    ["4SM -RA BR OVC012", "4 statute miles, light rain and mist, overcast at 1,200 ft."],
+    ["WS015/19040KT", "Low-level wind shear (not from thunderstorms) at 1,500 ft AGL: the wind there is 190° at 40 knots, far stronger than at the surface."],
+    ["PROB30 0808/0812", "A 30% probability, between 08Z and 12Z on the 8th, of:"],
+    ["1SM +RA BR", "Visibility 1 statute mile in heavy rain and mist."],
+    ["FM081500", "From the 8th at 1500Z:"],
+    ["22010KT", "Wind 220° at 10 knots. Veered again to the southwest: the front has passed."],
+    ["P6SM VCSH", "Visibility better than 6 miles, with showers in the vicinity (5 to 10 SM from the airport)."],
+    ["SCT020 BKN040", "Scattered at 2,000 ft, broken at 4,000 ft AGL: back to VFR."]
   ],
   pirep: [
     ["UA", "Routine pilot report. UUA would be urgent."],
-    ["/OV OKC090030", "Location: 30 NM from the OKC VOR on the 090° radial (east of Oklahoma City)."],
+    ["/OV UBG360015", "Location: 15 NM from the Newberg (UBG) VOR on the 360° radial, so north of Newberg, near Hillsboro."],
     ["/TM 1522", "Time: 1522Z."],
     ["/FL055", "Altitude 5,500 ft MSL."],
     ["/TP C172", "Aircraft type: Cessna 172. Judge the turbulence and icing reports against this."],
@@ -1886,15 +1878,15 @@ const EXAMPLES = {
     ["CONTG BYD 0530Z", "Continuing beyond 0530Z: expect another SIGMET to replace this one."]
   ],
   csig: [
-    ["CONVECTIVE SIGMET 44C", "The 44th Convective SIGMET of the day for the Central region (E, C or W)."],
+    ["CONVECTIVE SIGMET 12W", "The 12th Convective SIGMET of the day for the Western region (E, C or W)."],
     ["VALID UNTIL 2055Z", "Valid until 2055Z. Convective SIGMETs last up to 2 hours and are reissued hourly."],
-    ["TX OK", "States affected: Texas and Oklahoma."],
-    ["FROM 40NW OKC-30E TUL-20S DFW-50W SPS-40NW OKC", "The area, as distances and directions from navaids: 40 NM northwest of OKC, to 30 east of TUL, to 20 south of DFW, to 50 west of SPS, and back."],
+    ["OR WA", "States affected: Oregon and Washington."],
+    ["FROM 30N BTG-40E DLS-30S DSD-20W EUG-30N BTG", "The area, as distances and directions from navaids: 30 NM north of Battle Ground, to 40 east of The Dalles, to 30 south of Deschutes (Redmond), to 20 west of Eugene, and back."],
     ["AREA SEV TS", "An area of severe thunderstorms. (LINE and ISOL are the other layouts.)"],
-    ["MOV FROM 24025KT", "Moving from 240° at 25 knots, so toward the northeast."],
-    ["TOPS ABV FL450", "Tops above 45,000 ft. You cannot climb over this."],
-    ["HAIL TO 2 IN", "Hail up to 2 inches in diameter."],
-    ["WIND GUSTS TO 60KT POSS", "Wind gusts to 60 knots possible."]
+    ["MOV FROM 22025KT", "Moving from 220° at 25 knots, so toward the northeast."],
+    ["TOPS ABV FL400", "Tops above 40,000 ft. You cannot climb over this."],
+    ["HAIL TO 1 IN", "Hail up to 1 inch in diameter."],
+    ["WIND GUSTS TO 50KT POSS", "Wind gusts to 50 knots possible."]
   ]
 };
 
