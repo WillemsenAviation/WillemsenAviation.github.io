@@ -216,7 +216,7 @@ button[aria-pressed=true]{background:var(--land);color:light-dark(#fff,#111);bor
  <h2>Know the terms</h2>
  <p>Where each number in the table comes from. Definitions from the Cessna 150M POH (Section 1) and the PHAK (FAA-H-8083-25C, Chapter 10).</p>
  <div class="card" style="margin-top:12px">
-  <h3>Datum, station and arm on our airplane</h3>
+  <h3>Datum, station and arm on our airplane (cutaway)</h3>
   <svg class="side" id="sideview" viewBox="0 0 640 302" style="max-width:900px;margin-inline:auto" role="img" aria-label="Side view of stations measured from the firewall datum"></svg>
   <p>The <b>datum</b> is the imaginary vertical line every distance is measured from. On the C150M it's the <b>front face of the firewall</b>. A <b>station</b> is a spot along the fuselage given as inches from the datum. The <b>arm</b> is the distance from the datum to an item's own CG. Aft of the datum the arm is positive; ahead of it (the engine) it's negative.</p>
  </div>
@@ -504,27 +504,54 @@ function airplane() {
   path("M168,62 Q184,66 190,72 L214,108 Q216,111 220,111 L231,110 Q233,109 233,106 L231,52 L214,52 Z", body) +
   path("M214,108 Q216,111 220,111 L231,110 Q233,109 233,106 L232.6,96 L207,97.5 Z", trim) +
   line(221, 109, 217, 56, 1.2, "var(--ink)") +
-  /* fuselage */
+  /* fuselage skin, then the cabin cut open */
   path("M-36,57 Q-20,62 2,64 L27,84 L74,85 Q86,76 102,68 L190,62 L225,59 L228,50 L205,47 L100,31 Q80,27 55,26 L4,28 Q-24,31 -36,38 Z", body) +
-  /* cheat line */
-  path("M-36,49 Q20,55 100,51 L222,55 L222,53 L100,46 Q20,49 -36,45 Z", trim, 'opacity=".9"') +
-  /* windows and door */
-  path("M6,65 L27,81.5 L33,81.5 L33,63 Z", glass) +
-  path("M36,63 L36,81.5 L62,82 Q66,81 66,77 L66,63 Z", glass) +
-  path("M70,64 L70,81 L76,81 Q86,73 97,67 L94,64 Z", glass) +
-  path("M5,64 L34,84 L68,84 L68,34 Q66,31 60,31 L12,32 Q6,33 5,40 Z", "none", 'opacity=".45"') +
-  /* cowl details: air inlet and exhaust */
-  path("M-34,43 L-27,42 L-27,37 L-34,40 Z", "var(--mute)") + line(-8, 29, -4, 23, 3) +
+  path("M100,50 L222,55 L222,53 L100,45 Z", trim) +
+  path("M1,63 L27,82 L73,83 Q85,75 99,67 L97,34 Q75,30 55,30 L1,31 Z", "light-dark(#eef2f7,#1d2a3d)") +
+  line(33, 31, 45, 82, 6, "var(--line)") +
+  /* windshield */
+  line(2, 64, 27, 83, 4, "light-dark(#7fb2dd,#5b8fc4)") +
+  /* engine, oil sump and firewall */
+  path("M-31,41 L-7,41 L-7,56 L-31,56 Z", "light-dark(#a9b1bc,#69727e)") +
+  [-27, -22, -17, -12].map(x => line(x, 43, x, 54, 2, "var(--ink)")).join("") +
+  path("M-21,41 L-7,41 L-7,33 L-18,33 Z", "light-dark(#d9a441,#a87b25)") + line(-36, 48, -31, 48, 4) +
+  line(0, 29, 0, 64, 5, "var(--ink)") +
+  /* floor, instrument panel, control wheel, rudder pedal */
+  line(1, 34, 52, 34, 2) + path("M8,53 L13,53 L14,66 L10,66 Z", "var(--ink)") +
+  line(12, 55, 21, 56, 3, "var(--ink)") + line(21, 52, 22, 61, 4, "var(--ink)") + line(7, 36, 10, 43, 4, "var(--ink)") +
+  /* seat */
+  path("M27,43 L46,42 L52,69 Q56,71 55,67 L50,40 Q49,38 46,38 L28,39 Q25,41 27,43 Z", "light-dark(#8a5a3b,#a9714c)") +
+  line(31, 38, 31, 34, 3) + line(46, 38, 46, 34, 3) + person() + baggage() +
   /* spinner and propeller */
   line(-39, 50, -39, 84, 5, "var(--ink)") + line(-39, 46, -39, 13, 5, "var(--ink)") +
   path("M-36,57 Q-46,54 -49,47.5 Q-46,41 -36,38 Z", trim) +
-  /* high wing (root section) and strut */
-  line(33, 31, 45, 85, 6) +
-  path("M20,87 Q21,95 36,95 Q60,94 90,85 Q60,83 32,82.5 Q21,82 20,87 Z", body) +
+  /* high wing (root section) with the fuel tank filled to the fuel on board */
+  path("M20,87 Q21,95 36,95 Q60,94 90,85 Q60,83 32,82.5 Q21,82 20,87 Z", body) + tank() +
   /* horizontal tail */
   path("M185,58 Q187,62 200,61.5 L233,57 L232,55 L198,54 Q186,54 185,58 Z", body) +
   /* main gear leg and wheel */
   line(46, 28, 57, 11, 6) + wheel(58, 10, 10);
+
+ function person() {
+  if (!(s.pilot + s.pass > 0)) return "";
+  const suit = "light-dark(#4d6380,#8aa3c4)";
+  return line(43, 47, 45, 64, 15, suit) + line(41, 46, 25, 47, 9, suit) + line(25, 47, 13, 38, 7, suit) +
+   line(43, 62, 33, 53, 5, suit) + line(33, 53, 23, 56, 5, suit) +
+   `<circle cx="${PX(43)}" cy="${PY(73)}" r="${5.5 * 1.85}" fill="light-dark(#e0ab84,#d39a72)" stroke="var(--ink)" stroke-width="1.2"/>` +
+   line(40, 77.5, 46, 77.5, 4, "var(--ink)") + line(44, 76, 44, 72, 6, "var(--ink)");
+ }
+ function baggage() {
+  const area = (x1, x2, floor, top, n, w) => path(`M${x1},${floor} L${x2},${floor} L${x2},${top - (n === 2 ? 8 : 0)} L${x1},${top} Z`, "none", 'stroke-dasharray="4 3" opacity=".7"') +
+   `<text x="${PX((x1 + x2) / 2)}" y="${PY(top - 10)}" text-anchor="middle" font-size="13" font-weight="700" fill="var(--ink)">${n}</text>` +
+   (w > 0 ? path(`M${x1 + 3},${floor} L${x2 - 3},${floor} L${x2 - 3},${floor + 14} L${x1 + 3},${floor + 14} Z`, "light-dark(#c9772e,#b0682a)") +
+     path(`M${(x1 + x2) / 2 - 3},${floor + 14} L${(x1 + x2) / 2 - 3},${floor + 17} L${(x1 + x2) / 2 + 3},${floor + 17} L${(x1 + x2) / 2 + 3},${floor + 14}`, "none") : "");
+  return area(54, 75, 40, 74, 1, s.bag1) + area(76, 94, 44, 74, 2, s.bag2);
+ }
+ function tank() {
+  const part = Math.max(0, Math.min(1, s.gal / (s.lr ? 35 : 22.5))), top = 84.5 + 8 * part;
+  return (part ? path(`M30,84.5 L58,84.5 L58,${top} L30,${top} Z`, "light-dark(#5aa9e6,#3d8fd0)", 'stroke="none"') : "") +
+   path("M30,84.5 L58,84.5 L58,92.5 L30,92.5 Z", "none");
+ }
 }
 /* hi = highlighted stations; sized = circle size follows the weight and show the CG range */
 function planePic(r, hi, showCg, sized) {
@@ -535,9 +562,9 @@ function planePic(r, hi, showCg, sized) {
  g += `<line x1="${PX(0)}" x2="${PX(0)}" y1="26" y2="234" stroke="var(--bad)" stroke-width="2" stroke-dasharray="6 4"/>
   <text x="${PX(0)}" y="18" text-anchor="middle" font-size="14" font-weight="600" fill="var(--ink)">Datum 0 (firewall)</text>`;
  /* key, name, station, weight, dot height, label x, label y */
- const st = [["oil", "Oil", -13.5, r.oilW, 46, 82, 254], ["seats", "Seats", 39, s.pilot + s.pass, 47, 192, 254], ["gal", "Fuel", 42, r.fuelLb, 89, 300, 24], ["bag1", "Bag 1", 64, s.bag1, 46, 330, 254], ["bag2", "Bag 2", 84, s.bag2, 47, 450, 254]];
+ const st = [["oil", "Oil", -13.5, r.oilW, 46, 82, 254], ["seats", "Seats", 39, s.pilot + s.pass, 47, 192, 254], ["gal", "Fuel", 42, r.fuelLb, 88.5, 300, 24], ["bag1", "Bag 1", 64, s.bag1, 47, 330, 254], ["bag2", "Bag 2", 84, s.bag2, 51, 450, 254]];
  st.forEach(([k, n, a, w, y, tx, ty]) => {
-  const on = hi.includes(k), rad = on ? 11 : sized ? 4 + Math.min(10, w / 25) : 5;
+  const on = hi.includes(k), rad = on ? 9 : sized ? 4 + Math.min(4, w / 60) : 5;
   g += `<line x1="${PX(a)}" y1="${PY(y)}" x2="${tx}" y2="${ty < 100 ? ty + 6 : ty - 14}" stroke="${on ? "var(--land)" : "var(--mute)"}" stroke-width="${on ? 2 : 1}"/>
    <circle cx="${PX(a)}" cy="${PY(y)}" r="${rad}" fill="${on ? "var(--land)" : "light-dark(#123a6b,#6ea8ff)"}" stroke="var(--bg)" stroke-width="2"/>
    <text x="${tx}" y="${ty}" text-anchor="middle" font-size="${on ? 15 : 14}" font-weight="${on ? 700 : 500}" fill="var(--ink)">${n} @ ${String(a).replace("-", "−")}</text>`;
