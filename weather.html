@@ -233,6 +233,27 @@ td.sym svg { display: block; }
 @media (max-width: 600px) {
   .diagram:not(.narrow) svg { min-width: 560px; }
 }
+
+/* diagram animation */
+.diagram svg { max-width: 860px; }
+.rain { animation: rainfall 0.7s linear infinite; }
+@keyframes rainfall { to { stroke-dashoffset: -24; } }
+.bolt { animation: flash 3.4s infinite; }
+@keyframes flash { 0%, 84%, 100% { opacity: 0.12; } 86% { opacity: 1; } 89% { opacity: 0.25; } 92% { opacity: 1; } 96% { opacity: 0.6; } }
+.bob { animation: bob 2.6s ease-in-out infinite alternate; }
+@keyframes bob { from { transform: translateY(-2.5px); } to { transform: translateY(2.5px); } }
+.sunrays { transform-box: fill-box; transform-origin: center; animation: spin 50s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.prop { transform-box: fill-box; transform-origin: center; animation: prop 0.1s linear infinite alternate; }
+@keyframes prop { from { transform: scaleY(1); } to { transform: scaleY(0.25); } }
+@media (prefers-reduced-motion: reduce) {
+  .rain, .bolt, .bob, .sunrays, .prop { animation: none; }
+  .bolt { opacity: 1; }
+}
+
+figure.live { margin: 8px 0 0; }
+figure.live img { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: 10px; background: #fff; min-height: 120px; }
+figure.live figcaption { font-size: 0.88rem; margin-top: 6px; }
 </style>
 </head>
 <body>
@@ -244,6 +265,7 @@ td.sym svg { display: block; }
       <button role="tab" data-tab="theory" aria-selected="true">Weather theory</button>
       <button role="tab" data-tab="winds" aria-selected="false">Winds</button>
       <button role="tab" data-tab="symbols" aria-selected="false">Charts &amp; symbols</button>
+      <button role="tab" data-tab="live" aria-selected="false">Live charts</button>
       <button role="tab" data-tab="reports" aria-selected="false">METAR, TAF, PIREP</button>
       <button role="tab" data-tab="advisories" aria-selected="false">AIRMET &amp; SIGMET</button>
       <button role="tab" data-tab="decoder" aria-selected="false">METAR decoder</button>
@@ -791,6 +813,23 @@ td.sym svg { display: block; }
   </div>
 </section>
 
+<!-- ======================= LIVE ======================= -->
+<section class="panel" id="live">
+  <h2>Live charts</h2>
+  <p class="lead">Today's real charts, loaded straight from the source each time you open this tab, with notes on how to read them.</p>
+  <div class="warn"><strong>For practice reading charts.</strong> Check the time stamp printed on each chart, and get an official briefing before you fly.</div>
+  <div class="card">
+    <div class="row" id="liveBtns"></div>
+    <figure class="live">
+      <a id="liveLink" target="_blank" rel="noopener"><img id="liveImg" alt=""></a>
+      <figcaption id="liveCap" class="muted"></figcaption>
+    </figure>
+    <h3>How to read it</h3>
+    <ul id="liveHow"></ul>
+    <p id="liveSee" class="muted"></p>
+  </div>
+</section>
+
 <!-- ======================= REPORTS ======================= -->
 <section class="panel" id="reports">
   <h2>METAR, TAF, PIREP and winds aloft</h2>
@@ -1145,42 +1184,87 @@ td.sym svg { display: block; }
      Scenes carry their own colors (sky, ground, cloud) so they read the same in light and dark mode. */
   const RED = "#d4352a", BLUE = "#1b4fc4", DARK = "#1f2b3a", GROUND = "#6f9f58", GROUND2 = "#557f41";
   let sceneN = 0;
+  (function sharedDefs() {
+    const g = (id, stops) => `<linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1">${stops.map(t => `<stop offset="${t[0]}" stop-color="${t[1]}" stop-opacity="${t[2] === undefined ? 1 : t[2]}"/>`).join("")}</linearGradient>`;
+    const holder = document.createElement("div");
+    holder.innerHTML = `<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>` +
+      g("cgW", [[0, "#ffffff"], [0.55, "#f3f7fb"], [1, "#b4c3d6"]]) +
+      g("cgG", [[0, "#f3f5f8"], [0.5, "#ccd5df"], [1, "#8391a3"]]) +
+      g("cgD", [[0, "#bcc5d0"], [0.5, "#808d9e"], [1, "#465364"]]) +
+      g("grd", [[0, "#8dbb70"], [0.25, "#6f9f58"], [1, "#4a7638"]]) +
+      g("coldG", [[0, "#1b4fc4", 0.16], [1, "#1b4fc4", 0.5]]) +
+      g("seaG", [[0, "#3f93e0"], [1, "#1c5aa6"]]) +
+      g("rockG", [[0, "#9a9186"], [1, "#5d564c"]]) +
+      `<radialGradient id="sunG"><stop offset="0" stop-color="#fffbe0"/><stop offset="0.55" stop-color="#ffd84f"/><stop offset="1" stop-color="#ffb300"/></radialGradient>` +
+      `<radialGradient id="sunGlow"><stop offset="0" stop-color="#fff6c4" stop-opacity="0.85"/><stop offset="1" stop-color="#fff6c4" stop-opacity="0"/></radialGradient>` +
+      `<filter id="soft" x="-10%" y="-15%" width="120%" height="135%"><feGaussianBlur stdDeviation="0.8"/></filter>` +
+      `<filter id="softer" x="-10%" y="-40%" width="120%" height="180%"><feGaussianBlur stdDeviation="1.6"/></filter>` +
+      `<filter id="lift" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="2" stdDeviation="2" flood-color="#0b2545" flood-opacity="0.28"/></filter>` +
+      `</defs></svg>`;
+    document.body.prepend(holder.firstChild);
+  })();
   function scene(w, h, body, label, opt) {
     const n = ++sceneN, o = opt || {};
-    const top = o.top || "#5fa8e8", bottom = o.bottom || "#e6f3fd";
+    const top = o.top || "#4b97e3", bottom = o.bottom || "#eef7fe", mid = o.top ? null : "#a4d0f6";
     return `<svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" role="img" aria-label="${label}" fill="none" stroke-linecap="round" stroke-linejoin="round">` +
-      `<defs><linearGradient id="sky${n}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${top}"/><stop offset="1" stop-color="${bottom}"/></linearGradient>` +
+      `<defs><linearGradient id="sky${n}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${top}"/>${mid ? `<stop offset="0.6" stop-color="${mid}"/>` : ""}<stop offset="1" stop-color="${bottom}"/></linearGradient>` +
       `<clipPath id="clip${n}"><rect width="${w}" height="${h}" rx="12"/></clipPath>${o.defs || ""}</defs>` +
       `<g clip-path="url(#clip${n})"><rect width="${w}" height="${h}" fill="url(#sky${n})"/>${body}</g></svg>`;
   }
-  const ground = (w, y, h) => `<path d="M0 ${y}H${w}V${h}H0Z" fill="${GROUND}" stroke="none"/><path d="M0 ${y}H${w}" stroke="${GROUND2}" stroke-width="3"/>`;
+  const ground = (w, y, h) => `<path d="M0 ${y}H${w}V${h}H0Z" fill="url(#grd)" stroke="none"/><path d="M0 ${y + 1}H${w}" stroke="#b9dc9a" stroke-width="2" opacity="0.9"/>`;
   function lab(x, y, s, o) {
     o = o || {};
     const halo = o.plain ? "" : ` paint-order="stroke" stroke="${o.halo || "#fff"}" stroke-width="3.5" stroke-opacity="0.85"`;
     return `<text x="${x}" y="${y}" fill="${o.fill || DARK}" font-size="${o.size || 13}" font-weight="${o.bold ? 700 : 500}" text-anchor="${o.anchor || "start"}" font-family="inherit"${halo}${o.plain ? ' stroke="none"' : ""}>${s}</text>`;
   }
-  const TONE = { white: ["#ffffff", "#d5dfea"], gray: ["#e4e9ef", "#b3bfcc"], dark: ["#a3aebb", "#6d7a8b"] };
+  const TONE = { white: "cgW", gray: "cgG", dark: "cgD" };
+  // One path made of overlapping lobes, so the top-to-bottom shading runs across the whole cloud.
   function puff(cx, cy, w, h, tone, op) {
-    const [t, sh] = TONE[tone || "white"];
-    const g = `<ellipse cx="${cx}" cy="${cy + h * 0.2}" rx="${w * 0.5}" ry="${h * 0.3}" fill="${sh}"/>` +
-      `<circle cx="${cx - w * 0.27}" cy="${cy}" r="${h * 0.36}" fill="${t}"/>` +
-      `<circle cx="${cx + w * 0.02}" cy="${cy - h * 0.16}" r="${h * 0.46}" fill="${t}"/>` +
-      `<circle cx="${cx + w * 0.28}" cy="${cy + h * 0.02}" r="${h * 0.33}" fill="${t}"/>` +
-      `<ellipse cx="${cx}" cy="${cy + h * 0.08}" rx="${w * 0.45}" ry="${h * 0.24}" fill="${t}"/>`;
-    return `<g stroke="none" opacity="${op || 1}">${g}</g>`;
+    const lobes = [[-0.34, 0.06, 0.3], [-0.14, -0.14, 0.42], [0.1, -0.2, 0.46], [0.3, -0.02, 0.34], [0.42, 0.14, 0.2], [-0.44, 0.16, 0.2]];
+    let d = "";
+    lobes.forEach(([fx, fy, fr]) => {
+      const x = cx + fx * w, y = cy + fy * h, r = fr * h;
+      d += `M${(x - r).toFixed(1)} ${y.toFixed(1)}a${r.toFixed(1)} ${r.toFixed(1)} 0 1 0 ${(2 * r).toFixed(1)} 0a${r.toFixed(1)} ${r.toFixed(1)} 0 1 0 ${(-2 * r).toFixed(1)} 0`;
+    });
+    const bx = w * 0.5, by = h * 0.26, y0 = cy + h * 0.14;
+    d += `M${(cx - bx).toFixed(1)} ${y0.toFixed(1)}a${bx.toFixed(1)} ${by.toFixed(1)} 0 1 0 ${(2 * bx).toFixed(1)} 0a${bx.toFixed(1)} ${by.toFixed(1)} 0 1 0 ${(-2 * bx).toFixed(1)} 0`;
+    return `<path d="${d}" fill="url(#${TONE[tone || "white"]})" stroke="none" opacity="${op || 1}" filter="url(#soft)"/>`;
   }
-  const sheet = (cx, cy, w, h, fill, op) => `<ellipse cx="${cx}" cy="${cy}" rx="${w / 2}" ry="${h / 2}" fill="${fill}" stroke="none" opacity="${op || 1}"/>`;
+  const sheet = (cx, cy, w, h, fill, op) => `<ellipse cx="${cx}" cy="${cy}" rx="${w / 2}" ry="${h / 2}" fill="${fill}" stroke="none" opacity="${op || 1}" filter="url(#softer)"/>`;
   function anvil(cx, cy, w, h) {
     return sheet(cx, cy + h * 0.25, w, h, "#d5dfea") + sheet(cx, cy, w * 0.97, h * 0.8, "#fff");
   }
   function rain(x0, x1, y0, y1, step, color) {
     let s = "";
-    for (let x = x0; x <= x1; x += (step || 11)) s += `<path d="M${x} ${y0}L${x - 7} ${y1}" stroke="${color || "#2f6fd6"}" stroke-width="1.8" stroke-dasharray="6 6" opacity="0.85"/>`;
+    for (let x = x0; x <= x1; x += (step || 11)) s += `<path d="M${x} ${y0}L${x - 7} ${y1}" stroke="${color || "#2f6fd6"}" stroke-width="1.8" stroke-dasharray="6 6" opacity="0.85" class="rain"/>`;
     return s;
   }
-  const bolt = (x, y, k) => `<path transform="translate(${x} ${y}) scale(${k || 1})" d="M0 0l-9 20h8l-7 20l20 -26h-9l7 -14z" fill="#ffd83b" stroke="#b98900" stroke-width="1"/>`;
-  const A = (x1, y1, x2, y2, c) => arrow(x1, y1, x2, y2, c || DARK, 3.2);
-  const C = (x1, y1, cx, cy, x2, y2, c) => curve(x1, y1, cx, cy, x2, y2, c || DARK, 3.2);
+  const bolt = (x, y, k) => `<path transform="translate(${x} ${y}) scale(${k || 1})" d="M0 0l-9 20h8l-7 20l20 -26h-9l7 -14z" fill="#ffe14d" stroke="#fff6b8" stroke-width="1.2" class="bolt"/>`;
+  // a small dot that travels along a path, to show the air moving
+  let flowN = 0;
+  function flow(d, color, dur) {
+    const light = color === "#fff" || color === "#ffffff";
+    const t = dur || 2.2, b = -((flowN++ * 0.37) % t).toFixed(2);
+    return `<circle r="3.1" fill="${light ? "#ffe27a" : "#fff"}" stroke="${light ? "#fff" : color}" stroke-width="1.4"><animateMotion dur="${t}s" begin="${b}s" repeatCount="indefinite" path="${d}"/></circle>`;
+  }
+  const A = (x1, y1, x2, y2, c) => arrow(x1, y1, x2, y2, c || DARK, 3.2) + flow(`M${x1} ${y1}L${x2} ${y2}`, c || DARK);
+  const C = (x1, y1, cx, cy, x2, y2, c) => curve(x1, y1, cx, cy, x2, y2, c || DARK, 3.2) + flow(`M${x1} ${y1}Q${cx} ${cy} ${x2} ${y2}`, c || DARK);
+  function sun(cx, cy, r) {
+    let rays = "";
+    for (let k = 0; k < 12; k++) { const a = k * Math.PI / 6; rays += `M${(r * 1.3 * Math.cos(a)).toFixed(1)} ${(r * 1.3 * Math.sin(a)).toFixed(1)}L${(r * (k % 2 ? 1.6 : 1.85) * Math.cos(a)).toFixed(1)} ${(r * (k % 2 ? 1.6 : 1.85) * Math.sin(a)).toFixed(1)}`; }
+    return `<g transform="translate(${cx} ${cy})"><circle r="${r * 3}" fill="url(#sunGlow)" stroke="none"/><path d="${rays}" stroke="#ffc933" stroke-width="3" class="sunrays"/><circle r="${r}" fill="url(#sunG)" stroke="none"/></g>`;
+  }
+  // small high-wing airplane, nose to the right
+  function plane(x, y, k, rot) {
+    return `<g transform="translate(${x} ${y}) rotate(${rot || 0}) scale(${k || 1})"><g class="bob" stroke="none">` +
+      `<path d="M-28 -2L-34 -17L-27 -17L-17 -4Z" fill="#12355b"/>` +
+      `<path d="M-28 -2L-8 -6Q4 -9 14 -6L24 -3Q30 -1 28 2L24 5L2 6L-26 2Z" fill="#f5f7fa" stroke="#12355b" stroke-width="1.2"/>` +
+      `<path d="M-24 0L22 0L26 2L24 4L2 5L-25 1.6Z" fill="#c62828"/>` +
+      `<path d="M5 -5.5L14 -5.5L19 -2.2L5 -2.2Z" fill="#7fc4ff"/>` +
+      `<path d="M-8 -10H17Q21 -10 21 -8H-8Z" fill="#12355b"/><path d="M5 -8L9 4" stroke="#12355b" stroke-width="1.3"/>` +
+      `<path d="M8 6L7 11M-20 2L-22 6" stroke="#12355b" stroke-width="1.4"/><circle cx="7" cy="12" r="2.6" fill="#1f2b3a"/><circle cx="-22" cy="7" r="1.8" fill="#1f2b3a"/>` +
+      `<ellipse cx="29.5" cy="0.5" rx="1.3" ry="9" fill="#1f2b3a" opacity="0.55" class="prop"/></g></g>`;
+  }
   const cirrus = (x, y) => `<path d="M${x} ${y + 14}q20 -16 44 -6M${x + 15} ${y + 24}q18 -12 40 -4M${x + 30} ${y + 4}q12 -8 30 -4" stroke="#fff" stroke-width="2.6"/>`;
   const caption = (w, y, s) => lab(w / 2, y, s, { anchor: "middle", fill: "#fff", plain: true, size: 13, bold: true });
 
@@ -1188,7 +1272,7 @@ td.sym svg { display: block; }
   function coldFront() {
     let s = "";
     s += puff(530, 150, 70, 30) + puff(600, 175, 52, 24);
-    s += `<path d="M0 262H372Q355 200 315 165Q240 130 0 125Z" fill="${BLUE}" fill-opacity="0.3" stroke="none"/>`;
+    s += `<path d="M0 262H372Q355 200 315 165Q240 130 0 125Z" fill="url(#coldG)" stroke="none"/>`;
     s += anvil(428, 40, 190, 26) + puff(420, 72, 84, 52) + puff(414, 116, 86, 60) + puff(408, 162, 96, 62, "gray") + puff(398, 205, 118, 48, "dark");
     s += rain(366, 432, 230, 258) + bolt(410, 222, 0.8);
     s += `<path d="M372 262Q355 200 315 165Q240 130 0 125" stroke="${BLUE}" stroke-width="4"/>`;
@@ -1196,6 +1280,7 @@ td.sym svg { display: block; }
     s += A(90, 232, 200, 232, BLUE);
     s += ground(640, 262, 300);
     s += `<path d="M362 262l10 -14 10 14z" fill="${BLUE}" stroke="none"/>`;
+    s += plane(110, 66, 0.9);
     s += lab(40, 190, "COLD AIR", { bold: true, fill: BLUE, size: 16 }) + lab(40, 208, "dense, stays on the ground");
     s += lab(505, 228, "WARM AIR", { bold: true, fill: RED, size: 16 }) + lab(530, 122, "forced up fast");
     s += lab(535, 44, "Cumulonimbus") + lab(190, 118, "steep slope");
@@ -1208,7 +1293,7 @@ td.sym svg { display: block; }
     let s = "";
     s += cirrus(555, 14) + sheet(535, 66, 150, 12, "#fff", 0.8);
     s += sheet(440, 106, 180, 26, "#b9c5d2") + sheet(440, 101, 172, 18, "#e6ebf1");
-    s += `<path d="M640 262H150Q420 205 640 95Z" fill="${BLUE}" fill-opacity="0.3" stroke="none"/>`;
+    s += `<path d="M640 262H150Q420 205 640 95Z" fill="url(#coldG)" stroke="none"/>`;
     s += puff(330, 152, 130, 52, "dark") + puff(255, 170, 160, 58, "dark");
     s += rain(205, 335, 198, 240);
     s += `<path d="M150 262Q420 205 640 95" stroke="${RED}" stroke-width="4"/>`;
@@ -1216,6 +1301,7 @@ td.sym svg { display: block; }
     s += A(470, 246, 560, 246, BLUE);
     s += ground(640, 262, 300);
     s += `<path d="M140 262a10 10 0 0 1 20 0z" fill="${RED}" stroke="none"/>`;
+    s += plane(90, 78, 0.9);
     s += lab(24, 186, "WARM AIR", { bold: true, fill: RED, size: 16 }) + lab(24, 204, "glides up a shallow slope");
     s += lab(465, 228, "COOL AIR retreating", { bold: true, fill: BLUE, size: 15 });
     s += lab(280, 128, "Nimbostratus", { anchor: "middle" }) + lab(440, 84, "Altostratus", { anchor: "middle" });
@@ -1250,7 +1336,7 @@ td.sym svg { display: block; }
       const r0 = low ? 104 : 36, r1 = low ? 42 : 104, am = (a0 + a1) / 2, rm = (r0 + r1) / 2 * 1.12;
       const p = (a, r) => [(cx + r * Math.cos(a)).toFixed(1), (cy - r * Math.sin(a)).toFixed(1)];
       const P = p(a0, r0), Q = p(a1, r1), M = p(am, rm);
-      s += curve(P[0], P[1], M[0], M[1], Q[0], Q[1], color, 3);
+      s += curve(P[0], P[1], M[0], M[1], Q[0], Q[1], color, 3) + flow(`M${P[0]} ${P[1]}Q${M[0]} ${M[1]} ${Q[0]} ${Q[1]}`, color, 2.6);
     }
     return s;
   }
@@ -1277,8 +1363,7 @@ td.sym svg { display: block; }
     s += A(140, 30, 55, 30) + A(200, 30, 285, 30);
     s += A(170, 228, 170, 140, RED);
     s += A(45, 226, 135, 226) + A(295, 226, 205, 226);
-    s += `<circle cx="565" cy="75" r="24" fill="#ffd24a" stroke="#f0a800" stroke-width="2"/>`;
-    for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4; s += `<path d="M${(565 + 31 * Math.cos(a)).toFixed(1)} ${(75 + 31 * Math.sin(a)).toFixed(1)}L${(565 + 41 * Math.cos(a)).toFixed(1)} ${(75 + 41 * Math.sin(a)).toFixed(1)}" stroke="#f0a800" stroke-width="3"/>`; }
+    s += sun(565, 78, 22);
     s += A(385, 30, 445, 30) + A(555, 30, 495, 30);
     s += A(470, 44, 470, 216, BLUE);
     s += A(440, 226, 350, 226) + A(500, 226, 590, 226);
@@ -1375,7 +1460,7 @@ td.sym svg { display: block; }
     s += `<path d="M120 242q-34 -2 -32 -26q2 -14 18 -12" stroke="${BLUE}" stroke-width="3.2"/><path d="M520 242q34 -2 32 -26q-2 -14 -18 -12" stroke="${BLUE}" stroke-width="3.2"/>`;
     s += `<path d="M30 128L610 222" stroke="#fff" stroke-width="2.4" stroke-dasharray="8 7"/>`;
     s += `<path d="M30 128Q150 112 240 142Q340 180 480 236" stroke="${DARK}" stroke-width="3"/>`;
-    s += `<g transform="translate(44 126) rotate(4)" fill="${DARK}" stroke="none"><ellipse rx="16" ry="4"/><path d="M-13 0l-6 -11h5l6 11z"/><path d="M-1 0l-8 10h6l9 -10z"/></g>`;
+    s += `<g><animateMotion dur="9s" repeatCount="indefinite" rotate="auto" path="M30 128Q150 112 240 142Q340 180 480 236"/>${plane(0, -8, 0.8)}</g>`;
     [[160, 116, "1"], [318, 170, "2"], [452, 222, "3"]].forEach(p => {
       s += `<circle cx="${p[0]}" cy="${p[1]}" r="11" fill="#fff" stroke="${DARK}" stroke-width="2"/>` + lab(p[0], p[1] + 4.5, p[2], { anchor: "middle", bold: true, plain: true });
     });
@@ -1390,16 +1475,17 @@ td.sym svg { display: block; }
   function mountainWave() {
     let s = "";
     const wave = y => `M0 ${y}C110 ${y} 170 ${y - 46} 236 ${y - 46}S330 ${y + 34} 392 ${y + 34}S462 ${y - 28} 506 ${y - 28}S580 ${y + 18} 640 ${y + 8}`;
-    [118, 78, 40].forEach(y => { s += `<path d="${wave(y)}" stroke="#fff" stroke-width="2.6" opacity="0.95"/>` + head(640, y + 8, 10, -1, "#fff", 9); });
+    [118, 78, 40].forEach(y => { s += `<path d="${wave(y)}" stroke="#fff" stroke-width="2.6" opacity="0.95"/>` + head(640, y + 8, 10, -1, "#fff", 9) + flow(wave(y), "#fff", 7) + flow(wave(y), "#fff", 7) + flow(wave(y), "#fff", 7); });
     s += sheet(506, 60, 110, 20, "#d5dfea") + sheet(506, 56, 104, 14, "#fff") + sheet(506, 22, 84, 14, "#d5dfea") + sheet(506, 19, 78, 10, "#fff");
     s += sheet(238, 84, 96, 16, "#d5dfea") + sheet(238, 81, 90, 11, "#fff");
-    s += `<path d="M90 256L236 104L262 138L286 120L392 256Z" fill="#7b7468" stroke="none"/><path d="M236 104L262 138L250 140L238 128L226 138L214 127Z" fill="#fff" stroke="none"/>`;
+    s += `<path d="M90 256L236 104L262 138L286 120L392 256Z" fill="url(#rockG)" stroke="none"/><path d="M236 104L262 138L250 140L238 128L226 138L214 127Z" fill="#fff" stroke="none"/>`;
     s += `<path d="M236 104L286 256H392L286 120L262 138Z" fill="#5f594f" stroke="none" opacity="0.6"/>`;
     s += puff(496, 176, 96, 40, "gray");
     s += `<path d="M528 150a44 34 0 1 1 -66 -2" stroke="${RED}" stroke-width="3"/>` + head(462, 148, -2, -6, RED, 9);
     s += A(18, 205, 96, 205, DARK);
     s += C(320, 150, 350, 180, 368, 216, BLUE);
     s += ground(640, 256, 290);
+    s += plane(70, 150, 0.85);
     s += lab(18, 190, "stable air, 20 kt or more") + lab(18, 226, "across the ridge", { size: 11.5 });
     s += lab(506, 92, "lenticular clouds", { anchor: "middle", size: 12 }) + lab(238, 66, "cap cloud", { anchor: "middle", size: 12 });
     s += lab(560, 180, "rotor", { bold: true, fill: RED }) + lab(560, 196, "severe", { size: 11.5 }) + lab(560, 210, "turbulence", { size: 11.5 });
@@ -1462,6 +1548,11 @@ td.sym svg { display: block; }
   /* ================= Coriolis, forces, global winds, wind shift ================= */
   const AMBER = "#ffb020", PURPLE = "#7b3fc4", BROWN = "#b0661a", NAVY = "#12355b";
   const TILT = 0.2;
+  const LAND =
+      `<path d="M-0.55 -0.5C-0.3 -0.72 0 -0.62 0.05 -0.4C0.1 -0.2 -0.1 -0.1 -0.25 -0.05C-0.4 0.05 -0.5 -0.1 -0.62 -0.2C-0.7 -0.3 -0.65 -0.42 -0.55 -0.5Z"/>` +
+      `<path d="M0.3 -0.35C0.5 -0.47 0.78 -0.3 0.72 -0.05C0.66 0.15 0.5 0.3 0.4 0.15C0.3 0 0.2 -0.2 0.3 -0.35Z"/>` +
+      `<path d="M-0.3 0.2C-0.1 0.15 0 0.35 -0.08 0.6C-0.15 0.8 -0.3 0.75 -0.35 0.55C-0.4 0.4 -0.42 0.28 -0.3 0.2Z"/>` +
+      `<path d="M0.4 0.5C0.55 0.45 0.65 0.55 0.55 0.68C0.45 0.75 0.35 0.65 0.4 0.5Z"/>`;
   function globe(cx, cy, R, id) {
     const defs =
       `<radialGradient id="${id}g" cx="0.36" cy="0.3" r="0.8"><stop offset="0" stop-color="#9bdcff"/><stop offset="0.45" stop-color="#2f86d6"/><stop offset="1" stop-color="#0a2f6b"/></radialGradient>` +
@@ -1472,10 +1563,8 @@ td.sym svg { display: block; }
     let s = `<circle cx="${cx}" cy="${cy}" r="${R + 5}" stroke="#7fc4ff" stroke-width="14" opacity="0.4" filter="url(#${id}b)"/>`;
     s += `<circle cx="${cx}" cy="${cy}" r="${R}" fill="url(#${id}g)" stroke="none"/>`;
     s += `<g clip-path="url(#${id}c)"><g transform="translate(${cx} ${cy}) scale(${R})" fill="#58b872" fill-opacity="0.72" stroke="none">` +
-      `<path d="M-0.55 -0.5C-0.3 -0.72 0 -0.62 0.05 -0.4C0.1 -0.2 -0.1 -0.1 -0.25 -0.05C-0.4 0.05 -0.5 -0.1 -0.62 -0.2C-0.7 -0.3 -0.65 -0.42 -0.55 -0.5Z"/>` +
-      `<path d="M0.3 -0.35C0.5 -0.47 0.78 -0.3 0.72 -0.05C0.66 0.15 0.5 0.3 0.4 0.15C0.3 0 0.2 -0.2 0.3 -0.35Z"/>` +
-      `<path d="M-0.3 0.2C-0.1 0.15 0 0.35 -0.08 0.6C-0.15 0.8 -0.3 0.75 -0.35 0.55C-0.4 0.4 -0.42 0.28 -0.3 0.2Z"/>` +
-      `<path d="M0.4 0.5C0.55 0.45 0.65 0.55 0.55 0.68C0.45 0.75 0.35 0.65 0.4 0.5Z"/></g>` +
+      `<g><animateTransform attributeName="transform" type="translate" from="-2 0" to="0 0" dur="70s" repeatCount="indefinite"/>` +
+      LAND + `<g transform="translate(2 0)">` + LAND + `</g></g></g>` +
       `<ellipse cx="${cx}" cy="${cy - R}" rx="${R * 0.46}" ry="${R * 0.13}" fill="#fff" opacity="0.9" stroke="none"/>` +
       `<ellipse cx="${cx}" cy="${cy + R}" rx="${R * 0.4}" ry="${R * 0.09}" fill="#fff" opacity="0.9" stroke="none"/></g>`;
     [-60, -30, 0, 30, 60].forEach(lat => {
@@ -1502,6 +1591,7 @@ td.sym svg { display: block; }
       const end = [b[0] + bend, b[1]], mid = [(a[0] + b[0]) / 2 + bend * 0.12, (a[1] + b[1]) / 2];
       return `<path d="M${a[0].toFixed(1)} ${a[1].toFixed(1)}L${b[0].toFixed(1)} ${b[1].toFixed(1)}" stroke="#fff" stroke-width="2.4" stroke-dasharray="6 7" opacity="0.9"/>` +
         curve(a[0].toFixed(1), a[1].toFixed(1), mid[0].toFixed(1), mid[1].toFixed(1), end[0].toFixed(1), end[1].toFixed(1), AMBER, 5) +
+        flow(`M${a[0].toFixed(1)} ${a[1].toFixed(1)}Q${mid[0].toFixed(1)} ${mid[1].toFixed(1)} ${end[0].toFixed(1)} ${end[1].toFixed(1)}`, AMBER, 3) +
         `<circle cx="${a[0].toFixed(1)}" cy="${a[1].toFixed(1)}" r="5" fill="#fff" stroke="none"/>`;
     };
     s += `<g filter="url(#cgd)">`;
@@ -1619,13 +1709,13 @@ td.sym svg { display: block; }
     const panel = (x0, day) => {
       const w = 352, sea = x0 + 150;
       if (!day) s += `<rect x="${x0}" y="0" width="${w}" height="300" fill="#0d1f45" opacity="0.78" stroke="none"/>`;
-      s += `<path d="M${x0} 232H${sea}V300H${x0}Z" fill="${day ? "#2f7fd0" : "#1c4f8f"}" stroke="none"/>`;
+      s += `<path d="M${x0} 232H${sea}V300H${x0}Z" fill="${day ? "url(#seaG)" : "#1c4f8f"}" stroke="none"/>`;
       s += `<path d="M${sea} 232Q${sea + 20} 222 ${sea + 50} 222H${x0 + w}V300H${sea}Z" fill="${day ? "#c9b27a" : "#7d7355"}" stroke="none"/>`;
       s += `<path d="M${sea + 60} 222H${x0 + w}V300H${sea + 60}Z" fill="${day ? GROUND : "#3f5f36"}" stroke="none"/>`;
       for (let i = 0; i < 3; i++) s += `<path d="M${x0 + 20 + i * 42} ${246 + (i % 2) * 14}q10 -6 20 0t20 0" stroke="#fff" stroke-width="1.6" opacity="0.6"/>`;
       const landX = x0 + 268, seaX = x0 + 78, c = day ? "#fff" : "#fff";
       if (day) {
-        s += `<circle cx="${x0 + 300}" cy="44" r="20" fill="#ffd24a" stroke="#f0a800" stroke-width="2"/>`;
+        s += sun(x0 + 304, 42, 15);
         s += puff(landX, 96, 96, 40);
         s += A(landX, 206, landX, 128, RED) + A(seaX, 96, seaX, 200, BLUE);
         s += A(seaX + 36, 214, landX - 40, 214, NAVY) + A(landX - 44, 66, seaX + 40, 66, c);
@@ -1696,6 +1786,9 @@ td.sym svg { display: block; }
   document.querySelectorAll("[data-wx]").forEach(el => { el.innerHTML = tiny(WXS[el.dataset.wx]); });
   document.querySelectorAll("[data-barb]").forEach(el => { el.innerHTML = barb(BARB[el.dataset.barb]); });
   document.querySelectorAll("[data-diagram]").forEach(el => { el.innerHTML = RENDER[el.dataset.diagram](); });
+  if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    document.querySelectorAll(".diagram svg").forEach(v => { if (v.pauseAnimations) v.pauseAnimations(); });
+  }
 })();
 </script>
 <script>
@@ -1706,6 +1799,7 @@ const tabs = document.querySelectorAll("nav.tabs button");
 function showTab(id) {
   tabs.forEach(b => b.setAttribute("aria-selected", String(b.dataset.tab === id)));
   document.querySelectorAll("section.panel").forEach(p => p.classList.toggle("active", p.id === id));
+  if (id === "live" && window.openLive) window.openLive();
   window.scrollTo(0, 0);
 }
 tabs.forEach(b => b.addEventListener("click", () => {
@@ -1827,6 +1921,76 @@ document.querySelectorAll(".annot").forEach(box => {
   box.append(chips, explain);
   pick(0);
 });
+
+/* ---------- live charts ---------- */
+const AWC = "https://aviationweather.gov/data/products/";
+const LIVE = [
+  { label: "Surface analysis", src: AWC + "progs/F000_wpc_sfc.gif", page: "https://aviationweather.gov/progchart/", from: "Aviation Weather Center (aviationweather.gov)",
+    see: "Compare with the symbols in the Charts & symbols tab and the front diagrams in Weather theory.",
+    how: ["Find the H and L pressure centers first. The number beside each is the central pressure in hPa.",
+      "Trace the fronts: blue with triangles is cold, red with half-circles is warm, purple is occluded, alternating is stationary. Dashed lines are troughs.",
+      "The thin lines are isobars. Where they are packed tightly, expect strong wind.",
+      "Wind flows roughly along the isobars, clockwise around highs and counterclockwise around lows.",
+      "Check the valid time in the corner. This chart shows what was observed, not a forecast."] },
+  { label: "Forecast +12 hr", src: AWC + "progs/F012_wpc_prog.gif", page: "https://aviationweather.gov/progchart/", from: "Aviation Weather Center (aviationweather.gov)",
+    see: "Step through +12, +24 and +48 hours to watch the fronts move, usually from west to east.",
+    how: ["A prognostic (prog) chart: where the fronts and pressure centers are expected to be at the valid time.",
+      "Shaded or outlined areas show where precipitation is forecast. The legend on the chart gives the types.",
+      "Compare it with the surface analysis to see which way each system is moving and how fast.",
+      "A front forecast to cross your route means a wind shift and a change of weather on the way."] },
+  { label: "Forecast +24 hr", src: AWC + "progs/F024_wpc_prog.gif", page: "https://aviationweather.gov/progchart/", from: "Aviation Weather Center (aviationweather.gov)",
+    see: "Step through +12, +24 and +48 hours to watch the fronts move, usually from west to east.",
+    how: ["The same forecast chart, valid about a day ahead.",
+      "Look for lows deepening (central pressure dropping) or filling (rising).",
+      "The farther ahead the forecast, the less certain the timing of each front."] },
+  { label: "Forecast +48 hr", src: AWC + "progs/F048_wpc_prog.gif", page: "https://aviationweather.gov/progchart/", from: "Aviation Weather Center (aviationweather.gov)",
+    see: "Use this for the big picture two days out, not for timing.",
+    how: ["Fronts and pressure centers expected in about two days.",
+      "Good for deciding which day of a trip looks better. Recheck with newer charts as the day approaches."] },
+  { label: "Icing now", src: AWC + "icing/F00_cip_max_sev.gif", page: "https://aviationweather.gov/gfa/", from: "Aviation Weather Center (aviationweather.gov)",
+    see: "See lesson 7, Icing, in the Weather theory tab.",
+    how: ["Current Icing Product: a computer analysis of where icing is likely right now, at the worst altitude over each spot.",
+      "Colors run from trace through light and moderate to heavy. The scale is printed on the chart.",
+      "It does not tell you the altitude of the icing. Use the freezing level, cloud tops and PIREPs for that.",
+      "It supplements AIRMETs, SIGMETs and PIREPs. It does not replace them."] },
+  { label: "Icing forecast +3 hr", src: AWC + "icing/F03_fip_max_sev.gif", page: "https://aviationweather.gov/gfa/", from: "Aviation Weather Center (aviationweather.gov)",
+    see: "See lesson 7, Icing, in the Weather theory tab.",
+    how: ["Forecast Icing Product: the same kind of map, forecast three hours ahead.",
+      "Compare it with the current chart to see whether the icing area is growing, shrinking or moving toward your route."] },
+  { label: "Radar loop", src: "https://radar.weather.gov/ridge/standard/CONUS_loop.gif", page: "https://radar.weather.gov/", from: "National Weather Service (radar.weather.gov)",
+    see: "Match the lines of echoes to the fronts on the surface analysis.",
+    how: ["Radar shows precipitation, not cloud. Clear radar does not mean clear skies.",
+      "Greens are light, yellows moderate, reds and purples heavy. Strong, sharp-edged cells are thunderstorms.",
+      "A long thin line of strong echoes is usually a cold front or a squall line. A broad area of lighter echoes is typical ahead of a warm front.",
+      "Watch the loop to see which way the weather is moving."] }
+];
+(function () {
+  const btns = document.getElementById("liveBtns"), img = document.getElementById("liveImg");
+  let current = -1, opened = false;
+  function pick(i) {
+    current = i;
+    const c = LIVE[i];
+    btns.querySelectorAll("button").forEach((b, j) => b.className = "btn" + (i === j ? "" : " ghost"));
+    document.getElementById("liveCap").textContent = "Loading…";
+    img.alt = c.label + " chart";
+    img.onload = () => { document.getElementById("liveCap").textContent = c.label + ". Source: " + c.from + ". Tap the chart to open the source page."; };
+    img.onerror = () => { document.getElementById("liveCap").textContent = "This chart could not be loaded right now. Tap here to open it at the source."; };
+    img.src = c.src;
+    document.getElementById("liveLink").href = c.page;
+    const how = document.getElementById("liveHow");
+    how.innerHTML = "";
+    c.how.forEach(t => { const li = document.createElement("li"); li.textContent = t; how.append(li); });
+    document.getElementById("liveSee").textContent = c.see;
+  }
+  LIVE.forEach((c, i) => {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "btn ghost"; b.textContent = c.label;
+    b.addEventListener("click", () => pick(i));
+    btns.append(b);
+  });
+  // only contact the chart servers once the reader opens this tab
+  window.openLive = () => { if (!opened) { opened = true; pick(0); } };
+})();
 
 /* ---------- METAR decoder ---------- */
 const WX = {
@@ -2130,6 +2294,7 @@ function renderQuiz() {
 }
 document.getElementById("quizReset").addEventListener("click", () => { renderQuiz(); window.scrollTo(0, 0); });
 renderQuiz();
+if (location.hash === "#live") window.openLive();
 </script>
 <style>wa-mark{display:block;position:absolute;top:calc(env(safe-area-inset-top,0px) + 3px);right:calc(env(safe-area-inset-right,0px) + 8px);z-index:2147483647;pointer-events:none;-webkit-user-select:none;user-select:none;font:600 10px/1 system-ui,-apple-system,sans-serif;letter-spacing:.4px;text-transform:none;color:#8a8f99;opacity:.75;white-space:nowrap}@media (max-width:600px){wa-mark{top:calc(env(safe-area-inset-top,0px) + 1px);font-size:8.5px}}@media screen and (min-width:601px){wa-mark{position:fixed;top:4px;font-size:12px;padding:3px 7px;border-radius:5px;background:rgba(22,35,58,.6);color:#fff;opacity:.9}}@media print{wa-mark{display:none}}</style>
 <wa-mark>WillemsenAviation&#8482;</wa-mark>
