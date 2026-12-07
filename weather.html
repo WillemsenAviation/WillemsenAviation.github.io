@@ -1,0 +1,1684 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Weather">
+<meta name="theme-color" content="#12355b">
+<title>Aviation Weather Theory</title>
+<style>
+:root {
+  --bg: #f4f6f9;
+  --surface: #ffffff;
+  --ink: #17212e;
+  --muted: #5b6878;
+  --line: #d9dfe7;
+  --brand: #12355b;
+  --brand-ink: #ffffff;
+  --accent: #0b6fb8;
+  --accent-soft: #e3f0fa;
+  --vfr: #1a7f37;
+  --mvfr: #1f5fd0;
+  --ifr: #c62828;
+  --lifr: #a21caf;
+  --warn-bg: #fff6dc;
+  --warn-line: #e5c35a;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0e151d;
+    --surface: #17212d;
+    --ink: #e6ecf3;
+    --muted: #9aa8b8;
+    --line: #2b3847;
+    --brand: #0b2038;
+    --accent: #5db4f0;
+    --accent-soft: #1a3248;
+    --vfr: #4ec06b;
+    --mvfr: #6fa2ff;
+    --ifr: #ff7b72;
+    --lifr: #e58bf0;
+    --warn-bg: #33290f;
+    --warn-line: #7a6320;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 16px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+header.top {
+  background: var(--brand);
+  color: var(--brand-ink);
+  padding: 20px 16px 0;
+}
+.wrap { max-width: 980px; margin: 0 auto; }
+header.top h1 { margin: 0; font-size: 1.5rem; letter-spacing: 0.01em; }
+header.top p { margin: 4px 0 14px; opacity: 0.8; font-size: 0.95rem; }
+nav.tabs { display: flex; gap: 4px; overflow-x: auto; }
+nav.tabs button {
+  background: transparent;
+  color: var(--brand-ink);
+  opacity: 0.75;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  padding: 10px 14px;
+  font: inherit;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+nav.tabs button:hover { opacity: 1; }
+nav.tabs button[aria-selected="true"] { opacity: 1; border-bottom-color: #7cc4ff; }
+main { padding: 24px 16px 60px; }
+section.panel { display: none; }
+section.panel.active { display: block; }
+h2 { font-size: 1.35rem; margin: 0 0 6px; }
+h3 { font-size: 1.05rem; margin: 22px 0 6px; }
+p.lead { color: var(--muted); margin: 0 0 18px; }
+a { color: var(--accent); }
+.card, details.lesson {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 16px 18px;
+  margin: 0 0 12px;
+}
+details.lesson { padding: 0; }
+details.lesson summary {
+  cursor: pointer;
+  padding: 14px 18px;
+  font-weight: 650;
+  list-style: none;
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+details.lesson summary::-webkit-details-marker { display: none; }
+details.lesson summary::after { content: "+"; color: var(--muted); font-weight: 400; }
+details.lesson[open] summary::after { content: "–"; }
+details.lesson .body { padding: 0 18px 16px; border-top: 1px solid var(--line); }
+details.lesson .body > :first-child { margin-top: 14px; }
+ul, ol { padding-left: 22px; }
+li { margin: 4px 0; }
+.key {
+  background: var(--accent-soft);
+  border-left: 4px solid var(--accent);
+  padding: 10px 14px;
+  border-radius: 6px;
+  margin: 12px 0;
+}
+.warn {
+  background: var(--warn-bg);
+  border: 1px solid var(--warn-line);
+  padding: 10px 14px;
+  border-radius: 8px;
+  font-size: 0.92rem;
+  margin: 0 0 18px;
+}
+table { border-collapse: collapse; width: 100%; margin: 10px 0; font-size: 0.94rem; }
+th, td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { color: var(--muted); font-weight: 600; font-size: 0.82rem; text-transform: uppercase; letter-spacing: 0.04em; }
+.scroll { overflow-x: auto; }
+code, .mono { font-family: var(--mono); font-size: 0.92em; }
+td.tok { font-family: var(--mono); white-space: nowrap; font-weight: 600; }
+
+/* annotated examples */
+.annot .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0; }
+.annot .chips button {
+  font-family: var(--mono);
+  font-size: 0.9rem;
+  background: var(--bg);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 5px 8px;
+  cursor: pointer;
+}
+.annot .chips button:hover { border-color: var(--accent); }
+.annot .chips button.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+.annot .explain {
+  min-height: 3.2em;
+  background: var(--accent-soft);
+  border-radius: 6px;
+  padding: 10px 14px;
+}
+.annot .explain b { font-family: var(--mono); }
+
+/* decoder */
+textarea, input[type="text"] {
+  width: 100%;
+  font-family: var(--mono);
+  font-size: 0.95rem;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--ink);
+}
+textarea { min-height: 84px; resize: vertical; }
+.row { display: flex; gap: 8px; flex-wrap: wrap; margin: 10px 0; align-items: center; }
+button.btn {
+  font: inherit;
+  font-weight: 600;
+  padding: 8px 14px;
+  border-radius: 8px;
+  border: 1px solid var(--accent);
+  background: var(--accent);
+  color: #fff;
+  cursor: pointer;
+}
+button.btn.ghost { background: transparent; color: var(--accent); }
+.badge {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 999px;
+  color: #fff;
+  font-weight: 700;
+  font-size: 0.85rem;
+}
+.badge.VFR { background: var(--vfr); }
+.badge.MVFR { background: var(--mvfr); }
+.badge.IFR { background: var(--ifr); }
+.badge.LIFR { background: var(--lifr); }
+@media (prefers-color-scheme: dark) { .badge { color: #0e151d; } }
+.muted { color: var(--muted); }
+
+/* quiz */
+.q { margin-bottom: 14px; }
+.q .opts { display: grid; gap: 6px; margin-top: 8px; }
+.q .opts button {
+  text-align: left;
+  font: inherit;
+  padding: 9px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  color: var(--ink);
+  cursor: pointer;
+}
+.q .opts button:disabled { cursor: default; }
+.q .opts button.right { border-color: var(--vfr); box-shadow: inset 0 0 0 1px var(--vfr); }
+.q .opts button.wrong { border-color: var(--ifr); box-shadow: inset 0 0 0 1px var(--ifr); }
+.q .why { margin-top: 8px; color: var(--muted); font-size: 0.93rem; }
+.score { position: sticky; top: 0; background: var(--bg); padding: 8px 0; font-weight: 600; z-index: 1; }
+footer { color: var(--muted); font-size: 0.85rem; text-align: center; padding: 0 16px 30px; }
+
+/* chart symbols and diagrams */
+:root { --cold: #1f5fd0; --warm: #c62828; --occ: #8e24aa; --trof: #b45309; --cloud: #c5ced9; }
+@media (prefers-color-scheme: dark) {
+  :root { --cold: #6fa2ff; --warm: #ff7b72; --occ: #e58bf0; --trof: #e0a458; --cloud: #4d5b6c; }
+}
+.diagram { margin: 12px 0; }
+.diagram svg { width: 100%; max-width: 700px; height: auto; display: block; border-radius: 12px; }
+.diagram.narrow svg { max-width: 430px; }
+td.sym { width: 1%; white-space: nowrap; vertical-align: middle; }
+td.sym svg { display: block; }
+.symgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; margin: 10px 0; }
+.symgrid > div { display: flex; align-items: center; gap: 10px; border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; font-size: 0.92rem; }
+.symgrid svg { flex: 0 0 auto; }
+.two { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 0 24px; }
+@media (max-width: 600px) {
+  td.sym svg { width: 84px; height: auto; }
+  .scroll table { min-width: 470px; }
+}
+
+.compbar { display: flex; height: 34px; border-radius: 8px; overflow: hidden; margin: 10px 0 0; max-width: 700px; }
+.compbar span { color: #fff; font-size: 0.85rem; font-weight: 600; display: flex; align-items: center; justify-content: center; white-space: nowrap; overflow: hidden; }
+.diagram { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+@media (max-width: 600px) {
+  .diagram:not(.narrow) svg { min-width: 560px; }
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <h1>Aviation Weather Theory</h1>
+    <p>Weather patterns and how to read METARs, TAFs, PIREPs, AIRMETs and SIGMETs</p>
+    <nav class="tabs" role="tablist">
+      <button role="tab" data-tab="theory" aria-selected="true">Weather theory</button>
+      <button role="tab" data-tab="symbols" aria-selected="false">Charts &amp; symbols</button>
+      <button role="tab" data-tab="reports" aria-selected="false">METAR, TAF, PIREP</button>
+      <button role="tab" data-tab="advisories" aria-selected="false">AIRMET &amp; SIGMET</button>
+      <button role="tab" data-tab="decoder" aria-selected="false">METAR decoder</button>
+      <button role="tab" data-tab="quiz" aria-selected="false">Quiz</button>
+      <button role="tab" data-tab="sources" aria-selected="false">Sources</button>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+
+<!-- ======================= THEORY ======================= -->
+<section class="panel active" id="theory">
+  <h2>Weather theory</h2>
+  <p class="lead">Why the weather does what it does. Each topic follows the FAA Aviation Weather Handbook (FAA-H-8083-28).</p>
+  <div class="warn"><strong>Study aid only.</strong> Not a weather briefing and not for flight planning. Get current weather from aviationweather.gov or Flight Service (1-800-WX-BRIEF).</div>
+
+  <details class="lesson" open>
+    <summary>1. The atmosphere: composition, layers and the standard day</summary>
+    <div class="body">
+      <h3>What the air is made of</h3>
+      <div class="compbar" role="img" aria-label="Dry air: 78 percent nitrogen, 21 percent oxygen, 1 percent other gases"><span style="flex:78;background:#3a74bd">Nitrogen 78%</span><span style="flex:21;background:#2e9c4c">Oxygen 21%</span><span style="flex:2;background:#c27a12" title="Argon, carbon dioxide and trace gases: about 1%"></span></div>
+      <p class="muted" style="margin-top:4px;font-size:.88rem">The thin orange slice is the remaining 1%: argon, carbon dioxide and trace gases.</p>
+      <div class="scroll"><table>
+        <tr><th>Gas</th><th>Share of dry air</th><th>Why it matters</th></tr>
+        <tr><td>Nitrogen</td><td>About 78%</td><td>Makes up most of the air.</td></tr>
+        <tr><td>Oxygen</td><td>About 21%</td><td>The percentage stays the same with altitude, but pressure drops, so each breath holds less. That is why hypoxia happens.</td></tr>
+        <tr><td>Argon, carbon dioxide and trace gases</td><td>About 1%</td><td>Carbon dioxide and other trace gases trap heat.</td></tr>
+        <tr><td>Water vapor</td><td>0 to about 4%, changing constantly</td><td>The source of every cloud, fog bank and drop of precipitation. Humid air is also less dense than dry air.</td></tr>
+      </table></div>
+      <p>The air also carries tiny particles (dust, salt, smoke). Water vapor condenses onto these <strong>condensation nuclei</strong> to form cloud droplets.</p>
+      <div class="key">Water vapor is a small part of the air but it drives the weather. When it condenses it releases heat, and that heat powers thunderstorms and hurricanes.</div>
+      <h3>Layers</h3>
+      <div class="diagram" data-diagram="layers"></div>
+      <p>From the ground up: <strong>troposphere</strong>, stratosphere, mesosphere, thermosphere. Nearly all weather happens in the troposphere, where temperature normally decreases with height. Its top, the <strong>tropopause</strong>, averages about 36,000 ft in the mid-latitudes. It is higher over the equator and lower over the poles, and higher in summer than in winter. Above it, in the stratosphere, temperature stops falling, which acts as a lid on most weather. The jet stream sits near the tropopause.</p>
+      <p>Air is compressible, so it is densest near the surface: about half of the atmosphere by weight lies below 18,000 ft.</p>
+      <h3>The standard day</h3>
+      <p>The <strong>International Standard Atmosphere</strong> gives a common reference for altimeters and performance charts:</p>
+      <ul>
+        <li>Sea-level pressure: <strong>29.92 inHg</strong> (1013.2 hPa)</li>
+        <li>Sea-level temperature: <strong>15&deg;C</strong> (59&deg;F)</li>
+        <li>Temperature lapse rate: about <strong>2&deg;C per 1,000 ft</strong></li>
+        <li>Pressure decreases about <strong>1 inHg per 1,000 ft</strong> in the lower atmosphere</li>
+      </ul>
+      <div class="key">The Sun heats the Earth unevenly. Every weather pattern is the atmosphere moving heat from where there is too much to where there is too little.</div>
+    </div>
+  </details>
+
+  <details class="lesson">
+    <summary>2. Pressure, highs, lows and wind</summary>
+    <div class="body">
+      <p>Air flows from high pressure toward low pressure. The closer the isobars on a surface chart, the stronger the pressure gradient and the stronger the wind.</p>
+      <p>Because the Earth rotates, the <strong>Coriolis force</strong> deflects moving air to the right in the Northern Hemisphere. Aloft, the wind ends up blowing roughly parallel to the isobars. Near the surface, friction slows the wind, Coriolis weakens, and the wind turns across the isobars toward lower pressure.</p>
+      <div class="scroll"><table>
+        <tr><th></th><th>High (anticyclone)</th><th>Low (cyclone)</th></tr>
+        <tr><td>Circulation (N. Hemisphere)</td><td>Clockwise, outward</td><td>Counterclockwise, inward</td></tr>
+        <tr><td>Vertical motion</td><td>Descending air</td><td>Rising air</td></tr>
+        <tr><td>Typical weather</td><td>Clearing skies, lighter winds; haze or fog can be trapped near the surface</td><td>Clouds, precipitation, stronger winds</td></tr>
+      </table></div>
+      <h3>Seen from above</h3>
+      <div class="diagram" data-diagram="highLowPlan"></div>
+      <h3>Seen from the side: how each one works</h3>
+      <div class="diagram" data-diagram="highLowSide"></div>
+      <div class="two">
+        <div>
+          <p><strong>Low pressure.</strong> Surface air spirals inward. It has nowhere to go but up. Rising air expands and cools, and once it cools to its dewpoint the water vapor condenses into cloud and, with enough lift, precipitation. Aloft, the air spreads out again. If more air leaves at the top than arrives at the bottom, surface pressure keeps falling and the low deepens.</p>
+        </div>
+        <div>
+          <p><strong>High pressure.</strong> Air aloft converges and sinks. Sinking air is compressed and warms, which evaporates cloud and dries the air. At the surface it spreads outward. Skies are usually clear and winds light, but the sinking air can form an inversion that traps haze, smoke and fog near the ground, so a high does not always mean good visibility.</p>
+        </div>
+      </div>
+      <div class="key"><strong>Buys Ballot's law:</strong> in the Northern Hemisphere, stand with the wind at your back and the low is to your left. A flight toward a low means a wind from the left (left drift correction) and usually worsening weather.</div>
+      <p>A <strong>trough</strong> is an elongated area of low pressure (rising air, poorer weather). A <strong>ridge</strong> is an elongated area of high pressure (sinking air, better weather).</p>
+      <h3>Local winds</h3>
+      <ul>
+        <li><strong>Sea breeze</strong> (day): land heats faster than water, air rises over the land, and cooler air flows in from the water. <strong>Land breeze</strong> (night): the reverse.</li>
+        <li><strong>Valley breeze</strong> (day): heated slopes send air up the valley. <strong>Mountain breeze</strong> (night): cooled, dense air drains downslope.</li>
+      </ul>
+      <div class="key">Flying from high pressure to low pressure, or from warm air to cold air, without resetting the altimeter puts you lower than indicated: &ldquo;high to low, look out below.&rdquo;</div>
+    </div>
+  </details>
+
+  <details class="lesson">
+    <summary>3. Moisture, dewpoint and clouds</summary>
+    <div class="body">
+      <p>Warm air can hold more water vapor than cold air. The <strong>dewpoint</strong> is the temperature air must be cooled to in order to become saturated. When the temperature and dewpoint are close together, the air is nearly saturated and fog, low cloud or precipitation becomes likely.</p>
+      <p>Clouds form when air is cooled to its dewpoint, most often by being lifted. For clouds formed by surface heating, you can estimate the base:</p>
+      <div class="key">Cloud base (ft AGL) &asymp; (temperature &minus; dewpoint in &deg;C) &divide; 2.5 &times; 1,000<br>
+      In Fahrenheit: spread &divide; 4.4 &times; 1,000</div>
+      <h3>Cloud families</h3>
+      <div class="diagram" data-diagram="clouds"></div>
+      <div class="scroll"><table>
+        <tr><th>Family</th><th>Typical bases (mid-latitudes)</th><th>Examples</th></tr>
+        <tr><td>Low</td><td>Surface to 6,500 ft</td><td>Stratus, stratocumulus, nimbostratus</td></tr>
+        <tr><td>Middle (alto-)</td><td>6,500 to 20,000 ft</td><td>Altostratus, altocumulus</td></tr>
+        <tr><td>High (cirro-)</td><td>Above 20,000 ft</td><td>Cirrus, cirrostratus, cirrocumulus (ice crystals)</td></tr>
+        <tr><td>Vertical development</td><td>Low bases, tops can exceed the tropopause</td><td>Towering cumulus, cumulonimbus</td></tr>
+      </table></div>
+      <p><em>Nimbo-</em> or <em>-nimbus</em> means rain-producing. <em>Lenticular</em> clouds mark mountain waves. <em>Castellanus</em> (turrets from a common base) signals instability aloft.</p>
+    </div>
+  </details>
+
+  <details class="lesson">
+    <summary>4. Atmospheric stability</summary>
+    <div class="body">
+      <p>Stability is the atmosphere's resistance to vertical motion. Lift a parcel of air: if it ends up colder than its surroundings it sinks back (stable). If it ends up warmer, it keeps rising (unstable).</p>
+      <p>Unsaturated air cools at about <strong>3&deg;C per 1,000 ft</strong> as it rises (dry adiabatic rate). Saturated air cools more slowly because condensation releases heat. Compare these with the actual (ambient) lapse rate to judge stability. Warming from below or adding moisture makes air less stable; cooling from below makes it more stable.</p>
+      <div class="scroll"><table>
+        <tr><th></th><th>Stable air</th><th>Unstable air</th></tr>
+        <tr><td>Clouds</td><td>Stratiform</td><td>Cumuliform</td></tr>
+        <tr><td>Turbulence</td><td>Smooth</td><td>Turbulent</td></tr>
+        <tr><td>Precipitation</td><td>Steady, continuous</td><td>Showery</td></tr>
+        <tr><td>Visibility</td><td>Fair to poor (haze, smoke, fog)</td><td>Good, outside of showers</td></tr>
+        <tr><td>Icing type</td><td>Rime</td><td>Clear</td></tr>
+      </table></div>
+      <p>A <strong>temperature inversion</strong> (temperature increasing with height) is very stable. It traps haze, smoke and fog beneath it and often marks a wind shear layer.</p>
+    </div>
+  </details>
+
+  <details class="lesson">
+    <summary>5. Air masses and fronts</summary>
+    <div class="body">
+      <p>An <strong>air mass</strong> takes on the temperature and moisture of the region it sits over: polar or tropical, continental (dry) or maritime (moist). A <strong>front</strong> is the boundary between two different air masses. Crossing one, expect a change in temperature, a wind shift, and a pressure change (pressure falls as a front approaches and rises after it passes).</p>
+      <div class="scroll"><table>
+        <tr><th>Front</th><th>What happens</th><th>Typical weather</th></tr>
+        <tr><td>Cold</td><td>Cold air undercuts warm air. Steep slope, moves fast (often 25&ndash;30 kt).</td><td>Narrow band of cumuliform cloud, showers, thunderstorms, gusty winds. Rapid clearing, good visibility and cooler air behind.</td></tr>
+        <tr><td>Warm</td><td>Warm air rides up over retreating cold air. Shallow slope, moves slowly (often 10&ndash;25 kt).</td><td>Wide area of stratiform cloud, steady precipitation, low ceilings, poor visibility. Freezing rain or ice pellets possible in winter.</td></tr>
+        <tr><td>Stationary</td><td>Neither air mass is advancing.</td><td>A mix of both, and it can last for days.</td></tr>
+        <tr><td>Occluded</td><td>A faster cold front catches a warm front and lifts the warm air off the surface.</td><td>Combination of warm-front and cold-front weather.</td></tr>
+      </table></div>
+      <h3>Cold front: how it works</h3>
+      <div class="diagram" data-diagram="coldFront"></div>
+      <p>Cold air is denser than warm air, so it stays on the ground and wedges underneath the warm air like a snowplow. Friction holds back the bottom of the cold air, which makes the leading edge steep. The warm air ahead is shoved upward quickly, so the weather is concentrated in a narrow band right along the front and it tends to be violent and brief.</p>
+      <div class="scroll"><table>
+        <tr><th></th><th>Before it arrives</th><th>As it passes</th><th>After it passes</th></tr>
+        <tr><td>Wind</td><td>South to southwest</td><td>Gusty, shifting</td><td>West to northwest</td></tr>
+        <tr><td>Temperature</td><td>Warm</td><td>Sudden drop</td><td>Colder</td></tr>
+        <tr><td>Pressure</td><td>Falling</td><td>Lowest, then a sharp rise</td><td>Rising steadily</td></tr>
+        <tr><td>Clouds</td><td>Increasing cumulus, towering cumulus</td><td>Cumulonimbus</td><td>Clearing, scattered cumulus</td></tr>
+        <tr><td>Precipitation</td><td>Showers begin</td><td>Heavy showers, possible thunderstorms and hail</td><td>Ends quickly</td></tr>
+        <tr><td>Visibility</td><td>Fair, hazy</td><td>Poor in showers</td><td>Very good</td></tr>
+        <tr><td>Dewpoint</td><td>High</td><td>Dropping</td><td>Lower (drier air)</td></tr>
+      </table></div>
+      <h3>Warm front: how it works</h3>
+      <div class="diagram" data-diagram="warmFront"></div>
+      <p>Warm air is lighter, so it cannot push the cold air out of the way. It slides up and over the retreating cold air along a long, shallow ramp. The lifting is slow and spread over hundreds of miles, so the clouds form in layers and the weather is widespread and long-lasting. The high cirrus can arrive a day or more ahead of the surface front, followed by lower and thicker cloud: cirrus, cirrostratus, altostratus, nimbostratus.</p>
+      <div class="scroll"><table>
+        <tr><th></th><th>Before it arrives</th><th>As it passes</th><th>After it passes</th></tr>
+        <tr><td>Wind</td><td>South to southeast</td><td>Variable</td><td>South to southwest</td></tr>
+        <tr><td>Temperature</td><td>Cool, slowly warming</td><td>Steady rise</td><td>Warmer</td></tr>
+        <tr><td>Pressure</td><td>Falling</td><td>Levels off</td><td>Slight rise, then falling</td></tr>
+        <tr><td>Clouds</td><td>Cirrus, then cirrostratus, altostratus, nimbostratus, stratus</td><td>Stratus</td><td>Clearing, with stratocumulus</td></tr>
+        <tr><td>Precipitation</td><td>Light to moderate, steady rain, snow or drizzle</td><td>Drizzle or none</td><td>Usually none</td></tr>
+        <tr><td>Visibility</td><td>Poor</td><td>Poor, improving</td><td>Fair, hazy</td></tr>
+        <tr><td>Dewpoint</td><td>Steady rise</td><td>Steady</td><td>Rises, then steady (more humid)</td></tr>
+      </table></div>
+      <div class="key">If the warm air being lifted is unstable, thunderstorms can be <strong>embedded</strong> in the layered cloud of a warm front, where you cannot see them. In winter, rain falling from the warm air into the cold air below is the classic setup for freezing rain and ice pellets.</div>
+      <h3>Occluded front: how it works</h3>
+      <div class="diagram" data-diagram="occluded"></div>
+      <p>Cold fronts move faster than warm fronts. When the cold front catches up, the two wedges of cooler air meet at the surface and the warm air between them is lifted completely off the ground. You get warm-front weather (layered cloud, steady rain) followed immediately by cold-front weather (showers, wind shift), often near the center of a mature low.</p>
+      <p>A <strong>squall line</strong> is a line of thunderstorms that often forms ahead of a fast-moving cold front. It can hold the most severe convective weather. A <strong>dryline</strong> separates moist and dry air and is a common trigger for storms in the Plains.</p>
+    </div>
+  </details>
+
+  <details class="lesson">
+    <summary>6. Thunderstorms and microbursts</summary>
+    <div class="body">
+      <div class="diagram" data-diagram="tstorm"></div>
+      <p>A thunderstorm needs three things: <strong>sufficient moisture</strong>, an <strong>unstable lapse rate</strong>, and a <strong>lifting action</strong> to start the air rising (a front, terrain, surface heating, or converging winds).</p>
+      <div class="scroll"><table>
+        <tr><th>Stage</th><th>What defines it</th></tr>
+        <tr><td>Cumulus (towering cumulus)</td><td>Updrafts throughout the cell.</td></tr>
+        <tr><td>Mature</td><td>Begins when precipitation starts falling from the cloud base. Updrafts and downdrafts side by side. Greatest intensity: lightning, hail, heavy rain, severe turbulence.</td></tr>
+        <tr><td>Dissipating</td><td>Mostly downdrafts. The anvil top is often the last thing left.</td></tr>
+      </table></div>
+      <p>Every thunderstorm can produce severe turbulence, icing, hail, lightning, low ceilings and visibility, and wind shear. Hail can be thrown into clear air miles from the cloud.</p>
+      <div class="key">Avoid severe thunderstorms by at least 20 NM. Do not fly under the anvil, and do not try to fly under a thunderstorm even if you can see through to the other side.</div>
+      <div class="diagram" data-diagram="microburst"></div>
+      <p>A <strong>microburst</strong> is a small, intense downdraft: typically under 1 mile across as it descends, spreading to about 2.5 miles at the surface. Downdrafts can reach 6,000 ft/min and the event usually lasts around 15 minutes or less. An aircraft flying through meets a headwind, then a downdraft, then a tailwind, producing a severe loss of performance close to the ground.</p>
+    </div>
+  </details>
+
+  <details class="lesson">
+    <summary>7. Icing</summary>
+    <div class="body">
+      <p>Structural icing needs two things: the aircraft must be flying through <strong>visible moisture</strong> (cloud or precipitation), and the temperature where the moisture strikes the aircraft must be <strong>0&deg;C or colder</strong>. Liquid droplets that stay liquid below freezing are called <em>supercooled</em>.</p>
+      <div class="scroll"><table>
+        <tr><th>Type</th><th>How it forms</th><th>Look</th></tr>
+        <tr><td>Rime</td><td>Small droplets freeze instantly on impact. Common in stratiform cloud.</td><td>Rough, milky, opaque</td></tr>
+        <tr><td>Clear (glaze)</td><td>Large droplets spread before freezing. Common in cumuliform cloud and freezing rain.</td><td>Smooth, clear, heavy, hard to remove</td></tr>
+        <tr><td>Mixed</td><td>Both at once.</td><td>Rough and hard</td></tr>
+      </table></div>
+      <p><strong>Freezing rain</strong> at your altitude means there is a layer of above-freezing air above you: rain fell from the warm layer into cold air. <strong>Ice pellets</strong> at the surface mean freezing rain exists at some altitude above.</p>
+      <p>Intensity is reported as trace, light, moderate or severe. Severe means the rate of accumulation is more than the ice protection system can handle and an immediate exit is required.</p>
+      <p><strong>Frost</strong> on the wings disrupts smooth airflow and must be removed before takeoff.</p>
+    </div>
+  </details>
+
+  <details class="lesson">
+    <summary>8. Turbulence and wind shear</summary>
+    <div class="body">
+      <ul>
+        <li><strong>Convective</strong>: rising thermals on warm afternoons, usually below the cumulus bases. Smooth air is often found above the cloud tops.</li>
+        <li><strong>Mechanical</strong>: wind flowing over buildings, trees and rough terrain. Gets worse with wind speed.</li>
+        <li><strong>Mountain wave</strong>: stable air flowing across a ridge at roughly 20 kt or more sets up waves downwind. Lenticular and rotor clouds are warning signs, and the rotor is the most dangerous part. Waves can exist with no cloud at all.</li>
+        <li><strong>Wind shear</strong>: a change in wind speed or direction over a short distance. Found near fronts, thunderstorms, inversions and the jet stream.</li>
+        <li><strong>Clear air turbulence (CAT)</strong>: high-altitude turbulence, usually near the jet stream, with no visual warning.</li>
+      </ul>
+      <div class="diagram" data-diagram="mountainWave"></div>
+      <div class="scroll"><table>
+        <tr><th>Intensity</th><th>In the aircraft</th></tr>
+        <tr><td>Light</td><td>Slight, erratic changes in altitude or attitude. Slight strain against seat belts.</td></tr>
+        <tr><td>Moderate</td><td>Changes in altitude or attitude, but the aircraft stays in positive control. Definite strain against seat belts; unsecured objects move.</td></tr>
+        <tr><td>Severe</td><td>Large, abrupt changes in altitude or attitude. Aircraft may be momentarily out of control. Occupants forced violently against belts.</td></tr>
+        <tr><td>Extreme</td><td>Aircraft violently tossed about and practically impossible to control. May cause structural damage.</td></tr>
+      </table></div>
+    </div>
+  </details>
+
+  <details class="lesson">
+    <summary>9. Fog and restrictions to visibility</summary>
+    <div class="body">
+      <p>Fog is a cloud with its base at the surface. It forms when air is cooled to its dewpoint or when moisture is added near the ground.</p>
+      <div class="scroll"><table>
+        <tr><th>Type</th><th>How it forms</th></tr>
+        <tr><td>Radiation fog</td><td>Clear sky, little or no wind, small temperature&ndash;dewpoint spread. The ground cools overnight and chills the air above it. Forms over land, usually burns off after sunrise.</td></tr>
+        <tr><td>Advection fog</td><td>Moist air moves over a colder surface. Common along coasts. Needs some wind, can be deep and can persist day and night.</td></tr>
+        <tr><td>Upslope fog</td><td>Moist, stable air is pushed up sloping terrain and cools as it rises.</td></tr>
+        <tr><td>Steam fog</td><td>Cold, dry air moves over warmer water. Low-level turbulence and icing can occur in it.</td></tr>
+        <tr><td>Precipitation (frontal) fog</td><td>Warm rain falls through cooler air and evaporates, saturating it. Common with warm fronts.</td></tr>
+        <tr><td>Freezing fog</td><td>Fog made of supercooled droplets that freeze on contact.</td></tr>
+      </table></div>
+      <p>Other restrictions: mist (BR, visibility 5/8 SM or more), haze (HZ), smoke (FU), blowing dust, sand and snow, and precipitation itself.</p>
+    </div>
+  </details>
+</section>
+
+<!-- ======================= SYMBOLS ======================= -->
+<section class="panel" id="symbols">
+  <h2>Charts and symbols</h2>
+  <p class="lead">How to read the symbols on a surface analysis chart and a station plot.</p>
+
+  <div class="card">
+    <h3 style="margin-top:0">A weather map at a glance</h3>
+    <p>A typical mid-latitude low. The warm front leads, the cold front follows, and the warm sector sits between them. The whole system usually moves from west to east.</p>
+    <div class="diagram" data-diagram="chart"></div>
+    <ul>
+      <li><strong>Ahead of the warm front:</strong> a wide area of cloud and steady rain in cool air, with southeast winds.</li>
+      <li><strong>In the warm sector:</strong> warm, humid air with southwest winds; hazy, with scattered showers or storms.</li>
+      <li><strong>Along the cold front:</strong> a narrow line of showers and thunderstorms.</li>
+      <li><strong>Behind the cold front:</strong> colder, drier air, northwest winds, clearing skies and rising pressure toward the high.</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h3 style="margin-top:0">Fronts and pressure systems</h3>
+    <p>The triangles or half-circles are drawn on the side the front is moving toward.</p>
+    <div class="scroll"><table>
+      <tr><th>Symbol</th><th>Name</th><th>What it tells you</th></tr>
+      <tr><td class="sym" data-front="cold"></td><td><strong>Cold front</strong></td><td>Blue line with triangles. Cold air is advancing and undercutting warm air. Expect a narrow band of showers or thunderstorms, a wind shift and a temperature drop.</td></tr>
+      <tr><td class="sym" data-front="warm"></td><td><strong>Warm front</strong></td><td>Red line with half-circles. Warm air is advancing and riding up over cold air. Expect widespread layered cloud, steady precipitation and low ceilings ahead of it.</td></tr>
+      <tr><td class="sym" data-front="stationary"></td><td><strong>Stationary front</strong></td><td>Alternating blue triangles and red half-circles on opposite sides. Neither air mass is moving the other. Weather can sit in place for days.</td></tr>
+      <tr><td class="sym" data-front="occluded"></td><td><strong>Occluded front</strong></td><td>Purple line with triangles and half-circles on the same side. A cold front has caught a warm front and lifted the warm air off the ground. A mix of both kinds of weather.</td></tr>
+      <tr><td class="sym" data-front="trough"></td><td><strong>Trough</strong></td><td>Dashed line. An elongated area of low pressure with rising air; often cloud and showers without a true front.</td></tr>
+      <tr><td class="sym" data-front="ridge"></td><td><strong>Ridge</strong></td><td>Zigzag line. An elongated area of high pressure with sinking air; generally fair weather.</td></tr>
+      <tr><td class="sym" data-front="squall"></td><td><strong>Squall line</strong></td><td>Dashes separated by pairs of dots. A line of thunderstorms, often ahead of a cold front.</td></tr>
+      <tr><td class="sym" data-front="dryline"></td><td><strong>Dryline</strong></td><td>Line with open half-circles. The boundary between moist and dry air; a common trigger for storms.</td></tr>
+      <tr><td class="sym" data-front="high"></td><td><strong>High</strong></td><td>Center of high pressure. Sinking air, clockwise outward flow.</td></tr>
+      <tr><td class="sym" data-front="low"></td><td><strong>Low</strong></td><td>Center of low pressure. Rising air, counterclockwise inward flow.</td></tr>
+      <tr><td class="sym" data-front="isobar"></td><td><strong>Isobar</strong></td><td>Line of equal sea-level pressure, labeled in hPa (millibars), usually drawn every 4 hPa. Closely spaced isobars mean strong wind.</td></tr>
+    </table></div>
+  </div>
+
+  <div class="card">
+    <h3 style="margin-top:0">The station plot</h3>
+    <p>Each reporting station on a surface chart is drawn as a small circle with numbers and symbols around it. Each item always sits in the same position.</p>
+    <div class="diagram narrow" data-diagram="station"></div>
+    <div class="scroll"><table>
+      <tr><th>Position</th><th>Example</th><th>Meaning</th></tr>
+      <tr><td>Center circle</td><td>Three-quarters filled</td><td>Sky cover: broken.</td></tr>
+      <tr><td>Line from the circle</td><td>Pointing south, one long and one short barb</td><td>Wind. The line points to where the wind is coming <em>from</em>: from the south at 15 knots.</td></tr>
+      <tr><td>Upper left</td><td class="tok">77</td><td>Temperature, in &deg;F on U.S. surface charts.</td></tr>
+      <tr><td>Lower left</td><td class="tok">68</td><td>Dewpoint.</td></tr>
+      <tr><td>Left</td><td>5 and two dots</td><td>Visibility 5 SM and present weather: light rain.</td></tr>
+      <tr><td>Upper right</td><td class="tok">147</td><td>Sea-level pressure, last three digits in tenths of hPa. Put a 10 or a 9 in front, whichever gives a value nearest 1000: 1014.7 hPa. (A plot of 982 would be 998.2.)</td></tr>
+      <tr><td>Right</td><td class="tok">&minus;12 \</td><td>Pressure change over the past 3 hours in tenths of hPa (down 1.2), and a small line showing the trend.</td></tr>
+    </table></div>
+  </div>
+
+  <div class="card">
+    <h3 style="margin-top:0">Sky cover</h3>
+    <div class="symgrid">
+      <div><span data-sky="clear"></span>Clear</div>
+      <div><span data-sky="few"></span>Few</div>
+      <div><span data-sky="sct"></span>Scattered</div>
+      <div><span data-sky="bkn"></span>Broken</div>
+      <div><span data-sky="ovc"></span>Overcast</div>
+      <div><span data-sky="obsc"></span>Sky obscured</div>
+    </div>
+    <p>On aviationweather.gov the station circle is also colored by flight category: <span class="badge VFR">VFR</span> green, <span class="badge MVFR">MVFR</span> blue, <span class="badge IFR">IFR</span> red, <span class="badge LIFR">LIFR</span> magenta.</p>
+  </div>
+
+  <div class="card">
+    <h3 style="margin-top:0">Wind barbs</h3>
+    <p>The staff points to where the wind is coming from. Add up the barbs for the speed: a short barb is 5 knots, a long barb is 10 knots, a pennant is 50 knots. All of these show wind from the west.</p>
+    <div class="symgrid">
+      <div><span data-barb="calm"></span>Calm</div>
+      <div><span data-barb="k5"></span>5 kt</div>
+      <div><span data-barb="k10"></span>10 kt</div>
+      <div><span data-barb="k15"></span>15 kt</div>
+      <div><span data-barb="k25"></span>25 kt</div>
+      <div><span data-barb="k50"></span>50 kt</div>
+      <div><span data-barb="k65"></span>65 kt</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3 style="margin-top:0">Present weather</h3>
+    <p>More of the same symbol means heavier: two is light, three is moderate, four is heavy.</p>
+    <div class="symgrid">
+      <div><span data-wx="rain1"></span>Light rain</div>
+      <div><span data-wx="rain2"></span>Moderate rain</div>
+      <div><span data-wx="rain3"></span>Heavy rain</div>
+      <div><span data-wx="drizzle"></span>Drizzle</div>
+      <div><span data-wx="snow1"></span>Light snow</div>
+      <div><span data-wx="snow3"></span>Heavy snow</div>
+      <div><span data-wx="shower"></span>Rain shower</div>
+      <div><span data-wx="snowshower"></span>Snow shower</div>
+      <div><span data-wx="ts"></span>Thunderstorm</div>
+      <div><span data-wx="fzra"></span>Freezing rain</div>
+      <div><span data-wx="pellets"></span>Ice pellets</div>
+      <div><span data-wx="fog"></span>Fog</div>
+      <div><span data-wx="mist"></span>Mist</div>
+      <div><span data-wx="haze"></span>Haze</div>
+    </div>
+    <p class="muted">Simplified drawings of the standard symbols. See the Aviation Weather Handbook for the full set.</p>
+  </div>
+
+  <div class="card">
+    <h3 style="margin-top:0">Reading a surface chart in four steps</h3>
+    <ol>
+      <li><strong>Find the highs and lows.</strong> Lows and troughs are where the poor weather is. Highs and ridges are generally fair.</li>
+      <li><strong>Find the fronts</strong> and which way they are moving. The weather is ahead of a warm front and along a cold front.</li>
+      <li><strong>Look at the isobar spacing.</strong> Tight spacing means strong winds. Wind flows roughly along the isobars, clockwise around highs and counterclockwise around lows.</li>
+      <li><strong>Check the station plots</strong> along your route for the actual sky, weather, wind and temperature&ndash;dewpoint spread.</li>
+    </ol>
+  </div>
+</section>
+
+<!-- ======================= REPORTS ======================= -->
+<section class="panel" id="reports">
+  <h2>METAR, TAF, PIREP and winds aloft</h2>
+  <p class="lead">Tap any piece of a report to see what it means.</p>
+
+  <div class="card">
+    <h3 style="margin-top:0">METAR &mdash; what the weather is right now</h3>
+    <p>A METAR is a routine observation at an airport, normally issued once an hour. A <strong>SPECI</strong> is an unscheduled report issued when conditions change significantly. The order is always: type, station, time, wind, visibility, weather, sky, temperature/dewpoint, altimeter, remarks.</p>
+    <div class="annot" data-ex="metar"></div>
+    <ul>
+      <li>Wind direction is in degrees <strong>true</strong>. (Tower and ATIS broadcasts use magnetic.)</li>
+      <li>Visibility is in <strong>statute miles</strong>.</li>
+      <li>Cloud heights are in hundreds of feet <strong>above ground level</strong>.</li>
+      <li>The <strong>ceiling</strong> is the lowest layer reported as broken (BKN) or overcast (OVC), or the vertical visibility (VV) into an obscuration. FEW and SCT layers are not ceilings.</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h3 style="margin-top:0">Sky cover and weather codes</h3>
+    <div class="scroll"><table>
+      <tr><th>Code</th><th>Meaning</th><th>Sky covered</th></tr>
+      <tr><td class="tok">SKC / CLR</td><td>Clear. CLR from an automated station means no clouds below 12,000 ft.</td><td>0</td></tr>
+      <tr><td class="tok">FEW</td><td>Few</td><td>1/8 to 2/8</td></tr>
+      <tr><td class="tok">SCT</td><td>Scattered</td><td>3/8 to 4/8</td></tr>
+      <tr><td class="tok">BKN</td><td>Broken (a ceiling)</td><td>5/8 to 7/8</td></tr>
+      <tr><td class="tok">OVC</td><td>Overcast (a ceiling)</td><td>8/8</td></tr>
+      <tr><td class="tok">VV</td><td>Vertical visibility into an obscured sky (a ceiling)</td><td>8/8</td></tr>
+    </table></div>
+    <p>Weather is coded as <strong>intensity + descriptor + phenomenon</strong>, for example <code>+TSRA</code> = thunderstorm with heavy rain, <code>-FZDZ</code> = light freezing drizzle, <code>VCSH</code> = showers in the vicinity (5 to 10 SM from the airport).</p>
+    <div class="scroll"><table>
+      <tr><th>Intensity</th><th>Descriptor</th><th>Precipitation</th><th>Obscuration</th><th>Other</th></tr>
+      <tr>
+        <td><code>-</code> light<br>(none) moderate<br><code>+</code> heavy<br><code>VC</code> in the vicinity</td>
+        <td><code>MI</code> shallow<br><code>BC</code> patches<br><code>PR</code> partial<br><code>DR</code> low drifting<br><code>BL</code> blowing<br><code>SH</code> showers<br><code>TS</code> thunderstorm<br><code>FZ</code> freezing</td>
+        <td><code>DZ</code> drizzle<br><code>RA</code> rain<br><code>SN</code> snow<br><code>SG</code> snow grains<br><code>IC</code> ice crystals<br><code>PL</code> ice pellets<br><code>GR</code> hail<br><code>GS</code> small hail / snow pellets<br><code>UP</code> unknown precipitation</td>
+        <td><code>BR</code> mist<br><code>FG</code> fog<br><code>FU</code> smoke<br><code>VA</code> volcanic ash<br><code>DU</code> dust<br><code>SA</code> sand<br><code>HZ</code> haze<br><code>PY</code> spray</td>
+        <td><code>SQ</code> squall<br><code>FC</code> funnel cloud<br><code>+FC</code> tornado / waterspout<br><code>PO</code> dust whirls<br><code>SS</code> sandstorm<br><code>DS</code> dust storm</td>
+      </tr>
+    </table></div>
+  </div>
+
+  <div class="card">
+    <h3 style="margin-top:0">Flight categories</h3>
+    <div class="scroll"><table>
+      <tr><th>Category</th><th>Ceiling</th><th></th><th>Visibility</th></tr>
+      <tr><td><span class="badge VFR">VFR</span></td><td>Above 3,000 ft</td><td>and</td><td>More than 5 SM</td></tr>
+      <tr><td><span class="badge MVFR">MVFR</span></td><td>1,000 to 3,000 ft</td><td>and/or</td><td>3 to 5 SM</td></tr>
+      <tr><td><span class="badge IFR">IFR</span></td><td>500 to below 1,000 ft</td><td>and/or</td><td>1 to less than 3 SM</td></tr>
+      <tr><td><span class="badge LIFR">LIFR</span></td><td>Below 500 ft</td><td>and/or</td><td>Less than 1 SM</td></tr>
+    </table></div>
+    <p class="muted">These categories are a planning shorthand used on weather charts. They are not the same as the legal VFR weather minimums in 14 CFR 91.155.</p>
+  </div>
+
+  <div class="card">
+    <h3 style="margin-top:0">TAF &mdash; what the weather is expected to do</h3>
+    <p>A Terminal Aerodrome Forecast covers the area within <strong>5 statute miles</strong> of the center of the airport's runway complex. TAFs are issued four times a day (00Z, 06Z, 12Z, 18Z) and are valid for 24 hours, or 30 hours at some large airports. They use the same codes as a METAR, plus change groups.</p>
+    <div class="annot" data-ex="taf"></div>
+    <div class="scroll"><table>
+      <tr><th>Change group</th><th>Meaning</th></tr>
+      <tr><td class="tok">FM</td><td>From. A rapid, lasting change (within about an hour) starting at the stated day/hour/minute. Everything after it replaces the earlier forecast.</td></tr>
+      <tr><td class="tok">TEMPO</td><td>Temporary fluctuations expected to last generally less than an hour at a time and to cover less than half of the stated period.</td></tr>
+      <tr><td class="tok">PROB30 / PROB40</td><td>A 30% or 40% probability of the conditions that follow during the stated period.</td></tr>
+      <tr><td class="tok">BECMG</td><td>A gradual change taking place over the stated period.</td></tr>
+    </table></div>
+    <p>TAF-only codes: <code>P6SM</code> = visibility greater than 6 SM, <code>NSW</code> = no significant weather, <code>WS010/31022KT</code> = low-level wind shear at 1,000 ft AGL, wind 310&deg; at 22 kt, <code>VC</code> = within 5 to 10 SM.</p>
+  </div>
+
+  <div class="card">
+    <h3 style="margin-top:0">PIREP &mdash; what pilots are actually finding</h3>
+    <p>Pilot reports are the only direct observations of cloud tops, icing and turbulence aloft. <strong>UA</strong> is a routine report. <strong>UUA</strong> is urgent: tornadoes, severe or extreme turbulence, severe icing, hail, low-level wind shear with airspeed changes of 10 kt or more, or volcanic ash.</p>
+    <div class="annot" data-ex="pirep"></div>
+    <div class="scroll"><table>
+      <tr><th>Field</th><th>Content</th></tr>
+      <tr><td class="tok">/OV</td><td>Location, relative to a navaid or airport (radial and distance)</td></tr>
+      <tr><td class="tok">/TM</td><td>Time (UTC)</td></tr>
+      <tr><td class="tok">/FL</td><td>Altitude in hundreds of feet MSL</td></tr>
+      <tr><td class="tok">/TP</td><td>Aircraft type</td></tr>
+      <tr><td class="tok">/SK</td><td>Sky cover: bases and tops in hundreds of feet MSL</td></tr>
+      <tr><td class="tok">/WX</td><td>Flight visibility and weather</td></tr>
+      <tr><td class="tok">/TA</td><td>Air temperature in &deg;C (M = minus)</td></tr>
+      <tr><td class="tok">/WV</td><td>Wind direction and speed</td></tr>
+      <tr><td class="tok">/TB</td><td>Turbulence intensity, type and altitude</td></tr>
+      <tr><td class="tok">/IC</td><td>Icing intensity, type and altitude</td></tr>
+      <tr><td class="tok">/RM</td><td>Remarks</td></tr>
+    </table></div>
+    <div class="key">PIREP heights are <strong>MSL</strong> (the pilot reads them off the altimeter). METAR and TAF cloud heights are <strong>AGL</strong>. Aircraft type matters too: moderate turbulence to a C172 is not the same as moderate to a B737.</div>
+  </div>
+
+  <div class="card">
+    <h3 style="margin-top:0">Winds and temperatures aloft (FB)</h3>
+    <p>Forecast wind direction (true), speed (knots) and temperature (&deg;C) at set altitudes. No wind is forecast within 1,500 ft of the station elevation and no temperature within 2,500 ft. Above 24,000 ft the minus sign is dropped because temperatures are always negative.</p>
+    <div class="scroll"><table>
+      <tr><th>Group</th><th>Decoded</th></tr>
+      <tr><td class="tok">2715</td><td>270&deg; at 15 kt (no temperature this close to the ground)</td></tr>
+      <tr><td class="tok">1312+05</td><td>130&deg; at 12 kt, +5&deg;C</td></tr>
+      <tr><td class="tok">9900+02</td><td>Light and variable (less than 5 kt), +2&deg;C</td></tr>
+      <tr><td class="tok">731960</td><td>Direction over 50 means speed is 100 kt or more: 73 &minus; 50 = 23 &rarr; 230&deg;, 19 + 100 = 119 kt, &minus;60&deg;C</td></tr>
+    </table></div>
+  </div>
+</section>
+
+<!-- ======================= ADVISORIES ======================= -->
+<section class="panel" id="advisories">
+  <h2>AIRMETs, SIGMETs and other advisories</h2>
+  <p class="lead">Inflight advisories warn about hazards over an area, not at a single airport.</p>
+
+  <div class="card">
+    <h3 style="margin-top:0">Which advisory is which</h3>
+    <div class="scroll"><table>
+      <tr><th>Product</th><th>For</th><th>Issued</th><th>Valid</th></tr>
+      <tr><td><strong>AIRMET / G-AIRMET</strong></td><td>Hazards that mainly concern light aircraft and VFR pilots, but that all pilots should know about</td><td>Every 6 hours, updated as needed</td><td>Snapshots every 3 hours out to 12 hours</td></tr>
+      <tr><td><strong>SIGMET</strong></td><td>Non-convective hazards significant to <em>all</em> aircraft</td><td>As needed</td><td>Up to 4 hours (6 for volcanic ash and tropical cyclones)</td></tr>
+      <tr><td><strong>Convective SIGMET</strong></td><td>Significant thunderstorms</td><td>Hourly at H+55, and as needed</td><td>Up to 2 hours</td></tr>
+      <tr><td><strong>Center Weather Advisory (CWA)</strong></td><td>Short-fuse hazards within one Center's airspace</td><td>As needed, by the Center Weather Service Unit</td><td>Up to 2 hours</td></tr>
+    </table></div>
+  </div>
+
+  <div class="card">
+    <h3 style="margin-top:0">AIRMET</h3>
+    <div class="scroll"><table>
+      <tr><th>Name</th><th>Hazards</th></tr>
+      <tr><td><strong>Sierra</strong></td><td><strong>IFR</strong>: ceilings below 1,000 ft and/or visibility below 3 SM over a wide area. <strong>Mountain obscuration</strong>.</td></tr>
+      <tr><td><strong>Tango</strong></td><td><strong>Moderate turbulence</strong>, sustained <strong>surface winds of 30 kt or more</strong>, non-convective <strong>low-level wind shear</strong>.</td></tr>
+      <tr><td><strong>Zulu</strong></td><td><strong>Moderate icing</strong> and <strong>freezing levels</strong>.</td></tr>
+    </table></div>
+    <p>Memory aid: <strong>S</strong>ierra = you can't <strong>s</strong>ee, <strong>T</strong>ango = <strong>t</strong>urbulence, <strong>Z</strong>ulu = <strong>z</strong>ero degrees.</p>
+    <p>The <strong>G-AIRMET</strong> (graphical AIRMET) shows the same hazards as shapes on a map, in snapshots three hours apart, which pins down where and when much better than text. Over the contiguous United States the G-AIRMET is now the AIRMET product; text AIRMETs are still issued for Alaska and Hawaii. View them on the Graphical Forecasts for Aviation page at aviationweather.gov.</p>
+    <div class="key">AIRMETs cover <em>moderate</em> icing and turbulence. When it becomes <em>severe</em>, it becomes a SIGMET.</div>
+  </div>
+
+  <div class="card">
+    <h3 style="margin-top:0">SIGMET (non-convective)</h3>
+    <p>Issued for weather hazardous to all aircraft:</p>
+    <ul>
+      <li><strong>Severe icing</strong> not associated with thunderstorms</li>
+      <li><strong>Severe or extreme turbulence</strong> or clear air turbulence not associated with thunderstorms</li>
+      <li>Widespread <strong>dust storms or sandstorms</strong> lowering visibility below 3 miles</li>
+      <li><strong>Volcanic ash</strong></li>
+    </ul>
+    <p>SIGMETs are named from the phonetic alphabet, November through Yankee, skipping Sierra, Tango and Zulu (reserved for AIRMETs). The number after the name counts updates for the same event.</p>
+    <div class="annot" data-ex="sigmet"></div>
+    <p class="muted">Illustrative example in the standard format.</p>
+  </div>
+
+  <div class="card">
+    <h3 style="margin-top:0">Convective SIGMET</h3>
+    <p>Issued for the contiguous U.S. for any of:</p>
+    <ul>
+      <li><strong>Severe thunderstorms</strong>: surface winds of 50 kt or more, hail 3/4 inch or larger at the surface, or tornadoes</li>
+      <li><strong>Embedded</strong> thunderstorms</li>
+      <li>A <strong>line</strong> of thunderstorms at least 60 miles long with storms along at least 40% of its length</li>
+      <li>An <strong>area</strong> of thunderstorms of heavy or greater intensity covering at least 40% of an area of 3,000 square miles or more</li>
+    </ul>
+    <p>Bulletins are issued for the Eastern (E), Central (C) and Western (W) U.S. and numbered through the day.</p>
+    <div class="annot" data-ex="csig"></div>
+    <p class="muted">Illustrative example in the standard format.</p>
+    <div class="key">Any Convective SIGMET implies severe or greater turbulence, severe icing and low-level wind shear. Those hazards are not spelled out separately.</div>
+  </div>
+
+  <div class="card">
+    <h3 style="margin-top:0">Common abbreviations in advisories</h3>
+    <div class="scroll"><table>
+      <tr><td class="tok">OCNL</td><td>Occasional</td><td class="tok">ISOL</td><td>Isolated</td></tr>
+      <tr><td class="tok">SEV</td><td>Severe</td><td class="tok">MOGR</td><td>Moderate or greater</td></tr>
+      <tr><td class="tok">EMBD</td><td>Embedded</td><td class="tok">DMSHG / INTSFYG</td><td>Diminishing / intensifying</td></tr>
+      <tr><td class="tok">BTN</td><td>Between</td><td class="tok">MOV</td><td>Moving</td></tr>
+      <tr><td class="tok">CONDS CONTG BYD</td><td>Conditions continuing beyond</td><td class="tok">TOPS ABV FL450</td><td>Tops above 45,000 ft</td></tr>
+      <tr><td class="tok">JTST</td><td>Jet stream</td><td class="tok">LLWS</td><td>Low-level wind shear</td></tr>
+      <tr><td class="tok">FZLVL</td><td>Freezing level</td><td class="tok">MTN OBSCN</td><td>Mountain obscuration</td></tr>
+    </table></div>
+  </div>
+</section>
+
+<!-- ======================= DECODER ======================= -->
+<section class="panel" id="decoder">
+  <h2>METAR decoder</h2>
+  <p class="lead">Paste any METAR and get it explained piece by piece.</p>
+  <div class="card">
+    <textarea id="metarIn" spellcheck="false" aria-label="METAR text">METAR KJFK 071851Z 30020G38KT 10SM FEW055 SCT080 SCT250 17/02 A2963 RMK AO2 PK WND 29045/1814 PRESRR SLP034 T01720017</textarea>
+    <div class="row">
+      <button class="btn" id="decodeBtn">Decode</button>
+      <button class="btn ghost" data-sample="KORD 121951Z 04012KT 1 1/2SM -RA BR BKN008 OVC015 06/05 A2978 RMK AO2 SLP089 T00610050">Sample: IFR in rain</button>
+      <button class="btn ghost" data-sample="SPECI KDEN 150312Z 35022G34KT 1/2SM R35L/2400V4000FT +SN BLSN FZFG VV004 M06/M07 A2991 RMK AO2 PK WND 36038/0258 P0002">Sample: snow</button>
+      <button class="btn ghost" data-sample="KMIA 201753Z VRB04KT 10SM VCTS SCT035CB BKN250 31/24 A3004 RMK AO2 LTG DSNT W TSB32 SLP172 T03110239">Sample: thunderstorm</button>
+    </div>
+    <div id="decodeOut"></div>
+  </div>
+  <div class="card">
+    <h3 style="margin-top:0">Look up a live report</h3>
+    <p>Enter an airport identifier to open its current METAR and TAF on aviationweather.gov, then paste the METAR above.</p>
+    <div class="row">
+      <input type="text" id="stationIn" value="KJFK" maxlength="4" style="max-width:120px" aria-label="Airport identifier">
+      <button class="btn ghost" id="openLive">Open on aviationweather.gov</button>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= QUIZ ======================= -->
+<section class="panel" id="quiz">
+  <h2>Quiz</h2>
+  <p class="lead">Questions across theory, chart symbols and weather products. Each answer comes with the reason.</p>
+  <div class="score" id="score"></div>
+  <div id="quizBody"></div>
+  <button class="btn ghost" id="quizReset">Start over</button>
+</section>
+
+<!-- ======================= SOURCES ======================= -->
+<section class="panel" id="sources">
+  <h2>Sources</h2>
+  <p class="lead">Everything here is drawn from these two FAA and National Weather Service references.</p>
+  <div class="card">
+    <h3 style="margin-top:0">FAA Aviation Weather Handbook (FAA-H-8083-28)</h3>
+    <p>The FAA's single reference for weather theory and aviation weather products. It replaced the older Aviation Weather and Aviation Weather Services advisory circulars.</p>
+    <p><a href="https://www.faa.gov/regulationspolicies/handbooksmanuals/aviation/faa-h-8083-28-aviation-weather-handbook" target="_blank" rel="noopener">Open the handbook on faa.gov</a></p>
+  </div>
+  <div class="card">
+    <h3 style="margin-top:0">Aviation Weather Center (aviationweather.gov)</h3>
+    <p>The National Weather Service's source for current aviation weather.</p>
+    <ul>
+      <li><a href="https://aviationweather.gov/data/metar/" target="_blank" rel="noopener">METARs</a> and <a href="https://aviationweather.gov/data/taf/" target="_blank" rel="noopener">TAFs</a></li>
+      <li><a href="https://aviationweather.gov/data/pirep/" target="_blank" rel="noopener">PIREPs</a></li>
+      <li><a href="https://aviationweather.gov/sigmet/" target="_blank" rel="noopener">SIGMETs and Convective SIGMETs</a></li>
+      <li><a href="https://aviationweather.gov/gfa/" target="_blank" rel="noopener">Graphical Forecasts for Aviation</a> (includes G-AIRMETs)</li>
+      <li><a href="https://aviationweather.gov/data/windtemp/" target="_blank" rel="noopener">Winds and temperatures aloft</a></li>
+    </ul>
+  </div>
+  <div class="warn"><strong>Study aid only.</strong> Products and criteria change. Where this app and the current handbook or aviationweather.gov differ, the official source is right.</div>
+</section>
+
+</main>
+<footer>Study aid based on the FAA Aviation Weather Handbook and aviationweather.gov. Not for flight planning.</footer>
+<script>
+"use strict";
+/* Chart symbols and diagrams, drawn as inline SVG so they follow the light/dark theme. */
+(function () {
+  const COLD = "var(--cold)", WARM = "var(--warm)", OCC = "var(--occ)", TROF = "var(--trof)", INK = "currentColor", CLOUD = "var(--cloud)";
+  const svg = (w, h, body, label) =>
+    `<svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" role="img" aria-label="${label || ""}" fill="none" stroke-linecap="round" stroke-linejoin="round">${body}</svg>`;
+
+  /* ---- arrows ---- */
+  function head(x, y, dx, dy, color, size) {
+    const s = size || 7, l = Math.hypot(dx, dy) || 1, ux = dx / l, uy = dy / l;
+    const bx = x - ux * s, by = y - uy * s;
+    return `<path d="M${x} ${y}L${(bx - uy * s * 0.5).toFixed(1)} ${(by + ux * s * 0.5).toFixed(1)}L${(bx + uy * s * 0.5).toFixed(1)} ${(by - ux * s * 0.5).toFixed(1)}Z" fill="${color}" stroke="none"/>`;
+  }
+  function arrow(x1, y1, x2, y2, color, width) {
+    return `<path d="M${x1} ${y1}L${x2} ${y2}" stroke="${color}" stroke-width="${width || 2}"/>` + head(x2, y2, x2 - x1, y2 - y1, color);
+  }
+  function curve(x1, y1, cx, cy, x2, y2, color, width) {
+    return `<path d="M${x1} ${y1}Q${cx} ${cy} ${x2} ${y2}" stroke="${color}" stroke-width="${width || 2}"/>` + head(x2, y2, x2 - cx, y2 - cy, color);
+  }
+  const text = (x, y, s, opt) => `<text x="${x}" y="${y}" fill="${(opt && opt.fill) || INK}" stroke="none" font-size="${(opt && opt.size) || 13}" font-weight="${(opt && opt.bold) ? 700 : 400}" text-anchor="${(opt && opt.anchor) || "start"}" font-family="inherit">${s}</text>`;
+  const cloud = (cx, cy, rx, ry) => `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="${CLOUD}" stroke="none"/>`;
+
+  /* ---- front line symbols ---- */
+  const Y = 20;
+  const line = (c, extra) => `<path d="M5 ${Y}H155" stroke="${c}" stroke-width="3" ${extra || ""}/>`;
+  const tri = (x, c, up) => `<path d="M${x} ${Y}l9 ${up ? -13 : 13} 9 ${up ? 13 : -13}z" fill="${c}" stroke="none"/>`;
+  const semi = (x, c, up, open) => `<path d="M${x} ${Y}a9 9 0 0 ${up ? 1 : 0} 18 0${open ? "" : "z"}" ${open ? `stroke="${c}" stroke-width="2.5"` : `fill="${c}" stroke="none"`}/>`;
+  const FRONT = {
+    cold: () => line(COLD) + tri(20, COLD) + tri(71, COLD) + tri(122, COLD),
+    warm: () => line(WARM) + semi(20, WARM) + semi(71, WARM) + semi(122, WARM),
+    stationary: () =>
+      `<path d="M5 ${Y}H55" stroke="${COLD}" stroke-width="3"/><path d="M55 ${Y}H105" stroke="${WARM}" stroke-width="3"/><path d="M105 ${Y}H155" stroke="${COLD}" stroke-width="3"/>` +
+      tri(20, COLD) + semi(71, WARM, true) + tri(122, COLD),
+    occluded: () => line(OCC) + tri(20, OCC) + semi(71, OCC) + tri(122, OCC),
+    trough: () => line(TROF, 'stroke-dasharray="12 8"'),
+    ridge: () => `<path d="M5 ${Y}l10 -8 14 16 14 -16 14 16 14 -16 14 16 14 -16 14 16 14 -16 14 16 10 -8" stroke="${INK}" stroke-width="2.5"/>`,
+    squall: () => {
+      let s = "";
+      [[5, 40], [75, 110], [145, 155]].forEach(p => { s += `<path d="M${p[0]} ${Y}H${p[1]}" stroke="${WARM}" stroke-width="3"/>`; });
+      [52, 63, 122, 133].forEach(x => { s += `<circle cx="${x}" cy="${Y}" r="2.5" fill="${WARM}"/>`; });
+      return s;
+    },
+    dryline: () => line(TROF) + semi(20, TROF, false, true) + semi(71, TROF, false, true) + semi(122, TROF, false, true),
+    high: () => text(80, 30, "H", { fill: COLD, size: 30, bold: true, anchor: "middle" }),
+    low: () => text(80, 30, "L", { fill: WARM, size: 30, bold: true, anchor: "middle" }),
+    isobar: () => `<path d="M5 28Q80 0 155 28" stroke="${INK}" stroke-width="1.5"/>` + text(80, 36, "1016", { size: 11, anchor: "middle" })
+  };
+
+  /* ---- sky cover circles ---- */
+  const ring = `<circle cx="15" cy="15" r="10" stroke="${INK}" stroke-width="2"/>`;
+  const SKY = {
+    clear: () => ring,
+    few: () => ring + `<path d="M15 5V25" stroke="${INK}" stroke-width="2"/>`,
+    sct: () => ring + `<path d="M15 15V5A10 10 0 0 1 25 15Z" fill="${INK}"/>`,
+    bkn: () => ring + `<path d="M15 15V5A10 10 0 1 1 5 15Z" fill="${INK}"/>`,
+    ovc: () => `<circle cx="15" cy="15" r="10" fill="${INK}" stroke="${INK}" stroke-width="2"/>`,
+    obsc: () => ring + `<path d="M8 8L22 22M22 8L8 22" stroke="${INK}" stroke-width="2"/>`
+  };
+
+  /* ---- wind barbs (wind from the west: staff points to where the wind comes from) ---- */
+  const staff = `<circle cx="52" cy="28" r="3" fill="${INK}"/><path d="M52 28H10" stroke="${INK}" stroke-width="2"/>`;
+  const full = x => `<path d="M${x} 28L${x - 5} 12" stroke="${INK}" stroke-width="2"/>`;
+  const half = x => `<path d="M${x} 28L${x - 2.5} 20" stroke="${INK}" stroke-width="2"/>`;
+  const penn = x => `<path d="M${x} 28L${x} 12L${x + 9} 28Z" fill="${INK}" stroke="${INK}" stroke-width="1"/>`;
+  const BARB = {
+    calm: () => `<circle cx="30" cy="20" r="3" fill="${INK}"/><circle cx="30" cy="20" r="9" stroke="${INK}" stroke-width="2"/>`,
+    k5: () => staff + half(17),
+    k10: () => staff + full(10),
+    k15: () => staff + full(10) + half(17),
+    k25: () => staff + full(10) + full(17) + half(24),
+    k50: () => staff + penn(10),
+    k65: () => staff + penn(10) + full(24) + half(31)
+  };
+
+  /* ---- present weather ---- */
+  const dot = (x, y) => `<circle cx="${x}" cy="${y}" r="2.6" fill="${INK}"/>`;
+  const star = (x, y) => `<path d="M${x - 5} ${y}H${x + 5}M${x - 2.5} ${y - 4.3}L${x + 2.5} ${y + 4.3}M${x + 2.5} ${y - 4.3}L${x - 2.5} ${y + 4.3}" stroke="${INK}" stroke-width="1.8"/>`;
+  const comma = (x, y) => `<circle cx="${x}" cy="${y}" r="2.8" fill="${INK}"/><path d="M${x + 2.2} ${y}q0.6 6 -5 9" stroke="${INK}" stroke-width="1.8"/>`;
+  const WXS = {
+    rain1: () => dot(10, 15) + dot(20, 15),
+    rain2: () => dot(9, 20) + dot(21, 20) + dot(15, 9),
+    rain3: () => dot(15, 5) + dot(8, 15) + dot(22, 15) + dot(15, 25),
+    snow1: () => star(9, 15) + star(21, 15),
+    snow3: () => star(15, 6) + star(8, 15) + star(22, 15) + star(15, 24),
+    drizzle: () => comma(10, 13) + comma(21, 13),
+    shower: () => `<path d="M8 13H22L15 25Z" stroke="${INK}" stroke-width="2"/>` + dot(15, 6),
+    snowshower: () => `<path d="M8 15H22L15 27Z" stroke="${INK}" stroke-width="2"/>` + star(15, 6),
+    ts: () => `<path d="M7 6H21M10 6V25M21 6L13 15L21 25M21 25L15.5 23.5M21 25L20 19.5" stroke="${INK}" stroke-width="2"/>`,
+    fzra: () => `<path d="M4 16c0 -8 11 -8 11 0s11 8 11 0" stroke="${INK}" stroke-width="2"/>` + dot(9.5, 15),
+    pellets: () => `<path d="M6 23H24L15 7Z" stroke="${INK}" stroke-width="2"/>` + dot(15, 18),
+    fog: () => `<path d="M6 9H24M6 15H24M6 21H24" stroke="${INK}" stroke-width="2"/>`,
+    mist: () => `<path d="M6 12H24M6 18H24" stroke="${INK}" stroke-width="2"/>`,
+    haze: () => `<path d="M15 15c-3 -6 -10 -6 -10 0s7 6 10 0s10 -6 10 0s-7 6 -10 0" stroke="${INK}" stroke-width="2"/>`
+  };
+
+  /* ---- station model ---- */
+  function station() {
+    let s = "";
+    s += `<circle cx="150" cy="95" r="14" stroke="${INK}" stroke-width="2"/><path d="M150 95V81A14 14 0 1 1 136 95Z" fill="${INK}"/>`;
+    s += `<path d="M150 109V170M150 170L133 177M150 160L141.5 163.5" stroke="${INK}" stroke-width="2"/>`;
+    s += text(124, 84, "77", { size: 20, bold: true, anchor: "end" });
+    s += text(124, 124, "68", { size: 20, bold: true, anchor: "end" });
+    s += dot(108, 97) + dot(120, 97);
+    s += text(92, 102, "5", { size: 15, anchor: "end" });
+    s += text(176, 84, "147", { size: 20, bold: true });
+    s += text(176, 106, "−12 \\", { size: 15 });
+    const lab = (x, y, t, a) => text(x, y, t, { size: 11.5, anchor: a, fill: "var(--muted)" });
+    s += lab(96, 66, "temperature", "end") + lab(96, 140, "dewpoint", "end") + lab(70, 118, "visibility, weather", "end");
+    s += lab(182, 66, "sea-level pressure", "start") + lab(222, 110, "pressure change, trend", "start");
+    s += lab(160, 190, "wind: from the south, 15 kt", "start") + lab(150, 62, "", "middle");
+    s += lab(172, 128, "circle fill: sky cover", "start");
+    return svg(360, 200, s, "Example station model").replace('viewBox="0 0 360 200" width="360"', 'viewBox="-70 0 430 200" width="430"');
+  }
+
+  /* ================= illustrated scenes =================
+     Scenes carry their own colors (sky, ground, cloud) so they read the same in light and dark mode. */
+  const RED = "#d4352a", BLUE = "#1b4fc4", DARK = "#1f2b3a", GROUND = "#6f9f58", GROUND2 = "#557f41";
+  let sceneN = 0;
+  function scene(w, h, body, label, opt) {
+    const n = ++sceneN, o = opt || {};
+    const top = o.top || "#5fa8e8", bottom = o.bottom || "#e6f3fd";
+    return `<svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" role="img" aria-label="${label}" fill="none" stroke-linecap="round" stroke-linejoin="round">` +
+      `<defs><linearGradient id="sky${n}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${top}"/><stop offset="1" stop-color="${bottom}"/></linearGradient>` +
+      `<clipPath id="clip${n}"><rect width="${w}" height="${h}" rx="12"/></clipPath></defs>` +
+      `<g clip-path="url(#clip${n})"><rect width="${w}" height="${h}" fill="url(#sky${n})"/>${body}</g></svg>`;
+  }
+  const ground = (w, y, h) => `<path d="M0 ${y}H${w}V${h}H0Z" fill="${GROUND}" stroke="none"/><path d="M0 ${y}H${w}" stroke="${GROUND2}" stroke-width="3"/>`;
+  function lab(x, y, s, o) {
+    o = o || {};
+    const halo = o.plain ? "" : ` paint-order="stroke" stroke="${o.halo || "#fff"}" stroke-width="3.5" stroke-opacity="0.85"`;
+    return `<text x="${x}" y="${y}" fill="${o.fill || DARK}" font-size="${o.size || 13}" font-weight="${o.bold ? 700 : 500}" text-anchor="${o.anchor || "start"}" font-family="inherit"${halo}${o.plain ? ' stroke="none"' : ""}>${s}</text>`;
+  }
+  const TONE = { white: ["#ffffff", "#d5dfea"], gray: ["#e4e9ef", "#b3bfcc"], dark: ["#a3aebb", "#6d7a8b"] };
+  function puff(cx, cy, w, h, tone, op) {
+    const [t, sh] = TONE[tone || "white"];
+    const g = `<ellipse cx="${cx}" cy="${cy + h * 0.2}" rx="${w * 0.5}" ry="${h * 0.3}" fill="${sh}"/>` +
+      `<circle cx="${cx - w * 0.27}" cy="${cy}" r="${h * 0.36}" fill="${t}"/>` +
+      `<circle cx="${cx + w * 0.02}" cy="${cy - h * 0.16}" r="${h * 0.46}" fill="${t}"/>` +
+      `<circle cx="${cx + w * 0.28}" cy="${cy + h * 0.02}" r="${h * 0.33}" fill="${t}"/>` +
+      `<ellipse cx="${cx}" cy="${cy + h * 0.08}" rx="${w * 0.45}" ry="${h * 0.24}" fill="${t}"/>`;
+    return `<g stroke="none" opacity="${op || 1}">${g}</g>`;
+  }
+  const sheet = (cx, cy, w, h, fill, op) => `<ellipse cx="${cx}" cy="${cy}" rx="${w / 2}" ry="${h / 2}" fill="${fill}" stroke="none" opacity="${op || 1}"/>`;
+  function anvil(cx, cy, w, h) {
+    return sheet(cx, cy + h * 0.25, w, h, "#d5dfea") + sheet(cx, cy, w * 0.97, h * 0.8, "#fff");
+  }
+  function rain(x0, x1, y0, y1, step, color) {
+    let s = "";
+    for (let x = x0; x <= x1; x += (step || 11)) s += `<path d="M${x} ${y0}L${x - 7} ${y1}" stroke="${color || "#2f6fd6"}" stroke-width="1.8" stroke-dasharray="6 6" opacity="0.85"/>`;
+    return s;
+  }
+  const bolt = (x, y, k) => `<path transform="translate(${x} ${y}) scale(${k || 1})" d="M0 0l-9 20h8l-7 20l20 -26h-9l7 -14z" fill="#ffd83b" stroke="#b98900" stroke-width="1"/>`;
+  const A = (x1, y1, x2, y2, c) => arrow(x1, y1, x2, y2, c || DARK, 3.2);
+  const C = (x1, y1, cx, cy, x2, y2, c) => curve(x1, y1, cx, cy, x2, y2, c || DARK, 3.2);
+  const cirrus = (x, y) => `<path d="M${x} ${y + 14}q20 -16 44 -6M${x + 15} ${y + 24}q18 -12 40 -4M${x + 30} ${y + 4}q12 -8 30 -4" stroke="#fff" stroke-width="2.6"/>`;
+  const caption = (w, y, s) => lab(w / 2, y, s, { anchor: "middle", fill: "#fff", plain: true, size: 13, bold: true });
+
+  /* ---- cold front ---- */
+  function coldFront() {
+    let s = "";
+    s += puff(530, 150, 70, 30) + puff(600, 175, 52, 24);
+    s += `<path d="M0 262H372Q355 200 315 165Q240 130 0 125Z" fill="${BLUE}" fill-opacity="0.3" stroke="none"/>`;
+    s += anvil(428, 40, 190, 26) + puff(420, 72, 84, 52) + puff(414, 116, 86, 60) + puff(408, 162, 96, 62, "gray") + puff(398, 205, 118, 48, "dark");
+    s += rain(366, 432, 230, 258) + bolt(410, 222, 0.8);
+    s += `<path d="M372 262Q355 200 315 165Q240 130 0 125" stroke="${BLUE}" stroke-width="4"/>`;
+    s += C(580, 248, 485, 250, 468, 196, RED) + C(520, 215, 480, 165, 482, 100, RED);
+    s += A(90, 232, 200, 232, BLUE);
+    s += ground(640, 262, 300);
+    s += `<path d="M362 262l10 -14 10 14z" fill="${BLUE}" stroke="none"/>`;
+    s += lab(40, 190, "COLD AIR", { bold: true, fill: BLUE, size: 16 }) + lab(40, 208, "dense, stays on the ground");
+    s += lab(505, 228, "WARM AIR", { bold: true, fill: RED, size: 16 }) + lab(530, 122, "forced up fast");
+    s += lab(535, 44, "Cumulonimbus") + lab(190, 118, "steep slope");
+    s += caption(640, 286, "Narrow band at the front: showers, thunderstorms, gusts, wind shift");
+    return scene(640, 300, s, "Cross-section of a cold front");
+  }
+
+  /* ---- warm front ---- */
+  function warmFront() {
+    let s = "";
+    s += cirrus(555, 14) + sheet(535, 66, 150, 12, "#fff", 0.8);
+    s += sheet(440, 106, 180, 26, "#b9c5d2") + sheet(440, 101, 172, 18, "#e6ebf1");
+    s += `<path d="M640 262H150Q420 205 640 95Z" fill="${BLUE}" fill-opacity="0.3" stroke="none"/>`;
+    s += puff(330, 152, 130, 52, "dark") + puff(255, 170, 160, 58, "dark");
+    s += rain(205, 335, 198, 240);
+    s += `<path d="M150 262Q420 205 640 95" stroke="${RED}" stroke-width="4"/>`;
+    s += C(20, 240, 120, 246, 205, 228, RED) + C(360, 196, 450, 170, 530, 128, RED);
+    s += A(470, 246, 560, 246, BLUE);
+    s += ground(640, 262, 300);
+    s += `<path d="M140 262a10 10 0 0 1 20 0z" fill="${RED}" stroke="none"/>`;
+    s += lab(24, 186, "WARM AIR", { bold: true, fill: RED, size: 16 }) + lab(24, 204, "glides up a shallow slope");
+    s += lab(465, 228, "COOL AIR retreating", { bold: true, fill: BLUE, size: 15 });
+    s += lab(280, 128, "Nimbostratus", { anchor: "middle" }) + lab(440, 84, "Altostratus", { anchor: "middle" });
+    s += lab(520, 50, "Cirrostratus", { anchor: "middle" }) + lab(545, 26, "Cirrus", { anchor: "end" });
+    s += caption(640, 286, "Wide band far ahead of the front: layered cloud, steady rain, low ceilings");
+    return scene(640, 300, s, "Cross-section of a warm front");
+  }
+
+  /* ---- occluded front ---- */
+  function occluded() {
+    let s = "";
+    s += puff(322, 70, 120, 52) + puff(320, 118, 190, 60, "gray");
+    s += `<path d="M0 242H322Q310 185 250 150L0 128Z" fill="${BLUE}" fill-opacity="0.36" stroke="none"/>`;
+    s += `<path d="M640 242H322Q350 195 450 160L640 132Z" fill="${BLUE}" fill-opacity="0.2" stroke="none"/>`;
+    s += rain(275, 372, 150, 238);
+    s += `<path d="M322 242Q310 185 250 150L0 128" stroke="${BLUE}" stroke-width="4"/><path d="M322 242Q350 195 450 160L640 132" stroke="${RED}" stroke-width="4"/>`;
+    s += A(90, 215, 190, 215, BLUE);
+    s += ground(640, 242, 280);
+    s += lab(322, 30, "WARM AIR lifted off the surface", { bold: true, fill: RED, size: 15, anchor: "middle" });
+    s += lab(40, 190, "COLD AIR", { bold: true, fill: BLUE, size: 16 }) + lab(40, 172, "advancing");
+    s += lab(600, 205, "COOL AIR", { bold: true, fill: BLUE, size: 16, anchor: "end" });
+    s += caption(640, 266, "The cold front has caught the warm front: both kinds of weather together");
+    return scene(640, 280, s, "Cross-section of an occluded front");
+  }
+
+  /* ---- high and low, from above ---- */
+  function spiral(cx, cy, low, color) {
+    let s = "";
+    for (let k = 0; k < 6; k++) {
+      const a0 = (k * 60 + 10) * Math.PI / 180;
+      const a1 = a0 + (low ? 1 : -1) * 62 * Math.PI / 180;
+      const r0 = low ? 104 : 36, r1 = low ? 42 : 104, am = (a0 + a1) / 2, rm = (r0 + r1) / 2 * 1.12;
+      const p = (a, r) => [(cx + r * Math.cos(a)).toFixed(1), (cy - r * Math.sin(a)).toFixed(1)];
+      const P = p(a0, r0), Q = p(a1, r1), M = p(am, rm);
+      s += curve(P[0], P[1], M[0], M[1], Q[0], Q[1], color, 3);
+    }
+    return s;
+  }
+  function highLowPlan() {
+    let s = "";
+    [[165, RED, "L", true, ["996", "1000", "1004"]], [475, BLUE, "H", false, ["1024", "1020", "1016"]]].forEach(([cx, c, t, low, p]) => {
+      [38, 70, 102].forEach((r, i) => {
+        s += `<circle cx="${cx}" cy="122" r="${r}" stroke="#8fa5bb" stroke-width="1.5" fill="${c}" fill-opacity="0.05"/>`;
+      });
+      s += spiral(cx, 122, low, DARK);
+      [38, 70, 102].forEach((r, i) => { s += lab(cx, 122 + r + 4, p[i], { size: 10.5, anchor: "middle", fill: "#40536a", halo: "#edf3f8" }); });
+      s += `<circle cx="${cx}" cy="122" r="22" fill="#fff" stroke="${c}" stroke-width="2.5"/>` + lab(cx, 133, t, { fill: c, size: 30, bold: true, anchor: "middle", plain: true });
+    });
+    s += lab(165, 262, "LOW: counterclockwise and inward", { anchor: "middle", bold: true, plain: true, size: 14 });
+    s += lab(475, 262, "HIGH: clockwise and outward", { anchor: "middle", bold: true, plain: true, size: 14 });
+    return scene(640, 278, s, "Surface wind around a low and a high in the Northern Hemisphere, seen from above", { top: "#edf3f8", bottom: "#edf3f8" });
+  }
+
+  /* ---- high and low, from the side ---- */
+  function highLowSide() {
+    let s = "";
+    s += puff(170, 72, 120, 54) + puff(170, 104, 190, 60, "gray");
+    s += rain(112, 140, 136, 196) + rain(200, 230, 136, 196);
+    s += A(140, 30, 55, 30) + A(200, 30, 285, 30);
+    s += A(170, 228, 170, 140, RED);
+    s += A(45, 226, 135, 226) + A(295, 226, 205, 226);
+    s += `<circle cx="565" cy="75" r="24" fill="#ffd24a" stroke="#f0a800" stroke-width="2"/>`;
+    for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4; s += `<path d="M${(565 + 31 * Math.cos(a)).toFixed(1)} ${(75 + 31 * Math.sin(a)).toFixed(1)}L${(565 + 41 * Math.cos(a)).toFixed(1)} ${(75 + 41 * Math.sin(a)).toFixed(1)}" stroke="#f0a800" stroke-width="3"/>`; }
+    s += A(385, 30, 445, 30) + A(555, 30, 495, 30);
+    s += A(470, 44, 470, 216, BLUE);
+    s += A(440, 226, 350, 226) + A(500, 226, 590, 226);
+    s += `<path d="M320 14V236" stroke="#fff" stroke-width="2" stroke-dasharray="6 7" opacity="0.8"/>`;
+    s += ground(640, 242, 290);
+    s += lab(14, 160, "Air rises,") + lab(14, 176, "expands,") + lab(14, 192, "cools");
+    s += lab(486, 140, "Air sinks,") + lab(486, 156, "compresses, warms");
+    s += lab(96, 50, "spreads out aloft", { size: 11.5, anchor: "middle" }) + lab(416, 50, "converges aloft", { size: 11.5, anchor: "middle" });
+    s += lab(90, 216, "converges", { size: 11.5, anchor: "middle" }) + lab(548, 216, "spreads out", { size: 11.5, anchor: "middle" });
+    s += lab(170, 274, "LOW: cloud and precipitation", { anchor: "middle", fill: "#fff", plain: true, bold: true, size: 14 });
+    s += lab(470, 274, "HIGH: clearing skies", { anchor: "middle", fill: "#fff", plain: true, bold: true, size: 14 });
+    return scene(640, 290, s, "Side view of rising air in a low and sinking air in a high");
+  }
+
+  /* ---- atmosphere layers ---- */
+  function layers() {
+    let s = "";
+    s += `<rect width="640" height="70" fill="#0b1836" stroke="none"/><rect y="70" width="640" height="62" fill="#17366b" stroke="none"/><rect y="132" width="640" height="86" fill="#3a74bd" stroke="none"/>`;
+    [[60, 20], [150, 44], [260, 16], [345, 52], [470, 24], [560, 48], [610, 14], [420, 60]].forEach(p => { s += `<circle cx="${p[0]}" cy="${p[1]}" r="1.4" fill="#fff"/>`; });
+    s += `<path d="M0 218H640" stroke="#fff" stroke-width="2" stroke-dasharray="7 6"/>`;
+    s += puff(120, 262, 70, 26) + puff(230, 250, 56, 22) + puff(330, 268, 60, 22);
+    s += anvil(470, 226, 110, 14) + puff(468, 248, 60, 34) + puff(466, 276, 76, 30, "gray");
+    s += A(40, 210, 130, 210, "#fff");
+    s += ground(640, 292, 320);
+    const w = (x, y, t, o) => lab(x, y, t, Object.assign({ fill: "#fff", plain: true }, o || {}));
+    s += w(20, 40, "Thermosphere", { bold: true, size: 15 }) + w(20, 106, "Mesosphere", { bold: true, size: 15 });
+    s += w(20, 170, "Stratosphere", { bold: true, size: 15 }) + w(20, 188, "temperature stops falling, then rises: a lid on the weather", { size: 12 });
+    s += lab(20, 244, "Troposphere", { bold: true, size: 15 }) + lab(545, 262, "nearly all", { size: 12 }) + lab(545, 277, "weather", { size: 12 });
+    s += w(620, 64, "about 280,000 ft", { anchor: "end", size: 11.5 }) + w(620, 126, "about 160,000 ft", { anchor: "end", size: 11.5 });
+    s += w(620, 212, "tropopause: about 36,000 ft on average", { anchor: "end", size: 11.5 }) + w(138, 206, "jet stream", { size: 11.5 });
+    s += caption(640, 311, "Not to scale");
+    return scene(640, 320, s, "Layers of the atmosphere");
+  }
+
+  /* ---- cloud families ---- */
+  function clouds() {
+    let s = "";
+    s += `<path d="M0 108H660M0 200H660" stroke="#fff" stroke-width="2" stroke-dasharray="7 6" opacity="0.9"/>`;
+    s += cirrus(150, 34) + sheet(330, 62, 150, 11, "#fff", 0.8);
+    for (let i = 0; i < 4; i++) for (let j = 0; j < 3; j++) s += sheet(440 + i * 15 + j * 5, 52 + j * 9, 10, 5, "#fff", 0.95);
+    s += sheet(215, 156, 170, 24, "#b9c5d2") + sheet(215, 151, 162, 17, "#e6ebf1");
+    for (let i = 0; i < 4; i++) s += puff(370 + i * 34, 154 + (i % 2) * 6, 34, 18);
+    s += sheet(105, 226, 150, 18, "#b9c5d2") + sheet(105, 222, 142, 12, "#e6ebf1");
+    s += puff(265, 268, 150, 44, "dark") + rain(215, 318, 290, 314);
+    for (let i = 0; i < 3; i++) s += puff(385 + i * 38, 234, 46, 22, "gray");
+    s += puff(455, 284, 62, 30);
+    s += anvil(590, 64, 128, 20) + puff(586, 96, 66, 46) + puff(584, 140, 70, 54) + puff(582, 190, 78, 58) + puff(580, 240, 88, 56, "gray") + puff(578, 284, 104, 40, "dark");
+    s += ground(660, 316, 340);
+    const b = (y, t, u) => lab(10, y, t, { bold: true, size: 13 }) + lab(10, y + 15, u, { size: 11 });
+    s += b(22, "HIGH", "above 20,000 ft") + b(126, "MIDDLE", "6,500 to 20,000 ft") + b(260, "LOW", "below 6,500 ft");
+    const n = (x, y, t) => lab(x, y, t, { size: 11.5, anchor: "middle" });
+    s += n(190, 28, "Cirrus") + n(330, 46, "Cirrostratus") + n(468, 36, "Cirrocumulus");
+    s += n(215, 132, "Altostratus") + n(420, 132, "Altocumulus");
+    s += n(105, 208, "Stratus") + n(265, 240, "Nimbostratus") + n(423, 216, "Stratocumulus") + n(455, 262, "Cumulus");
+    s += n(590, 44, "Cumulonimbus");
+    s += caption(660, 333, "Heights are typical for the mid-latitudes");
+    return scene(660, 340, s, "Cloud types by height");
+  }
+
+  /* ---- thunderstorm life cycle ---- */
+  function tstorm() {
+    let s = "";
+    s += `<path d="M0 26H660" stroke="#fff" stroke-width="2" stroke-dasharray="7 6" opacity="0.9"/>`;
+    // cumulus stage
+    s += puff(112, 150, 64, 44) + puff(110, 188, 84, 50) + puff(108, 228, 104, 44);
+    s += A(95, 258, 95, 170, RED) + A(125, 258, 125, 150, RED);
+    // mature stage
+    s += anvil(338, 46, 230, 26) + puff(334, 78, 96, 52) + puff(332, 124, 104, 62) + puff(330, 172, 124, 62, "gray") + puff(328, 218, 156, 50, "dark");
+    s += rain(268, 322, 244, 264) + bolt(372, 234, 0.75);
+    s += A(356, 256, 356, 92, RED) + A(302, 110, 302, 258, BLUE);
+    // dissipating stage
+    s += anvil(552, 52, 190, 22) + puff(552, 92, 96, 40, "gray", 0.9) + puff(552, 150, 84, 40, "gray", 0.65);
+    s += rain(530, 580, 178, 264, 16);
+    s += A(532, 112, 532, 258, BLUE) + A(574, 112, 574, 258, BLUE);
+    s += `<path d="M220 40V262M440 40V262" stroke="#fff" stroke-width="2" stroke-dasharray="4 8" opacity="0.6"/>`;
+    s += ground(660, 266, 320);
+    s += lab(650, 20, "tropopause", { size: 11, anchor: "end" });
+    s += lab(110, 112, "updrafts only", { anchor: "middle", size: 12 });
+    s += lab(430, 150, "updrafts and", { anchor: "end", size: 12 }) + lab(430, 165, "downdrafts", { anchor: "end", size: 12 });
+    s += lab(552, 205, "downdrafts only", { anchor: "middle", size: 12 });
+    const c = (x, t, u) => lab(x, 288, t, { anchor: "middle", fill: "#fff", plain: true, bold: true, size: 14 }) + lab(x, 306, u, { anchor: "middle", fill: "#fff", plain: true, size: 11.5 });
+    s += c(110, "1. Cumulus", "building") + c(330, "2. Mature", "most intense: rain reaches the ground") + c(552, "3. Dissipating", "raining itself out");
+    return scene(660, 320, s, "The three stages of a thunderstorm");
+  }
+
+  /* ---- microburst ---- */
+  function microburst() {
+    let s = "";
+    s += puff(320, 30, 330, 86, "dark");
+    s += `<path d="M280 70H360L392 250H248Z" fill="${BLUE}" fill-opacity="0.22" stroke="none"/>`;
+    s += rain(290, 356, 76, 240, 16);
+    s += A(320, 80, 320, 226, BLUE) + A(298, 84, 284, 226, BLUE) + A(342, 84, 356, 226, BLUE);
+    s += C(276, 240, 170, 246, 120, 242, BLUE) + C(364, 240, 470, 246, 520, 242, BLUE);
+    s += `<path d="M120 242q-34 -2 -32 -26q2 -14 18 -12" stroke="${BLUE}" stroke-width="3.2"/><path d="M520 242q34 -2 32 -26q-2 -14 -18 -12" stroke="${BLUE}" stroke-width="3.2"/>`;
+    s += `<path d="M30 128L610 222" stroke="#fff" stroke-width="2.4" stroke-dasharray="8 7"/>`;
+    s += `<path d="M30 128Q150 112 240 142Q340 180 480 236" stroke="${DARK}" stroke-width="3"/>`;
+    s += `<g transform="translate(44 126) rotate(4)" fill="${DARK}" stroke="none"><ellipse rx="16" ry="4"/><path d="M-13 0l-6 -11h5l6 11z"/><path d="M-1 0l-8 10h6l9 -10z"/></g>`;
+    [[160, 116, "1"], [318, 170, "2"], [452, 222, "3"]].forEach(p => {
+      s += `<circle cx="${p[0]}" cy="${p[1]}" r="11" fill="#fff" stroke="${DARK}" stroke-width="2"/>` + lab(p[0], p[1] + 4.5, p[2], { anchor: "middle", bold: true, plain: true });
+    });
+    s += ground(640, 252, 290);
+    s += lab(606, 204, "intended path", { size: 11.5, anchor: "end" }) + lab(100, 196, "outflow", { size: 11.5 });
+    s += lab(404, 110, "downdraft up to", { size: 12 }) + lab(404, 125, "6,000 ft/min", { size: 12 });
+    s += caption(640, 277, "1 headwind, aircraft balloons   2 downdraft   3 tailwind, airspeed and lift drop");
+    return scene(640, 290, s, "An aircraft flying through a microburst on approach");
+  }
+
+  /* ---- mountain wave ---- */
+  function mountainWave() {
+    let s = "";
+    const wave = y => `M0 ${y}C110 ${y} 170 ${y - 46} 236 ${y - 46}S330 ${y + 34} 392 ${y + 34}S462 ${y - 28} 506 ${y - 28}S580 ${y + 18} 640 ${y + 8}`;
+    [118, 78, 40].forEach(y => { s += `<path d="${wave(y)}" stroke="#fff" stroke-width="2.6" opacity="0.95"/>` + head(640, y + 8, 10, -1, "#fff", 9); });
+    s += sheet(506, 60, 110, 20, "#d5dfea") + sheet(506, 56, 104, 14, "#fff") + sheet(506, 22, 84, 14, "#d5dfea") + sheet(506, 19, 78, 10, "#fff");
+    s += sheet(238, 84, 96, 16, "#d5dfea") + sheet(238, 81, 90, 11, "#fff");
+    s += `<path d="M90 256L236 104L262 138L286 120L392 256Z" fill="#7b7468" stroke="none"/><path d="M236 104L262 138L250 140L238 128L226 138L214 127Z" fill="#fff" stroke="none"/>`;
+    s += `<path d="M236 104L286 256H392L286 120L262 138Z" fill="#5f594f" stroke="none" opacity="0.6"/>`;
+    s += puff(496, 176, 96, 40, "gray");
+    s += `<path d="M528 150a44 34 0 1 1 -66 -2" stroke="${RED}" stroke-width="3"/>` + head(462, 148, -2, -6, RED, 9);
+    s += A(18, 205, 96, 205, DARK);
+    s += C(320, 150, 350, 180, 368, 216, BLUE);
+    s += ground(640, 256, 290);
+    s += lab(18, 190, "stable air, 20 kt or more") + lab(18, 226, "across the ridge", { size: 11.5 });
+    s += lab(506, 92, "lenticular clouds", { anchor: "middle", size: 12 }) + lab(238, 66, "cap cloud", { anchor: "middle", size: 12 });
+    s += lab(560, 180, "rotor", { bold: true, fill: RED }) + lab(560, 196, "severe", { size: 11.5 }) + lab(560, 210, "turbulence", { size: 11.5 });
+    s += lab(376, 196, "strong", { size: 11.5 }) + lab(376, 210, "downdraft", { size: 11.5 });
+    s += caption(640, 279, "Waves can extend far downwind and well above the peaks, with or without cloud");
+    return scene(640, 290, s, "Mountain wave with lenticular and rotor clouds");
+  }
+
+  /* ---- sample surface chart ---- */
+  function bez(P0, P1, P2, t) {
+    const u = 1 - t;
+    return {
+      x: u * u * P0[0] + 2 * u * t * P1[0] + t * t * P2[0], y: u * u * P0[1] + 2 * u * t * P1[1] + t * t * P2[1],
+      dx: 2 * u * (P1[0] - P0[0]) + 2 * t * (P2[0] - P1[0]), dy: 2 * u * (P1[1] - P0[1]) + 2 * t * (P2[1] - P1[1])
+    };
+  }
+  function frontLine(P0, P1, P2, kind, color, n) {
+    const d = `M${P0[0]} ${P0[1]}Q${P1[0]} ${P1[1]} ${P2[0]} ${P2[1]}`;
+    let s = `<path d="${d}" stroke="${color}" stroke-width="3.5"/>`;
+    for (let i = 1; i <= n; i++) {
+      const b = bez(P0, P1, P2, i / (n + 0.6)), ang = Math.atan2(b.dy, b.dx) * 180 / Math.PI;
+      const shape = kind === "cold" ? "M-8 0L0 -13L8 0Z" : "M-8 0A8 8 0 0 1 8 0Z";
+      s += `<path transform="translate(${b.x.toFixed(1)} ${b.y.toFixed(1)}) rotate(${ang.toFixed(1)})" d="${shape}" fill="${color}" stroke="none"/>`;
+    }
+    return s;
+  }
+  function chart() {
+    let s = "";
+    const iso = (cx, cy, rx, ry, t, lx, ly) => `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" stroke="#8fa5bb" stroke-width="1.5"/>` + lab(lx, ly, t, { size: 10.5, anchor: "middle", fill: "#5b6f84", halo: "#edf3f8" });
+    s += iso(300, 135, 48, 36, "996", 300, 103) + iso(300, 135, 104, 76, "1000", 300, 63) + iso(300, 135, 168, 122, "1004", 300, 17);
+    s += iso(560, 320, 70, 46, "1024", 560, 278) + iso(560, 320, 130, 90, "1020", 431, 324);
+    const c0 = [300, 135], c1 = [262, 255], c2 = [165, 338], w1 = [395, 150], w2 = [498, 232];
+    s += `<path d="M${c0}Q${c1} ${c2}" stroke="#2e9c4c" stroke-width="26" opacity="0.28" transform="translate(4 0)"/>`;
+    s += `<path d="M${c0}Q${w1} ${w2}" stroke="#2e9c4c" stroke-width="60" opacity="0.26" transform="translate(12 -30)"/>`;
+    s += frontLine(c0, c1, c2, "cold", BLUE, 6) + frontLine(c0, w1, w2, "warm", RED, 6);
+    s += A(318, 318, 356, 280, DARK) + A(110, 236, 152, 270, DARK) + A(500, 150, 464, 118, DARK);
+    s += `<circle cx="300" cy="135" r="20" fill="#fff" stroke="${RED}" stroke-width="2.5"/>` + lab(300, 145, "L", { fill: RED, size: 27, bold: true, anchor: "middle", plain: true });
+    s += `<circle cx="560" cy="320" r="20" fill="#fff" stroke="${BLUE}" stroke-width="2.5"/>` + lab(560, 330, "H", { fill: BLUE, size: 27, bold: true, anchor: "middle", plain: true });
+    const t = (x, y, a, b, o) => lab(x, y, a, Object.assign({ bold: true, halo: "#edf3f8" }, o || {})) + (b ? lab(x, y + 15, b, Object.assign({ size: 11.5, halo: "#edf3f8" }, o || {})) : "");
+    s += t(330, 232, "WARM SECTOR", "warm, humid, SW wind", { fill: RED });
+    s += t(40, 200, "COLD AIR", "clearing, NW wind", { fill: BLUE });
+    s += t(425, 92, "COOL AIR", "cloud and steady rain, SE wind", { fill: BLUE });
+    s += lab(205, 322, "cold front", { size: 11.5, fill: BLUE, halo: "#edf3f8" }) + lab(505, 250, "warm front", { size: 11.5, fill: RED, halo: "#edf3f8" });
+    s += lab(20, 372, "Green shading: precipitation.  Arrows: surface wind.  Thin lines: isobars (hPa).", { size: 11.5, plain: true, fill: "#40536a" });
+    return scene(640, 384, s, "Sample surface chart with a low, a cold front, a warm front and a high", { top: "#edf3f8", bottom: "#edf3f8" });
+  }
+
+  const small = fn => svg(160, 42, fn());
+  const tiny = fn => svg(30, 30, fn());
+  const barb = fn => svg(62, 40, fn());
+  const RENDER = {
+    station, coldFront, warmFront, occluded, highLowPlan, highLowSide, layers, clouds, tstorm, microburst, mountainWave, chart
+  };
+  document.querySelectorAll("[data-front]").forEach(el => { el.innerHTML = small(FRONT[el.dataset.front]); });
+  document.querySelectorAll("[data-sky]").forEach(el => { el.innerHTML = tiny(SKY[el.dataset.sky]); });
+  document.querySelectorAll("[data-wx]").forEach(el => { el.innerHTML = tiny(WXS[el.dataset.wx]); });
+  document.querySelectorAll("[data-barb]").forEach(el => { el.innerHTML = barb(BARB[el.dataset.barb]); });
+  document.querySelectorAll("[data-diagram]").forEach(el => { el.innerHTML = RENDER[el.dataset.diagram](); });
+})();
+</script>
+<script>
+"use strict";
+
+/* ---------- tabs ---------- */
+const tabs = document.querySelectorAll("nav.tabs button");
+function showTab(id) {
+  tabs.forEach(b => b.setAttribute("aria-selected", String(b.dataset.tab === id)));
+  document.querySelectorAll("section.panel").forEach(p => p.classList.toggle("active", p.id === id));
+  window.scrollTo(0, 0);
+}
+tabs.forEach(b => b.addEventListener("click", () => {
+  showTab(b.dataset.tab);
+  history.replaceState(null, "", "#" + b.dataset.tab);
+}));
+if (location.hash && document.getElementById(location.hash.slice(1))) showTab(location.hash.slice(1));
+
+/* ---------- annotated examples ---------- */
+const EXAMPLES = {
+  metar: [
+    ["METAR", "Report type. METAR is the routine hourly report; SPECI is an unscheduled special report."],
+    ["KJFK", "Station: New York John F. Kennedy. Identifiers in the contiguous U.S. start with K."],
+    ["071851Z", "Day and time: the 7th day of the month at 1851 Zulu (UTC)."],
+    ["30020G38KT", "Wind from 300° true at 20 knots, gusting to 38 knots."],
+    ["10SM", "Visibility 10 statute miles (the most an automated station reports)."],
+    ["FEW055", "Few clouds (1/8 to 2/8 of the sky) at 5,500 ft AGL."],
+    ["SCT080", "Scattered clouds (3/8 to 4/8) at 8,000 ft AGL."],
+    ["SCT250", "Scattered clouds at 25,000 ft AGL. No BKN or OVC layer, so there is no ceiling."],
+    ["17/02", "Temperature 17°C, dewpoint 2°C. A 15° spread: dry air, no fog concern."],
+    ["A2963", "Altimeter setting 29.63 inHg."],
+    ["RMK", "Remarks follow."],
+    ["AO2", "Automated station with a precipitation discriminator (can tell rain from snow). AO1 has none."],
+    ["PK WND 29045/1814", "Peak wind since the last METAR: from 290° at 45 knots, at 1814Z."],
+    ["PRESRR", "Pressure rising rapidly."],
+    ["SLP034", "Sea-level pressure 1003.4 hPa. Put a 10 or 9 in front, whichever lands nearest 1000, and a decimal before the last digit."],
+    ["T01720017", "Exact temperature and dewpoint in tenths: 17.2°C and 1.7°C. A 1 after the T (or in the 5th position) would mean below zero."]
+  ],
+  taf: [
+    ["TAF", "Terminal Aerodrome Forecast. TAF AMD is an amended forecast."],
+    ["KPIT", "Station: Pittsburgh International."],
+    ["091730Z", "Issued on the 9th at 1730Z."],
+    ["0918/1024", "Valid from the 9th at 18Z to the 10th at 24Z (30 hours)."],
+    ["15005KT", "Wind 150° true at 5 knots."],
+    ["5SM", "Visibility 5 statute miles."],
+    ["HZ", "Haze."],
+    ["FEW020", "Few clouds at 2,000 ft AGL."],
+    ["WS010/31022KT", "Low-level wind shear (not from thunderstorms) at 1,000 ft AGL: wind there is 310° at 22 knots."],
+    ["FM091930", "FROM the 9th at 1930Z: a rapid change. Everything that follows replaces the earlier conditions."],
+    ["30015G25KT", "Wind 300° at 15 gusting 25 knots: a frontal wind shift."],
+    ["3SM", "Visibility 3 statute miles."],
+    ["SHRA", "Moderate rain showers."],
+    ["OVC015", "Overcast at 1,500 ft AGL. This is the ceiling: MVFR."],
+    ["TEMPO 0920/0922", "Temporarily, between 20Z and 22Z on the 9th (each occurrence generally under an hour):"],
+    ["1/2SM", "Visibility one-half statute mile."],
+    ["+TSRA", "Thunderstorm with heavy rain."],
+    ["OVC008CB", "Overcast at 800 ft AGL with cumulonimbus. CB is the only cloud type named in a TAF."],
+    ["FM100100", "From the 10th at 0100Z:"],
+    ["27008KT", "Wind 270° at 8 knots."],
+    ["5SM SHRA", "5 statute miles in moderate rain showers."],
+    ["BKN020 OVC040", "Broken at 2,000 ft (the ceiling), overcast at 4,000 ft AGL."],
+    ["PROB30 1004/1007", "A 30% probability, between 04Z and 07Z on the 10th, of:"],
+    ["1SM -RA BR", "Visibility 1 statute mile in light rain and mist."],
+    ["FM101015", "From the 10th at 1015Z:"],
+    ["18005KT 6SM -SHRA OVC020", "Wind 180° at 5 knots, 6 statute miles, light rain showers, overcast at 2,000 ft."],
+    ["BECMG 1013/1015", "Becoming, gradually between 13Z and 15Z on the 10th:"],
+    ["P6SM", "Visibility greater than 6 statute miles (P = plus)."],
+    ["NSW", "No significant weather: the showers end."],
+    ["SKC", "Sky clear."]
+  ],
+  pirep: [
+    ["UA", "Routine pilot report. UUA would be urgent."],
+    ["/OV OKC090030", "Location: 30 NM from the OKC VOR on the 090° radial (east of Oklahoma City)."],
+    ["/TM 1522", "Time: 1522Z."],
+    ["/FL055", "Altitude 5,500 ft MSL."],
+    ["/TP C172", "Aircraft type: Cessna 172. Judge the turbulence and icing reports against this."],
+    ["/SK BKN045-TOP065", "Sky: broken layer with bases at 4,500 ft and tops at 6,500 ft MSL."],
+    ["/WX FV03SM BR", "Flight visibility 3 statute miles in mist."],
+    ["/TA M02", "Outside air temperature −2°C."],
+    ["/WV 27035KT", "Wind 270° at 35 knots."],
+    ["/TB LGT-MOD", "Light to moderate turbulence."],
+    ["/IC LGT RIME", "Light rime icing: in cloud at −2°C, exactly where you would expect it."],
+    ["/RM CLR OF ICE ABV 065", "Remarks: clear of ice above 6,500 ft (above the cloud tops)."]
+  ],
+  sigmet: [
+    ["SIGMET ROMEO 2", "The second issuance of SIGMET Romeo for this event."],
+    ["VALID UNTIL 100530", "Valid until the 10th at 0530Z. Non-convective SIGMETs last up to 4 hours."],
+    ["OR WA", "States affected: Oregon and Washington."],
+    ["FROM SEA TO PDT TO EUG TO SEA", "The area, drawn between navaids: Seattle, Pendleton, Eugene and back to Seattle."],
+    ["OCNL SEV TURB", "Occasional severe turbulence."],
+    ["BTN FL280 AND FL350", "Between 28,000 and 35,000 ft."],
+    ["EXPCD DUE TO JTST", "Expected, due to the jet stream."],
+    ["CONDS BGNG AFT 0200Z", "Conditions beginning after 0200Z."],
+    ["CONTG BYD 0530Z", "Continuing beyond 0530Z: expect another SIGMET to replace this one."]
+  ],
+  csig: [
+    ["CONVECTIVE SIGMET 44C", "The 44th Convective SIGMET of the day for the Central region (E, C or W)."],
+    ["VALID UNTIL 2055Z", "Valid until 2055Z. Convective SIGMETs last up to 2 hours and are reissued hourly."],
+    ["TX OK", "States affected: Texas and Oklahoma."],
+    ["FROM 40NW OKC-30E TUL-20S DFW-50W SPS-40NW OKC", "The area, as distances and directions from navaids: 40 NM northwest of OKC, to 30 east of TUL, to 20 south of DFW, to 50 west of SPS, and back."],
+    ["AREA SEV TS", "An area of severe thunderstorms. (LINE and ISOL are the other layouts.)"],
+    ["MOV FROM 24025KT", "Moving from 240° at 25 knots, so toward the northeast."],
+    ["TOPS ABV FL450", "Tops above 45,000 ft. You cannot climb over this."],
+    ["HAIL TO 2 IN", "Hail up to 2 inches in diameter."],
+    ["WIND GUSTS TO 60KT POSS", "Wind gusts to 60 knots possible."]
+  ]
+};
+
+document.querySelectorAll(".annot").forEach(box => {
+  const data = EXAMPLES[box.dataset.ex];
+  const chips = document.createElement("div");
+  chips.className = "chips";
+  const explain = document.createElement("div");
+  explain.className = "explain";
+  const pick = i => {
+    chips.querySelectorAll("button").forEach((b, j) => b.classList.toggle("on", i === j));
+    explain.innerHTML = "";
+    const b = document.createElement("b");
+    b.textContent = data[i][0];
+    explain.append(b, document.createElement("br"), data[i][1]);
+  };
+  data.forEach((d, i) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.textContent = d[0];
+    btn.addEventListener("click", () => pick(i));
+    chips.append(btn);
+  });
+  box.append(chips, explain);
+  pick(0);
+});
+
+/* ---------- METAR decoder ---------- */
+const WX = {
+  MI: "shallow", PR: "partial", BC: "patches of", DR: "low drifting", BL: "blowing", SH: "showers", TS: "thunderstorm", FZ: "freezing",
+  DZ: "drizzle", RA: "rain", SN: "snow", SG: "snow grains", IC: "ice crystals", PL: "ice pellets", GR: "hail", GS: "small hail or snow pellets", UP: "unknown precipitation",
+  BR: "mist", FG: "fog", FU: "smoke", VA: "volcanic ash", DU: "dust", SA: "sand", HZ: "haze", PY: "spray",
+  PO: "dust/sand whirls", SQ: "squalls", FC: "funnel cloud", SS: "sandstorm", DS: "dust storm"
+};
+const WX_RE = /^(\+|-|VC)?(MI|PR|BC|DR|BL|SH|TS|FZ)?((?:DZ|RA|SN|SG|IC|PL|GR|GS|UP|BR|FG|FU|VA|DU|SA|HZ|PY|PO|SQ|FC|SS|DS)*)$/;
+const COVER = { FEW: "Few (1/8–2/8)", SCT: "Scattered (3/8–4/8)", BKN: "Broken (5/8–7/8)", OVC: "Overcast (8/8)" };
+const COMPASS = ["N", "NE", "E", "SE", "S", "SW", "W", "NW"];
+const DIRS = { N: "north", NE: "northeast", E: "east", SE: "southeast", S: "south", SW: "southwest", W: "west", NW: "northwest" };
+
+const ft = n => n.toLocaleString("en-US") + " ft";
+const signed = s => (s[0] === "M" ? -1 : 1) * parseInt(s.replace("M", ""), 10);
+const compass = deg => COMPASS[Math.round(deg / 45) % 8];
+
+function decodeWx(tok) {
+  const m = tok.match(WX_RE);
+  if (!m || (!m[2] && !m[3])) return null;
+  if (tok === "+FC") return "Tornado or waterspout";
+  const parts = [];
+  const codes = m[3].match(/.{2}/g) || [];
+  const phen = codes.map(c => WX[c]).join(" and ");
+  if (m[1] === "-") parts.push("light");
+  if (m[1] === "+") parts.push("heavy");
+  if (m[2] === "TS") parts.push(phen ? "thunderstorm with " + phen : "thunderstorm");
+  else if (m[2] === "SH") parts.push(phen ? phen + " showers" : "showers");
+  else if (m[2]) parts.push(WX[m[2]] + " " + phen);
+  else parts.push(phen);
+  let s = parts.join(" ").trim();
+  if (m[1] === "VC") s += " in the vicinity (5 to 10 SM from the airport)";
+  else if (!m[1] && m[2] !== "BL" && m[2] !== "DR" && codes.some(c => "DZ RA SN SG PL GR GS".includes(c))) s = "moderate " + s;
+  return s.charAt(0).toUpperCase() + s.slice(1);
+}
+
+function decodeMetar(raw) {
+  const toks = raw.toUpperCase().replace(/=+\s*$/, "").trim().split(/\s+/).filter(Boolean);
+  const rows = [];
+  const st = { vis: null, ceiling: null, temp: null, dew: null };
+  const add = (t, m) => rows.push([t, m]);
+  let i = 0, inRmk = false, seenStation = false, seenTime = false;
+
+  while (i < toks.length) {
+    const t = toks[i], next = toks[i + 1] || "";
+    let m;
+
+    if (inRmk) {
+      if (t === "AO1") add(t, "Automated station without a precipitation discriminator.");
+      else if (t === "AO2") add(t, "Automated station with a precipitation discriminator (can tell rain from snow).");
+      else if (t === "PK" && next === "WND" && (m = (toks[i + 2] || "").match(/^(\d{3})(\d{2,3})\/(\d{2})?(\d{2})$/))) {
+        add("PK WND " + toks[i + 2], `Peak wind from ${m[1]}° at ${+m[2]} kt, at ${m[3] ? m[3] + m[4] + "Z" : m[4] + " minutes past the hour"}.`);
+        i += 2;
+      }
+      else if (t === "WSHFT" && /^\d{2,4}$/.test(next)) { add(t + " " + next, `Wind shift at ${next.length === 4 ? next + "Z" : next + " minutes past the hour"}.`); i++; }
+      else if (t === "FROPA") add(t, "Frontal passage.");
+      else if (t === "PRESRR") add(t, "Pressure rising rapidly.");
+      else if (t === "PRESFR") add(t, "Pressure falling rapidly.");
+      else if (t === "SLPNO") add(t, "Sea-level pressure not available.");
+      else if ((m = t.match(/^SLP(\d{3})$/))) {
+        const v = parseInt(m[1], 10) / 10;
+        add(t, `Sea-level pressure ${(v >= 50 ? 900 + v : 1000 + v).toFixed(1)} hPa.`);
+      }
+      else if ((m = t.match(/^T([01])(\d{3})([01])(\d{3})$/))) {
+        const tt = (m[1] === "1" ? -1 : 1) * m[2] / 10, td = (m[3] === "1" ? -1 : 1) * m[4] / 10;
+        add(t, `Exact temperature ${tt.toFixed(1)}°C, dewpoint ${td.toFixed(1)}°C.`);
+      }
+      else if ((m = t.match(/^P(\d{4})$/))) add(t, `Precipitation in the past hour: ${(m[1] / 100).toFixed(2)} in${m[1] === "0000" ? " (a trace)" : ""}.`);
+      else if (t === "LTG") {
+        let j = i + 1; const extra = [];
+        while (j < toks.length && /^(DSNT|VC|OHD|ALQDS|AND|[NSEW]{1,2}(-[NSEW]{1,2})?|IC|CC|CG|CA|OCNL|FRQ|CONS)$/.test(toks[j])) extra.push(toks[j++]);
+        const txt = extra.map(x => x === "DSNT" ? "distant (10 to 30 NM)" : x === "VC" ? "in the vicinity" : x === "OHD" ? "overhead" : x === "ALQDS" ? "all quadrants" : DIRS[x] ? "to the " + DIRS[x] : x).join(" ");
+        add(["LTG", ...extra].join(" "), "Lightning " + txt + ".");
+        i = j - 1;
+      }
+      else if ((m = t.match(/^[A-Z]{2}[BE]\d{2,4}(?:(?:[A-Z]{2})?[BE]\d{2,4})*$/)) && t.match(/^(TS|RA|SN|DZ|SH|FZ|PL|GR|GS|UP)/)) {
+        const bits = [...t.matchAll(/([A-Z]{2})?([BE])(\d{2,4})/g)];
+        let cur = "";
+        const txt = bits.map(b => {
+          if (b[1]) cur = WX[b[1]] || b[1];
+          return `${cur} ${b[2] === "B" ? "began" : "ended"} at ${b[3].length === 4 ? b[3] + "Z" : b[3] + " minutes past the hour"}`;
+        }).join(", ");
+        add(t, txt.charAt(0).toUpperCase() + txt.slice(1) + ".");
+      }
+      else if (t === "$") add(t, "Station maintenance needed; treat the data with some caution.");
+      else if (t === "TSNO") add(t, "Thunderstorm information not available.");
+      else if (t === "RVRNO") add(t, "RVR information not available.");
+      else if (t === "PWINO") add(t, "Precipitation identifier not available.");
+      else if (t === "FZRANO") add(t, "Freezing rain sensor not available.");
+      else if (t === "VIRGA") add(t, "Precipitation falling but evaporating before reaching the ground.");
+      else if (/^[1-7]\d{4}$/.test(t) || /^[4-9]\/\d{3}$/.test(t)) add(t, "Additive climate data (6-hour/24-hour temperatures, precipitation or pressure tendency).");
+      else add(t, "Remark (not decoded here).");
+      i++; continue;
+    }
+
+    if (t === "METAR") add(t, "Routine hourly observation.");
+    else if (t === "SPECI") add(t, "Special (unscheduled) observation, issued because conditions changed significantly.");
+    else if (t === "AUTO") add(t, "Fully automated report with no human observer.");
+    else if (t === "COR") add(t, "Corrected report.");
+    else if (t === "RMK") { add(t, "Remarks follow."); inRmk = true; }
+    else if (!seenStation && /^[A-Z][A-Z0-9]{3}$/.test(t)) { add(t, "Station identifier."); seenStation = true; }
+    else if (!seenTime && (m = t.match(/^(\d{2})(\d{2})(\d{2})Z$/))) { add(t, `Day ${+m[1]} of the month at ${m[2]}${m[3]} Zulu (UTC).`); seenTime = true; }
+    else if ((m = t.match(/^(\d{3}|VRB)(\d{2,3})(?:G(\d{2,3}))?KT$/))) {
+      const spd = +m[2];
+      let s;
+      if (m[1] === "000" && spd === 0) s = "Calm.";
+      else if (m[1] === "VRB") s = `Variable direction at ${spd} kt`;
+      else s = `From ${m[1]}° true (${compass(+m[1])}) at ${spd} kt`;
+      if (m[3]) s += `, gusting ${+m[3]} kt`;
+      add(t, s.endsWith(".") ? s : s + ".");
+    }
+    else if ((m = t.match(/^(\d{3})V(\d{3})$/))) add(t, `Wind direction varying between ${m[1]}° and ${m[2]}°.`);
+    else if (/^\d{1,2}$/.test(t) && (m = next.match(/^(\d)\/(\d{1,2})SM$/))) {
+      st.vis = +t + m[1] / m[2];
+      add(t + " " + next, `Visibility ${t} ${m[1]}/${m[2]} statute miles.`);
+      i++;
+    }
+    else if ((m = t.match(/^([MP])?(\d{1,2})(?:\/(\d{1,2}))?SM$/))) {
+      const v = m[3] ? m[2] / m[3] : +m[2];
+      st.vis = m[1] === "M" ? v - 0.01 : v;
+      add(t, `Visibility ${m[1] === "M" ? "less than " : m[1] === "P" ? "greater than " : ""}${m[3] ? m[2] + "/" + m[3] : m[2]} statute mile${v > 1 ? "s" : ""}.`);
+    }
+    else if ((m = t.match(/^R(\d{2}[LCR]?)\/([MP]?)(\d{4})(?:V([MP]?)(\d{4}))?FT$/))) {
+      const q = x => x === "M" ? "less than " : x === "P" ? "more than " : "";
+      add(t, `Runway ${m[1]} visual range ${q(m[2])}${ft(+m[3])}${m[5] ? " varying to " + q(m[4]) + ft(+m[5]) : ""}.`);
+    }
+    else if (t === "CLR") add(t, "Clear below 12,000 ft (automated station).");
+    else if (t === "SKC") add(t, "Sky clear.");
+    else if ((m = t.match(/^(FEW|SCT|BKN|OVC)(\d{3})(CB|TCU)?$/))) {
+      const h = +m[2] * 100;
+      const isCeil = m[1] === "BKN" || m[1] === "OVC";
+      if (isCeil && (st.ceiling === null || h < st.ceiling)) st.ceiling = h;
+      add(t, `${COVER[m[1]]} at ${ft(h)} AGL${m[3] === "CB" ? ", cumulonimbus" : m[3] === "TCU" ? ", towering cumulus" : ""}.${isCeil ? " Counts as a ceiling." : ""}`);
+    }
+    else if ((m = t.match(/^VV(\d{3})$/))) {
+      const h = +m[1] * 100;
+      if (st.ceiling === null || h < st.ceiling) st.ceiling = h;
+      add(t, `Sky obscured; vertical visibility ${ft(h)}. Counts as a ceiling.`);
+    }
+    else if ((m = t.match(/^(M?\d{2})\/(M?\d{2})?$/))) {
+      st.temp = signed(m[1]);
+      st.dew = m[2] ? signed(m[2]) : null;
+      add(t, `Temperature ${st.temp}°C${st.dew !== null ? `, dewpoint ${st.dew}°C (spread ${st.temp - st.dew}°C)` : ", dewpoint missing"}.`);
+    }
+    else if ((m = t.match(/^A(\d{2})(\d{2})$/))) add(t, `Altimeter ${m[1]}.${m[2]} inHg.`);
+    else if ((m = t.match(/^Q(\d{4})$/))) add(t, `Altimeter (QNH) ${+m[1]} hPa.`);
+    else if (decodeWx(t)) add(t, decodeWx(t) + ".");
+    else add(t, "Not recognized.");
+    i++;
+  }
+
+  return { rows, st, category: flightCategory(st) };
+}
+
+function flightCategory(st) {
+  if (st.vis === null && st.ceiling === null) return null;
+  const c = st.ceiling === null ? Infinity : st.ceiling;
+  const v = st.vis === null ? Infinity : st.vis;
+  if (c < 500 || v < 1) return "LIFR";
+  if (c < 1000 || v < 3) return "IFR";
+  if (c <= 3000 || v <= 5) return "MVFR";
+  return "VFR";
+}
+
+function renderDecode() {
+  const out = document.getElementById("decodeOut");
+  const raw = document.getElementById("metarIn").value;
+  out.innerHTML = "";
+  if (!raw.trim()) return;
+  const { rows, st, category } = decodeMetar(raw);
+
+  if (category) {
+    const p = document.createElement("p");
+    const b = document.createElement("span");
+    b.className = "badge " + category;
+    b.textContent = category;
+    const bits = [];
+    bits.push(st.ceiling === null ? "no ceiling" : "ceiling " + ft(st.ceiling));
+    if (st.vis !== null) bits.push("visibility " + (Math.round(st.vis * 100) / 100) + " SM");
+    p.append(b, "  " + bits.join(", "));
+    out.append(p);
+  }
+
+  const table = document.createElement("table");
+  rows.forEach(([tok, meaning]) => {
+    const tr = document.createElement("tr");
+    const a = document.createElement("td"); a.className = "tok"; a.textContent = tok;
+    const b = document.createElement("td"); b.textContent = meaning;
+    tr.append(a, b); table.append(tr);
+  });
+  const wrap = document.createElement("div");
+  wrap.className = "scroll";
+  wrap.append(table);
+  out.append(wrap);
+
+  if (st.temp !== null && st.dew !== null) {
+    const spread = st.temp - st.dew;
+    const note = document.createElement("div");
+    note.className = "key";
+    note.textContent = spread <= 3
+      ? `Temperature–dewpoint spread is only ${spread}°C. The air is close to saturation: watch for fog or low cloud, especially if it cools further.`
+      : `Temperature–dewpoint spread is ${spread}°C. If cumulus forms from surface heating, expect bases near ${ft(Math.round(spread / 2.5 * 10) * 100)} AGL (spread ÷ 2.5 × 1,000).`;
+    out.append(note);
+  }
+}
+document.getElementById("decodeBtn").addEventListener("click", renderDecode);
+document.querySelectorAll("[data-sample]").forEach(b => b.addEventListener("click", () => {
+  document.getElementById("metarIn").value = b.dataset.sample;
+  renderDecode();
+}));
+document.getElementById("openLive").addEventListener("click", () => {
+  const id = document.getElementById("stationIn").value.trim().toUpperCase().replace(/[^A-Z0-9]/g, "");
+  if (id.length < 3) return;
+  window.open("https://aviationweather.gov/data/metar/?ids=" + id + "&taf=1", "_blank", "noopener");
+});
+renderDecode();
+
+/* ---------- quiz ---------- */
+const QUIZ = [
+  { q: "In a METAR, what is the ceiling?", o: ["The lowest cloud layer of any amount", "The lowest broken or overcast layer, or the vertical visibility", "The highest overcast layer", "Any scattered layer below 3,000 ft"], a: 1, why: "Only BKN, OVC and VV count. FEW and SCT layers are not ceilings." },
+  { q: "METAR wind direction is given relative to:", o: ["Magnetic north", "True north", "The runway heading", "Grid north"], a: 1, why: "Written reports use true north. Wind read to you by a tower or on ATIS is magnetic." },
+  { q: "Decode: 1 1/2SM -RA BR", o: ["1.5 SM, light rain, mist", "11/2 SM, heavy rain, haze", "1.5 SM, rain ended, blowing rain", "1.5 NM, light rain, fog"], a: 0, why: "The minus sign means light, RA is rain, BR is mist. Visibility is in statute miles." },
+  { q: "What does VV002 mean?", o: ["Variable visibility 2 SM", "Vertical visibility 200 ft into an obscured sky", "Visibility 200 ft", "Clouds variable at 2,000 ft"], a: 1, why: "VV is vertical visibility into a surface-based obscuration such as fog, in hundreds of feet. It counts as a ceiling." },
+  { q: "A METAR shows 18/17 at sunset with clear skies and calm wind. What should you expect overnight?", o: ["Thunderstorms", "Strong gusty winds", "Radiation fog", "Clearing and improving visibility"], a: 2, why: "A small spread, clear skies and calm wind are the classic setup for radiation fog as the ground cools." },
+  { q: "Ceiling 800 ft and visibility 4 SM is which flight category?", o: ["VFR", "MVFR", "IFR", "LIFR"], a: 2, why: "Use the worse of the two. A ceiling of 500 to below 1,000 ft is IFR, even though 4 SM alone would be MVFR." },
+  { q: "A TAF forecasts the weather within what distance of the airport?", o: ["5 statute miles", "10 nautical miles", "25 statute miles", "The whole Class B airspace"], a: 0, why: "A TAF covers 5 statute miles from the center of the runway complex. VC in a TAF means 5 to 10 SM." },
+  { q: "In a TAF, TEMPO 0920/0922 means:", o: ["A permanent change starting at 20Z", "A 20 to 22% chance", "Temporary conditions between 20Z and 22Z on the 9th", "The forecast is amended at 22Z"], a: 2, why: "TEMPO describes fluctuations generally lasting less than an hour each and covering less than half the period." },
+  { q: "A PIREP begins with UUA. That means it is:", o: ["An unverified report", "An urgent report", "An upper-air report", "From an unmanned aircraft"], a: 1, why: "UUA is urgent: severe icing or turbulence, tornadoes, hail, significant wind shear or volcanic ash." },
+  { q: "Cloud bases in a PIREP are given in feet:", o: ["AGL", "MSL", "Above the nearest airport", "Pressure altitude only"], a: 1, why: "Pilots report what the altimeter shows, so PIREP heights are MSL. METAR and TAF heights are AGL." },
+  { q: "Which AIRMET covers moderate icing and freezing levels?", o: ["Sierra", "Tango", "Zulu", "Whiskey"], a: 2, why: "Zulu = zero degrees. Sierra covers IFR and mountain obscuration; Tango covers turbulence, strong surface winds and LLWS." },
+  { q: "Which would be issued for severe turbulence not associated with thunderstorms?", o: ["AIRMET Tango", "SIGMET", "Convective SIGMET", "TAF amendment"], a: 1, why: "AIRMETs stop at moderate. Severe or extreme turbulence outside thunderstorms calls for a SIGMET." },
+  { q: "A Convective SIGMET is valid for up to:", o: ["1 hour", "2 hours", "4 hours", "6 hours"], a: 1, why: "They are issued hourly at 55 minutes past and are valid for up to 2 hours." },
+  { q: "A Convective SIGMET automatically implies:", o: ["Only heavy rain", "Severe or greater turbulence, severe icing and low-level wind shear", "IFR conditions at all airports in the area", "A tornado on the ground"], a: 1, why: "Those hazards come with every significant thunderstorm, so they are implied and not listed separately." },
+  { q: "What three things does a thunderstorm need to form?", o: ["Cold air, high pressure, wind", "Moisture, unstable air, a lifting action", "A front, a jet stream, hail", "Stable air, moisture, an inversion"], a: 1, why: "Sufficient water vapor, an unstable lapse rate, and something to start the air rising." },
+  { q: "The mature stage of a thunderstorm begins when:", o: ["The anvil forms", "Lightning is first seen", "Precipitation begins to fall from the cloud base", "Updrafts stop"], a: 2, why: "Falling precipitation signals that downdrafts have developed alongside the updrafts. This is the most intense stage." },
+  { q: "Which set describes stable air?", o: ["Cumuliform clouds, showers, good visibility, turbulence", "Stratiform clouds, steady precipitation, poor visibility, smooth air", "Towering cumulus, hail, gusty winds", "Clear skies and strong thermals"], a: 1, why: "Stable air resists vertical motion, so clouds spread out in layers and haze and fog stay trapped." },
+  { q: "Around a low in the Northern Hemisphere, air flows:", o: ["Clockwise, outward and descending", "Clockwise, inward and rising", "Counterclockwise, inward and rising", "Counterclockwise, outward and descending"], a: 2, why: "Rising air in a low is why lows bring cloud and precipitation." },
+  { q: "You encounter freezing rain at your altitude. This tells you:", o: ["The air above you is colder", "There is a layer of above-freezing air above you", "You are above the cloud tops", "Icing will be light rime"], a: 1, why: "The rain formed in or fell through warm air aloft, then dropped into below-freezing air where you are." },
+  { q: "On a surface chart, a blue line with triangles is a:", o: ["Warm front", "Cold front", "Occluded front", "Trough"], a: 1, why: "Blue with triangles is a cold front. The triangles point the way it is moving." },
+  { q: "A purple line with both triangles and half-circles on the same side is:", o: ["A stationary front", "A squall line", "An occluded front", "A dryline"], a: 2, why: "An occluded front: a cold front has caught up with a warm front. A stationary front has the symbols on opposite sides." },
+  { q: "A wind barb with one pennant, one long barb and one short barb shows:", o: ["15 kt", "25 kt", "65 kt", "115 kt"], a: 2, why: "Pennant 50 + long barb 10 + short barb 5 = 65 knots." },
+  { q: "A station plot shows 982 in the upper right. The sea-level pressure is:", o: ["982.0 hPa", "998.2 hPa", "1098.2 hPa", "29.82 inHg"], a: 1, why: "It is the last three digits in tenths. Put a 9 or 10 in front, whichever lands nearest 1000: 998.2 hPa." },
+  { q: "Why does a cold front produce a narrow band of intense weather?", o: ["Cold air holds more moisture", "Its steep leading edge forces warm air up quickly", "It moves more slowly than a warm front", "Cold air rises over the warm air"], a: 1, why: "Dense cold air wedges under the warm air with a steep slope, so the lifting is rapid and concentrated along the front." },
+  { q: "Which cloud sequence signals an approaching warm front?", o: ["Cumulus, towering cumulus, cumulonimbus", "Cirrus, cirrostratus, altostratus, nimbostratus", "Stratus, then clear skies", "Lenticular, then rotor clouds"], a: 1, why: "Warm air glides up a shallow slope, so the highest clouds arrive first and the bases lower steadily as the front nears." },
+  { q: "Why is the weather usually fair in a high pressure area?", o: ["Air rises and cools", "Air sinks, is compressed and warms, which evaporates cloud", "There is no water vapor in a high", "The Coriolis force is weaker"], a: 1, why: "Sinking air warms and dries. The same sinking can trap haze and fog under an inversion, though." },
+  { q: "About how much of dry air is oxygen?", o: ["78%", "50%", "21%", "4%"], a: 2, why: "Nitrogen is about 78%, oxygen about 21%, and the last 1% is argon, carbon dioxide and trace gases. Water vapor varies from 0 to about 4%." },
+  { q: "In the Northern Hemisphere, with the wind at your back, low pressure is:", o: ["Ahead of you", "Behind you", "To your left", "To your right"], a: 2, why: "Buys Ballot's law. Wind circles counterclockwise around a low, so the low is on your left." },
+  { q: "Winds aloft show 9900 for your altitude. The wind is:", o: ["090° at 0 kt, missing data", "Light and variable", "From 990° (an error)", "99 kt from the north"], a: 1, why: "9900 is the code for light and variable, less than 5 knots." }
+];
+
+const quizBody = document.getElementById("quizBody");
+const scoreEl = document.getElementById("score");
+let answered = 0, correct = 0;
+
+function bestScore() { try { return +localStorage.getItem("wxBest") || 0; } catch (e) { return 0; } }
+function updateScore() {
+  if (answered === QUIZ.length && correct > bestScore()) { try { localStorage.setItem("wxBest", correct); } catch (e) {} }
+  const best = bestScore();
+  scoreEl.textContent = `Score: ${correct} / ${answered} answered (${QUIZ.length} questions)` + (best ? ` · Best: ${best} / ${QUIZ.length}` : "");
+}
+function renderQuiz() {
+  answered = 0; correct = 0; quizBody.innerHTML = "";
+  QUIZ.forEach((item, n) => {
+    const card = document.createElement("div");
+    card.className = "card q";
+    const h = document.createElement("strong");
+    h.textContent = `${n + 1}. ${item.q}`;
+    const opts = document.createElement("div");
+    opts.className = "opts";
+    const why = document.createElement("div");
+    why.className = "why";
+    item.o.forEach((text, k) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.textContent = text;
+      b.addEventListener("click", () => {
+        opts.querySelectorAll("button").forEach((x, j) => { x.disabled = true; if (j === item.a) x.classList.add("right"); });
+        if (k === item.a) correct++; else b.classList.add("wrong");
+        answered++;
+        why.textContent = (k === item.a ? "Correct. " : "Not quite. ") + item.why;
+        updateScore();
+      });
+      opts.append(b);
+    });
+    card.append(h, opts, why);
+    quizBody.append(card);
+  });
+  updateScore();
+}
+document.getElementById("quizReset").addEventListener("click", () => { renderQuiz(); window.scrollTo(0, 0); });
+renderQuiz();
+</script>
+<style>wa-mark{display:block;position:absolute;top:calc(env(safe-area-inset-top,0px) + 3px);right:calc(env(safe-area-inset-right,0px) + 8px);z-index:2147483647;pointer-events:none;-webkit-user-select:none;user-select:none;font:600 10px/1 system-ui,-apple-system,sans-serif;letter-spacing:.4px;text-transform:none;color:#8a8f99;opacity:.75;white-space:nowrap}@media (max-width:600px){wa-mark{top:calc(env(safe-area-inset-top,0px) + 1px);font-size:8.5px}}@media screen and (min-width:601px){wa-mark{position:fixed;top:4px;font-size:12px;padding:3px 7px;border-radius:5px;background:rgba(22,35,58,.6);color:#fff;opacity:.9}}@media print{wa-mark{display:none}}</style>
+<wa-mark>WillemsenAviation&#8482;</wa-mark>
+</body>
+</html>
