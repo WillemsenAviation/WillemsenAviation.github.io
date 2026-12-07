@@ -107,7 +107,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 const $=s=>document.querySelector(s),PI=Math.PI,D=PI/180;
 const S={roll:0,pitch:0,rud:0,flap:0,trim:0,thr:.15,mix:1,key:'both',sel:'both',shut:true,aux:false,bat:true,alt:true,avi:true,bcn:true,nav:false,strobe:false,land:false,taxi:false,pitot:false,resp:false,tint:true,carb:false,var:'carb',ign:'mag',sfoff:false,bl:0,br:0,park:false,pkv:0,ht:0,ca:.5,def:true,vent:true};
 const leftLive=()=>(S.key==='l'||S.key==='both')&&(S.ign!=='sf'||!S.sfoff),rightLive=()=>S.key==='r'||S.key==='both';
-const A={bl:0,br:0,r:0,p:0,y:0,t:0,flap:0,rpm:0,bank:0,pit:0,yaw:0,lift:0};
+const A={ch:0,bl:0,br:0,r:0,p:0,y:0,t:0,flap:0,rpm:0,bank:0,pit:0,yaw:0,lift:0};
 let mode='ext',sel=null,cab=false;
 const hooks={look(){},focus(){},cam(){},cab(){}};
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -161,7 +161,7 @@ const DEF=[
 ['fdiv','Flow divider and nozzles',['fuel','eng'],`The flow divider on top of the engine splits the metered fuel evenly among four lines, each feeding an injector nozzle at a cylinder intake port. It also gives a clean fuel cutoff at shutdown.`,{var:'inj'}],
 ['gline','Gravity feed line',['fuel'],`On carbureted 172s there are no fuel pumps. Fuel runs by gravity from the selector straight to the strainer and on to the carburetor.`,{var:'carb'}],
 ['carb','Carburetor',['fuel','eng'],`Float-type, updraft carburetor bolted under the engine on carbureted 172s. It mixes fuel with air, and the mixture then travels up the intake pipes to the cylinders.`,{var:'carb'}],
-['cheat','Carburetor heat',['fuel','eng'],`A valve in the carburetor air box. Pulling CARB HEAT shuts off the filtered outside air and takes in air warmed by a shroud around the exhaust. Use it whenever carburetor ice is suspected, and as your POH directs for low-power descents.`,{var:'carb'}],
+['cheat','Carburetor heat',['fuel','eng'],`A flapper valve in the air box under the carburetor chooses where the engine's air comes from. Knob in: cold, filtered air from the nose inlet. Knob out: hot, unfiltered air from a shroud around an exhaust riser. The CARB HEAT knob on the panel moves the valve through a push-pull cable. Use it whenever carburetor ice is suspected, and as your POH directs for low-power descents.`,{var:'carb'}],
 ['primer','Primer',['fuel','eng'],`A small hand pump on the panel. It draws fuel from the strainer and squirts it straight into the cylinder intake ports to help a cold engine start. Lock it in after use.`,{var:'carb'}],
 ['drains','Sump drains',['fuel'],`Thirteen drain points: five under each wing tank and three under the fuselage for the selector, reservoir and strainer. Sample every one before the first flight of the day and after refueling. Look for blue 100LL with no water or sediment.`],
 ['bat','Main battery',['elec'],`24-volt battery on the left forward side of the firewall. It powers the starter, and it can run the electrical system for a limited time if the alternator fails.`],
@@ -290,7 +290,7 @@ fw:`It is sealed around every cable, wire and line that passes through it, to ke
 Object.assign(HOW,{
 gline:`The tanks sit well above the engine, and that height gives enough pressure to feed the carburetor without a pump.`,
 carb:`Air speeds up through a narrow venturi in the throat. The drop in pressure there draws fuel from the float bowl through a jet. A float and needle valve keep the bowl level constant. The throttle is a butterfly valve above the venturi, and the mixture control restricts the fuel going to the jet. The pressure drop and the evaporating fuel chill the throat, which is why ice can form even on a warm, humid day.`,
-cheat:`Hot air melts ice in the venturi. Hot air is also less dense, so the mixture gets richer and RPM drops a little when you apply it. If ice was present, RPM drops, the engine may run rough as the ice melts, and then RPM rises above where it started. The heated air bypasses the filter, so limit its use on the ground.`,
+cheat:`Actuation: pulling the knob pulls a steel wire that slides inside a fixed housing running through the firewall to a bracket at the carburetor. The wire lifts an arm on the valve shaft, and the door swings across the air box to close the cold-air duct and open the hot-air duct. Pushing the knob in swings it back. There is no spring or motor, so the door stays where the knob puts it, and the control is normally used either full on or full off. Effect: hot air melts ice in the venturi. Hot air is also less dense, so the mixture gets richer and RPM drops when you apply it: about 100 to 225 RPM at full throttle per the 172N manual. If ice was present, the engine may run rough as it melts, and then RPM rises above where it started. The heated air bypasses the filter, so limit its use on the ground.`,
 primer:`Pulling the plunger out fills it with fuel from the strainer. Pushing it in sends that fuel through small lines to the intake ports. A primer left unlocked can let extra fuel be drawn in and make the engine run rough.`});
 const MD={
 flap:`Single-slot flaps on the inboard trailing edge, electrically driven from 0° to 40°. They slide aft on tracks as they lower. Maximum flap speed is 85 KIAS (100 mph) at any setting. Full 40° gives a steep approach and a lot of drag, so on a go-around bring them to 20° promptly.`,
@@ -353,12 +353,12 @@ const rng=(k,min,l,lo,hi)=>`<label class="rg">${l}<input type="range" data-r="${
 const FL=()=>[[0,'Up'],[10,'10°'],[20,'20°'],[30,'30°']].concat(S.var==='carb'?[[40,'Full 40°']]:[]),VS=()=>`<h3>Airplane</h3>${seg('var',[['carb','172M (carbureted)'],['inj','172S (injected)']])}`,IGN=()=>`<h3>Left ignition</h3>${seg('ign',[['mag','Magneto'],['sf','SureFly']])}`+(S.ign==='sf'?`<div class="btns">${sw('sfoff','SureFly fuse pulled')}</div>`+SFD():''),THR=()=>rng('thr',0,'Throttle','Idle','Full power'),MIX=()=>rng('mix',0,'Mixture','Idle cutoff','Full rich');
 function ctl(){let h='';
  if(mode==='ext'||mode==='link')h=`<div class="two"><div><h3>Yoke</h3><div class="pad" id="pad" role="slider" aria-label="Yoke: drag left or right to turn it, up to push, down to pull" aria-valuenow="0" tabindex="0"><span style="left:50%;top:3px;transform:translateX(-50%)">Push</span><span style="left:50%;bottom:3px;transform:translateX(-50%)">Pull</span><svg class="knob" id="knob" viewBox="-64 -48 128 96" aria-hidden="true"><path d="M-46,-30 L-46,2 Q-46,22 -24,22 L24,22 Q46,22 46,2 L46,-30" fill="none" stroke="#1c1f23" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/><path d="M-46,-30 L-46,-6 M46,-30 L46,-6" stroke="#3a4047" stroke-width="9" stroke-linecap="round"/><rect x="-19" y="6" width="38" height="30" rx="7" fill="#2a2e33"/><circle cx="0" cy="21" r="8" fill="#ff6a13"/></svg></div></div><div><h3>Flaps</h3>${seg('flap',FL(),1)}</div></div>`+rng('rud',-100,'Rudder pedals','Left pedal','Right pedal')+rng('trim',-100,'Elevator trim','Nose down','Nose up')+`<div class="btns"><button data-act="c">Center controls</button>${mode==='ext'?sw('resp','Show flight response')+sw('tint','Colour-code surfaces'):''}</div>`+(cab?'':VS());
- if(mode==='fuel')h=`<h3>Airplane</h3>${seg('var',[['carb','172M (carbureted)'],['inj','172S (injected)']])}`+`<h3>Fuel selector</h3>${seg('sel',[['left','Left'],['both','Both'],['right','Right']])}<div class="btns">${S.var==='carb'?sw('carb','Carb heat on'):sw('shut','Shutoff valve open')+sw('aux','Aux fuel pump')}</div>`+THR()+MIX();
+ if(mode==='fuel')h=`<h3>Airplane</h3>${seg('var',[['carb','172M (carbureted)'],['inj','172S (injected)']])}`+`<h3>Fuel selector</h3>${seg('sel',[['left','Left'],['both','Both'],['right','Right']])}<div class="btns">${S.var==='carb'?sw('carb','CARB HEAT knob pulled (on)'):sw('shut','Shutoff valve open')+sw('aux','Aux fuel pump')}</div>`+THR()+MIX();
  if(mode==='elec')h=IGN()+`<h3>Switches</h3><div class="btns">${sw('bat','Master BAT')}${sw('alt','Master ALT')}${sw('avi','Avionics')}${sw('bcn','Beacon')}${sw('nav','Nav lights')}${sw('strobe','Strobes')}${sw('land','Landing light')}${sw('taxi','Taxi light')}${sw('pitot','Pitot heat')}${sw('aux','Fuel pump')}</div><h3>Magnetos</h3>${seg('key',[['off','Off'],['r','R'],['l','L'],['both','Both']])}<h3>Flaps</h3>${seg('flap',FL())}`+THR()+VS();
- if(mode==='eng')h=IGN()+`<h3>Engine type</h3>${seg('var',[['carb','172M (carbureted)'],['inj','172S (injected)']])}`+`<h3>Magnetos</h3>${seg('key',[['off','Off'],['r','R'],['l','L'],['both','Both']])}`+THR()+MIX()+`<div class="btns">${sw('carb','Carb heat on')}</div>`;
+ if(mode==='eng')h=IGN()+`<h3>Engine type</h3>${seg('var',[['carb','172M (carbureted)'],['inj','172S (injected)']])}`+`<h3>Magnetos</h3>${seg('key',[['off','Off'],['r','R'],['l','L'],['both','Both']])}`+THR()+MIX()+(S.var==='carb'?`<div class="btns">${sw('carb','CARB HEAT knob pulled (on)')}</div>`:'');
  if(mode==='brk')h=rng('bl',0,'Left brake pedal','Released','Full pressure')+rng('br',0,'Right brake pedal','Released','Full pressure')+`<div class="btns"><button data-act="bb">Both brakes on</button><button data-act="b0">Release pedals</button>${sw('park','Parking brake handle pulled')}</div>`;
  if(mode==='air')h=rng('ht',0,'CABIN HT knob','Pushed in (off)','Pulled out (full heat)')+rng('ca',0,'CABIN AIR knob','Pushed in (closed)','Pulled out (open)')+`<div class="btns">${sw('def','Defroster outlets open')}${sw('vent','Overhead vents open')}</div><h3>Magnetos</h3>${seg('key',[['off','Off'],['r','R'],['l','L'],['both','Both']])}`+THR();
- if(cab)h+=THR()+MIX()+`<div class="btns">${sw('carb','Carb heat on')}${S.var==='carb'?'':sw('shut','Fuel shutoff open')}</div><h3>Fuel selector</h3>${seg('sel',[['left','Left'],['both','Both'],['right','Right']])}<h3>Magnetos</h3>${seg('key',[['off','Off'],['r','R'],['l','L'],['both','Both']])}`;
+ if(cab)h+=THR()+MIX()+`<div class="btns">${S.var==='carb'?sw('carb','CARB HEAT knob pulled (on)'):sw('shut','Fuel shutoff open')}</div><h3>Fuel selector</h3>${seg('sel',[['left','Left'],['both','Both'],['right','Right']])}<h3>Magnetos</h3>${seg('key',[['off','Off'],['r','R'],['l','L'],['both','Both']])}`;
  ctlEl.innerHTML=h;ctlEl.hidden=!h;document.body.dataset.mode=mode;const p=$('#pad');
  if(p){const mv=e=>{const r=p.getBoundingClientRect();S.roll=Math.max(-1,Math.min(1,((e.clientX-r.left)/r.width-.5)*2.3));S.pitch=Math.max(-1,Math.min(1,((e.clientY-r.top)/r.height-.5)*2.3));knob();};
   p.onpointerdown=e=>{p.setPointerCapture(e.pointerId);mv(e);p.onpointermove=mv;};p.onpointerup=p.onpointercancel=()=>{p.onpointermove=null;};p.ondblclick=()=>{S.roll=S.pitch=0;knob();};}
@@ -705,7 +705,30 @@ line('edp',C.fuel,[[1.3,-.425,-.12],[1.3,-.3,-.12],[1.3,-.18,-.08]],P,ef,{flow:1
  lathe('carb',C.alu,[[.028,-.06],[.036,-.055],[.036,-.02],[.046,-.012],[.046,.03],[.04,.044],[.054,.048],[.054,.058],[.028,.058]],'y',[1.37,-.335,0]);for(let i=0;i<4;i++){const a=PI/4+i*PI/2;nut('carb',0x9aa3ad,.007,.01,'y',[1.37+Math.cos(a)*.046,-.272,Math.sin(a)*.046]);}
  lathe('carb',0xb4bbc3,[[0,-.032],[.03,-.032],[.037,-.024],[.037,.02],[.03,.028],[0,.028]],'y',[1.44,-.35,0]);nut('carb',0xd4a017,.01,.012,'y',[1.44,-.387,0]);cyl('carb',0x8d96a0,.012,.11,'z',[1.37,-.31,0]);
  rod('carb',0x30343a,[1.37,-.31,.055],[1.37,-.38,.095],.008);sph('carb',0x30343a,.012,[1.37,-.38,.095]);rod('carb',0xc8102e,[1.37,-.31,-.055],[1.37,-.25,-.095],.008);sph('carb',0xc8102e,.012,[1.37,-.25,-.095]);
- box('cheat',0x4a5058,[.11,.07,.11],[1.37,-.425,0]);tube('cheat',0xc65d1e,[[1.52,-.51,.04],[1.46,-.53,.08],[1.41,-.45,.06]],.022);tor('cheat',0x5c4033,.06,.009,'x',[1.53,-.45,0]);
+ /* carburetor heat: see-through air box with a flapper valve, cold duct from the filter, hot duct from a shroud on an exhaust riser,
+    and the push-pull cable from the panel knob to the valve arm */
+ {const HOT=0xff5a2a,COOL=0x7cc4ff,bx=1.375,by=-.43,px=1.385,af=()=>A.rpm>80?.3+S.thr*.5:0,Zv=new THREE.Vector3(0,0,1),
+   rings=(id,c,D,r,step)=>{const g=new THREE.TorusGeometry(r*1.03,.0026,6,28),m=pm(id,c);let acc=step/2;for(let i=1;i<D.length;i++){const a=new THREE.Vector3(...D[i-1]),b=new THREE.Vector3(...D[i]),L=a.distanceTo(b);if(L<1e-6)continue;const d=b.clone().sub(a).normalize();while(acc<L){const t=mk(g,m);t.position.copy(a).addScaledVector(d,acc);t.quaternion.setFromUnitVectors(Zv,d);add(id,t);acc+=step;}acc-=L;}};
+  box('cheat',0x9aa3ae,[.085,.07,.12],[bx,by,0],P,{opacity:.26});
+  [.037,-.037].forEach(d=>box('cheat',0x4a5058,[.091,.005,.126],[bx,by+d,0]));[[1,1],[1,-1],[-1,1],[-1,-1]].forEach(q=>box('cheat',0x4a5058,[.005,.07,.005],[bx+q[0]*.043,by,q[1]*.0605]));
+  [1,-1].forEach(d=>{lathe('cheat',d>0?0xb5651d:0x3a4047,[[.023,0],[.031,0],[.031,d*.006],[.027,d*.006],[.027,d*.024],[.023,d*.024]],'z',[px,by,d*.06]);});
+  /* flapper door on its shaft, with the outside arm */
+  AN.chv=new THREE.Group();AN.chv.position.set(bx,by-.035,0);P.add(AN.chv);
+  box('cheat',0xffc857,[.078,.09,.005],[0,.045,0],AN.chv);cyl('cheat',0x23272b,.005,.132,'x',[-.012,0,0],AN.chv);
+  box('cheat',0x23272b,[.008,.014,.058],[-.066,0,.027],AN.chv);sph('cheat',0xc8102e,.009,[-.066,0,.05],AN.chv);nut('cheat',0xd9dde2,.009,.008,'x',[bx-.046,by-.035,0]);
+  /* inner wire, slides in and out of the housing */
+  AN.chw=new THREE.Group();P.add(AN.chw);rod('cheat',0xe8ebee,[0,0,0],[0,.15,0],.0024,AN.chw);
+  /* cable housing: knob shaft, through the firewall, to a bracket on the carburetor */
+  line('cheat',0x23272b,[[.9,-.16,-.05],[1.2,-.16,-.05],[1.309,-.2,.044],[1.309,-.362,.044]],P,null,{smooth:.05,r:.006});
+  tor('cheat',0x111111,.011,.005,'x',[1.25,-.16,-.05]);nut('cheat',0xd4a017,.0095,.02,'y',[1.309,-.366,.044]);box('cheat',0x8d96a0,[.034,.006,.026],[1.323,-.352,.044]);nut('cheat',0xd4a017,.0095,.016,'x',[.905,-.16,-.05]);
+  /* cold side: filter duct into the left of the air box */
+  VAR='carb';{const D=line('airf',0x3a4047,[[1.92,-.29,0],[1.74,-.35,-.11],[1.46,-.33,-.15],[px,by,-.15],[px,by,-.084]],P,af,{flow:1,r:.026,bead:COOL,bs:2,smooth:.05});AN.chC=LINES[LINES.length-1];
+   [[1.84,-.317,-.049,[-.18,-.06,-.11]],[1.6,-.34,-.135,[-.28,.02,-.04]]].forEach(q=>{const t=mk(new THREE.TorusGeometry(.028,.003,8,36),pm('airf',0xd9dde2));t.position.set(q[0],q[1],q[2]);t.quaternion.setFromUnitVectors(Zv,new THREE.Vector3(...q[3]).normalize());add('airf',t);});}VAR=null;
+  /* hot side: shroud round the right aft exhaust riser, flexible duct into the right of the air box */
+  lathe('cheat',0xff8a20,[[.027,-.052],[.041,-.046],[.041,.046],[.027,.052]],'y',[1.45,-.232,.318],P,{opacity:.45});[.03,-.03].forEach(d=>tor('cheat',0xc65d1e,.0415,.003,'y',[1.45,-.232+d,.318]));
+  lathe('cheat',0x30343a,[[.013,0],[.018,0],[.018,.024],[.013,.024]],'x',[1.488,-.21,.318]);lathe('cheat',0xc65d1e,[[.02,0],[.025,0],[.025,-.018],[.02,-.018]],'z',[1.45,-.25,.282]);
+  {const D=line('cheat',0xd9822b,[[1.45,-.25,.272],[1.42,-.26,.2],[px,-.36,.15],[px,by,.13],[px,by,.084]],P,af,{flow:1,r:.021,bead:HOT,bs:1.7,smooth:.04});AN.chH=LINES[LINES.length-1];rings('cheat',0x9a5a1c,D,.021,.02);
+   tor('cheat',0xd9dde2,.023,.0035,'z',[1.45,-.25,.262]);tor('cheat',0xd9dde2,.023,.0035,'z',[px,by,.094]);}}
  line('gline',C.fuel,[[.33,-.5,0],[.4,-.5,0],[.45,-.53,0],[1.14,-.53,0],[1.24,-.43,-.12],[1.3,-.43,-.12]],P,cf,fl);line('carb',C.fuel,[[1.3,-.425,-.12],[1.3,-.38,-.07],[1.38,-.36,-.06],[1.42,-.35,-.035]],P,cf,{flow:1,r:.01,smooth:.04});
  /* primer: locking plunger on the panel, pump barrel behind it, supply from the strainer, one line to each intake port */
  cyl('primer',0xd9dde2,.026,.012,'x',[.84,-.2,-.3]);cyl('primer',0x8d96a0,.018,.08,'x',[.885,-.2,-.3]);cyl('primer',0xd9dde2,.007,.045,'x',[.815,-.2,-.3]);cyl('primer',0x111111,.025,.022,'x',[.785,-.2,-.3]);cyl('primer',0xd9dde2,.004,.056,'y',[.805,-.2,-.3]);
@@ -739,8 +762,8 @@ cyl('case',0x4a5058,.15,.008,'x',[1.935,EY,0]);{const sh=new THREE.Shape(),T=120
  tube('fdiv',C.steel,[[1.62,.14,0],[x,.14,s*.15],[x,.07,s*.3]],.004);nut('fdiv',0xd4a017,.011,.03,'y',[x,.06,s*.3]);}));
 cyl('fdiv',C.alu,.03,.045,'y',[1.62,.135,0]);nut('fdiv',0xd4a017,.013,.02,'y',[1.62,.165,0]);for(let i=0;i<4;i++){const a=PI/4+i*PI/2;nut('fdiv',0xd4a017,.007,.012,'y',[1.62+Math.cos(a)*.022,.158,Math.sin(a)*.022]);}
 cyl('sump',0x7b8794,.1,.4,'x',[1.6,-.22,0]).scale.x=.62;box('sump',0x8d96a0,[.27,.01,.2],[1.6,-.165,0]);nut('sump',0xd4a017,.013,.02,'y',[1.6,-.287,0]);for(let i=0;i<5;i++)[1,-1].forEach(q=>nut('sump',0x9aa3ad,.006,.008,'y',[1.5+i*.05,-.158,q*.09]));
-lathe('exh',0x8a5a3c,[[0,-.19],[.035,-.185],[.052,-.165],[.052,.165],[.035,.185],[0,.19]],'x',[1.58,-.45,0]);[1.45,1.52,1.64,1.71].forEach(x=>tor('exh',0x5c4033,.054,.005,'x',[x,-.45,0]));tube('exh',0x8a5a3c,[[1.42,-.45,0],[1.36,-.5,.06],[1.34,-.6,.11],[1.33,-.76,.13]],.024);tor('exh',0x5c4033,.025,.004,'y',[1.331,-.75,.129]);
-box('airf',0x30343a,[.035,.12,.24],[1.94,-.27,0]);for(let q=0;q<20;q++)box('airf',0xd9c9a3,[.012,.1,.007],[1.96,-.27,-.105+q*.011]);tube('airf',0x3a4047,[[1.92,-.29,0],[1.7,-.345,0],[1.43,-.34,0]],.03);[1.8,1.5].forEach(x=>tor('airf',0xd9dde2,.032,.003,'x',[x,x>1.6?-.322:-.344,0]));
+lathe('exh',0x8a5a3c,[[0,-.19],[.035,-.185],[.052,-.165],[.052,.165],[.035,.185],[0,.19]],'x',[1.58,-.45,0]);[1.45,1.52,1.64,1.71].forEach(x=>tor('exh',0x5c4033,.054,.005,'x',[x,-.45,0]));tube('exh',0x8a5a3c,[[1.47,-.49,0],[1.465,-.57,.03],[1.43,-.67,.1],[1.42,-.78,.12]],.024);tor('exh',0x5c4033,.025,.004,'y',[1.421,-.77,.119]);
+box('airf',0x30343a,[.035,.12,.24],[1.94,-.27,0]);for(let q=0;q<20;q++)box('airf',0xd9c9a3,[.012,.1,.007],[1.96,-.27,-.105+q*.011]);VAR='inj';tube('airf',0x3a4047,[[1.92,-.29,0],[1.7,-.345,0],[1.43,-.34,0]],.03);[1.8,1.5].forEach(x=>tor('airf',0xd9dde2,.032,.003,'x',[x,x>1.6?-.322:-.344,0]));VAR=null;
 box('servo',C.alu,[.1,.1,.1],[1.37,-.33,0]);cyl('servo',0x8d96a0,.04,.12,'x',[1.37,-.33,0]);[1.308,1.432].forEach(x=>tor('servo',0x6b7480,.04,.004,'x',[x,-.33,0]));rod('servo',0x30343a,[1.37,-.33,.05],[1.37,-.4,.09],.008);sph('servo',0x30343a,.012,[1.37,-.4,.09]);rod('servo',0xc8102e,[1.37,-.33,-.05],[1.37,-.26,-.09],.008);sph('servo',0xc8102e,.012,[1.37,-.26,-.09]);nut('servo',0xd4a017,.012,.016,'z',[1.37,-.285,.055]);
 box('edp',0xd4a017,[.06,.08,.06],[1.3,-.14,-.07]);cyl('edp',C.alu,.035,.03,'x',[1.275,-.14,-.07]);nut('edp',0x9aa3ad,.013,.014,'y',[1.3,-.186,-.075]);nut('edp',0x9aa3ad,.013,.014,'z',[1.3,-.14,-.036]);
 [1,-1].forEach(s=>{IG=s<0?'mag':null;cyl('mag',0x30343a,.04,.08,'x',[1.3,.11,s*.09]);box('mag',0x7a1f1f,[.06,.03,.06],[1.3,.16,s*.09]);IG=null;[[.018,.018],[.018,-.018],[-.018,.018],[-.018,-.018]].forEach(q=>cyl('mag',0x23272b,.007,.025,'y',[1.3+q[0],.185,s*.09+q[1]]));cyl('mag',0x9aa3ad,.05,.008,'x',[1.342,.11,s*.09]);
@@ -768,6 +791,7 @@ const decal=(id,w,h,pos,draw)=>{const k=4,c=cvs(Math.round(w*1000*k),Math.round(
  const t=new THREE.CanvasTexture(c);t.anisotropy=maxA;t.encoding=THREE.sRGBEncoding;const m=PARTS[id].mats['d'+pos.join()]=new THREE.MeshBasicMaterial({map:t,transparent:true});m.userData.tr=true;m.userData.op=1;
  const q=new THREE.Mesh(new THREE.PlaneGeometry(w,h),m);q.rotation.y=-PI/2;q.position.set(...pos);return add(id,q);};
 const hex=(id,c,r,len,pos)=>{const m=mk(new THREE.CylinderGeometry(r,r,len,6),pm(id,c,cu));m.rotation.z=PI/2;return add(id,at(m,pos));};
+decal('cheat',.052,.013,[.8425,-.118,-.05],(x,w,h)=>{x.fillStyle='#111';x.fillRect(0,0,w,h);x.fillStyle='#fff';x.font='700 9px Arial,sans-serif';x.fillText('CARB HEAT',w/2,h/2+.5);});
 /* battery */
 box('bat',0x1d2023,[.12,.13,.18],[1.34,-.06,-.34]);box('bat',0x343a41,[.128,.022,.188],[1.34,.012,-.34]);
 [-.4,-.36,-.32,-.28].forEach(z=>box('bat',0x2a2e33,[.126,.095,.007],[1.34,-.07,z]));
@@ -923,7 +947,7 @@ const ud=x=>Math.abs(x)<.5?'0°':`${Math.abs(x).toFixed(0)}° ${x>0?'down':'up'}
 function frame(){
  const dt=Math.min(clk.getDelta(),.05);t+=dt;const k=reduce?1:Math.min(1,dt*8);
  A.r+=(S.roll-A.r)*k;A.p+=(S.pitch-A.p)*k;A.y+=(S.rud-A.y)*k;A.t+=(S.trim-A.t)*k;
- const run=(leftLive()||rightLive())&&S.mix>.08&&(S.shut||S.var==='carb'),tgt=run?(650+S.thr*1750)*(.88+.12*Math.min(1,S.mix/.7))-(leftLive()&&rightLive()?0:90)-(S.carb?80:0):0;
+ const run=(leftLive()||rightLive())&&S.mix>.08&&(S.shut||S.var==='carb'),tgt=run?(650+S.thr*1750)*(.88+.12*Math.min(1,S.mix/.7))-(leftLive()&&rightLive()?0:90)-(S.carb&&S.var==='carb'?80:0):0;
  A.rpm+=(tgt-A.rpm)*Math.min(1,dt*(run?2:.9));
  const bus=S.bat?(S.alt&&A.rpm>500?28:24):0;
  if(bus)A.flap+=(S.flap-A.flap)*(reduce?1:Math.min(1,dt*1.5));
@@ -937,7 +961,9 @@ function frame(){
  AN.pedL.forEach(g=>g.position.x=-A.y*.06);AN.pedR.forEach(g=>g.position.x=A.y*.06);
  AN.tw.rotation.z=A.t*2.2;AN.nut.position.z=1.1+f*.3;AN.fp.forEach(g=>g.rotation.y=f*.9);AN.fpr.forEach(g=>g.position.x=-f*.12);
  AN.abR.rotation.y=r*.4;AN.abL.rotation.y=-r*.4;AN.apR.position.x=r*.03;AN.apL.position.x=-r*.03;
- AN.fsw.rotation.z=f*.7;AN.thr.position.x=-(1-S.thr)*.07;AN.mixk.position.x=-(1-S.mix)*.07;AN.carb.position.x=S.carb?-.06:0;AN.selh.rotation.y=({left:1,both:0,right:-1})[S.sel]*1.05;AN.shk.position.y=S.shut?0:.045;AN.mb.rotation.z=S.bat?.3:-.3;AN.ma.rotation.z=S.alt?.3:-.3;AN.av.rotation.z=S.avi?.3:-.3;
+ AN.fsw.rotation.z=f*.7;AN.thr.position.x=-(1-S.thr)*.07;AN.mixk.position.x=-(1-S.mix)*.07;AN.carb.position.x=-A.ch*.06;AN.selh.rotation.y=({left:1,both:0,right:-1})[S.sel]*1.05;AN.shk.position.y=S.shut?0:.045;AN.mb.rotation.z=S.bat?.3:-.3;AN.ma.rotation.z=S.alt?.3:-.3;AN.av.rotation.z=S.avi?.3:-.3;
+ A.ch+=((S.carb?1:0)-A.ch)*(reduce?1:Math.min(1,dt*5));{const th=(1-2*A.ch)*.7086,hot=A.ch>.5,run=A.rpm>80;AN.chv.rotation.x=th;AN.chw.position.set(1.309,-.465-.05*Math.sin(th),.05*Math.cos(th));
+  AN.chC.beads.forEach(b=>b.scale.setScalar(run&&!hot?2:1e-4));AN.chH.beads.forEach(b=>b.scale.setScalar(run&&hot?1.7:1e-4));}
  if(S.park)S.pkv=Math.max(S.pkv,S.bl,S.br);const bL=Math.max(S.bl,S.park?S.pkv:0),bR=Math.max(S.br,S.park?S.pkv:0);A.bl+=(bL-A.bl)*Math.min(1,dt*8);A.br+=(bR-A.br)*Math.min(1,dt*8);
  AN.mcL.position.y=-A.bl*.025;AN.mcR.position.y=-A.br*.025;AN.pads.forEach(q=>q[0].position.z=q[1]+q[2]*(.0075+.008*(1-A[q[3]])));AN.pk.position.x=.84-(S.park?.04:0);AN.pk.rotation.x=S.park?PI/2:0;
  {const hot=A.rpm>80?S.ht:0,tot=hot+S.ca,c=AN.airC[0].clone().lerp(AN.airC[1],tot>.01?hot/tot:0);AN.airM.forEach(m=>m.color.copy(c));AN.hv.rotation.z=(S.ht-.5)*1.2;AN.fa.rotation.y=-S.ca*.6;AN.kh.position.x=.84-S.ht*.045;AN.ka.position.x=.84-S.ca*.045;}
@@ -966,6 +992,7 @@ function frame(){
  else if(mode==='air'){const hot=A.rpm>80?S.ht:0,tot=hot+S.ca,f=tot>.01?hot/tot:0;rd=[['Air at the outlets',tot<.03?'None':f<.08?'Cool outside air':f<.5?'Warm':'Hot'],['Heater valve',A.rpm<=80?'No heat: engine stopped':S.ht<.03?'Dumping warm air overboard':S.ht>.97?'All warm air to the cabin':'Partly to the cabin'],['Fresh air door',S.ca<.03?'Closed':`${Math.round(S.ca*100)}% open`],['Defrost',S.def&&tot>=.03?(f<.08?'Blowing cool air':'Blowing warm air'):'Off']];}
  else if(mode==='ant')rd=[];
  else rd=[['RPM',rpm.toLocaleString()],['Ignition',{off:'Off',r:'Right only',l:'Left only',both:'Both'}[S.key]],['Mixture',S.mix<=.08?'Idle cutoff':S.mix>.92?'Full rich':`Leaned ${Math.round((1-S.mix)*100)}%`]];
+ if(S.var==='carb'&&(mode==='eng'||mode==='fuel'))rd.push(['Carb heat',A.ch<.05?'Off':A.ch>.95?'On':'Valve moving'],['Air to the carburetor',A.ch>.5?'Hot, unfiltered, from the exhaust shroud':'Cold, filtered, from the nose inlet']);
  if(S.ign==='sf'&&(mode==='elec'||mode==='eng'))rd.push(['SureFly power',S.sfoff?'None':'Battery']);
  const sd=$('#sfd');if(sd)sd.classList.toggle('dead',S.sfoff);
  const hs=rd.map(q=>`<div><small>${q[0]}</small><b>${q[1]}</b></div>`).join('');if(hs!==lastR){$('#read').innerHTML=hs;lastR=hs;}
