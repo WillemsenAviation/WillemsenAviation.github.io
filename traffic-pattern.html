@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="7S3 Pattern">
+<meta name="theme-color" content="#16233a">
+<title>Twin Oaks (7S3) Traffic Pattern Trainer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Literata:opsz,wght@7..72,400;7..72,600&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#f6f1e6;--card:#fffdf7;--ink:#16233a;--mute:#5d6678;--line:#e1d8c4;--acc:#1f5fbf;--path:#c2410c;--ok:#1f7a3b;--bad:#b3261e;--warn:#8a5a00}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--paper);color:var(--ink);font-family:Literata,Georgia,serif;line-height:1.45;font-size:15px;
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+h1,h2,h3,button,.num,label,th{font-family:"Barlow Condensed","Arial Narrow",sans-serif}
+header{background:var(--ink);color:#fff;padding:16px 18px}
+.wrap{max-width:1180px;margin:0 auto}
+h1{margin:0;font-size:clamp(26px,5vw,36px);line-height:1.05}
+header p{margin:4px 0 0;color:#c9d2e0;font-size:14px}
+main{max-width:1180px;margin:0 auto;padding:12px}
+.bar{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:flex-end;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+.f{display:flex;flex-direction:column;gap:3px}
+label,.lab{font-family:"Barlow Condensed",sans-serif;font-size:13px;letter-spacing:1px;text-transform:uppercase;color:var(--mute)}
+input,select{font:inherit;font-size:16px;border:1px solid var(--line);border-radius:8px;padding:5px 8px;background:#fff;color:var(--ink);min-height:36px}
+input[type=number]{width:84px}
+button{font-size:17px;font-weight:600;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:8px;padding:6px 13px;min-height:36px;cursor:pointer}
+button:hover{border-color:var(--ink)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-offset:1px}
+button.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.seg{display:flex;gap:4px;flex-wrap:wrap}
+.windline{margin:8px 4px;font-size:14px}
+.windline b.bad{color:var(--bad)}
+.tabs{display:flex;gap:6px;margin:10px 0}
+.tabs button{flex:1;font-size:19px}
+.layout{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:12px;align-items:start}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+#chart{display:block;width:100%;aspect-ratio:4/3.4;background:#dfe8cf;border-radius:8px;touch-action:manipulation}
+.hud{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px;text-align:center}
+.hud div{background:var(--ink);color:#fff;border-radius:8px;padding:5px 2px}
+.hud span{display:block;font-family:"Barlow Condensed",sans-serif;font-size:11px;letter-spacing:1px;text-transform:uppercase;color:#aebbd0}
+.hud .num{font-size:23px;font-weight:700;font-variant-numeric:tabular-nums}
+.ctl{display:flex;gap:8px;margin-top:8px;align-items:center;flex-wrap:wrap}
+#scrub{flex:1;min-width:140px}
+h2{margin:0 0 6px;font-size:24px;line-height:1.1}
+h3{margin:14px 0 4px;font-size:18px}
+p{margin:6px 0}
+.tag{display:inline-block;font-family:"Barlow Condensed",sans-serif;font-weight:600;font-size:14px;border-radius:20px;padding:1px 10px;margin-bottom:6px;color:#fff}
+.tag.ok{background:var(--ok)}.tag.warn{background:var(--warn)}.tag.bad{background:var(--bad)}
+ol.steps{list-style:none;padding:0;margin:10px 0;counter-reset:s}
+ol.steps li{counter-increment:s;border:1px solid var(--line);border-radius:10px;padding:8px 10px 8px 40px;margin-bottom:6px;position:relative;cursor:pointer;background:#fff}
+ol.steps li::before{content:counter(s);position:absolute;left:10px;top:9px;width:21px;height:21px;border-radius:50%;background:var(--line);font:700 13px/21px "Barlow Condensed",sans-serif;text-align:center}
+ol.steps li.on{border-color:var(--path);box-shadow:inset 4px 0 0 var(--path)}
+ol.steps li.on::before{background:var(--path);color:#fff}
+ol.steps b{font-family:"Barlow Condensed",sans-serif;font-size:18px}
+ol.steps .t{font-size:14px}
+.radio{font-size:13.5px;margin-top:5px;padding:5px 8px;background:#eef3fb;border-radius:6px;color:#133b78}
+.src{font-size:12.5px;color:var(--mute);margin-top:8px}
+.arrive{border:1px dashed var(--acc);border-radius:10px;padding:8px 10px;margin-bottom:10px}
+.q{font-size:17px;margin:6px 0 10px}
+.opt{display:block;width:100%;text-align:left;margin-bottom:6px;font-family:Literata,Georgia,serif;font-weight:400;font-size:15px}
+.opt.right{background:#e3f4e6;border-color:var(--ok)}
+.opt.wrong{background:#fbe9e7;border-color:var(--bad)}
+.hide{display:none!important}
+footer{max-width:1180px;margin:0 auto;padding:4px 18px 26px;font-size:12.5px;color:var(--mute)}
+svg text{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:600;paint-order:stroke;stroke:#fffdf7;stroke-linejoin:round;fill:#16233a}
+@media (max-width:860px){.layout{grid-template-columns:1fr}#chart{aspect-ratio:1}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <h1>Twin Oaks (7S3) Traffic Pattern Trainer</h1>
+  <p>Stark’s Twin Oaks Airpark, Hillsboro, Oregon · CTAF 123.05 · Elevation 170 ft · Pattern 1,200 ft MSL · Runway 02/20, 2,465 × 48 ft · Left traffic · Calm wind: runway 02 · No tower · Runway ends are not visible from each other</p>
+</div></header>
+<main>
+  <div class="bar">
+    <div class="f"><span class="lab">Runway in use</span><div class="seg" id="rwySeg"><button data-v="02">02</button><button data-v="20">20</button></div></div>
+    <div class="f"><span class="lab">Traffic</span><div class="seg" id="sideSeg"><button data-v="L">Left</button><button data-v="R">Right</button></div></div>
+    <div class="f"><label for="wdir">Wind from °</label><input id="wdir" type="number" min="0" max="360" step="10" value="50"></div>
+    <div class="f"><label for="wspd">Wind kt</label><input id="wspd" type="number" min="0" max="40" value="10"></div>
+    <div class="f"><label for="elev">Field elev ft</label><input id="elev" type="number" min="-200" max="12000" step="10" value="170"></div>
+    <div class="f"><label for="tpa">Pattern ft AGL</label><input id="tpa" type="number" min="600" max="1500" step="10" value="1030"></div>
+    <div class="f"><label for="apt">Airport name</label><input id="apt" type="text" value="Twin Oaks" size="13" maxlength="24"></div>
+  </div>
+  <p class="windline" id="windline" aria-live="polite"></p>
+
+  <div class="tabs" id="tabs" role="tablist">
+    <button data-v="pattern">The pattern</button>
+    <button data-v="entry">Entries &amp; departures</button>
+    <button data-v="quiz">Quiz</button>
+  </div>
+
+  <div class="layout">
+    <section class="card">
+      <svg id="chart" role="img" aria-label="North-up diagram of runway 02/20 and the flight path"></svg>
+      <div class="hud">
+        <div><span>Heading</span><b class="num" id="hHdg"></b></div>
+        <div><span>Track</span><b class="num" id="hTrk"></b></div>
+        <div><span>Alt MSL</span><b class="num" id="hAlt"></b></div>
+        <div><span>Height AGL</span><b class="num" id="hAgl"></b></div>
+      </div>
+      <div class="ctl">
+        <button id="play">▶ Fly</button>
+        <input id="scrub" type="range" min="0" max="1000" value="0" aria-label="Position along the path">
+        <select id="rate" aria-label="Animation speed"><option value="4">4×</option><option value="8" selected>8×</option><option value="16">16×</option></select>
+      </div>
+    </section>
+
+    <section class="card" id="side">
+      <div id="entryPick" class="hide">
+        <div class="arrive">
+          <label for="from">Where are you arriving from?</label><br>
+          <select id="from"></select>
+          <p id="advice" aria-live="polite"></p>
+        </div>
+        <span class="lab">Entries</span>
+        <div class="seg" id="entrySeg"></div>
+        <span class="lab">Departures and go-around</span>
+        <div class="seg" id="depSeg" style="margin-bottom:10px"></div>
+      </div>
+      <div id="info"></div>
+      <div id="quiz" class="hide"></div>
+    </section>
+  </div>
+</main>
+<footer>
+  Training aid only. 7S3 data: FAA record effective 26 November 2026, as listed by AirNav. Procedure sources: AIM 4-3-2 to 4-3-5, AC 90-66C, Airplane Flying Handbook (FAA-H-8083-3C) chapter 8, 14 CFR 91.113 and 91.126.
+  Always check the Chart Supplement for the real traffic direction and pattern altitude, and your POH for speeds. Headings and wind are magnetic
+  (METAR wind is true; ATIS and tower wind is magnetic). The diagram is north up and not for navigation.
+</footer>
+
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const S = {rwy:"02", side:"L", tab:"pattern", route:"lap", entry:"e45", wd:50, ws:10, elev:170, tpa:1030, apt:"Twin Oaks", s:0, playing:false};
+const HALF = 0.2, W = 0.8;            // half runway length and downwind offset, NM
+const TAS = 90;
+
+const norm = d => ((d % 360) + 360) % 360;
+const hdg = d => { const n = Math.round(norm(d)) % 360; return String(n === 0 ? 360 : n).padStart(3,"0") + "°"; };
+const vec = b => [Math.sin(b*Math.PI/180), Math.cos(b*Math.PI/180)];   // x east, y north
+const brg = (x,y) => norm(Math.atan2(x,y)*180/Math.PI);
+const rwyHdg = () => S.rwy === "02" ? 20 : 200;
+const sideWord = () => S.side === "L" ? "left" : "right";
+const otherTurn = () => S.side === "L" ? "right" : "left";
+const sgn = () => S.side === "L" ? -1 : 1;
+const patVec = () => vec(rwyHdg() + 90*sgn());   // toward the downwind side
+// runway frame: u along the landing direction, v toward the pattern side
+function world(u,v){ const d = vec(rwyHdg()), p = patVec(); return [u*d[0]+v*p[0], u*d[1]+v*p[1]]; }
+const compass = b => ["north","northeast","east","southeast","south","southwest","west","northwest"][Math.round(norm(b)/45)%8];
+const legHdg = () => { const h = rwyHdg(), k = sgn(); return {up:norm(h), cross:norm(h+90*k), down:norm(h+180), base:norm(h-90*k), final:norm(h)}; };
+const msl = agl => (Math.round((S.elev+agl)/10)*10).toLocaleString("en-US") + " ft";
+const call = t => `“${esc(S.apt)} traffic, Skyhawk 123AB, ${t}, ${esc(S.apt)}.”`;
+const esc = s => s.replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+/* ---------- routes ----------
+   A point is [u, v, height AGL, turn radius, step index that begins here] */
+function routes(){
+  const T = S.tpa, h = legHdg(), sw = sideWord(), r = S.rwy, R = 0.22;
+  // the part of the pattern shared by every arrival: abeam midfield to touchdown
+  const finish = (n) => [
+    [-HALF, W, T, 0, n],
+    [-HALF-W, W, T*0.72, R, n+1],
+    [-HALF-W, 0, T*0.45, R, n+2],
+    [-HALF+0.12, 0, 0]
+  ];
+  const finishSteps = [
+    {t:"Abeam the numbers", x:`Hold ${msl(T)} until at least abeam the approach end. Then reduce power, add first flaps and start down.`},
+    {t:"Base leg", x:`Turn when the threshold is about 45° behind your wing. Heading ${hdg(h.base)}. Check final is clear before you turn onto it.`, r:call(`${sw} base runway ${r}`)},
+    {t:"Final", x:`Heading ${hdg(h.final)}. Roll out at least ¼ mile from the runway, on the centerline. Typical C172 speed about 65 KIAS. Unstable? Go around.`, r:call(`final runway ${r}`)}
+  ];
+  const mid = (n, extra) => ({t:"Downwind at midfield", x:`Level at ${msl(T)}, heading ${hdg(h.down)}, ½ to 1 mile from the runway. ${extra} Do the before-landing checklist.`, r:call(`${sw} downwind runway ${r}`)});
+  const J = [0, W], at45 = d => [J[0]+d*Math.SQRT1_2, J[1]+d*Math.SQRT1_2];
+
+  // overfly and teardrop: a right turn of 225° (left for right traffic) ending on the 45° line
+  const rt = 0.5, a = W + 2.414*rt, arc = [];
+  for(let i=1;i<=24;i++){
+    const th = (90 - 225*i/24 + 90)*Math.PI/180;
+    arc.push([rt + rt*Math.cos(th), a + rt*Math.sin(th), T, 0]);
+  }
+
+  return {
+    lap:{ name:"Full pattern", tag:["ok",`${sw[0].toUpperCase()+sw.slice(1)} traffic, runway ${r}`],
+      intro:`All turns are to the ${sw}. The pattern is on the <b>${compass(rwyHdg()+90*sgn())}</b> side of the runway. Tap a leg, or press Fly.`,
+      pts:[[-HALF,0,0,0,0],[HALF+0.6,0,T-300,R],[HALF+0.6,W,T,R,2],[0,W,T,0,3],...finish(4)],
+      marks:{1:1},
+      steps:[
+        {t:"Takeoff", x:`Line up on runway ${r}, heading ${hdg(h.up)}. Check final and base are clear first.`, r:call(`departing runway ${r}, staying in the pattern`)},
+        {t:"Departure (upwind) and crosswind turn", x:`Climb straight ahead past the departure end. Turn only when past the end <i>and</i> within 300 ft of pattern altitude (${msl(T-300)} or higher).`},
+        {t:"Crosswind leg", x:`Turn ${sw} to heading ${hdg(h.cross)}. Keep climbing and level off at ${msl(T)}.`, r:call(`${sw} crosswind runway ${r}`)},
+        mid(3,"Fly parallel to the runway and correct for drift."),
+        ...finishSteps
+      ],
+      src:"AIM 4-3-3; AC 90-66C paragraph 11; AFH chapter 8."
+    },
+    e45:{ name:"45° to downwind", tag:["ok","Recommended"], group:"in",
+      intro:`The standard entry when you arrive from the pattern side. It gives you time to see everyone in the pattern.`,
+      pts:[[...at45(2.3),T,0,0],[...at45(0.9),T,0,1],[...J,T,0.35,2],...finish(3)],
+      steps:[
+        {t:"Plan 10 miles out", x:`Tune CTAF 123.05, listen, get nearby weather, confirm runway ${r}. Be at ${msl(T)} well before the pattern.`, r:call(`10 miles ${compass(brg(...world(1,1.4)))}, ${msl(T)}, inbound for landing runway ${r}`)},
+        {t:"On the 45", x:`Heading ${hdg(h.down + 45*sgn())}, level at pattern altitude, aimed at a point abeam the middle of the runway. Do not descend into the pattern.`, r:call(`on the 45 for ${sw} downwind runway ${r}`)},
+        mid(2,`Turn ${otherTurn()} 45° to join. Give way to traffic already on downwind.`),
+        ...finishSteps
+      ],
+      src:"AC 90-66C paragraph 11.3; AIM FIG 4-3-2; AFH chapter 8."
+    },
+    tear:{ name:"Overfly + teardrop", tag:["ok","Preferred from the other side"], group:"in",
+      intro:`For arrivals from the side opposite the pattern. Cross above, get well clear, then come back on a normal 45.`,
+      pts:[[0,-1.8,T+500,0,0],[0,-0.7,T+500,0,1],[0,1.2,T+500,0,2],[0,a,T,0],...arc,[...J,T,0.35,3],...finish(4)],
+      steps:[
+        {t:"Approach above the pattern", x:`Arrive at least 500 ft above pattern altitude: ${msl(T+500)}. If large or turbine airplanes use the field, use 2,000 ft AGL (${msl(2000)}).`, r:call(`inbound from the ${compass(rwyHdg()-90*sgn())}, will cross midfield at ${msl(T+500)}`)},
+        {t:"Cross midfield", x:`Check the windsock, traffic pattern indicators and traffic below.`, r:call(`crossing midfield at ${msl(T+500)}, teardrop for ${sw} downwind runway ${r}`)},
+        {t:"Get well clear, descend, turn back", x:`About 2 miles out, scan, descend to ${msl(T)}, then turn ${otherTurn()} to join on the 45. Finish the descent before you reach the pattern.`},
+        mid(3,`Join with a 45° turn to the ${otherTurn()}.`),
+        ...finishSteps
+      ],
+      src:"AFH chapter 8, figure 8-3A; AC 90-66C appendix A."
+    },
+    cross:{ name:"Midfield crossover", tag:["warn","Alternate – not when busy"], group:"in",
+      intro:`Cross midfield <b>at</b> pattern altitude and turn straight onto downwind. Quicker, but you have little time to see downwind traffic.`,
+      pts:[[0,-1.8,T,0,0],[0,-0.6,T,0,1],[0,W,T,0.3,2],...finish(3)],
+      steps:[
+        {t:"Level early", x:`Be at ${msl(T)} before you get near the airport. Never descend into this entry.`, r:call(`inbound from the ${compass(rwyHdg()-90*sgn())}, midfield crosswind for ${sw} downwind runway ${r}`)},
+        {t:"Cross the runway", x:`Watch for departing traffic climbing under you and look carefully for airplanes on downwind and on the 45.`, r:call(`midfield crosswind runway ${r}`)},
+        mid(2,`Turn ${sw} 90°. Yield to airplanes already established.`),
+        ...finishSteps
+      ],
+      src:"AFH chapter 8, figure 8-3B; AC 90-66C appendix A."
+    },
+    straight:{ name:"Straight-in", tag:["bad","Discouraged at non-towered"], group:"in",
+      intro:`The FAA discourages VFR straight-in approaches because of midair risk. A straight-in has <b>no priority</b> over traffic in the pattern. Twin Oaks has no tower, so join the pattern. (At a towered airport ATC may clear you for a straight-in.)`,
+      pts:[[-3.3,0,T,0,0],[-2.2,0,T*0.9,0,1],[-1.2,0,T*0.5,0,2],[-HALF+0.12,0,0]],
+      steps:[
+        {t:"Announce 8 to 10 miles out", x:`Listen first. If others are in the pattern, join the pattern instead.`, r:call(`10 miles ${compass(rwyHdg()+180)}, straight-in runway ${r}`)},
+        {t:"Long final", x:`Heading ${hdg(h.final)}. Keep reporting distance and watch for aircraft turning base to final.`, r:call(`3 mile final runway ${r}, straight-in`)},
+        {t:"Short final", x:`Be configured and stable. Go around if there is any conflict.`, r:call(`1 mile final runway ${r}`)}
+      ],
+      src:"AC 90-66C paragraphs 8.2.1 and 9.11.1; AIM 4-3-3 note."
+    },
+    base:{ name:"Direct base", tag:["warn","When ATC instructs"], group:"in",
+      intro:`“Enter ${sw} base runway ${r}” is normal at a towered airport, and the radio calls below are tower examples. Twin Oaks has no tower, so avoid it here: you cut into the flow where pilots are not looking for you.`,
+      pts:[[-HALF-W,2.7,T,0,0],[-HALF-W,1.5,T,0,1],[-HALF-W,0,T*0.45,R,2],[-HALF+0.12,0,0]],
+      steps:[
+        {t:"Call the tower before Class D", x:`Establish two-way communication, state position and ATIS, and read back the instruction.`, r:`“Tower, Skyhawk 123AB, 8 miles ${compass(brg(...world(-1.2,2.7)))}, inbound with Alpha.”`},
+        {t:"Base leg", x:`Heading ${hdg(h.base)}. Start at pattern altitude and descend as you would on a normal base.`, r:`“Enter ${sw} base runway ${r}, 3AB.”`},
+        {t:"Final", x:`Heading ${hdg(h.final)}. Do not land without a clearance.`, r:`“Cleared to land runway ${r}, 3AB.”`}
+      ],
+      src:"AIM 4-3-2."
+    },
+    dstraight:{ name:"Straight out", tag:["ok","Departure"], group:"out",
+      intro:`Leaving the area on runway heading.`,
+      pts:[[-HALF,0,0,0,0],[HALF+0.1,0,T*0.45,0,1],[HALF+1.2,0,T,0,2],[HALF+2.6,0,T+500]],
+      steps:[
+        {t:"Takeoff", x:`Heading ${hdg(h.up)}.`, r:call(`departing runway ${r}, straight out`)},
+        {t:"Climb straight ahead", x:`Stay on the extended centerline past the departure end.`},
+        {t:"Clear the pattern", x:`Continue past pattern altitude (${msl(T)}), then proceed on course when well clear.`, r:call(`departing the pattern to the ${compass(rwyHdg())}`)}
+      ],
+      src:"AC 90-66C paragraph 11.8; AIM FIG 4-3-2."
+    },
+    d45:{ name:"45° departure", tag:["ok","Departure"], group:"out",
+      intro:`Leave with a 45° turn toward the pattern side (${sw}), after reaching pattern altitude.`,
+      pts:[[-HALF,0,0,0,0],[HALF+0.1,0,T*0.45,0,1],[HALF+1.0,0,T,0.35,2],[HALF+2.2,1.2,T+500]],
+      steps:[
+        {t:"Takeoff", x:`Heading ${hdg(h.up)}.`, r:call(`departing runway ${r}, ${sw} 45 departure`)},
+        {t:"Climb straight ahead", x:`Go beyond the departure end and climb to ${msl(T)}.`},
+        {t:`Turn 45° ${sw}`, x:`New heading ${hdg(h.up + 45*sgn())}. First check for airplanes entering the pattern.`, r:call(`departing the pattern to the ${compass(rwyHdg()+45*sgn())}`)}
+      ],
+      src:"AC 90-66C paragraph 11.8; AIM FIG 4-3-2."
+    },
+    goaround:{ name:"Go-around / upwind", tag:["warn","Go-around"], group:"out",
+      intro:`If the approach is not right or the runway is not clear. Power first, then climb, then clean up.`,
+      pts:[[-HALF-1.2,0,T*0.45,0,0],[-HALF-0.1,0,80,0.15,1],[0.1,-0.28,250,0.15,2],[HALF+0.6,-0.28,T-300,R],[HALF+0.6,W,T,R,3],[0,W,T]],
+      steps:[
+        {t:"Decide early", x:`Full power, carburetor heat off, level the pitch, flaps up in stages as your POH directs.`},
+        {t:"Climb", x:`When safe, sidestep toward the side opposite the pattern so you can see traffic taking off.`, r:call(`going around runway ${r}`)},
+        {t:"Upwind leg", x:`Parallel to the runway, heading ${hdg(h.up)}. Do not turn until past the departure end and within 300 ft of pattern altitude.`, r:call(`upwind runway ${r}`)},
+        {t:"Rejoin the pattern", x:`Turn ${sw} crosswind, then downwind.`, r:call(`${sw} crosswind runway ${r}`)}
+      ],
+      src:"AFH chapter 8 (upwind leg) and chapter 9 (go-around)."
+    }
+  };
+}
+
+/* ---------- geometry ---------- */
+let path = [], stepAt = [], total = 0, route = null;
+function buildPath(rt){
+  const P = rt.pts, out = [], marks = [];
+  const add = (u,v,z) => { const [x,y] = world(u,v); out.push({x,y,z}); };
+  P.forEach((p,i) => {
+    const [u,v,z,R=0,step] = p;
+    const mark = step !== undefined ? step : (rt.marks||{})[i];
+    const A = P[i-1], B = P[i+1];
+    if(!R || !A || !B){ if(mark!==undefined) marks[mark]=out.length; add(u,v,z); return; }
+    const l1 = Math.hypot(u-A[0], v-A[1]), l2 = Math.hypot(B[0]-u, B[1]-v);
+    const a = [(u-A[0])/l1, (v-A[1])/l1], b = [(B[0]-u)/l2, (B[1]-v)/l2];
+    const turn = Math.atan2(a[0]*b[1]-a[1]*b[0], a[0]*b[0]+a[1]*b[1]);
+    const t = Math.min(R*Math.tan(Math.abs(turn)/2), l1/2, l2/2);
+    const p0 = [u-a[0]*t, v-a[1]*t], p2 = [u+b[0]*t, v+b[1]*t];
+    if(mark!==undefined) marks[mark]=out.length;
+    for(let k=0;k<=10;k++){
+      const q = k/10, m = 1-q;
+      add(m*m*p0[0]+2*m*q*u+q*q*p2[0], m*m*p0[1]+2*m*q*v+q*q*p2[1], z);
+    }
+  });
+  let d = 0;
+  out.forEach((p,i) => { if(i) d += Math.hypot(p.x-out[i-1].x, p.y-out[i-1].y); p.d = d; });
+  path = out; total = d;
+  stepAt = rt.steps.map((_,i) => marks[i] !== undefined ? out[marks[i]].d : 0);
+}
+function sample(s){
+  const d = s*total;
+  let i = 1; while(i < path.length-1 && path[i].d < d) i++;
+  const A = path[i-1], B = path[i], f = B.d > A.d ? Math.min(1,Math.max(0,(d-A.d)/(B.d-A.d))) : 0;
+  return {x:A.x+(B.x-A.x)*f, y:A.y+(B.y-A.y)*f, z:A.z+(B.z-A.z)*f, trk:brg(B.x-A.x, B.y-A.y), d};
+}
+const wca = trk => Math.asin(Math.max(-1,Math.min(1, S.ws*Math.sin((S.wd-trk)*Math.PI/180)/TAS)))*180/Math.PI;
+
+/* ---------- drawing ---------- */
+function draw(){
+  const svg = $("chart"), cw = svg.clientWidth || 600, ch = svg.clientHeight || 500;
+  const X = x => x*100, Y = y => -y*100;
+  const W2 = (u,v) => { const [x,y] = world(u,v); return [X(x), Y(y)]; };
+  const box = [[-HALF-W,0],[HALF+0.6,0],[HALF+0.6,W],[-HALF-W,W]].map(p => world(...p));
+  const all = path.map(p=>[p.x,p.y]).concat(box);
+  let x0 = Math.min(...all.map(p=>X(p[0]))), x1 = Math.max(...all.map(p=>X(p[0])));
+  let y0 = Math.min(...all.map(p=>Y(p[1]))), y1 = Math.max(...all.map(p=>Y(p[1])));
+  const pad = 40; x0-=pad; x1+=pad; y0-=pad; y1+=pad;
+  let w = x1-x0, h = y1-y0;
+  if(w/h < cw/ch){ const n = h*cw/ch; x0 -= (n-w)/2; w = n; } else { const n = w*ch/cw; y0 -= (n-h)/2; h = n; }
+  svg.setAttribute("viewBox", `${x0} ${y0} ${w} ${h}`);
+  const px = w/cw;
+  const text = (x,y,t,size=14,extra="") => `<text x="${x}" y="${y}" font-size="${size*px}" stroke-width="${3*px}" text-anchor="middle" dominant-baseline="middle" ${extra}>${t}</text>`;
+  const line = (a,b,attr) => `<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" ${attr}/>`;
+  let g = "";
+
+  // reference rectangle and leg names
+  g += `<polygon points="${box.map(p=>X(p[0])+","+Y(p[1])).join(" ")}" fill="none" stroke="#6b7560" stroke-width="${1.5*px}" stroke-dasharray="${6*px} ${5*px}"/>`;
+  g += line(W2(-3.3,0), W2(-HALF,0), `stroke="#6b7560" stroke-width="${px}" stroke-dasharray="${2*px} ${6*px}"`);
+
+  // runway
+  const rw = 0.065;
+  g += `<polygon points="${[[-HALF,-rw],[HALF,-rw],[HALF,rw],[-HALF,rw]].map(p=>W2(...p).join(",")).join(" ")}" fill="#3c424d"/>`;
+  g += line(W2(-0.05,0), W2(0.05,0), `stroke="#fff" stroke-width="${1.5*px}" stroke-dasharray="${7*px} ${6*px}"`);
+  for(const [num, brgNum, pos] of [["02",20,-1],["20",200,1]]){
+    const d = vec(20), c = [X(d[0]*pos*(HALF-0.09)), Y(d[1]*pos*(HALF-0.09))];
+    g += `<text x="0" y="0" transform="translate(${c}) rotate(${brgNum})" font-size="11" text-anchor="middle" dominant-baseline="middle" style="fill:#fff;stroke:none">${num}</text>`;
+  }
+
+  // flight path with direction arrows
+  g += `<polyline points="${path.map(p=>X(p.x)+","+Y(p.y)).join(" ")}" fill="none" stroke="#c2410c" stroke-width="${3.5*px}" stroke-linejoin="round" stroke-linecap="round"/>`;
+  const every = 75*px/100;
+  for(let d = every/2; d < total; d += every){
+    const q = sample(d/total);
+    g += `<path d="M0,${-6*px} L${5*px},${4*px} L${-5*px},${4*px} Z" fill="#c2410c" transform="translate(${X(q.x)},${Y(q.y)}) rotate(${q.trk})"/>`;
+  }
+  // step numbers
+  stepAt.forEach((d,i) => {
+    const q = sample(total ? d/total : 0);
+    g += `<circle cx="${X(q.x)}" cy="${Y(q.y)}" r="${9*px}" fill="#fffdf7" stroke="#c2410c" stroke-width="${2*px}"/>`;
+    g += text(X(q.x), Y(q.y)+0.5*px, i+1, 12, 'style="stroke:none"');
+  });
+
+  const label = (u,v,t) => { const p = W2(u,v); g += text(p[0],p[1],t,14); };
+  label(-0.25, W+0.2, "DOWNWIND");
+  label(HALF+0.82, W/2, "CROSSWIND");
+  label(-HALF-W-0.2, W/2, "BASE");
+  label(-HALF-0.42, -0.14, "FINAL");
+  label(HALF+0.3, -0.32, S.route === "goaround" ? "UPWIND" : "DEPARTURE");
+
+  // wind arrow and north arrow
+  const wx = x0+46*px, wy = y0+48*px;
+  g += `<g transform="translate(${wx},${wy}) rotate(${norm(S.wd+180)})"><path d="M0,${22*px} L0,${-18*px} M${-8*px},${-8*px} L0,${-20*px} L${8*px},${-8*px}" fill="none" stroke="#1f5fbf" stroke-width="${4*px}"/></g>`;
+  g += text(wx, wy+36*px, S.ws ? `WIND ${hdg(S.wd)} / ${S.ws} KT` : "CALM", 13, 'style="fill:#1f5fbf"');
+  const nx = x0+w-24*px;
+  g += `<path d="M${nx},${y0+14*px} l${7*px},${20*px} l${-7*px},${-5*px} l${-7*px},${5*px} Z" fill="#16233a"/>` + text(nx, y0+46*px, "N", 15);
+  // scale: 1 NM = 100 units
+  const sx = x0+14*px, sy = y0+h-14*px;
+  g += line([sx,sy],[sx+100,sy],`stroke="#16233a" stroke-width="${3*px}"`) + text(sx+50, sy-9*px, "1 NM", 13);
+
+  g += `<g id="plane"><path d="M0,-15 C2,-15 3,-12 3,-8 L3,-4 L17,0 L17,4 L3,2 L2,9 L7,12 L7,14 L0,13 L-7,14 L-7,12 L-2,9 L-3,2 L-17,4 L-17,0 L-3,-4 L-3,-8 C-3,-12 -2,-15 0,-15 Z" fill="#16233a" stroke="#fff" stroke-width="1.5"/></g>`;
+  svg.innerHTML = g;
+  svg.dataset.px = px;
+  place();
+}
+
+let curStep = -1;
+function place(){
+  const q = sample(S.s), svg = $("chart"), px = +svg.dataset.px, c = wca(q.trk);
+  const heading = q.trk + c;
+  const pl = $("plane");
+  if(pl) pl.setAttribute("transform", `translate(${q.x*100},${-q.y*100}) rotate(${heading}) scale(${px*1.1})`);
+  $("hHdg").textContent = hdg(heading);
+  $("hTrk").textContent = hdg(q.trk);
+  $("hAlt").textContent = msl(q.z);
+  $("hAgl").textContent = Math.round(q.z/10)*10 + " ft";
+  $("scrub").value = Math.round(S.s*1000);
+  let n = 0; stepAt.forEach((d,i) => { if(q.d >= d - 0.02) n = i; });
+  if(n !== curStep){
+    curStep = n;
+    document.querySelectorAll("ol.steps li").forEach((li,i) => li.classList.toggle("on", i===n));
+  }
+}
+
+/* ---------- panels ---------- */
+function showRoute(){
+  const all = routes();
+  const key = S.tab === "entry" ? S.entry : "lap";
+  S.route = key; route = all[key]; buildPath(route); curStep = -1;
+  if(S.tab !== "quiz"){
+    $("info").innerHTML = `<span class="tag ${route.tag[0]}">${route.tag[1]}</span><h2>${route.name}</h2><p>${route.intro}</p>
+      <ol class="steps">${route.steps.map((s,i)=>`<li data-i="${i}" tabindex="0"><b>${s.t}</b><div class="t">${s.x}</div>${s.r?`<div class="radio">📻 ${s.r}</div>`:""}</li>`).join("")}</ol>
+      <div class="src">Source: ${route.src}</div>`;
+  }
+  const seg = (id, group) => $(id).innerHTML = Object.entries(all).filter(([,r])=>r.group===group)
+    .map(([k,r])=>`<button data-v="${k}" class="${k===S.entry?"on":""}">${r.name}</button>`).join("");
+  seg("entrySeg","in"); seg("depSeg","out");
+  advise();
+  draw();
+}
+
+function recommend(b){
+  const d = vec(rwyHdg()), p = patVec(), a = vec(b);
+  const lat = a[0]*p[0]+a[1]*p[1], along = a[0]*d[0]+a[1]*d[1];
+  if(lat > 0.38) return {k:"e45", why:`That is the <b>pattern side</b>. Position yourself to join on the 45° to ${sideWord()} downwind.`};
+  if(lat < -0.38) return {k:"tear", why:`That is the <b>side opposite the pattern</b>. Cross midfield 500 ft or more above, then teardrop back to the 45. The midfield crossover is the alternate when the pattern is quiet.`};
+  if(along < 0) return {k:"e45", why:`You are lined up with <b>final</b>. A straight-in is tempting but discouraged. Move toward the pattern side early and join on the 45.`};
+  return {k:"e45", why:`You are off the <b>departure end</b>, facing departing traffic. Stay well clear, move to the pattern side and join on the 45.`};
+}
+function advise(){
+  const rec = recommend(+$("from").value), name = routes()[rec.k].name;
+  $("advice").innerHTML = `${rec.why} <button data-go="${rec.k}">Show ${name}</button>`;
+}
+
+function windText(){
+  const rel = (S.wd - rwyHdg())*Math.PI/180;
+  const head = Math.round(S.ws*Math.cos(rel)), x = Math.round(S.ws*Math.sin(rel));
+  let t = `Runway ${S.rwy}: <b class="${head<0?"bad":""}">${Math.abs(head)} kt ${head<0?"TAILWIND":"headwind"}</b>`;
+  t += x ? `, <b>${Math.abs(x)} kt crosswind from the ${x>0?"right":"left"}</b>.` : ", no crosswind.";
+  if(head < 0) t += ` The wind favors <b>runway ${S.rwy==="02"?"20":"02"}</b>.`;
+  else if(head === 0 && S.ws) t += " Wind is direct crosswind: neither end is favored.";
+  else if(!S.ws) t += " Calm: Twin Oaks uses <b>runway 02</b>.";
+  $("windline").innerHTML = t;
+}
+
+/* ---------- quiz ---------- */
+const pick = a => a[Math.floor(Math.random()*a.length)];
+const shuffle = a => a.map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map(v=>v[1]);
+let score = 0, asked = 0, lastQ = "";
+const FACTS = [
+  ["What is the CTAF at Twin Oaks (7S3)?",["123.05","122.8","122.9"],"Twin Oaks CTAF/UNICOM is 123.05."],
+  ["Wind is calm at Twin Oaks. Which runway is the calm-wind runway?",["Runway 02","Runway 20","Whichever is closer"],"Airport remark: calm wind runway 02."],
+  ["What is the traffic pattern altitude at Twin Oaks?",["1,200 ft MSL","1,000 ft MSL","1,700 ft MSL"],"Published 1,200 ft MSL; field elevation is 170 ft."],
+  ["At a non-towered airport with no other markings, which way do you turn in the pattern?",["Left","Right","Either, your choice"],"14 CFR 91.126(b): turns are left unless the airport shows otherwise."],
+  ["Recommended pattern altitude for propeller airplanes when none is published?",["1,000 ft AGL","1,000 ft MSL","800 ft AGL"],"AIM 4-3-3: 1,000 ft AGL."],
+  ["When may you turn crosswind after takeoff?",["Past the departure end and within 300 ft of pattern altitude","As soon as you are 500 ft AGL","Abeam midfield"],"AC 90-66C paragraph 11.7."],
+  ["The standard entry at a non-towered airport is…",["45° to downwind, abeam midfield, level at pattern altitude","A descending turn onto base","Straight-in from 5 miles"],"AC 90-66C paragraph 11.3."],
+  ["When do you start descending on downwind?",["Not before abeam the approach end of the runway","At midfield","When you turn crosswind"],"AC 90-66C paragraph 11.4."],
+  ["Crossing midfield to enter from the other side, the preferred height is…",["At least 500 ft above pattern altitude","500 ft below pattern altitude","Exactly 500 ft AGL"],"AFH chapter 8."],
+  ["Turn to final should be complete at least…",["¼ mile from the runway","1 mile from the runway","100 ft from the runway"],"AIM FIG 4-3-2."],
+  ["You are on a straight-in and another airplane is on base. Who has priority just because of the straight-in?",["The straight-in gets no special priority","The straight-in aircraft","The faster aircraft"],"AC 90-66C 9.11.1 and 14 CFR 91.113(g): see and avoid; lower aircraft has right-of-way but may not cut in."],
+  ["Leaving the pattern, you should…",["Continue straight out or turn 45° toward the pattern side after reaching pattern altitude","Turn opposite the pattern at 200 ft","Turn downwind at 500 ft"],"AC 90-66C paragraph 11.8."]
+];
+function makeQ(){
+  const type = pick(["wind","hdg","entry","fact","fact"]);
+  const rwy = pick(["02","20"]), side = pick(["L","R"]), h = rwy==="02"?20:200, k = side==="L"?-1:1, sw = side==="L"?"left":"right";
+  if(type==="wind"){
+    const best = pick(["02","20"]), wd = norm((best==="02"?20:200) + pick([-60,-40,-30,-20,0,20,30,40,60]));
+    return {q:`Wind is ${hdg(wd)} at ${pick([8,10,12,15])} kt. Which runway do you use?`, o:[`Runway ${best}`,`Runway ${best==="02"?"20":"02"}`], why:`Land and take off into the wind. Runway ${best} gives you a headwind.`};
+  }
+  if(type==="hdg"){
+    const legs = {crosswind:h+90*k, downwind:h+180, base:h-90*k, final:h}, leg = pick(Object.keys(legs));
+    const right = hdg(legs[leg]);
+    return {q:`Runway ${rwy}, ${sw} traffic. In no wind, what is your heading on ${leg}?`, o:[right, ...[20,110,200,290].map(hdg).filter(x=>x!==right)], why:`Final is ${hdg(h)}. Each turn in ${sw} traffic changes heading by 90° to the ${sw}, so ${leg} is ${right}.`};
+  }
+  if(type==="entry"){
+    const same = Math.random()<0.5, from = compass(h + 90*k*(same?1:-1));
+    const A = "Join on the 45° to downwind", B = "Cross midfield above pattern altitude, then teardrop to the 45";
+    return {q:`Non-towered, runway ${rwy}, ${sw} traffic. You arrive from the ${from}. Best entry?`, o:[same?A:B, same?B:A, "Straight-in", "Descend directly onto base"], why:`${sw[0].toUpperCase()+sw.slice(1)} traffic on runway ${rwy} puts the pattern ${compass(h+90*k)} of the runway, so you are on the ${same?"pattern":"opposite"} side.`};
+  }
+  const f = pick(FACTS);
+  return {q:f[0], o:f[1].slice(), why:f[2]};
+}
+function nextQ(){
+  let q; do { q = makeQ(); } while(q.q === lastQ);
+  lastQ = q.q;
+  const right = q.o[0];
+  $("quiz").innerHTML = `<span class="lab">Score ${score} of ${asked}</span><p class="q">${q.q}</p>
+    ${shuffle(q.o.slice()).map(o=>`<button class="opt" ${o===right?'data-right="1"':""}>${o}</button>`).join("")}<div id="fb" aria-live="polite"></div>`;
+  $("quiz").querySelectorAll(".opt").forEach(b => b.onclick = () => {
+    const ok = !!b.dataset.right; asked++; if(ok) score++;
+    $("quiz").querySelectorAll(".opt").forEach(o => { o.disabled = true; if(o.dataset.right) o.classList.add("right"); });
+    if(!ok) b.classList.add("wrong");
+    $("quiz").querySelector(".lab").textContent = `Score ${score} of ${asked}`;
+    $("fb").innerHTML = `<p><b>${ok?"Correct.":"Not quite."}</b> ${q.why}</p><button id="next" class="on">Next question</button>`;
+    $("next").onclick = nextQ;
+  });
+}
+
+/* ---------- wiring ---------- */
+function sync(){
+  for(const [id,val] of [["rwySeg",S.rwy],["sideSeg",S.side],["tabs",S.tab]])
+    $(id).querySelectorAll("button").forEach(b => { b.classList.toggle("on", b.dataset.v===val); b.setAttribute("aria-pressed", b.dataset.v===val); });
+  $("entryPick").classList.toggle("hide", S.tab!=="entry");
+  $("info").classList.toggle("hide", S.tab==="quiz");
+  $("quiz").classList.toggle("hide", S.tab!=="quiz");
+}
+function reset(){ S.s = 0; setPlay(false); sync(); windText(); showRoute(); }
+function setPlay(on){ S.playing = on; $("play").textContent = on ? "❚❚ Pause" : "▶ Fly"; }
+
+$("from").innerHTML = ["north","northeast","east","southeast","south","southwest","west","northwest"].map((n,i)=>`<option value="${i*45}">From the ${n}</option>`).join("");
+$("from").value = "270";
+$("from").onchange = advise;
+$("rwySeg").onclick = e => { if(e.target.dataset.v){ S.rwy = e.target.dataset.v; reset(); } };
+$("sideSeg").onclick = e => { if(e.target.dataset.v){ S.side = e.target.dataset.v; reset(); } };
+$("tabs").onclick = e => { if(e.target.dataset.v){ S.tab = e.target.dataset.v; reset(); if(S.tab==="quiz" && !$("quiz").innerHTML) nextQ(); } };
+$("side").addEventListener("click", e => {
+  const b = e.target.closest("button"), li = e.target.closest("ol.steps li");
+  const key = b && (b.dataset.go || (b.parentElement.id==="entrySeg" || b.parentElement.id==="depSeg" ? b.dataset.v : null));
+  if(key){ S.entry = key; reset(); }
+  if(li){ setPlay(false); S.s = total ? stepAt[+li.dataset.i]/total : 0; place(); }
+});
+$("side").addEventListener("keydown", e => { if((e.key==="Enter"||e.key===" ") && e.target.matches("ol.steps li")){ e.preventDefault(); e.target.click(); } });
+for(const [id,key,lo,hi] of [["wdir","wd",0,360],["wspd","ws",0,40],["elev","elev",-200,12000],["tpa","tpa",600,1500]])
+  $(id).onchange = e => { const v = parseFloat(e.target.value); if(!isNaN(v)) S[key] = Math.min(hi,Math.max(lo,v)); e.target.value = S[key]; reset(); };
+$("apt").onchange = e => { S.apt = e.target.value.trim() || "Twin Oaks"; reset(); };
+$("play").onclick = () => { if(!S.playing && S.s >= 1) S.s = 0; setPlay(!S.playing); };
+$("scrub").oninput = e => { setPlay(false); S.s = e.target.value/1000; place(); };
+let last = 0;
+function tick(t){
+  const dt = Math.min(0.1, (t-last)/1000); last = t;
+  if(S.playing){
+    S.s = Math.min(1, S.s + dt*(+$("rate").value)*TAS/3600/total);
+    place();
+    if(S.s >= 1) setPlay(false);
+  }
+  requestAnimationFrame(tick);
+}
+new ResizeObserver(() => draw()).observe($("chart"));
+reset();
+requestAnimationFrame(tick);
+</script>
+</body>
+</html>
