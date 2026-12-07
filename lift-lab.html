@@ -11,6 +11,17 @@
   header { display:flex; align-items:baseline; gap:14px; padding:10px 18px; background:#fff; border-bottom:1px solid var(--line); }
   header h1 { font-size:20px; margin:0; }
   header span { color:var(--mut); }
+  .about { margin:12px 12px 0; background:#fff; border:1px solid var(--line); border-left:4px solid var(--lift); border-radius:8px; padding:10px 14px; }
+  .about summary { cursor:pointer; list-style:none; font-size:14px; }
+  .about summary::-webkit-details-marker { display:none; }
+  .about summary::after { content:" How to use it ▾"; color:var(--acc); font-weight:600; white-space:nowrap; }
+  .about[open] summary::after { content:" Hide ▴"; }
+  .about .four { display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:8px; margin:10px 0 6px; }
+  .about .four div { background:#f4f8f5; border:1px solid #dbe8df; border-radius:6px; padding:7px 9px; font-size:13px; }
+  .about .four b { display:block; color:var(--lift); }
+  .about p { margin:6px 0 0; font-size:13px; color:var(--mut); }
+  @media (max-width:1000px) { .about .four { grid-template-columns:repeat(2, minmax(0,1fr)); } }
+  @media (max-width:700px) { .about { margin:8px 8px 0; padding:9px 11px; } .about summary { font-size:13px; } }
   main { display:grid; grid-template-columns:270px minmax(0,1fr) 300px; gap:12px; padding:12px; }
   .card { background:var(--card); border:1px solid var(--line); border-radius:8px; padding:10px 12px; margin-bottom:12px; }
   .card h2 { font-size:12px; letter-spacing:.06em; text-transform:uppercase; color:var(--mut); margin:0 0 8px; }
@@ -149,8 +160,18 @@
 <body>
 <header>
   <h1>Thin Air Lift Lab</h1>
-  <span>How air density and density altitude change lift: L = ½ ρ V² S C<sub>L</sub></span>
+  <span>See how a wing makes lift, and what changes it: L = ½ ρ V² S C<sub>L</sub></span>
 </header>
+<details class="about" id="about" open>
+  <summary><b>What this lab shows.</b> A wing makes lift by turning the airflow: air speeds up over the curved upper surface and its pressure drops, while the wing deflects air downward. Watch that happen in the wind tunnel, then change what the pilot controls and see the lift change.</summary>
+  <div class="four">
+    <div><b>Angle of attack (C<sub>L</sub>)</b>The pilot's main lift control. More angle, more lift, up to the critical angle, then the wing stalls.</div>
+    <div><b>Airspeed (V²)</b>Lift grows with the square of speed: twice the airspeed, four times the lift.</div>
+    <div><b>Air density (ρ)</b>Thinner air (high density altitude) gives less lift at the same true airspeed.</div>
+    <div><b>Wing (S and shape)</b>Wing area, camber and flaps set how much lift each knot of airspeed buys.</div>
+  </div>
+  <p><b>Try it:</b> drag the wing to change the angle of attack, switch the tunnel between Speed, Pressure and Molecules views, press Stall demo, or pick a Quick example. Lift must equal weight in level flight, so slower flight needs a higher angle of attack. Based on the PHAK (FAA-H-8083-25) chapters 4 and 5.</p>
+</details>
 <main>
   <!-- ============ left: inputs ============ -->
   <section>
@@ -323,11 +344,17 @@
   </section>
 </main>
 <footer>
-  Atmosphere: ICAO standard atmosphere, humidity from the dewpoint (Magnus formula). Lift equation and density altitude: PHAK (FAA-H-8083-25) chapters 4 and 11. Power available: Gagg-Ferrar estimate for a normally aspirated engine. Rule of thumb: DA ≈ PA + 120 × (OAT − ISA). For teaching only; use the POH for performance.
+  Atmosphere: ICAO standard atmosphere, humidity from the dewpoint (Magnus formula). How lift is made and the lift equation: PHAK (FAA-H-8083-25) chapters 4 and 5; density altitude: chapter 11. Power available: Gagg-Ferrar estimate for a normally aspirated engine. Rule of thumb: DA ≈ PA + 120 × (OAT − ISA). For teaching only; use the POH for performance.
 </footer>
 
 <script>
 "use strict";
+(() => {             // "What this lab shows": open on wide screens, folded on phones; remember the reader's choice
+  const d = document.getElementById("about"); let v = null;
+  try { v = localStorage.getItem("liftlab.about"); } catch (e) {}
+  d.open = v ? v === "open" : !matchMedia("(max-width:760px)").matches;
+  d.addEventListener("toggle", () => { try { localStorage.setItem("liftlab.about", d.open ? "open" : "closed"); } catch (e) {} });
+})();
 // ======================= state =======================
 const S = { elev:5434, alt:30.10, oat:33, dew:5, aoa:6, spd:70, mode:"ias", air:"wx", daset:8000, sigset:0.80, wt:2300, shape:"naca", naca:"2412", flap:0, view:"speed", ghost:false, cg:0.20, lines:false };
 const AREA = 174, CLA = 0.092, A0 = -2.0, ASTALL = 15;
