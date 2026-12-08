@@ -16,7 +16,44 @@
   .tabs button { border:1px solid var(--line); background:#fff; color:var(--ink); border-radius:8px; padding:6px 14px; font:inherit; font-weight:700; cursor:pointer; text-align:left; line-height:1.25; white-space:nowrap; }
   .tabs button small { display:block; font-weight:400; font-size:11.5px; color:var(--mut); white-space:normal; }
   .tabs button.on { background:var(--acc); border-color:var(--acc); color:#fff; } .tabs button.on small { color:#dbe7fa; }
-  body.pg-lift .p-air, body.pg-air .p-lift { display:none !important; }
+  body.pg-lift .p-air, body.pg-air .p-lift, body.pg-forces .p-lift, body.pg-forces .p-air, body.pg-forces main { display:none !important; }
+  #page3 { display:none; grid-template-columns:repeat(2, minmax(0,1fr)); gap:12px; padding:12px; align-items:start; }
+  body.pg-forces #page3 { display:grid; }
+  #page3 .card { margin:0; } #page3 .full { grid-column:1 / -1; }
+  #page3 canvas { width:100%; display:block; border-radius:6px; }
+  #page3 .sub, .eqcard .sub { font-size:13px; color:var(--mut); margin:0 0 8px; line-height:1.45; }
+  #page3 .seg { margin:0 0 8px; flex-wrap:wrap; } #page3 .seg button { flex:1 1 auto; }
+  #page3 .terms.one { grid-template-columns:1fr; }
+  #page3 .two { display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:12px; }
+  .p3intro { border-left:4px solid var(--lift); font-size:14px; line-height:1.5; }
+  .big3 { font-size:15px; font-weight:700; margin:8px 0 2px; font-variant-numeric:tabular-nums; }
+  .eqrows { display:grid; gap:8px; }
+  .eqrow { display:grid; grid-template-columns:54px minmax(0,1fr); gap:10px; align-items:center; border:1px solid var(--line); border-radius:7px; padding:8px 10px; background:#fbfcfe; }
+  .eqrow .sym { font-size:24px; font-weight:700; text-align:center; font-family:Georgia, "Times New Roman", serif; }
+  .eqrow .who { display:inline-block; font-size:11px; font-weight:700; letter-spacing:.04em; text-transform:uppercase; border-radius:10px; padding:1px 8px; margin-right:6px; }
+  .eqrow .who.you { background:#e6f5ea; color:#17692d; } .eqrow .who.day { background:#fff0d9; color:#8a5a00; } .eqrow .who.fix { background:#eceff3; color:#4b5665; }
+  .eqrow .val { font-weight:700; font-variant-numeric:tabular-nums; } .eqrow .act { font-size:13px; color:#33404f; line-height:1.4; }
+  .eqrow input[type=range] { width:100%; margin-top:4px; }
+  .eqout { font-size:15px; font-weight:700; margin-top:10px; padding:9px 11px; border-radius:7px; background:#f6f9f6; border:1px solid #dbe8df; line-height:1.4; }
+  #teachBtn { margin-left:auto; align-self:center; border:1px solid var(--lift); background:var(--lift); color:#fff; border-radius:8px; padding:8px 14px; font:inherit; font-weight:700; cursor:pointer; white-space:nowrap; min-height:38px; }
+  #teachBtn + .tabs { margin-left:0; }
+  @media (max-width:1180px) { header > span { display:none; } }
+  #teach { position:fixed; left:0; right:0; bottom:0; z-index:60; background:#10202f; color:#eef4fa; border-top:3px solid var(--lift); padding:10px 16px calc(10px + env(safe-area-inset-bottom)); box-shadow:0 -4px 18px rgba(0,0,0,.25); font-size:14.5px; line-height:1.45; max-height:62vh; overflow:auto; }
+  #teach .tl-head { display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+  #teach .tl-n { background:var(--lift); color:#fff; border-radius:12px; padding:1px 10px; font-weight:700; font-size:.85em; white-space:nowrap; }
+  #teach .tl-t { font-weight:700; font-size:1.15em; flex:1 1 200px; }
+  #teach button { border:1px solid #4a6078; background:#1c3247; color:#eef4fa; border-radius:7px; padding:7px 13px; font:inherit; font-weight:600; cursor:pointer; min-height:38px; }
+  #teach button.pri { background:var(--lift); border-color:var(--lift); } #teach button:disabled { opacity:.4; cursor:default; }
+  #teach ul { margin:6px 0 4px; padding-left:1.2em; } #teach li { margin:2px 0; }
+  #teach .tl-ask { margin-top:4px; color:#ffe7a3; } #teach .tl-ans { color:#b9f0c8; }
+  #teach .tl-nav { display:flex; gap:8px; margin-top:8px; } #teach .tl-nav button { flex:1; }
+  body.present #teach { font-size:clamp(19px, 2.2vw, 30px); max-height:70vh; }
+  body.teach { padding-bottom:230px; } body.teach.present { padding-bottom:46vh; }
+  body.teach #quizLift, body.teach .card { scroll-margin-top:8px; }
+  @media (max-width:900px) { #page3 { grid-template-columns:1fr; } }
+  @media (max-width:760px) { #page3 { padding:8px; gap:8px; } #page3 .two { grid-template-columns:1fr; } #teachBtn { margin:4px 0 0; align-self:flex-start; }
+    #teach { bottom:calc(62px + env(safe-area-inset-bottom)); padding:8px 12px; max-height:46vh; } body.teach { padding-bottom:calc(300px + env(safe-area-inset-bottom)); }
+    .tabs button { padding:6px 4px; font-size:13px; } .tabs button small { display:none; } }
   .airintro { border-left:4px solid var(--acc); font-size:14px; line-height:1.5; }
   .airintro h3 { margin:0 0 4px; font-size:16px; } .airintro p { margin:0 0 8px; } .airintro #explainAir { background:#fffbea; border:1px solid #f0e2a8; border-radius:6px; padding:8px 10px; font-size:13.5px; }
   .chip { display:inline-block; margin-top:8px; font-size:12.5px; color:var(--mut); background:#f1f4f8; border:1px solid var(--line); border-radius:12px; padding:3px 10px; }
@@ -213,7 +250,8 @@
 <header>
   <h1>Thin Air Lift Lab</h1>
   <span>How a wing makes lift, and what the air does to it</span>
-  <nav class="tabs" id="tabs" aria-label="Pages"><button data-pg="lift" class="on">1 · Lift<small>wing, angle of attack, stalls, drag</small></button><button data-pg="air">2 · Density<small>density altitude and lift</small></button></nav>
+  <button id="teachBtn" title="a step-by-step lesson path through the lab">&#9654; Teach it</button>
+  <nav class="tabs" id="tabs" aria-label="Pages"><button data-pg="lift" class="on">1 · Lift<small>wing, angle of attack, stalls, drag</small></button><button data-pg="air">2 · Density<small>density altitude and lift</small></button><button data-pg="forces">3 · Forces<small>four forces, stability, turns</small></button></nav>
 </header>
 <details class="about p-lift" id="about" open>
   <summary><b>Page 1: how a wing makes lift.</b> A wing makes lift by turning the airflow: air speeds up over the curved upper surface and its pressure drops, while the wing deflects air downward. Watch it in the wind tunnel, then change the three things the pilot controls.</summary>
@@ -317,6 +355,22 @@
       </div>
       <div class="howtie"><b>One lift, two views.</b> The pressure difference is <i>how</i> the wing pushes on the air, and the air turned downward is the <i>result</i>. Raise the angle of attack: the low pressure on top gets stronger and the downwash gets bigger, together, up to the critical angle. <span id="howLive"></span></div>
       <div class="myth"><b>Myth: "equal transit time".</b> You may hear that the air over the top must speed up so it can meet the air from the bottom at the trailing edge. It does not have to, and it does not: the air over the top gets to the trailing edge <b>first</b>. A flat plate or a symmetrical wing has no longer top path and still makes lift at an angle of attack. Try the <b>Flat plate</b> shape in the tunnel.</div>
+    </div>
+    <div class="card eqcard p-lift o5" id="cEq">
+      <h2>The lift equation in plain words</h2>
+      <p class="sub"><b>L = &frac12; &rho; V&sup2; &times; S &times; C<sub>L</sub></b>. Four things make lift. You control two of them. Move a slider and watch the wind tunnel.</p>
+      <div class="eqrows">
+        <div class="eqrow"><div class="sym">V</div><div><span class="who you">You control it</span><span class="val" id="eq_v"></span>
+          <div class="act">Airspeed. <b>Pitch and power.</b> Twice the speed, four times the lift.</div><input id="eq_spd" type="range" min="30" max="140" step="1" aria-label="airspeed"></div></div>
+        <div class="eqrow"><div class="sym">C<sub>L</sub></div><div><span class="who you">You control it</span><span class="val" id="eq_cl"></span>
+          <div class="act">Lift coefficient. <b>Pitch</b> sets the angle of attack. <b>Flaps</b> add camber. It stops rising at the critical angle.</div><input id="eq_aoa" type="range" min="-6" max="22" step="0.5" aria-label="angle of attack">
+          <div class="seg" id="eq_flaps" style="margin-top:6px"><button data-f="0">Flaps 0°</button><button data-f="10">10°</button><button data-f="40">40°</button></div></div></div>
+        <div class="eqrow"><div class="sym">&rho;</div><div><span class="who day">The day sets it</span><span class="val" id="eq_rho"></span>
+          <div class="act">Air density. High, hot or humid means thinner air. You cannot change it. <b>Plan for it:</b> density altitude.</div><input id="eq_da" type="range" min="-6000" max="16000" step="100" aria-label="density altitude"></div></div>
+        <div class="eqrow"><div class="sym">S</div><div><span class="who fix">Fixed</span><span class="val">160 sq ft</span>
+          <div class="act">Wing area. Set by the airplane: Cessna 150M (N66589 POH).</div></div></div>
+      </div>
+      <div class="eqout" id="eq_out"></div>
     </div>
     <div class="card aero p-lift o6" id="parts">
       <h2>Parts of an airfoil</h2>
@@ -482,6 +536,126 @@
     <div class="card note o8 p-lift" id="explain"></div>
   </section>
 </main>
+<div id="page3">
+  <div class="card p3intro full"><b>Page 3: forces, stability and turns.</b> Lift is one of four forces. This page shows how they balance, what keeps the airplane steady, and what makes it turn. Numbers are for the Cessna 150M (N66589 POH).</div>
+
+  <div class="card" id="c4f">
+    <h2>The four forces</h2>
+    <p class="sub">Lift, weight, thrust and drag. In steady flight they balance. Pick a phase of flight.</p>
+    <div class="seg" id="ffSeg"><button data-v="cruise" class="on">Cruise</button><button data-v="climb">Climb</button><button data-v="descent">Descent</button><button data-v="turn">Turn</button></div>
+    <canvas id="ch4f" width="440" height="290"></canvas>
+    <div class="big3" id="ffBig"></div>
+    <ul class="terms one" id="ffText"></ul>
+  </div>
+
+  <div class="card" id="cApf">
+    <h2>Angle of attack, pitch attitude and flight path</h2>
+    <p class="sub">Three different angles. Students mix them up. <b>Pitch attitude = flight path + angle of attack.</b></p>
+    <div class="seg" id="apSeg"><button data-g="6" data-a="6">Climbing</button><button data-g="0" data-a="12">Level, slow</button><button data-g="-4" data-a="16">Sinking, stalled</button></div>
+    <canvas id="chApf" width="440" height="270"></canvas>
+    <label class="row"><div class="lab">Flight path <b id="v_apg"></b></div><input id="apg" type="range" min="-10" max="10" step="1" value="6"></label>
+    <label class="row"><div class="lab">Angle of attack <b id="v_apa"></b></div><input id="apa" type="range" min="1" max="18" step="1" value="6"></label>
+    <div class="big3" id="apBig"></div>
+    <ul class="terms one" id="apText"></ul>
+  </div>
+
+  <div class="card" id="cStab">
+    <h2>Stability: CG, center of pressure and the tail</h2>
+    <p class="sub">The CG sits ahead of the wing's lift. That makes the nose want to drop. The tail pushes <b>down</b> to balance it. Move the CG.</p>
+    <canvas id="chStab" width="440" height="250"></canvas>
+    <label class="row"><div class="lab">CG position <b id="v_scg"></b></div><input id="scg" type="range" min="32.9" max="37.5" step="0.1" value="35"></label>
+    <div class="small">Slider range = POH CG limits at 1,600 lb: 32.9 to 37.5 inches aft of datum. The arrows show the trend, not pounds.</div>
+    <ul class="terms one" id="stText" style="margin-top:8px"></ul>
+  </div>
+
+  <div class="card" id="cStab2">
+    <h2>Roll and yaw stability</h2>
+    <p class="sub">The airplane also steadies itself in roll and in yaw.</p>
+    <canvas id="chStab2" width="440" height="250"></canvas>
+    <ul class="terms one">
+      <li><b>Dihedral (lateral stability):</b> the wings angle up. In a sideslip the low wing meets the air at a bigger angle, makes more lift, and rolls back level.</li>
+      <li><b>High wing:</b> the weight hangs below the wing. That helps too (keel effect).</li>
+      <li><b>Vertical fin (directional stability):</b> works like a weathervane. If the nose yaws, the air hits the side of the fin and pushes the tail back.</li>
+    </ul>
+  </div>
+
+  <div class="card" id="cPlan">
+    <h2>Wing shape: aspect ratio</h2>
+    <p class="sub"><b>Aspect ratio = span &times; span &divide; wing area.</b> A long, narrow wing has less tip for its size, so weaker vortices and less induced drag.</p>
+    <canvas id="chPlan" width="440" height="230"></canvas>
+    <label class="row"><div class="lab">Aspect ratio of the second wing <b id="v_par"></b></div><input id="par" type="range" min="4" max="25" step="0.5" value="18"></label>
+    <div class="big3" id="plBig"></div>
+    <ul class="terms one">
+      <li><b>Cessna 150M:</b> 33 ft 4 in span, 160 sq ft. Aspect ratio about 7.</li>
+      <li><b>Glider:</b> very long, narrow wings. Low induced drag, flat glide.</li>
+      <li>Both wings here have the same area, weight and speed. Only the shape changes.</li>
+    </ul>
+  </div>
+
+  <div class="card" id="cWash">
+    <h2>Wing twist: the root stalls first</h2>
+    <p class="sub"><b>Washout:</b> the wing is twisted so the tip sits at a lower angle than the root. Raise the angle of attack and watch where the stall starts.</p>
+    <canvas id="chWash" width="440" height="220"></canvas>
+    <label class="row"><div class="lab">Angle of attack at the root <b id="v_wa"></b></div><input id="wa" type="range" min="10" max="19" step="0.5" value="12"></label>
+    <div class="big3" id="waBig"></div>
+    <ul class="terms one">
+      <li>The stall starts at the root and moves out toward the tips.</li>
+      <li>The root's burble shakes the tail: buffet warns you.</li>
+      <li>The ailerons are near the tips, so they keep working into the stall.</li>
+      <li>Illustration only. The angles are not Cessna 150M numbers.</li>
+    </ul>
+  </div>
+
+  <div class="card" id="cTurn2">
+    <h2>Turning: adverse yaw and overbanking</h2>
+    <p class="sub">The <b>horizontal part of lift</b> turns the airplane. The rudder does not turn it. The rudder keeps the turn coordinated.</p>
+    <div class="seg" id="tnSeg"><button data-v="adv" class="on">Roll in, no rudder</button><button data-v="coord">Roll in, with rudder</button><button data-v="over">Steep turn</button></div>
+    <canvas id="chTurn2" width="440" height="290"></canvas>
+    <ul class="terms one" id="tnText"></ul>
+  </div>
+
+  <div class="card" id="cLeft">
+    <h2>Left-turning tendencies</h2>
+    <p class="sub">The propeller turns clockwise, seen from the cockpit. Four effects pull the nose <b>left</b>. Fix: <b>right rudder</b>.</p>
+    <div class="seg" id="ltSeg"><button data-v="torque" class="on">Torque</button><button data-v="pfac">P-factor</button><button data-v="slip">Slipstream</button><button data-v="gyro">Gyroscopic</button></div>
+    <canvas id="chLeft" width="440" height="270"></canvas>
+    <ul class="terms one" id="ltText"></ul>
+    <div class="small" style="margin-top:6px"><b>Strongest:</b> high power, low airspeed, high angle of attack. That is takeoff and climb.</div>
+  </div>
+
+  <div class="card full" id="terms3">
+    <h2>Terms on this page</h2>
+    <ul class="terms">
+      <li><b>Four forces:</b> lift, weight, thrust and drag.</li>
+      <li><b>Thrust:</b> the forward force from the propeller.</li>
+      <li><b>Flight path:</b> the direction the airplane is actually moving.</li>
+      <li><b>Pitch attitude:</b> the angle between the airplane's long axis and the horizon.</li>
+      <li><b>Relative wind:</b> the airflow the wing meets. Opposite the flight path.</li>
+      <li><b>Center of gravity (CG):</b> the point where the weight acts.</li>
+      <li><b>Tail down force:</b> the downward load on the tail that balances the nose-heavy airplane.</li>
+      <li><b>Longitudinal stability:</b> stability in pitch. Set mostly by the CG position.</li>
+      <li><b>Lateral stability:</b> stability in roll. Dihedral and the high wing give it.</li>
+      <li><b>Directional stability:</b> stability in yaw. The vertical fin gives it.</li>
+      <li><b>Dihedral:</b> the upward angle of the wings from root to tip.</li>
+      <li><b>Aspect ratio:</b> span squared divided by wing area.</li>
+      <li><b>Washout:</b> twist that puts the wingtip at a lower angle than the root.</li>
+      <li><b>Adverse yaw:</b> the nose yawing away from the turn while rolling in. The down aileron makes more lift and more drag.</li>
+      <li><b>Coordinated turn:</b> ball centered. No slip, no skid.</li>
+      <li><b>Overbanking tendency:</b> in a steep turn the outside wing moves faster, makes more lift, and the bank wants to increase.</li>
+      <li><b>Torque:</b> the airplane's reaction to the turning propeller: a roll to the left.</li>
+      <li><b>P-factor:</b> at a high angle of attack the descending blade, on the right, makes more thrust.</li>
+      <li><b>Spiraling slipstream:</b> the prop wash corkscrews back and hits the left side of the fin.</li>
+      <li><b>Gyroscopic precession:</b> a force on the spinning prop acts 90° later in the direction of rotation.</li>
+    </ul>
+  </div>
+  <div class="card quiz full" id="quizForces"><h2>Check yourself: forces, stability and turns</h2><div class="qbody"></div></div>
+</div>
+<div id="teach" hidden>
+  <div class="tl-head"><span class="tl-n" id="tl_n"></span><span class="tl-t" id="tl_t"></span><button id="tl_big">Big text</button><button id="tl_x" aria-label="close the lesson path">Close</button></div>
+  <ul id="tl_say"></ul>
+  <div class="tl-ask" id="tl_ask"></div>
+  <div class="tl-nav"><button id="tl_back">&lsaquo; Back</button><button id="tl_ans">Answer</button><button id="tl_next" class="pri">Next &rsaquo;</button></div>
+</div>
 <footer>
   Atmosphere: ICAO standard atmosphere, humidity from the dewpoint (Magnus formula). How lift is made and the lift equation: PHAK (FAA-H-8083-25) chapters 4 and 5; density altitude: chapter 11. Power available: Gagg-Ferrar estimate for a normally aspirated engine. Rule of thumb: DA ≈ PA + 120 × (OAT − ISA). For teaching only; use the POH for performance.
 </footer>
@@ -1511,6 +1685,19 @@ function liftViews(sp) {
   if ($("vxText").innerHTML !== t) $("vxText").innerHTML = t;
 }
 
+// ======================= the lift equation in plain words =======================
+function eqSync(A, sp) {
+  if (!$("eq_out")) return;
+  const cl = clS(S.aoa), L = 0.5 * A.rhoSl * (sp.ktas * 1.68781) ** 2 * AREA * cl, r = L / S.wt, st = S.shape === "naca" && stallMargin() > 0;
+  $("eq_spd").value = S.spd; $("eq_aoa").value = S.aoa; $("eq_da").value = Math.max(-6000, Math.min(16000, Math.round(A.da / 100) * 100));
+  $("eq_v").textContent = `${fmt(sp.kias)} KIAS (${fmt(sp.ktas)} kt true)`;
+  $("eq_cl").textContent = `${cl.toFixed(2)} at ${S.aoa.toFixed(1)}°${S.shape === "naca" && S.flap ? ", flaps " + S.flap + "°" : ""}${st ? " (stalled)" : ""}`;
+  $("eq_rho").textContent = `${Math.round(A.sigma * 100)}% of sea level (density altitude ${fmt(Math.round(A.da / 100) * 100)} ft)`;
+  [...$("eq_flaps").children].forEach(b => b.classList.toggle("on", +b.dataset.f === (S.shape === "naca" ? S.flap : 0)));
+  const t = `Lift ${fmt(L)} lb. Weight ${fmt(S.wt)} lb. ` + (st ? `<span class="warn">Stalled: more pitch gives less lift.</span>` : Math.abs(r - 1) < 0.03 ? "Level flight." : r > 1 ? "More lift than weight: the flight path curves up." : "Less lift than weight: the airplane sinks.");
+  if ($("eq_out").innerHTML !== t) $("eq_out").innerHTML = t;
+}
+
 // ======================= parts of an airfoil =======================
 let partsNar = null;
 function drawParts() {
@@ -1689,7 +1876,7 @@ function update() {
   }
   chart("chDA", das, Ls, [A.da, L], "density altitude (ft)", "lift (lb)", v => fmt(v / 1000) + "k", v => fmt(v), { y: S.wt, label: "weight" });
   { const M = dragModel(); drawDragChart(sp, M); liftDragText(sp, M, drawLDChart()); }
-  drawParts(); drawTurn(); drawGE(sp); liftViews(sp);
+  drawParts(); drawTurn(); drawGE(sp); liftViews(sp); eqSync(A, sp);
   boxes(A.sigma);
   syncMols(A.sigma);
   return { A, sp };
@@ -1717,10 +1904,10 @@ $("spd2").addEventListener("input", () => { S.spd = parseFloat($("spd2").value);
 // ---------- pages: 1 = lift, 2 = density ----------
 let PAGE = "lift";
 function setPage(pg, keepScroll) {
-  if (pg !== "lift" && pg !== "air") return;
-  PAGE = pg; document.body.classList.toggle("pg-lift", pg === "lift"); document.body.classList.toggle("pg-air", pg === "air");
+  if (pg !== "lift" && pg !== "air" && pg !== "forces") return;
+  PAGE = pg; document.body.classList.toggle("pg-lift", pg === "lift"); document.body.classList.toggle("pg-air", pg === "air"); document.body.classList.toggle("pg-forces", pg === "forces");
   [...$("tabs").children].forEach(b => b.classList.toggle("on", b.dataset.pg === pg));
-  if (pg === "air" && demo) stopDemo();
+  if (pg !== "lift" && demo) stopDemo();
   if (!keepScroll) window.scrollTo(0, 0);
   window.dispatchEvent(new Event("resize"));
 }
@@ -1837,8 +2024,8 @@ tc.addEventListener("pointermove", e => {
 const endDrag = () => { drag = null; tc.style.cursor = "default"; };
 tc.addEventListener("pointerup", endDrag); tc.addEventListener("pointercancel", endDrag);
 
-setPage(location.hash === "#density" ? "air" : "lift", true);
-window.addEventListener("hashchange", () => { if (location.hash === "#density") setPage("air"); else if (location.hash === "#lift") setPage("lift"); });
+setPage(location.hash === "#density" ? "air" : location.hash === "#forces" ? "forces" : "lift", true);
+window.addEventListener("hashchange", () => { if (location.hash === "#density") setPage("air"); else if (location.hash === "#lift") setPage("lift"); else if (location.hash === "#forces") setPage("forces"); });
 initFlow(); buildSolid(); cur = update();
 for (let i = 0; i < 400 * G; i++) step();         // let the flow settle before the first frame
 let stepMs = 1.5, nSteps = 5;
@@ -1940,7 +2127,388 @@ function buildQuiz(id) {
     box.querySelector(".score").innerHTML = done < qs.length ? `<span>${right} right so far, ${qs.length - done} to go.</span>` : `<span>You got ${right} of ${qs.length}.</span><button data-again="1">Try again</button>`;
   };
 }
-buildQuiz("quizLift"); buildQuiz("quizAir");
+buildQuiz("quizAir");
+
+// lift-equation sliders drive the main controls
+for (const [mine, main] of [["eq_spd", "spd"], ["eq_aoa", "aoa"], ["eq_da", "daset"]]) $(mine).addEventListener("input", () => {
+  if (main === "daset" && S.air !== "da") S.air = "da";
+  if (main === "spd" && S.mode !== "ias") $("mode").querySelector('[data-m="ias"]').click();
+  $(main).value = $(mine).value; $(main).dispatchEvent(new Event("input"));
+});
+$("eq_flaps").addEventListener("click", e => { const f = e.target.dataset.f; if (f === undefined) return; if (S.shape !== "naca") { $("shape").value = "naca"; $("shape").dispatchEvent(new Event("change")); } $("flaps").querySelector(`[data-f="${f}"]`).click(); });
+
+// ======================= page 3: forces, stability and turns =======================
+const P3 = (() => {
+  const INK = "#1b2330", LIFT = "#1f8a3b", WT = "#d98a00", THR = "#1f5fbf", DRG = "#c0392b", MUT = "#5b6675", BODY = "#34404f", SKY = "#eef5fc", VIO = "#7b4fbf";
+  ["ch4f", "chApf", "chStab", "chStab2", "chPlan", "chWash", "chTurn2", "chLeft"].forEach(id => hidpi($(id)));
+  const C = id => { const c = $(id); return [c.getContext("2d"), +c.dataset.w, +c.dataset.h]; };
+  const D = Math.PI / 180;
+  const FN = (px, bold) => `${bold ? "700 " : ""}${px}px system-ui, -apple-system, sans-serif`;
+  function txt(g, t, x, y, col = INK, al = "left", px = 13, bold = false) { g.font = FN(px, bold); g.textAlign = al; g.fillStyle = col; g.fillText(t, x, y); }
+  function arr(g, x0, y0, x1, y1, col, w = 4, dash) {
+    const dx = x1 - x0, dy = y1 - y0, l = Math.hypot(dx, dy); if (l < 3) return;
+    const ux = dx / l, uy = dy / l, h = Math.min(l, 6 + w * 1.6);
+    g.save(); g.strokeStyle = col; g.fillStyle = col; g.lineWidth = w; g.lineCap = "butt"; if (dash) g.setLineDash(dash);
+    g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1 - ux * h * 0.8, y1 - uy * h * 0.8); g.stroke(); g.setLineDash([]);
+    g.beginPath(); g.moveTo(x1, y1); g.lineTo(x1 - ux * h - uy * h * 0.55, y1 - uy * h + ux * h * 0.55); g.lineTo(x1 - ux * h + uy * h * 0.55, y1 - uy * h - ux * h * 0.55); g.closePath(); g.fill(); g.restore();
+  }
+  function curve(g, cx, cy, r, a0, a1, col, w = 3) {      // curved arrow, canvas angles
+    const ccw = a1 < a0; g.save(); g.strokeStyle = col; g.fillStyle = col; g.lineWidth = w; g.beginPath(); g.arc(cx, cy, r, a0, a1, ccw); g.stroke();
+    const x = cx + r * Math.cos(a1), y = cy + r * Math.sin(a1), t = a1 + (ccw ? -1 : 1) * Math.PI / 2;
+    g.translate(x, y); g.rotate(t); g.beginPath(); g.moveTo(7, 0); g.lineTo(-5, -6); g.lineTo(-5, 6); g.closePath(); g.fill(); g.restore();
+  }
+  function bg(g, W, H) { g.clearRect(0, 0, W, H); g.fillStyle = SKY; g.fillRect(0, 0, W, H); }
+  function planeSide(g, x, y, k, ang, prop = 17) {            // nose to the right, ang = nose-up radians
+    g.save(); g.translate(x, y); g.rotate(-ang); g.scale(k, k); g.fillStyle = BODY;
+    g.beginPath(); g.moveTo(52, 2); g.quadraticCurveTo(50, -12, 24, -14); g.lineTo(-10, -12); g.lineTo(-62, -4); g.lineTo(-62, 2); g.lineTo(-10, 10); g.lineTo(30, 12); g.quadraticCurveTo(50, 12, 52, 2); g.fill();
+    g.beginPath(); g.moveTo(-62, -4); g.lineTo(-72, -32); g.lineTo(-59, -32); g.lineTo(-42, -7); g.fill();
+    g.fillRect(-74, -5, 24, 3.5);
+    g.fillStyle = INK; g.beginPath(); g.ellipse(8, -17, 24, 3.6, 0, 0, 7); g.fill();
+    g.strokeStyle = BODY; g.lineWidth = 2.5; g.beginPath(); g.moveTo(4, 10); g.lineTo(0, 22); g.moveTo(40, 10); g.lineTo(42, 22); g.stroke();
+    g.fillStyle = BODY; g.beginPath(); g.arc(0, 24, 4.5, 0, 7); g.fill(); g.beginPath(); g.arc(42, 24, 4, 0, 7); g.fill();
+    g.fillStyle = "#8a97a8"; g.fillRect(52, -prop, 2.5, prop * 2);
+    g.restore();
+  }
+  function planeTop(g, x, y, k, rot, o = {}) {                // nose up the canvas, rot = clockwise radians
+    g.save(); g.translate(x, y); g.rotate(rot); g.scale(k, k);
+    g.fillStyle = BODY; g.beginPath(); g.moveTo(0, -58); g.quadraticCurveTo(9, -50, 9, -30); g.lineTo(5, 46); g.lineTo(-5, 46); g.lineTo(-9, -30); g.quadraticCurveTo(-9, -50, 0, -58); g.fill();
+    g.fillStyle = INK; g.beginPath(); g.moveTo(-84, -26); g.lineTo(84, -26); g.lineTo(84, -8); g.lineTo(-84, -8); g.closePath(); g.fill();
+    g.fillStyle = BODY; g.fillRect(-26, 38, 52, 11);
+    g.fillStyle = "#8a97a8"; g.fillRect(-16, -61, 32, 2.5);
+    // ailerons: o.ailL / o.ailR = "up" | "down"
+    for (const [sgn, st] of [[-1, o.ailL], [1, o.ailR]]) if (st) { g.fillStyle = st === "down" ? "#ff8a3c" : "#39a0e6"; g.fillRect(sgn > 0 ? 50 : -84, -11, 34, 5); }
+    if (o.rud) { g.save(); g.translate(0, 46); g.rotate(o.rud * 0.5); g.fillStyle = LIFT; g.fillRect(-2, 0, 4, 16); g.restore(); }
+    else { g.fillStyle = "#8a97a8"; g.fillRect(-1.5, 46, 3, 14); }
+    g.restore();
+  }
+  function planeRear(g, cx, wy, half, bank = 0, dihed = 0) {  // seen from behind
+    g.save(); g.translate(cx, wy); g.rotate(bank);
+    g.strokeStyle = BODY; g.fillStyle = BODY; g.lineCap = "round"; g.lineWidth = 6;
+    g.beginPath(); g.moveTo(-half, -half * Math.tan(dihed)); g.lineTo(0, 0); g.lineTo(half, -half * Math.tan(dihed)); g.stroke();
+    g.beginPath(); g.ellipse(0, 17, 14, 18, 0, 0, 7); g.fill();
+    g.lineWidth = 2; g.beginPath(); g.moveTo(-half * 0.5, 1 - half * 0.5 * Math.tan(dihed)); g.lineTo(-10, 30); g.moveTo(half * 0.5, 1 - half * 0.5 * Math.tan(dihed)); g.lineTo(10, 30);
+    g.moveTo(-8, 32); g.lineTo(-23, 45); g.moveTo(8, 32); g.lineTo(23, 45); g.stroke();
+    g.beginPath(); g.arc(-23, 46, 4.5, 0, 7); g.fill(); g.beginPath(); g.arc(23, 46, 4.5, 0, 7); g.fill();
+    g.lineWidth = 3; g.beginPath(); g.moveTo(-28, 8); g.lineTo(28, 8); g.moveTo(0, 8); g.lineTo(0, -22); g.stroke();
+    g.restore();
+  }
+  const li = a => a.map(x => `<li>${x}</li>`).join("");
+  const put = (id, h) => { if ($(id).innerHTML !== h) $(id).innerHTML = h; };
+  const segOn = (id, v) => [...$(id).children].forEach(b => b.classList.toggle("on", b.dataset.v === v));
+  const st = { ff: "cruise", g: 6, a: 6, scg: 35, par: 18, wa: 12, tn: "adv", lt: "torque" };
+  const WTLB = 1600;
+
+  // ---- four forces ----
+  function draw4f() {
+    const [g, W, H] = C("ch4f"); bg(g, W, H);
+    const ph = st.ff;
+    if (ph === "turn") {
+      const cx = W * 0.44, cy = H * 0.52, b = 30 * D, Wl = 92, Ll = Wl / Math.cos(b);
+      planeRear(g, cx, cy, 96, b);
+      const lx = cx + Math.sin(b) * Ll, ly = cy - Math.cos(b) * Ll;
+      arr(g, cx, cy, cx, ly, LIFT, 3, [5, 4]); arr(g, cx, ly, lx, ly, THR, 3, [5, 4]);
+      arr(g, cx, cy, lx, ly, LIFT, 6); arr(g, cx, cy + 20, cx, cy + 20 + Wl, WT, 6);
+      txt(g, "LIFT", lx + 8, ly + 4, LIFT, "left", 14, true); txt(g, "WEIGHT", cx + 10, cy + 20 + Wl, WT, "left", 14, true);
+      txt(g, "holds it up", cx - 8, cy - Wl * 0.5, LIFT, "right", 12); txt(g, "turns it", (cx + lx) / 2, ly - 8, THR, "center", 12);
+      txt(g, "30° bank, seen from behind", 8, 18, MUT, "left", 12);
+      put("ffBig", `Lift ${fmt(WTLB / Math.cos(b))} lb. Weight ${fmt(WTLB)} lb. Load factor ${(1 / Math.cos(b)).toFixed(2)} G.`);
+      put("ffText", li(["Banking tilts the lift.", "The <b>vertical part</b> must still equal the weight.", "The <b>horizontal part</b> pulls the airplane around the turn.", "So total lift must grow: back pressure, more angle of attack.", "<b>Pitch:</b> back pressure to hold altitude. <b>Power:</b> add some in a steep turn. <b>Trim.</b>"]));
+      return;
+    }
+    const gd = ph === "climb" ? 12 : ph === "descent" ? -10 : 0, gr = ph === "climb" ? Math.asin(670 / (68 * 101.27)) : ph === "descent" ? -Math.asin(500 / (70 * 101.27)) : 0;
+    const ga = gd * D, cx = W * 0.47, cy = H * 0.50, px = Math.cos(ga), py = -Math.sin(ga), nx = -Math.sin(ga), ny = -Math.cos(ga);
+    const Wl = 84, Ll = Wl * Math.cos(ga), Dl = 50, Tl = Math.max(14, Dl + Wl * Math.sin(ga) * 1.6);
+    g.strokeStyle = "#9db3cc"; g.setLineDash([4, 5]); g.lineWidth = 1.5; g.beginPath(); g.moveTo(cx - px * 210, cy - py * 210); g.lineTo(cx + px * 210, cy + py * 210); g.stroke(); g.setLineDash([]);
+    planeSide(g, cx - 6 * px, cy + 4, 1.25, ga + 3 * D);
+    arr(g, cx, cy - 8, cx + nx * Ll, cy - 8 + ny * Ll, LIFT, 6); arr(g, cx, cy + 10, cx, cy + 10 + Wl, WT, 6);
+    const nxp = cx + px * 66, nyp = cy + py * 66, tx0 = cx - px * 88, ty0 = cy - py * 88;
+    arr(g, nxp, nyp, nxp + px * Tl, nyp + py * Tl, THR, 6); arr(g, tx0, ty0, tx0 - px * Dl, ty0 - py * Dl, DRG, 6);
+    txt(g, "LIFT", cx + nx * Ll + 8, cy - 8 + ny * Ll + 6, LIFT, "left", 14, true); txt(g, "WEIGHT", cx + 9, cy + 10 + Wl, WT, "left", 14, true);
+    txt(g, "THRUST", Math.min(W - 6, nxp + px * Tl + 4), nyp + py * Tl + 20, THR, "right", 14, true);
+    txt(g, "DRAG", Math.max(6, tx0 - px * Dl - 4), ty0 - py * Dl + (ph === "climb" ? 20 : -10), DRG, "left", 14, true);
+    txt(g, "flight path", cx + px * 150, cy + py * 150 - 8, MUT, "center", 12);
+    if (ph === "cruise") {
+      put("ffBig", `Lift = weight (${fmt(WTLB)} lb). Thrust = drag.`);
+      put("ffText", li(["Steady, level, constant airspeed: all four balance.", "Not accelerating does not mean no forces. It means they cancel.", "More thrust than drag: the airplane speeds up until drag catches up.", "<b>Pitch</b> for level. <b>Power</b> for cruise. <b>Trim.</b>"]));
+    } else if (ph === "climb") {
+      put("ffBig", `Thrust is more than drag. Lift is about ${fmt(WTLB * Math.cos(gr))} lb, a little less than weight.`);
+      put("ffText", li(["<b>Extra thrust</b> makes the airplane climb, not extra lift.", "Part of the weight now points backward along the flight path. Thrust must carry it.", `At V<sub>Y</sub>, 68 KIAS and 670 fpm (POH, sea level), the climb angle is only about ${(gr / D).toFixed(0)}°. The picture is exaggerated.`, "<b>Pitch</b> for 68 KIAS. <b>Power</b> full. <b>Trim.</b>", "High density altitude: less power, less extra thrust, less climb."]));
+    } else {
+      put("ffBig", `Thrust is less than drag. Lift is about ${fmt(WTLB * Math.cos(gr))} lb.`);
+      put("ffText", li(["Reduce power: thrust is now less than drag.", "Part of the weight points forward along the flight path. It replaces the missing thrust.", "Engine out: weight alone pulls the airplane along. That is a glide. Best glide 60 KIAS (POH).", "<b>Pitch</b> for airspeed. <b>Power</b> for rate of descent. <b>Trim.</b>"]));
+    }
+  }
+  $("ffSeg").addEventListener("click", e => { const v = e.target.dataset.v; if (!v) return; st.ff = v; segOn("ffSeg", v); draw4f(); });
+
+  // ---- angle of attack vs pitch vs flight path ----
+  function drawApf() {
+    const [g, W, H] = C("chApf"); bg(g, W, H);
+    const ga = st.g * D, th = (st.g + st.a) * D, cx = W * 0.40, cy = H * 0.60, stalled = st.a >= 15.5;
+    g.strokeStyle = "#8fa3bb"; g.lineWidth = 1.5; g.setLineDash([6, 5]); g.beginPath(); g.moveTo(8, cy); g.lineTo(W - 8, cy); g.stroke(); g.setLineDash([]);
+    txt(g, "horizon", W - 10, cy + 16, MUT, "right", 12);
+    const ray = (a, l) => [cx + Math.cos(a) * l, cy - Math.sin(a) * l];
+    const [ax, ay] = ray(th, 200); g.strokeStyle = INK; g.setLineDash([3, 4]); g.lineWidth = 1.5; g.beginPath(); g.moveTo(cx, cy); g.lineTo(ax, ay); g.stroke(); g.setLineDash([]);
+    planeSide(g, cx, cy, 1.15, th);
+    const [fx, fy] = ray(ga, 185); arr(g, cx, cy, fx, fy, THR, 4);
+    const [w0x, w0y] = ray(ga, 215), [w1x, w1y] = ray(ga, 192); void w1x; void w1y;
+    txt(g, "flight path", Math.min(W - 6, w0x + 2), w0y + 20, THR, "right", 13, true);
+    txt(g, "nose (long axis)", Math.min(W - 6, ax + 30), ay - 8, INK, "right", 12);
+    // arcs
+    g.lineWidth = 4;
+    if (st.g) { g.strokeStyle = THR; g.beginPath(); g.arc(cx, cy, 96, 0, -ga, ga > 0); g.stroke(); }
+    g.strokeStyle = VIO; g.beginPath(); g.arc(cx, cy, 124, -ga, -th, true); g.stroke();
+    g.strokeStyle = INK; g.lineWidth = 2.5; g.beginPath(); g.arc(cx, cy, 150, 0, -th, th > 0); g.stroke();
+    const [vx, vy] = ray((ga + th) / 2, 158); txt(g, `AoA ${st.a}°`, vx + 2, vy + 2, VIO, "left", 13, true);
+    txt(g, stalled ? "STALLED: angle of attack past critical" : "", 8, 20, DRG, "left", 13, true);
+    $("v_apg").textContent = (st.g > 0 ? "+" : "") + st.g + "°"; $("v_apa").textContent = st.a + "°";
+    put("apBig", `Pitch ${st.g + st.a > 0 ? "+" : ""}${st.g + st.a}° = flight path ${st.g > 0 ? "+" : ""}${st.g}° + angle of attack ${st.a}°`);
+    put("apText", li([stalled ? `<span class="warn">Nose only ${st.g + st.a}° up, but the wing is stalled. The airplane is sinking.</span>` : st.g > 0 ? "Climbing: the flight path points up, so the angle of attack is small." : st.g < 0 ? "Descending: the relative wind comes from below the nose." : "Level: pitch attitude equals angle of attack.",
+      "Try the three buttons: <b>the pitch is 12° in all of them.</b> The angle of attack is 6°, 12° and 16°.", "The wing only feels the angle of attack. It can stall at any pitch attitude and any airspeed.", "You see pitch out the window. You do not see angle of attack. Airspeed and feel tell you.", "The picture ignores the small fixed angle between wing and fuselage."]));
+  }
+  $("apg").addEventListener("input", e => { st.g = +e.target.value; drawApf(); });
+  $("apa").addEventListener("input", e => { st.a = +e.target.value; drawApf(); });
+  $("apSeg").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; st.g = +b.dataset.g; st.a = +b.dataset.a; $("apg").value = st.g; $("apa").value = st.a; drawApf(); });
+
+  // ---- pitch stability: CG, CP and tail down force ----
+  function drawStab() {
+    const [g, W, H] = C("chStab"); bg(g, W, H);
+    const f = (st.scg - 32.9) / (37.5 - 32.9), cx = W * 0.50, cy = H * 0.60, k = 2.25;
+    planeSide(g, cx, cy, k, 0);
+    const xcp = cx + 14 * k, xcg = xcp - (40 - 30 * f), xt = cx - 62 * k, arm = xcp - xcg, tail = 14 + arm * 1.2, Wl = 56, Ll = Wl + tail * 0.5;
+    arr(g, xcp, cy - 17 * k, xcp, cy - 17 * k - Ll, LIFT, 6); arr(g, xcg, cy + 6, xcg, cy + 6 + Wl, WT, 6); arr(g, xt, cy - 2, xt, cy - 2 + tail, THR, 6);
+    g.fillStyle = "#fff"; g.strokeStyle = "#111"; g.lineWidth = 2; g.beginPath(); g.arc(xcg, cy, 9, 0, 7); g.fill(); g.stroke();
+    g.fillStyle = "#111"; g.beginPath(); g.moveTo(xcg, cy); g.arc(xcg, cy, 9, -Math.PI / 2, 0); g.lineTo(xcg, cy); g.arc(xcg, cy, 9, Math.PI / 2, Math.PI); g.fill();
+    txt(g, "LIFT (wing)", xcp + 9, cy - 17 * k - Ll + 12, LIFT, "left", 13, true); txt(g, "WEIGHT", xcg - 10, cy + 6 + Wl - 12, WT, "right", 13, true);
+    txt(g, "TAIL DOWN FORCE", 6, H - 8, THR, "left", 13, true);
+    curve(g, cx + 52 * k - 8, cy - 2, 26, -0.9, 0.9, DRG, 2.5); txt(g, "nose wants", W - 6, cy - 52, DRG, "right", 12); txt(g, "to drop", W - 6, cy - 37, DRG, "right", 12);
+    txt(g, f < 0.34 ? "FORWARD CG" : f > 0.66 ? "AFT CG" : "MID-RANGE CG", 8, 20, INK, "left", 14, true);
+    void xt;
+    $("v_scg").textContent = `${st.scg.toFixed(1)} in aft of datum`;
+    put("stText", li(f < 0.34 ? ["Long arm from CG to lift: the <b>tail must push down harder</b>.", "The wing carries weight + tail load: <b>higher stall speed</b>, slower cruise.", "<b>More stable</b> in pitch. Heavier on the controls.", "Nose-heavy in the flare: you may run out of elevator.", "Ahead of the forward limit: do not fly."]
+      : f > 0.66 ? ["Short arm: the <b>tail pushes down less</b>.", "The wing carries less: <b>lower stall speed</b>, slightly faster cruise.", "<b>Less stable</b> in pitch. Light controls, easy to over-control.", "Stall and spin recovery get harder.", "Behind the aft limit the airplane may not recover at all: do not fly."]
+      : ["The CG is ahead of the lift, so the nose wants to drop.", "The tail's down force balances it.", "Slow down and the tail force weakens: the nose drops and speed comes back. That is pitch stability.", "<b>Trim</b> sets the tail force so you do not have to hold it.", "Move the CG forward and aft to compare."]));
+  }
+  $("scg").addEventListener("input", e => { st.scg = +e.target.value; drawStab(); });
+
+  // ---- roll and yaw stability (static) ----
+  function drawStab2() {
+    const [g, W, H] = C("chStab2"); bg(g, W, H);
+    g.strokeStyle = "#cfd9e4"; g.lineWidth = 1; g.beginPath(); g.moveTo(W / 2, 10); g.lineTo(W / 2, H - 10); g.stroke();
+    // dihedral: rear view, left wing low, slipping left
+    const cx = W * 0.25, cy = H * 0.50;
+    planeRear(g, cx, cy, 84, -12 * D, 7 * D);
+    arr(g, cx - 66, cy + 6, cx - 66, cy - 58, LIFT, 5); arr(g, cx + 62, cy - 26, cx + 62, cy - 56, LIFT, 5);
+    arr(g, cx - 20, cy + 72, cx - 78, cy + 72, MUT, 3); txt(g, "slips toward the low wing", cx, cy + 92, MUT, "center", 12); txt(g, "low wing: more lift, rolls level", cx, cy + 110, LIFT, "center", 12, true);
+    curve(g, cx, cy + 4, 104, -Math.PI * 0.80, -Math.PI * 0.62, LIFT, 3);
+    txt(g, "Dihedral", 8, 20, INK, "left", 14, true);
+    // weathervane: top view, nose yawed right
+    const tx2 = W * 0.75, ty2 = H * 0.52;
+    planeTop(g, tx2, ty2, 0.95, 14 * D);
+    for (const dx of [-70, -24, 22, 68]) arr(g, tx2 + dx, 32, tx2 + dx, 62, "#8fb6dc", 2.5);
+    txt(g, "relative wind", W - 8, 20, MUT, "right", 12);
+    const fx = tx2 - Math.sin(14 * D) * 50, fy = ty2 + Math.cos(14 * D) * 50;
+    arr(g, fx - 46, fy + 2, fx - 6, fy - 6, THR, 5); txt(g, "air pushes", fx - 50, fy + 20, THR, "center", 12); txt(g, "the fin", fx - 50, fy + 35, THR, "center", 12);
+    curve(g, tx2, ty2, 76, -Math.PI / 2 + 0.52, -Math.PI / 2 + 0.12, THR, 3);
+    txt(g, "Vertical fin", W / 2 + 10, 20 + 0, INK, "left", 14, true); txt(g, "nose swings back", W - 8, H - 12, THR, "right", 12, true);
+  }
+
+  // ---- aspect ratio ----
+  function drawPlan() {
+    const [g, W, H] = C("chPlan"); bg(g, W, H);
+    const AR0 = 33.33 * 33.33 / 160, S0 = 160, sc = (W - 30) / Math.sqrt(25 * S0), wing = (ar, y, col, name) => {
+      const b = Math.sqrt(ar * S0), c = S0 / b, w = b * sc, h = c * sc; g.fillStyle = col; g.fillRect(W / 2 - w / 2, y - h / 2, w, h);
+      g.fillStyle = BODY; g.beginPath(); g.ellipse(W / 2, y + 4, 5, Math.max(14, h * 0.9), 0, 0, 7); g.fill();
+      txt(g, `${name}: span ${fmt(b)} ft, chord ${c.toFixed(1)} ft, aspect ratio ${ar.toFixed(1)}`, W / 2, y - h / 2 - 9, INK, "center", 12, true);
+      // tip vortices sized by induced drag
+      const r = Math.min(20, 9 * Math.sqrt(AR0 / ar) + 2); for (const sg of [-1, 1]) curve(g, W / 2 + sg * (w / 2), y + h / 2 + 2, r, sg > 0 ? Math.PI * 0.1 : Math.PI * 0.9, sg > 0 ? Math.PI * 1.4 : -Math.PI * 0.4, "#1f8fc9", 2.2);
+    };
+    wing(AR0, 66, INK, "Cessna 150M"); wing(st.par, 166, "#40688f", st.par >= 14 ? "Glider-type wing" : st.par < AR0 - 0.3 ? "Short, wide wing" : "Second wing");
+    const rel = AR0 / st.par * 100;
+    $("v_par").textContent = st.par.toFixed(1);
+    put("plBig", `Induced drag: ${fmt(rel)}% of the Cessna 150M's ${rel < 97 ? "(less)" : rel > 103 ? "(more)" : "(about the same)"}`);
+  }
+  $("par").addEventListener("input", e => { st.par = +e.target.value; drawPlan(); });
+
+  // ---- washout ----
+  function drawWash() {
+    const [g, W, H] = C("chWash"); bg(g, W, H);
+    const x0 = 24, x1 = W - 24, y0 = 62, h = 62, mid = (x0 + x1) / 2, half = (x1 - x0) / 2, fr = Math.max(0, Math.min(1, (st.wa - 14.5) / 4)), ailIn = 0.62;
+    g.fillStyle = "#2f7d4a"; g.fillRect(x0, y0, x1 - x0, h);
+    if (fr > 0) { g.fillStyle = "#c0392b"; g.fillRect(mid - half * fr, y0, half * fr * 2, h); }
+    g.fillStyle = "rgba(255,255,255,.9)"; for (const sg of [-1, 1]) g.fillRect(sg > 0 ? mid + half * ailIn : x0, y0 + h - 14, half * (1 - ailIn), 11);
+    g.fillStyle = BODY; g.beginPath(); g.ellipse(mid, y0 + h * 0.6, 12, h * 0.95, 0, 0, 7); g.fill();
+    txt(g, "Wing from above", 8, 20, INK, "left", 14, true);
+    txt(g, "aileron", x0 + 4, y0 + h + 16, MUT, "left", 12); txt(g, "aileron", x1 - 4, y0 + h + 16, MUT, "right", 12);
+    txt(g, `root ${st.wa.toFixed(1)}°`, mid, y0 - 8, INK, "center", 12, true); txt(g, `tip ${(st.wa - 3).toFixed(1)}°`, x0, y0 - 8, INK, "left", 12, true); txt(g, `tip ${(st.wa - 3).toFixed(1)}°`, x1, y0 - 8, INK, "right", 12, true);
+    // legend + root / tip sections
+    g.fillStyle = "#2f7d4a"; g.fillRect(24, H - 44, 14, 12); txt(g, "flying", 44, H - 33, INK, "left", 12); g.fillStyle = "#c0392b"; g.fillRect(100, H - 44, 14, 12); txt(g, "stalled", 120, H - 33, INK, "left", 12);
+    const foil = (x, y, a, lab) => { g.save(); g.translate(x, y); g.rotate(-a * D); g.fillStyle = BODY; g.beginPath(); g.moveTo(-28, 0); g.bezierCurveTo(-28, -11, 8, -10, 34, 0); g.bezierCurveTo(8, 3, -28, 5, -28, 0); g.fill(); g.restore(); txt(g, lab, x, y + 26, MUT, "center", 12); };
+    foil(W - 170, H - 44, st.wa, "root section"); foil(W - 62, H - 44, st.wa - 3, "tip section");
+    const ailStalled = fr > ailIn;
+    $("v_wa").textContent = st.wa.toFixed(1) + "°";
+    put("waBig", fr <= 0 ? "All of the wing is flying." : ailStalled ? `<span class="warn">Stall has reached the ailerons. Use rudder to keep the wings level.</span>` : `Root stalled, ${fmt(fr * 100)}% of the span. Tips and ailerons still flying.`);
+  }
+  $("wa").addEventListener("input", e => { st.wa = +e.target.value; drawWash(); });
+
+  // ---- turning: adverse yaw, coordination, overbanking ----
+  function ball(g, x, y, off) {
+    g.save(); g.strokeStyle = BODY; g.lineWidth = 2; g.fillStyle = "#fff"; g.beginPath(); g.roundRect ? g.roundRect(x - 44, y - 10, 88, 20, 10) : g.rect(x - 44, y - 10, 88, 20); g.fill(); g.stroke();
+    g.beginPath(); g.moveTo(x - 10, y - 10); g.lineTo(x - 10, y + 10); g.moveTo(x + 10, y - 10); g.lineTo(x + 10, y + 10); g.stroke();
+    g.fillStyle = INK; g.beginPath(); g.arc(x + off, y, 7.5, 0, 7); g.fill(); g.restore();
+  }
+  function drawTurn2() {
+    const [g, W, H] = C("chTurn2"); bg(g, W, H);
+    const m = st.tn, cx = W * 0.50, cy = H * 0.47;
+    if (m === "over") {
+      const ox = cx - 150, oy = cy + 30;
+      g.setLineDash([5, 5]); g.lineWidth = 2;
+      g.strokeStyle = "#39a0e6"; g.beginPath(); g.arc(ox, oy, 84, -1.1, 0.25); g.stroke(); g.strokeStyle = "#ff8a3c"; g.beginPath(); g.arc(ox, oy, 236, -0.75, 0.2); g.stroke(); g.setLineDash([]);
+      planeTop(g, ox + 160, oy, 0.92, 0);
+      txt(g, "Steep turn to the left, from above", 8, 20, INK, "left", 14, true);
+      txt(g, "inside wing:", ox + 40, oy - 96, "#1f78b8", "left", 12, true); txt(g, "short path, slower", ox + 40, oy - 81, "#1f78b8", "left", 12);
+      txt(g, "outside wing:", W - 8, oy - 150, "#c2600f", "right", 12, true); txt(g, "long path, faster,", W - 8, oy - 135, "#c2600f", "right", 12); txt(g, "more lift", W - 8, oy - 120, "#c2600f", "right", 12);
+      arr(g, ox + 160 + 74, oy + 26, ox + 160 + 74, oy + 80, "#c2600f", 4); txt(g, "bank wants to increase", W - 8, oy + 100, "#c2600f", "right", 12, true);
+      put("tnText", li(["<b>Overbanking tendency.</b> The outside wing flies a bigger circle, so it moves faster and makes more lift.", "The bank keeps trying to steepen.", "Hold a little <b>opposite aileron</b> to keep the bank.", "Load factor grows fast: 2 G at 60°. Stall speed rises with it.", "<b>Pitch:</b> back pressure for altitude. <b>Power:</b> add. <b>Trim</b> if you like."]));
+      return;
+    }
+    const co = m === "coord";
+    planeTop(g, cx, cy, 1.25, co ? 0 : 9 * D, { ailL: "up", ailR: "down", rud: co ? 1 : 0 });
+    txt(g, co ? "Rolling left with left rudder, from above" : "Rolling left, feet on the floor, from above", 8, 20, INK, "left", 14, true);
+    const rw = [cx + 86, cy - 14], lw = [cx - 86, cy - 14];
+    arr(g, rw[0], rw[1] + 6, rw[0], rw[1] + (co ? 62 : 68), DRG, 5); arr(g, lw[0], lw[1] + 6, lw[0], lw[1] + 30, DRG, 4);
+    txt(g, "aileron down:", W - 6, rw[1] - 40, "#c2600f", "right", 12, true); txt(g, "more lift, more drag", W - 6, rw[1] - 25, "#c2600f", "right", 12);
+    txt(g, "aileron up:", 6, lw[1] - 40, "#1f78b8", "left", 12, true); txt(g, "less lift, less drag", 6, lw[1] - 25, "#1f78b8", "left", 12);
+    if (!co) { curve(g, cx, cy, 92, -Math.PI / 2 - 0.1, -Math.PI / 2 + 0.42, DRG, 3.5); txt(g, "nose yaws RIGHT", cx + 22, cy - 100, DRG, "left", 13, true); }
+    else { arr(g, cx + 44, cy + 92, cx + 10, cy + 84, LIFT, 4); txt(g, "left rudder", cx + 48, cy + 98, LIFT, "left", 13, true); }
+    ball(g, 56, H - 24, co ? 0 : -24); txt(g, co ? "ball centered" : "ball slides left: step on the ball", 110, H - 19, co ? LIFT : DRG, "left", 12, true);
+    put("tnText", li(co ? ["Aileron and rudder <b>together</b>, same direction.", "The rudder cancels the adverse yaw. Ball centered.", "Once the bank is set, neutralize aileron and rudder.", "The tilted lift does the turning.", "Roll out: aileron and rudder together the other way."]
+      : ["<b>Adverse yaw.</b> The rising wing has its aileron down: more lift, so more induced drag.", "That drag pulls the nose <b>away</b> from the turn.", "Worst at low airspeed and with big aileron inputs.", "The ball slides toward the inside of the turn.", "Fix: rudder in the same direction as the aileron."]));
+  }
+  $("tnSeg").addEventListener("click", e => { const v = e.target.dataset.v; if (!v) return; st.tn = v; segOn("tnSeg", v); drawTurn2(); });
+
+  // ---- left-turning tendencies (animated propeller) ----
+  const LT = {
+    torque: ["<b>Torque.</b> The engine turns the propeller to the right.", "Equal and opposite reaction: the airplane tries to roll <b>left</b>.", "On the takeoff roll the left tire is pressed harder, drags more, and the nose yaws left.", "The airplane is rigged to cancel it at cruise. At full power and low speed you fix it."],
+    pfac: ["<b>P-factor</b> (asymmetric thrust). Nose high, the prop disc is tilted to the airflow.", "The <b>descending blade</b>, on the right, takes a bigger bite of air.", "More thrust on the right side pulls the nose <b>left</b>.", "Level at cruise both blades bite the same: no P-factor."],
+    slip: ["<b>Spiraling slipstream.</b> The prop wash corkscrews back around the fuselage.", "It strikes the <b>left side</b> of the vertical fin.", "The tail is pushed right, so the nose goes <b>left</b>.", "Strongest at high power and low airspeed: the spiral is tight."],
+    gyro: ["<b>Gyroscopic precession.</b> The spinning prop acts like a gyroscope.", "Push on it and the force shows up <b>90° later</b>, in the direction of rotation.", "Tailwheel airplane, tail comes up: push at the top, felt on the right side, nose yaws <b>left</b>.", "Small in a nosewheel airplane like the Cessna 150M."]
+  };
+  let ltSeen = true, ltA = 0, ltLast = 0;
+  if ("IntersectionObserver" in window) new IntersectionObserver(es => { ltSeen = es[0].isIntersecting; }).observe($("chLeft"));
+  function propDisc(g, x, y, r) { g.save(); g.strokeStyle = "rgba(90,110,135,.55)"; g.lineWidth = 1.5; g.setLineDash([4, 4]); g.beginPath(); g.arc(x, y, r, 0, 7); g.stroke(); g.setLineDash([]);
+    g.strokeStyle = "#6b7a8c"; g.lineWidth = 5; g.lineCap = "round"; g.beginPath(); g.moveTo(x - Math.cos(ltA) * r, y - Math.sin(ltA) * r); g.lineTo(x + Math.cos(ltA) * r, y + Math.sin(ltA) * r); g.stroke(); g.restore(); }
+  function drawLeft() {
+    const [g, W, H] = C("chLeft"); bg(g, W, H);
+    const m = st.lt, cx = W / 2, cy = H * 0.50;
+    if (m === "torque") {
+      planeRear(g, cx, cy, 110, -5 * D); propDisc(g, cx, cy + 14, 44);
+      curve(g, cx, cy + 14, 58, -Math.PI * 0.75, -Math.PI * 0.25, THR, 3.5); txt(g, "prop turns right", cx, cy - 54, THR, "center", 13, true);
+      curve(g, cx, cy, 128, 0.12, -0.28, DRG, 3.5); curve(g, cx, cy, 128, Math.PI + 0.28, Math.PI - 0.12, DRG, 3.5);
+      txt(g, "airplane rolls LEFT", cx, H - 40, DRG, "center", 13, true);
+      g.strokeStyle = "#7d8a70"; g.lineWidth = 2; g.beginPath(); g.moveTo(cx - 90, cy + 67); g.lineTo(cx + 90, cy + 67); g.stroke();
+      arr(g, cx - 32, cy + 34, cx - 30, cy + 58, WT, 4); txt(g, "more load", cx - 44, cy + 52, WT, "right", 12);
+      txt(g, "Seen from behind", 8, 20, INK, "left", 14, true);
+    } else if (m === "pfac") {
+      planeTop(g, cx, cy + 20, 1.15, 0);
+      const py = cy + 20 - 70; g.strokeStyle = "#6b7a8c"; g.lineWidth = 5; const hw = 24 * Math.abs(Math.cos(ltA)) + 6; g.beginPath(); g.moveTo(cx - hw, py); g.lineTo(cx + hw, py); g.stroke();
+      arr(g, cx + 20, py - 6, cx + 20, py - 62, THR, 6); arr(g, cx - 20, py - 6, cx - 20, py - 30, THR, 6);
+      txt(g, "descending blade:", W - 6, py - 50, THR, "right", 12, true); txt(g, "bigger bite, more thrust", W - 6, py - 35, THR, "right", 12);
+      txt(g, "rising blade:", 6, py - 50, MUT, "left", 12, true); txt(g, "less thrust", 6, py - 35, MUT, "left", 12);
+      curve(g, cx, cy + 20, 122, -Math.PI / 2 - 0.3, -Math.PI / 2 - 0.75, DRG, 3.5); txt(g, "nose yaws LEFT", 6, cy + 4, DRG, "left", 13, true);
+      txt(g, "From above, nose high (climb)", 8, 20, INK, "left", 14, true);
+    } else if (m === "slip") {
+      const ty = cy + 14; planeTop(g, cx, ty, 1.15, 0);
+      g.strokeStyle = "#1f8fc9"; g.lineWidth = 3; g.beginPath();
+      for (let i = 0; i <= 60; i++) { const u = i / 60, y = ty - 64 + u * 118, x = cx + Math.sin(u * 9 - ltA * 1.5) * (15 - u * 3); i ? g.lineTo(x, y) : g.moveTo(x, y); } g.stroke();
+      arr(g, cx - 40, ty + 58, cx - 5, ty + 62, DRG, 5); txt(g, "hits the left side", cx - 44, ty + 52, DRG, "right", 12, true); txt(g, "of the fin", cx - 44, ty + 67, DRG, "right", 12);
+      curve(g, cx, ty, 98, -Math.PI / 2 + 0.25, -Math.PI / 2 - 0.3, DRG, 3.5); txt(g, "nose yaws LEFT", cx - 62, ty - 78, DRG, "right", 13, true);
+      txt(g, "corkscrew prop wash", cx + 26, ty - 40, "#1f6f9c", "left", 12);
+      txt(g, "From above", 8, 20, INK, "left", 14, true);
+    } else {
+      propDisc(g, cx, cy + 6, 78);
+      g.fillStyle = BODY; g.beginPath(); g.arc(cx, cy + 6, 9, 0, 7); g.fill();
+      curve(g, cx, cy + 6, 96, -Math.PI * 0.5 + 0.12, -0.12, MUT, 2.5); txt(g, "90° later", cx + 84, cy - 70, MUT, "left", 12);
+      g.fillStyle = THR; g.beginPath(); g.arc(cx, cy + 6 - 78, 9, 0, 7); g.fill(); txt(g, "push here (tail comes up)", cx, cy - 88, THR, "center", 12, true);
+      g.fillStyle = DRG; g.beginPath(); g.arc(cx + 78, cy + 6, 9, 0, 7); g.fill(); txt(g, "felt here:", cx + 102, cy + 22, DRG, "left", 12, true); txt(g, "nose yaws LEFT", cx + 102, cy + 37, DRG, "left", 12, true);
+      curve(g, cx, cy + 6, 40, Math.PI * 0.75, Math.PI * 1.25, THR, 3); txt(g, "rotation", cx - 50, cy + 10, THR, "right", 12);
+      txt(g, "Prop disc seen from behind", 8, 20, INK, "left", 14, true);
+    }
+  }
+  function ltLoop(now) { requestAnimationFrame(ltLoop); if (PAGE !== "forces" || !ltSeen) { ltLast = now; return; } ltA += Math.min(0.05, (now - ltLast) / 1000 || 0) * 5.5; ltLast = now; drawLeft(); }
+  $("ltSeg").addEventListener("click", e => { const v = e.target.dataset.v; if (!v) return; st.lt = v; segOn("ltSeg", v); put("ltText", li(LT[v])); drawLeft(); });
+  put("ltText", li(LT.torque));
+
+  function all() { draw4f(); drawApf(); drawStab(); drawStab2(); drawPlan(); drawWash(); drawTurn2(); drawLeft(); }
+  all(); requestAnimationFrame(ltLoop);
+  return { st, all, set(k, v) { st[k] = v; if (k === "ff") segOn("ffSeg", v); if (k === "tn") segOn("tnSeg", v); if (k === "lt") { segOn("ltSeg", v); put("ltText", li(LT[v])); } if (k === "g") $("apg").value = v; if (k === "a") $("apa").value = v; if (k === "scg") $("scg").value = v; if (k === "par") $("par").value = v; if (k === "wa") $("wa").value = v; all(); } };
+})();
+
+// ---- quiz for page 3, and one more question for page 1 ----
+QUIZ.quizLift.push({ q: "In the lift equation, which two things does the pilot control in flight?", o: ["Air density and wing area", "Wing area and airspeed", "Airspeed and lift coefficient (angle of attack, flaps)", "Air density and weight"], a: 2, why: "Pitch and power set the airspeed. Pitch and flaps set the lift coefficient. The day sets the density and the airplane sets the wing area." });
+QUIZ.quizForces = [
+  { q: "In a steady climb at constant airspeed:", o: ["Lift is much more than weight", "Thrust is more than drag", "Thrust equals drag", "Weight is less than in cruise"], a: 1, why: "Extra thrust makes the climb. Lift is actually a little less than weight in a steady climb." },
+  { q: "In straight and level flight at a constant airspeed:", o: ["Thrust is more than drag", "Lift is more than weight", "Lift equals weight and thrust equals drag", "There are no forces on the airplane"], a: 2, why: "Unaccelerated flight means the opposing forces are equal." },
+  { q: "The angle of attack is measured between the chord line and the:", o: ["Horizon", "Relative wind", "Runway", "Long axis of the airplane"], a: 1, why: "The relative wind is opposite the flight path. Pitch attitude is measured from the horizon, and it is a different angle." },
+  { q: "An airplane has its nose on the horizon and is sinking fast. Its angle of attack is:", o: ["Zero", "Low", "The same as the pitch attitude", "High"], a: 3, why: "The flight path points down, so the relative wind comes from below. Pitch = flight path + angle of attack." },
+  { q: "Compared with a forward CG, an aft CG (inside limits) gives:", o: ["A lower stall speed and less pitch stability", "A higher stall speed and more stability", "No change", "A higher stall speed and less stability"], a: 0, why: "Less tail down force means the wing carries less, so it stalls slower. But the airplane is less stable and harder to recover from a stall or spin." },
+  { q: "Dihedral gives the airplane:", o: ["Directional stability (yaw)", "Longitudinal stability (pitch)", "Lateral stability (roll)", "More cruise speed"], a: 2, why: "In a sideslip the low wing makes more lift and rolls the airplane back level. The vertical fin gives directional stability." },
+  { q: "A wing with a higher aspect ratio has:", o: ["More induced drag", "Less induced drag", "A higher stall speed", "No wingtip vortices"], a: 1, why: "A long, narrow wing has weaker tip vortices for the same lift, so less induced drag. That is why gliders have long wings." },
+  { q: "Washout (wing twist) makes the wing stall:", o: ["At the tips first", "All at once", "At the root first, so the ailerons keep working", "At a lower airspeed"], a: 2, why: "The root is at a higher angle, so it stalls first. The buffet warns you and the tips, with the ailerons, are still flying." },
+  { q: "Rolling into a left turn with no rudder, the nose first yaws:", o: ["Left, into the turn", "Right, away from the turn", "It does not yaw", "Down"], a: 1, why: "Adverse yaw. The right aileron is down: more lift and more drag on the right wing. Use left rudder with left aileron." },
+  { q: "What turns the airplane?", o: ["The rudder", "The ailerons", "The horizontal part of lift", "Engine torque"], a: 2, why: "Banking tilts the lift. Its horizontal part pulls the airplane around. The rudder only keeps the turn coordinated." },
+  { q: "P-factor is strongest:", o: ["At cruise speed, low power", "In a power-off glide", "At high power and a high angle of attack", "With flaps down at idle"], a: 2, why: "Nose high with power on, the descending blade on the right takes a bigger bite. Takeoff and climb need right rudder." },
+  { q: "Full power on the takeoff roll, the nose pulls left. You:", o: ["Add right rudder", "Add left rudder", "Turn the yoke right", "Reduce power to idle"], a: 0, why: "All the left-turning tendencies are strongest at high power and low airspeed. Right rudder keeps the airplane straight." }
+];
+buildQuiz("quizLift"); buildQuiz("quizForces");
+
+// ======================= Teach it: guided lesson path =======================
+(() => {
+  const preset = i => () => $("lpresets").children[i].click();
+  const view = v => $("view").querySelector(`[data-v="${v}"]`).click();
+  const range = (id, v) => { $(id).value = v; $(id).dispatchEvent(new Event("input")); };
+  const STEPS = [
+    { t: "The four forces", pg: "forces", el: "c4f", go: () => P3.set("ff", "cruise"), say: ["Lift, weight, thrust, drag.", "Steady flight: they balance.", "Tap Climb, Descent, Turn."], ask: "In a steady climb, which force is bigger than in cruise?", ans: "Thrust. Extra thrust makes the climb. Lift is a little less than weight." },
+    { t: "How a wing makes lift: pressure", pg: "lift", el: "tunnel", go: () => { preset(0)(); view("press"); }, say: ["Faster air over the top.", "Faster air, lower pressure.", "Blue on top = suction. Red below = push."], ask: "Where is the pressure lowest on the wing?", ans: "On top, near the front. Most of the lift is the low pressure on top." },
+    { t: "How a wing makes lift: turning the air", pg: "lift", el: "tunnel", go: () => { view("speed"); S.down = true; $("downBtn").classList.add("on"); setAoA(8); }, say: ["The wing turns the air down: downwash.", "Air pushed down, wing pushed up.", "One lift, two ways to say it."], ask: "Does the air over the top meet the air from the bottom at the trailing edge?", ans: "No. That is the equal transit time myth. The top air gets there first." },
+    { t: "Parts of an airfoil", pg: "lift", el: "parts", go: () => setAoA(8), say: ["Leading edge, trailing edge, chord line.", "Camber: the curve.", "Relative wind: opposite the flight path."], ask: "The angle of attack is the angle between which two lines?", ans: "The chord line and the relative wind." },
+    { t: "Angle of attack is not pitch", pg: "forces", el: "cApf", go: () => { P3.set("g", 6); P3.set("a", 6); }, say: ["Pitch = flight path + angle of attack.", "Tap the three buttons. Same pitch each time.", "The wing only feels angle of attack."], ask: "Nose on the horizon, sinking fast. High or low angle of attack?", ans: "High. The relative wind comes from below." },
+    { t: "The lift equation", pg: "lift", el: "cEq", go: () => preset(0)(), say: ["Four things make lift.", "You control two: airspeed and lift coefficient.", "The day sets density. The airplane sets wing area."], ask: "You slow down and want to stay level. What must change?", ans: "Lift coefficient must go up: pitch up for more angle of attack, or add flaps." },
+    { t: "The stall: critical angle of attack", pg: "lift", el: "tunnel", go: () => { view("speed"); preset(3)(); }, say: ["Lift rises with angle of attack. Up to a limit.", "Past the critical angle the air lets go.", "Any airspeed. Any attitude. Press Stall demo."], ask: "What is the one thing that stops a stall?", ans: "Reduce the angle of attack. Pitch down. Then power and level the wings." },
+    { t: "Flaps", pg: "lift", el: "tunnel", go: () => preset(2)(), say: ["Flaps add camber: more lift at the same angle.", "And more drag: a steeper approach without more speed.", "POH stall: 48 KCAS flaps up, 42 KCAS flaps 40°."], ask: "Flaps down: does the wing stall at a higher or lower airspeed?", ans: "Lower. More maximum lift, so a lower stall speed." },
+    { t: "Drag and best glide", pg: "lift", el: "liftdrag", go: () => preset(0)(), say: ["Parasite drag: grows with speed.", "Induced drag: grows as you slow down.", "Least total drag = L/D max = best glide. 60 KIAS (POH)."], ask: "Engine quits. Why pitch for 60 KIAS and not slower?", ans: "Slower adds induced drag, faster adds parasite drag. 60 KIAS glides farthest: about 16 NM from 12,000 ft." },
+    { t: "Ground effect", pg: "lift", el: "ground", go: () => range("ge", 20), say: ["Within one wingspan of the runway.", "The ground blocks the downwash.", "Less induced drag: the airplane floats."], ask: "Soft-field takeoff: why stay low after liftoff?", ans: "Stay in ground effect to accelerate to Vx or Vy. Climb too soon and the airplane may settle back." },
+    { t: "Wingtip vortices and wake turbulence", pg: "lift", el: "vortex", go: () => setAoA(12), say: ["High pressure spills around the tip.", "Stronger when slow and heavy.", "Behind a big airplane: wake turbulence."], ask: "Landing behind a heavy jet. Where do you touch down?", ans: "Stay above its path and land beyond its touchdown point." },
+    { t: "Turns and load factor", pg: "lift", el: "turn", go: () => range("bank", 45), say: ["Banked: lift is tilted.", "Total lift must grow: load factor.", "Stall speed rises with load factor."], ask: "Level turn, 60° bank. How many G?", ans: "2 G. Stall speed is up about 41%." },
+    { t: "Adverse yaw and coordination", pg: "forces", el: "cTurn2", go: () => P3.set("tn", "adv"), say: ["The tilted lift turns the airplane.", "Down aileron: more lift, more drag. Nose yaws away.", "Aileron and rudder together. Then tap Steep turn."], ask: "Rolling left, the ball slides left. Which rudder?", ans: "Left. Step on the ball." },
+    { t: "Left-turning tendencies", pg: "forces", el: "cLeft", go: () => P3.set("lt", "torque"), say: ["Torque. P-factor. Slipstream. Precession.", "All pull the nose left.", "Worst at high power, low speed, nose high."], ask: "Full power, climbing at Vx. What do your feet do?", ans: "Right rudder to keep the ball centered." },
+    { t: "Stability and the CG", pg: "forces", el: "cStab", go: () => P3.set("scg", 35), say: ["CG ahead of the lift. Tail pushes down.", "Forward CG: stable, higher stall speed.", "Aft CG: lighter, less stable, harder to recover."], ask: "Why is a CG behind the aft limit dangerous?", ans: "The airplane is unstable in pitch and may not recover from a stall or spin." },
+    { t: "Wing shape", pg: "forces", el: "cPlan", go: () => { P3.set("par", 18); P3.set("wa", 12); }, say: ["Long narrow wing: less induced drag.", "Twist: the root stalls first.", "Ailerons keep working. Scroll to the next card."], ask: "Why do we want the root to stall before the tip?", ans: "Buffet warns you, and the ailerons at the tips keep working." },
+    { t: "Stall to spin", pg: "lift", el: "spin", go: () => {}, say: ["A spin needs a stall plus yaw.", "One wing more stalled than the other.", "Recovery: PARE. Press Play."], ask: "What are the two things a spin needs?", ans: "A stall and yaw. No stall, no spin. Keep the ball centered." },
+    { t: "Thin air: density altitude", pg: "air", el: "daset", go: () => range("daset", 8000), say: ["Same indicated airspeed, same lift.", "But higher true airspeed: longer takeoff roll.", "Less power: less climb."], ask: "Hot day, high airport. Does the indicated stall speed change?", ans: "No. Same indicated stall speed. True airspeed and groundspeed are higher." },
+    { t: "Check yourself", pg: "lift", el: "quizLift", go: () => {}, say: ["One quiz on each page.", "Answer, then read why.", "Page 3 has the forces and turns quiz."], ask: "Ready?", ans: "Start with question 1." }
+  ];
+  let i = 0, on = false, tmr = 0;
+  function show(scroll) {
+    const s = STEPS[i];
+    $("tl_n").textContent = `Step ${i + 1} of ${STEPS.length}`; $("tl_t").textContent = s.t;
+    $("tl_say").innerHTML = s.say.map(x => `<li>${x}</li>`).join("");
+    $("tl_ask").innerHTML = `<b>Ask:</b> ${s.ask}`; $("tl_ans").disabled = false; $("tl_ans").textContent = "Answer";
+    $("tl_back").disabled = i === 0; $("tl_next").textContent = i === STEPS.length - 1 ? "Finish" : "Next ›";
+    if (PAGE !== s.pg) setPage(s.pg, true);
+    try { if (s.el !== "daset" && S.air === "da" && S.daset !== 0) range("daset", 0); s.go(); } catch (e) {}
+    const el = $(s.el); clearTimeout(tmr); if (el && scroll !== false) tmr = setTimeout(() => { const c = el.closest(".card") || el; window.scrollTo(0, Math.max(0, c.getBoundingClientRect().top + window.scrollY - 8)); }, 80);
+    try { localStorage.setItem("liftlab.teach", String(i)); } catch (e) {}
+  }
+  function open_() { on = true; $("teach").hidden = false; document.body.classList.add("teach"); $("teachBtn").textContent = "Lesson on"; try { const v = +localStorage.getItem("liftlab.teach"); if (v > 0 && v < STEPS.length) i = v; } catch (e) {} show(); }
+  function close_() { on = false; $("teach").hidden = true; document.body.classList.remove("teach", "present"); $("tl_big").textContent = "Big text"; $("teachBtn").innerHTML = "&#9654; Teach it"; }
+  $("teachBtn").addEventListener("click", () => on ? close_() : open_());
+  $("tl_x").addEventListener("click", close_);
+  $("tl_next").addEventListener("click", () => { if (i === STEPS.length - 1) { i = 0; try { localStorage.setItem("liftlab.teach", "0"); } catch (e) {} close_(); return; } i++; show(); });
+  $("tl_back").addEventListener("click", () => { if (i > 0) { i--; show(); } });
+  $("tl_ans").addEventListener("click", () => { $("tl_ask").innerHTML = `<b>Ask:</b> ${STEPS[i].ask}<br><span class="tl-ans"><b>Answer:</b> ${STEPS[i].ans}</span>`; $("tl_ans").disabled = true; });
+  $("tl_big").addEventListener("click", () => { const b = document.body.classList.toggle("present"); $("tl_big").textContent = b ? "Normal text" : "Big text"; });
+  document.addEventListener("keydown", e => { if (!on || /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName)) return; if (e.key === "ArrowRight" || e.key === "PageDown") { e.preventDefault(); $("tl_next").click(); } else if (e.key === "ArrowLeft" || e.key === "PageUp") { e.preventDefault(); $("tl_back").click(); } });
+})();
 
 // ======================= stall -> spin -> recovery (rear view) =======================
 (() => {
