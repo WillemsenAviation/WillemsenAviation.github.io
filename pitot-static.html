@@ -33,7 +33,7 @@ h2{font-size:22px;font-weight:600;margin-bottom:8px}
 .wrap>main{grid-column:1;grid-row:2;align-self:start}.wrap>aside{grid-column:2;grid-row:1/span 2;align-self:start}
 @media(max-width:980px){.wrap{grid-template-rows:auto}.wrap>aside{grid-column:1;grid-row:3}}
 .g{background:#0d0f12;border:1px solid var(--line);border-radius:12px;padding:6px 8px;text-align:center;line-height:1.3}
-.g svg{width:100%;max-width:212px;height:auto;display:block;margin:0 auto}
+.g svg{width:100%;max-width:250px;height:auto;display:block;margin:0 auto}
 .g .nm{font:600 17px "Barlow Condensed",sans-serif;letter-spacing:.02em;white-space:nowrap}.g .sm{display:none}
 .g .rd{font-size:14px;color:var(--mute)} .g .rd b{color:var(--ink);font-weight:600;white-space:nowrap}
 .g .rd .er{color:var(--bad)} .g .rd .okk{color:var(--ok)}
@@ -316,60 +316,72 @@ function mini(g, cx, cy) { g.innerHTML = ""; el("circle", { cx, cy, r: 34, fill:
 const mA = mini($("miniA"), 920, 120), mL = mini($("miniL"), 920, 284), mV = mini($("miniV"), 920, 452);
 
 // ---------------- gauges ----------------
+// Drawn after the real 3-1/8 inch panel instruments: matte flange, satin bezel, flat black dial, fine white markings.
+const pol = (a, r) => [110 + r * Math.sin(a * Math.PI / 180), 110 - r * Math.cos(a * Math.PI / 180)];
+const GF = "font-family:Barlow,Arial,sans-serif";
 let gid = 0;
-function face(svg, knob) {
-  const id = svg.dataset.fid = "gf" + (++gid), sc = (x, y) => `<circle cx="${x}" cy="${y}" r="6.5" fill="url(#${id}b)" stroke="#000"/><path d="M${x - 4} ${y - 2.5} L${x + 4} ${y + 2.5}" stroke="#0c0e11" stroke-width="2"/>`;
+function face(svg, corner) {
+  const id = svg.dataset.fid = "gf" + (++gid);
+  const sc = (x, y) => `<circle cx="${x}" cy="${y}" r="5.2" fill="#0b0c0e" stroke="#3c4149" stroke-width="1"/><path d="M${x - 3} ${y} h6 M${x} ${y - 3} v6" stroke="#4a5059" stroke-width="1.3"/>`;
   svg.setAttribute("viewBox", "-14 -14 248 248");
   svg.innerHTML = `<defs>
-   <linearGradient id="${id}a" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4d555f"/><stop offset=".5" stop-color="#24282e"/><stop offset="1" stop-color="#121418"/></linearGradient>
-   <linearGradient id="${id}b" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#aab3bd"/><stop offset=".35" stop-color="#30353c"/><stop offset=".7" stop-color="#0b0d10"/><stop offset="1" stop-color="#626b76"/></linearGradient>
-   <radialGradient id="${id}c" cx=".5" cy=".4" r=".62"><stop offset="0" stop-color="#191c20"/><stop offset="1" stop-color="#020203"/></radialGradient>
-   <linearGradient id="${id}g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".2"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
-   <clipPath id="${id}k"><circle cx="110" cy="110" r="100"/></clipPath>
-   <filter id="${id}s" x="-40%" y="-40%" width="180%" height="180%"><feDropShadow dx="1.5" dy="3" stdDeviation="1.8" flood-color="#000" flood-opacity=".75"/></filter>
+   <linearGradient id="${id}a" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2d3138"/><stop offset="1" stop-color="#15171a"/></linearGradient>
+   <linearGradient id="${id}b" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5b626c"/><stop offset=".3" stop-color="#22262b"/><stop offset=".65" stop-color="#08090a"/><stop offset="1" stop-color="#3a3f47"/></linearGradient>
+   <radialGradient id="${id}c" cx=".5" cy=".45" r=".6"><stop offset="0" stop-color="#101113"/><stop offset="1" stop-color="#050506"/></radialGradient>
+   <linearGradient id="${id}g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".09"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+   <linearGradient id="${id}n" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#d9dde2"/><stop offset=".5" stop-color="#ffffff"/><stop offset="1" stop-color="#c3c8cf"/></linearGradient>
+   <clipPath id="${id}k"><circle cx="110" cy="110" r="101"/></clipPath>
+   <filter id="${id}s" x="-40%" y="-40%" width="180%" height="180%"><feDropShadow dx="1" dy="2.2" stdDeviation="1.4" flood-color="#000" flood-opacity=".8"/></filter>
   </defs>
-  <rect x="-12" y="-12" width="244" height="244" rx="42" fill="url(#${id}a)" stroke="#000" stroke-width="1.5"/>
-  ${sc(9, 9)}${sc(211, 9)}${sc(211, 211)}${knob ? `<circle cx="11" cy="209" r="15" fill="url(#${id}b)" stroke="#000" stroke-width="1.5" stroke-dasharray="2.2 1.6"/><circle cx="11" cy="209" r="11" fill="#1d2126" stroke="#565e69"/>` : sc(9, 211)}
-  <circle cx="110" cy="110" r="111" fill="url(#${id}b)"/><circle cx="110" cy="110" r="103.5" fill="#040405"/><circle cx="110" cy="110" r="100" fill="url(#${id}c)"/>`;
+  <rect x="-12" y="-12" width="244" height="244" rx="30" fill="url(#${id}a)" stroke="#000" stroke-width="1.5"/>
+  <rect x="-10.5" y="-10.5" width="241" height="241" rx="28.5" fill="none" stroke="#ffffff14"/>
+  ${sc(8, 8)}${sc(212, 8)}${sc(212, 212)}${corner === "knob" ? `<circle cx="12" cy="208" r="15" fill="#090a0b" stroke="#000"/><circle cx="12" cy="208" r="13.5" fill="url(#${id}b)" stroke="#000" stroke-width="2.4" stroke-dasharray="1.6 1.5"/><circle cx="12" cy="208" r="9" fill="#17191c" stroke="#3a3f47"/>` : sc(8, 212)}
+  <circle cx="110" cy="110" r="112" fill="#000"/><circle cx="110" cy="110" r="110.5" fill="url(#${id}b)"/><circle cx="110" cy="110" r="104" fill="#000"/><circle cx="110" cy="110" r="101.5" fill="url(#${id}c)"/>`;
 }
-function hub(svg) {                                    // centre cap, then the glass on top of everything
-  const id = svg.dataset.fid; el("circle", { cx: 110, cy: 110, r: 9, fill: "#14171b", stroke: "#5b646f", "stroke-width": 1.5 }, svg); el("circle", { cx: 110, cy: 110, r: 3, fill: "#9aa3ad" }, svg);
-  el("ellipse", { cx: 92, cy: 46, rx: 96, ry: 56, fill: `url(#${id}g)`, "clip-path": `url(#${id}k)`, "pointer-events": "none" }, svg);
-  el("circle", { cx: 110, cy: 110, r: 100, fill: "none", stroke: "#000", "stroke-width": 3, opacity: .6, "pointer-events": "none" }, svg);
-}
-function hand(svg, parts) { const o = el("g", { filter: `url(#${svg.dataset.fid}s)` }, svg), g = el("g", {}, o); for (const [d, fill] of parts) el("path", { d, fill, stroke: "#0006", "stroke-width": .6 }, g); return g; }
-const LANCE = [["M106.8 112 L108.3 42 L110 22 L111.7 42 L113.2 112 Z", "#f6f8fa"], ["M105.5 110 L105.5 133 A4.5 4.5 0 0 0 114.5 133 L114.5 110 Z", "#1a1d21"]];
-const pol = (a, r) => [110 + r * Math.sin(a * Math.PI / 180), 110 - r * Math.cos(a * Math.PI / 180)];
+function tick(svg, a, r0, r1, w, col) { const [x0, y0] = pol(a, r0), [x1, y1] = pol(a, r1); return el("line", { x1: x0, y1: y0, x2: x1, y2: y1, stroke: col || "#f2f4f6", "stroke-width": w }, svg); }
 function arc(svg, a0, a1, r, col, w) { const [x0, y0] = pol(a0, r), [x1, y1] = pol(a1, r); el("path", { d: `M${x0} ${y0} A${r} ${r} 0 ${a1 - a0 > 180 ? 1 : 0} 1 ${x1} ${y1}`, stroke: col, "stroke-width": w, fill: "none" }, svg); }
-function tick(svg, a, r0, r1, w) { const [x0, y0] = pol(a, r0), [x1, y1] = pol(a, r1); el("line", { x1: x0, y1: y0, x2: x1, y2: y1, stroke: "#eef2f6", "stroke-width": w }, svg); }
-function lab(svg, a, r, t, fs) { const [x, y] = pol(a, r); el("text", { x, y: y + fs * .35, "font-size": fs, fill: "#eef2f6", "text-anchor": "middle", "font-weight": 600 }, svg).textContent = t; }
-const aA = v => -150 + (Math.max(25, Math.min(205, v)) - 30) * 300 / 170;
-face($("gA"));
-arc($("gA"), aA(33), aA(85), 84, "#f2f2f2", 7); arc($("gA"), aA(44), aA(129), 92, "#2fbf4f", 8); arc($("gA"), aA(129), aA(163), 92, "#f5c518", 8);
-tick($("gA"), aA(163), 84, 97, 4); $("gA").lastChild.setAttribute("stroke", "#e8251a");
-for (let v = 30; v <= 200; v += 10) tick($("gA"), aA(v), v % 20 === 0 ? 76 : 80, 88, v % 20 === 0 ? 2.5 : 1.5);
-for (let v = 40; v <= 200; v += 20) lab($("gA"), aA(v), 62, v, 16);
-el("text", { x: 110, y: 148, "font-size": 13, fill: "#a3afbd", "text-anchor": "middle" }, $("gA")).textContent = "KNOTS";
-el("text", { x: 110, y: 82, "font-size": 11, fill: "#cfd6de", "text-anchor": "middle", "letter-spacing": 1.5 }, $("gA")).textContent = "AIRSPEED";
-const nA = hand($("gA"), LANCE); hub($("gA"));
-face($("gL"), true);
-for (let i = 0; i < 50; i++) tick($("gL"), i * 7.2, i % 5 ? 86 : 78, 94, i % 5 ? 1.5 : 3);
-for (let i = 0; i < 10; i++) lab($("gL"), i * 36, 64, i, 20);
-el("rect", { x: 120.5, y: 99.5, width: 49, height: 22, rx: 4, fill: "#000", stroke: "#3a414b" }, $("gL")); el("rect", { x: 122.5, y: 101.5, width: 45, height: 18, rx: 2.5, fill: "#e4e8ec" }, $("gL")); el("path", { d: "M172 107 L177 110.5 L172 114 Z", fill: "#eef2f6" }, $("gL"));
-el("text", { x: 110, y: 78, "font-size": 12, fill: "#cfd6de", "text-anchor": "middle", "letter-spacing": 2 }, $("gL")).textContent = "ALT";
-const kolT = el("text", { x: 145, y: 115.5, "font-size": 14, fill: "#111", "text-anchor": "middle", "font-weight": 700 }, $("gL"));
-el("text", { x: 110, y: 152, "font-size": 12, fill: "#a3afbd", "text-anchor": "middle" }, $("gL")).textContent = "100 FEET";
-const n10k = el("g", {}, $("gL")); el("line", { x1: 110, y1: 110, x2: 110, y2: 22, stroke: "#eef2f6", "stroke-width": 1.5 }, n10k); el("path", { d: "M104 30 L116 30 L110 16 Z", fill: "#eef2f6" }, n10k);
-const n1k = hand($("gL"), [["M105.5 118 L105.5 80 L100 80 L110 58 L120 80 L114.5 80 L114.5 118 Z", "#f6f8fa"]]), n100 = hand($("gL"), [["M107.6 124 L108.6 44 L110 24 L111.4 44 L112.4 124 Z", "#f6f8fa"]]); hub($("gL"));
+function lab(svg, a, r, t, fs) { const [x, y] = pol(a, r); el("text", { x, y: y + fs * .36, "font-size": fs, fill: "#f2f4f6", "text-anchor": "middle", "font-weight": 600, style: GF }, svg).textContent = t; }
+function txt(svg, x, y, t, fs, ls) { el("text", { x, y, "font-size": fs, fill: "#c9ced5", "text-anchor": "middle", "font-weight": 500, "letter-spacing": ls || .8, style: GF }, svg).textContent = t; }
+function hand(svg, parts) { const o = el("g", { filter: `url(#${svg.dataset.fid}s)` }, svg), g = el("g", {}, o); for (const [d, fill] of parts) el("path", { d, fill: fill || `url(#${svg.dataset.fid}n)` }, g); return g; }
+function hub(svg) {                                    // centre boss, then the glass over everything
+  const id = svg.dataset.fid; el("circle", { cx: 110, cy: 110, r: 7.5, fill: "#0b0c0e", stroke: "#2f343b", "stroke-width": 1.2 }, svg); el("circle", { cx: 110, cy: 110, r: 2, fill: "#565c65" }, svg);
+  el("path", { d: "M10 110 A100 100 0 0 1 210 110 A150 120 0 0 0 10 110 Z", fill: `url(#${id}g)`, "clip-path": `url(#${id}k)`, "pointer-events": "none" }, svg);
+  el("circle", { cx: 110, cy: 110, r: 101.5, fill: "none", stroke: "#000", "stroke-width": 2.5, opacity: .7, "pointer-events": "none" }, svg);
+}
+const POINTER = [["M108.3 110 L109.1 34 L110 21 L110.9 34 L111.7 110 Z"], ["M107 110 L106.2 131 Q110 135 113.8 131 L113 110 Z", "#0b0c0e"]];
+
+// airspeed indicator: non-linear scale like the real one, 40 kt near 1 o'clock round to 200 kt near 11 o'clock
+const ASIT = [[0, 0], [40, 32], [60, 75], [80, 120], [100, 165], [120, 205], [140, 245], [160, 282], [180, 312], [200, 338], [210, 348]];
+const aA = v => { v = Math.max(0, Math.min(210, v)); let i = 1; while (v > ASIT[i][0]) i++; const [v0, a0] = ASIT[i - 1], [v1, a1] = ASIT[i]; return a0 + (v - v0) / (v1 - v0) * (a1 - a0); };
+{ const g = $("gA"); face(g);
+  arc(g, aA(40), aA(85), 91.5, "#f2f4f6", 3.6); arc(g, aA(48), aA(129), 97, "#1fa84a", 5); arc(g, aA(129), aA(163), 97, "#f2c21a", 5);
+  for (let v = 40; v <= 200; v += 5) tick(g, aA(v), v % 10 ? 82 : 78, 88.5, v % 10 ? 1.1 : 2);
+  tick(g, aA(163), 80, 100, 3, "#e0261c");
+  for (let v = 40; v <= 200; v += 20) lab(g, aA(v), 65, v, v >= 100 ? 14 : 15);
+  txt(g, 110, 84, "AIRSPEED", 8.5, 1.6); txt(g, 110, 146, "KNOTS", 8.5, 1.6); }
+const nA = hand($("gA"), POINTER); hub($("gA"));
+
+// altimeter: three hands, Kollsman window at 3 o'clock, setting knob lower left
+{ const g = $("gL"); face(g, "knob");
+  for (let i = 0; i < 50; i++) tick(g, i * 7.2, i % 5 ? 91 : 85, 98.5, i % 5 ? 1.1 : 2.2);
+  for (let i = 0; i < 10; i++) lab(g, i * 36, 72, i, 21);
+  txt(g, 110, 68, "ALT", 9, 2.5); txt(g, 110, 150, "CALIBRATED", 6, 1); txt(g, 110, 158, "TO 20,000 FEET", 6, 1);
+  el("rect", { x: 125, y: 100, width: 42, height: 20, rx: 2, fill: "#000", stroke: "#30353c" }, g); el("rect", { x: 127, y: 102, width: 38, height: 16, rx: 1, fill: "#e9ecef" }, g);
+  el("path", { d: "M169.5 106.5 L174.5 110 L169.5 113.5 Z", fill: "#f2f4f6" }, g); }
+const kolT = el("text", { x: 146, y: 114.6, "font-size": 12.5, fill: "#0b0c0e", "text-anchor": "middle", "font-weight": 600, style: GF }, $("gL"));
+const n10k = hand($("gL"), [["M109.4 110 L109.4 24 L110.6 24 L110.6 110 Z"], ["M104.5 24 L115.5 24 L110 12 Z"]]);
+const n1k = hand($("gL"), [["M105.8 117 L105.8 76 L110 60 L114.2 76 L114.2 117 Z"]]);
+const n100 = hand($("gL"), [["M108.2 126 L108.9 38 L110 24 L111.1 38 L111.8 126 Z"]]); hub($("gL"));
+
+// vertical speed indicator: zero at 9 o'clock, 2,000 fpm either way meets at 3 o'clock
 const aV = v => -90 + Math.max(-1.03, Math.min(1.03, v / 2000)) * 180;
-face($("gV"));
-for (let v = -2000; v <= 2000; v += 100) tick($("gV"), aV(v), v % 500 ? 84 : 76, 92, v % 500 ? 1.5 : 3);
-for (const v of [0, 5, 10, 15, 20]) { lab($("gV"), aV(v * 100), 62, v, 18); if (v && v < 20) lab($("gV"), aV(-v * 100), 62, v, 18); }
-el("text", { x: 110, y: 86, "font-size": 13, fill: "#a3afbd", "text-anchor": "middle" }, $("gV")).textContent = "UP";
-el("text", { x: 110, y: 144, "font-size": 13, fill: "#a3afbd", "text-anchor": "middle" }, $("gV")).textContent = "DOWN";
-el("text", { x: 146, y: 127, "font-size": 10, fill: "#a3afbd", "text-anchor": "middle" }, $("gV")).textContent = "×100 FT/MIN";
-el("text", { x: 142, y: 104, "font-size": 9, fill: "#a3afbd", "text-anchor": "middle", "letter-spacing": .8 }, $("gV")).textContent = "VERTICAL SPEED";
-const nV = hand($("gV"), LANCE); hub($("gV"));
+{ const g = $("gV"); face(g);
+  for (let v = -2000; v <= 2000; v += 100) { if (Math.abs(v) > 1000 && v % 500) continue; tick(g, aV(v), v % 500 ? 91 : 85, 98.5, v % 500 ? 1.1 : 2.2); }
+  for (const v of [0, 5, 10, 15, 20]) { lab(g, aV(v * 100), 71, v, v ? 17 : 18); if (v && v < 20) lab(g, aV(-v * 100), 71, v, 17); }
+  txt(g, 133, 90, "VERTICAL SPEED", 7, 1); txt(g, 133, 134, "100 FEET PER MINUTE", 5.6, .6);
+  txt(g, 76, 92, "UP", 9, 1.2); txt(g, 76, 134, "DN", 9, 1.2);
+  el("path", { d: "M62 100 Q63 88 72 82 M72 82 l-5.5 .6 M72 82 l-1.6 5.2 M62 120 Q63 132 72 138 M72 138 l-5.5 -.6 M72 138 l-1.6 -5.2", fill: "none", stroke: "#c9ced5", "stroke-width": 1.2, "stroke-linecap": "round" }, g); }
+const nV = hand($("gV"), POINTER); hub($("gV"));
 const rot = (g, a) => g.setAttribute("transform", `rotate(${a} 110 110)`);
 const rotm = (ln, cx, cy, a) => ln.setAttribute("transform", `rotate(${a} ${cx} ${cy})`);
 
@@ -647,13 +659,13 @@ function asiScene(r) {
   const rk = cx + w / 2, ql = (6 + 34 * qn) * (.88 + .12 * pul);
   for (const dy of [-36, 36]) { arrow(rk - 6 - ql, cy + dy, ql, 0, "#ff9a3c", 4); arrow(rk + 26, cy + dy, -18, 0, "#3cc8ff", 3); }
   if (qn > .08) T("ram", rk - 14 - ql, cy - 31, 15, "#ffd0a0", "right", 600);
-  const ang = aA(r.dAsi) * Math.PI / 180, sw = -ang * 8 / 34, ph = 1.82 + sw, ex = 254 + 40 * Math.cos(ph), ey = 152 + 40 * Math.sin(ph);
+  const ang = (aA(r.dAsi) - 180) * Math.PI / 180, sw = -ang * 8 / 34, ph = 1.82 + sw, ex = 254 + 40 * Math.cos(ph), ey = 152 + 40 * Math.sin(ph);
   gear(300, 152, 8, 6, ang + .5, STEEL); hairspring(300, 152, 15, ang * .5);                 // pinion on the hand staff, with its hairspring
   gear(254, 152, 34, 26, sw, BRASS, -1.3, 1.3);                                             // sector gear on the rocking shaft
   rod([[254, 152], [ex, ey]]); rod([[rk + 2, cy], [ex, ey]]);
   T("rocking shaft", 236, cy + 30, 14, "#a3afbd", "center"); T("sector gear", 250, 104, 14, "#a3afbd", "center"); T("pinion + hairspring", 296, 86, 14, "#a3afbd", "right");
   hg.strokeStyle = "#a3afbd88"; hg.lineWidth = 1; hg.beginPath(); hg.moveTo(292, 90); hg.lineTo(299, 138); hg.stroke();
-  dial(356, 130, 50, [[aA(r.dAsi), 42, 5]], `${fmt(Math.max(0, r.asi))} KIAS`, () => { arcC(356, 130, 41, aA(33), aA(85), "#f2f2f2", 3); arcC(356, 130, 46, aA(44), aA(129), "#2fbf4f", 4); arcC(356, 130, 46, aA(129), aA(163), "#f5c518", 4); arcC(356, 130, 45.5, aA(163) - 1.5, aA(163) + 1.5, "#e8251a", 7); });
+  dial(356, 130, 50, [[aA(r.dAsi), 42, 5]], `${fmt(Math.max(0, r.asi))} KIAS`, () => { arcC(356, 130, 42, aA(40), aA(85), "#f2f4f6", 2.5); arcC(356, 130, 46.5, aA(48), aA(129), "#1fa84a", 3.5); arcC(356, 130, 46.5, aA(129), aA(163), "#f2c21a", 3.5); arcC(356, 130, 45.5, aA(163) - 1.5, aA(163) + 1.5, "#e8251a", 7); });
   T("diaphragm", cx, cy + 92, 15, "#ffd0a0", "center");
   bar(20, 350, "inside the diaphragm: static + ram", 200, qn * 130, `${(L.pt).toFixed(2)}`);
   bar(20, 392, "in the case: static only", 200, 0, `${(L.ps).toFixed(2)}`);
