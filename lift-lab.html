@@ -68,6 +68,13 @@
   .ldgrid .cap2 { font-size:12px; color:var(--mut); margin-top:4px; line-height:1.45; }
   .ldtext { font-size:13.5px; line-height:1.55; margin-top:10px; background:#f6f9f6; border:1px solid #dbe8df; border-radius:7px; padding:10px 12px; }
   .ldtext p { margin:0 0 6px; } .ldtext p:last-child { margin:0; }
+  .aero h3 { font-size:15px; margin:0 0 4px; } .aero .sub { font-size:13px; color:var(--mut); margin:0 0 8px; line-height:1.45; }
+  .aero canvas { width:100%; display:block; }
+  .terms { display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:4px 16px; margin:8px 0 0; padding:0; list-style:none; font-size:13px; line-height:1.45; }
+  .terms b { color:var(--ink); }
+  .turngrid { display:grid; grid-template-columns:minmax(0,1.1fr) minmax(0,1fr); gap:14px; align-items:start; }
+  @media (max-width:760px) { .terms, .turngrid { grid-template-columns:1fr; } }
+  @media (max-width:1250px) { .aero { order:7; } }
   .ldkey { display:inline-block; width:14px; height:3px; border-radius:2px; vertical-align:middle; margin:0 4px 0 2px; }
   table.num { width:100%; border-collapse:collapse; font-variant-numeric:tabular-nums; }
   table.num td { padding:3px 0; border-bottom:1px solid #eef1f5; }
@@ -272,6 +279,36 @@
     <div class="card o5">
       <div class="eq" id="eq"></div>
     </div>
+    <div class="card aero p-lift o6" id="parts">
+      <h2>Parts of an airfoil</h2>
+      <p class="sub">The words every lift explanation uses, drawn on the wing you picked in the wind tunnel. The angle of attack follows the slider.</p>
+      <canvas id="chParts" width="760" height="268"></canvas>
+      <ul class="terms">
+        <li><b>Leading edge / trailing edge:</b> the front and the back of the airfoil.</li>
+        <li><b>Chord line:</b> a straight line from the leading edge to the trailing edge.</li>
+        <li><b>Camber:</b> the curve of the upper and lower surfaces. More camber, more lift at the same angle.</li>
+        <li><b>Mean camber line:</b> the line halfway between the upper and lower surfaces.</li>
+        <li><b>Relative wind:</b> the airflow the wing meets. It is parallel and opposite to the flight path.</li>
+        <li><b>Angle of attack:</b> the angle between the chord line and the relative wind. It is not the pitch attitude.</li>
+      </ul>
+    </div>
+    <div class="card aero p-lift o9" id="turn">
+      <h2>Lift in a turn: load factor and stall speed</h2>
+      <p class="sub">In a level turn the wing's lift is tilted. Only its <b>vertical part</b> holds the airplane up; the <b>horizontal part</b> pulls it around the turn. So the wing must make more total lift than the weight.</p>
+      <div class="turngrid">
+        <canvas id="chTurn" width="420" height="270"></canvas>
+        <div>
+          <label class="row"><div class="lab">Bank angle <b id="v_bank"></b></div><input id="bank" type="range" min="0" max="70" step="1"></label>
+          <table class="num">
+            <tr><td>Load factor</td><td id="o_n"></td></tr>
+            <tr><td>Total lift needed</td><td id="o_nl"></td></tr>
+            <tr><td>Stall speed, wings level</td><td id="o_vs1"></td></tr>
+            <tr><td>Stall speed in this turn</td><td id="o_vsn"></td></tr>
+          </table>
+          <div class="ldtext" id="turnText" style="margin-top:8px"></div>
+        </div>
+      </div>
+    </div>
     <div class="card spincard p-lift">
       <div class="shead"><h2>Stall &rarr; spin &rarr; recovery</h2>
         <div class="seg" id="spinPh"><button data-p="0" class="on">Normal</button><button data-p="1">Stall</button><button data-p="2">Yaw</button><button data-p="3">Spin</button><button data-p="4">Recover</button></div>
@@ -298,64 +335,19 @@
       <div class="ldtext" id="ldText"></div>
     </div>
     <div class="card defs p-air" id="defs">
-      <h2>Altitudes and airspeeds</h2>
-      <p class="sub">Quick reference (PHAK chapter 8; V-speed definitions from 14 CFR Part 1). Tap a dotted term anywhere in the lab to jump here.</p>
-      <div class="tie"><b>Tie-in to this lab:</b> at a higher density altitude the <b>same indicated airspeed gives the same lift</b> (the wing feels ½ρV²), but the airplane is moving at a <b>higher true airspeed and groundspeed</b>, so takeoff and landing rolls get longer. The engine and propeller also have less air to work with, so you get <b>less power and less climb</b>.</div>
-      <details open id="d-alt"><summary>Altitudes</summary><div class="body"><dl>
-        <dt id="def-ind">Indicated altitude</dt><dd>What the altimeter reads when it is set to the local altimeter setting.</dd>
-        <dt id="def-true">True altitude <small>MSL</small></dt><dd>Height above mean sea level. Airport, terrain and obstacle elevations on charts are true altitudes.</dd>
-        <dt id="def-abs">Absolute altitude <small>AGL</small></dt><dd>Height above the ground directly below the airplane.</dd>
+      <h2>Terms on this page</h2>
+      <p class="sub">From the PHAK (FAA-H-8083-25). Tap a dotted term anywhere in the lab to jump here.</p>
+      <div class="tie"><b>The short version:</b> at a higher density altitude the <b>same indicated airspeed gives the same lift</b> (the wing feels ½ρV²), but the airplane is moving at a <b>higher true airspeed and groundspeed</b>, so takeoff and landing rolls get longer. The engine and propeller also have less air to work with, so you get <b>less power and less climb</b>.</div>
+      <details open id="d-alt"><summary>Altitude and density</summary><div class="body"><dl>
         <dt id="def-pa">Pressure altitude</dt><dd>What the altimeter reads with <b>29.92 inHg</b> set: height above the standard datum plane. Used for performance charts and for flight levels at 18,000 ft and above.<br><code>PA = field elevation + (29.92 − altimeter setting) × 1,000</code></dd>
         <dt id="def-da">Density altitude</dt><dd>Pressure altitude corrected for non-standard temperature: the altitude in the standard atmosphere with the same air density. It is the altitude the airplane <b>"feels"</b>. Higher density altitude means less lift per knot of true airspeed, less engine power and less propeller thrust. Humidity raises it a little more.<br><code>DA ≈ PA + 120 × (OAT − ISA temp)</code> with <code>ISA = 15°C − 2°C per 1,000 ft</code></dd>
         <dt id="def-rho">Air density ρ <small>and σ</small></dt><dd>ρ (rho) is the mass of air per unit volume (slugs/ft³; 0.002377 at sea level standard). σ (sigma) is the density ratio: ρ here ÷ ρ at sea level standard. σ = 77% means 23% fewer air molecules in every cubic foot.</dd>
       </dl></div></details>
-      <details open id="d-spd"><summary>Airspeeds</summary><div class="body">
-        <div class="chain" aria-label="IAS to CAS to TAS to GS">
-          <div class="sp">IAS<small>indicated</small></div><div class="ar"><b>&rarr;</b>instrument and position error</div>
-          <div class="sp">CAS<small>calibrated</small></div><div class="ar"><b>&rarr;</b>altitude and temperature</div>
-          <div class="sp">TAS<small>true</small></div><div class="ar"><b>&rarr;</b>wind</div>
-          <div class="sp">GS<small>ground</small></div>
-        </div>
+      <details open id="d-spd"><summary>Indicated and true airspeed</summary><div class="body">
         <dl>
           <dt id="def-ias">IAS <small>indicated airspeed</small></dt><dd>Read straight off the airspeed indicator. It measures dynamic pressure (½ρV²), so it is the speed the wing "feels". POH V-speeds are given in KIAS.</dd>
-          <dt id="def-cas">CAS <small>calibrated airspeed</small></dt><dd>IAS corrected for instrument and position (installation) error; use the POH airspeed calibration table. The difference is largest at low speed and high angle of attack.</dd>
-          <dt id="def-eas">EAS <small>equivalent airspeed</small></dt><dd>CAS corrected for compressibility. Only matters at high speed and altitude; in light trainers EAS ≈ CAS.</dd>
           <dt id="def-tas">TAS <small>true airspeed</small></dt><dd>The actual speed through the air mass: <code>TAS = CAS ÷ √σ</code>. It rises about 2% per 1,000 ft. Get it from the E6B (pressure altitude + OAT) or the POH cruise chart.</dd>
-          <dt id="def-gs">GS <small>groundspeed</small></dt><dd>Speed over the ground: <code>GS = TAS ± wind</code>. Used for time, distance and fuel.</dd>
-          <dt id="def-mach">Mach number</dt><dd>TAS ÷ the local speed of sound.</dd>
         </dl></div></details>
-      <details id="d-v"><summary>V-speeds and the airspeed indicator</summary><div class="body"><dl>
-          <dt>V<sub>S0</sub></dt><dd>Stall speed in the landing configuration.</dd>
-          <dt>V<sub>S1</sub></dt><dd>Stall speed in a specified configuration (usually clean).</dd>
-          <dt>V<sub>X</sub></dt><dd>Best angle of climb speed (most altitude per distance).</dd>
-          <dt>V<sub>Y</sub></dt><dd>Best rate of climb speed (most altitude per time).</dd>
-          <dt>V<sub>A</sub></dt><dd>Design maneuvering speed. It goes <b>down</b> as weight goes down.</dd>
-          <dt>V<sub>FE</sub></dt><dd>Maximum flap-extended speed.</dd>
-          <dt>V<sub>NO</sub></dt><dd>Maximum structural cruising speed (top of the green arc).</dd>
-          <dt>V<sub>NE</sub></dt><dd>Never-exceed speed (red line).</dd>
-        </dl>
-        <div class="asi">
-          <svg viewBox="0 0 200 112" role="img" aria-label="Airspeed indicator arcs">
-            <path d="M14 100 A86 86 0 0 1 186 100" fill="none" stroke="#e3e7ee" stroke-width="1.5"/>
-            <path d="M30.7 90.3 A70 70 0 0 1 67.1 38.2" fill="none" stroke="#b9c2cf" stroke-width="7.5"/>
-            <path d="M30.7 90.3 A70 70 0 0 1 67.1 38.2" fill="none" stroke="#ffffff" stroke-width="5.5"/>
-            <path d="M23.5 76.6 A80 80 0 0 1 153.5 40.5" fill="none" stroke="#2e9e4f" stroke-width="7"/>
-            <path d="M153.5 40.5 A80 80 0 0 1 173.1 67.5" fill="none" stroke="#e8b923" stroke-width="7"/>
-            <line x1="165.8" y1="70.7" x2="182.2" y2="63.4" stroke="#d32f2f" stroke-width="3.5"/>
-            <text x="44.5" y="92.2" font-size="9" text-anchor="middle" fill="#5b6675">V<tspan font-size="7" dy="2">S0</tspan></text>
-            <text x="73.7" y="50.6" font-size="9" text-anchor="middle" fill="#5b6675">V<tspan font-size="7" dy="2">FE</tspan></text>
-            <text x="10.1" y="72.5" font-size="9" text-anchor="middle" fill="#5b6675">V<tspan font-size="7" dy="2">S1</tspan></text>
-            <text x="162.9" y="30.1" font-size="9" text-anchor="middle" fill="#5b6675">V<tspan font-size="7" dy="2">NO</tspan></text>
-            <text x="191.4" y="59.3" font-size="9" text-anchor="middle" fill="#5b6675">V<tspan font-size="7" dy="2">NE</tspan></text>
-            </svg>
-          <ul>
-            <li><span class="sw" style="background:#fff;border:1px solid #999"></span><b>White arc</b>: flap operating range, V<sub>S0</sub> to V<sub>FE</sub></li>
-            <li><span class="sw" style="background:#2e9e4f"></span><b>Green arc</b>: normal operating range, V<sub>S1</sub> to V<sub>NO</sub></li>
-            <li><span class="sw" style="background:#e8b923"></span><b>Yellow arc</b>: caution range, V<sub>NO</sub> to V<sub>NE</sub> (smooth air only)</li>
-            <li><span class="sw" style="background:#d32f2f"></span><b>Red line</b>: V<sub>NE</sub></li>
-          </ul>
-        </div>
-      </div></details>
     </div>
   </section>
 
@@ -413,7 +405,7 @@
   d.addEventListener("toggle", () => { try { localStorage.setItem("liftlab.about", d.open ? "open" : "closed"); } catch (e) {} });
 })();
 // ======================= state =======================
-const S = { elev:0, alt:29.92, oat:15, dew:-10, aoa:6.5, spd:70, mode:"ias", air:"da", daset:0, sigset:0.80, wt:2300, shape:"naca", naca:"2412", flap:0, view:"speed", ghost:false, cg:0.20, lines:false };
+const S = { elev:0, alt:29.92, oat:15, dew:-10, aoa:6.5, spd:70, mode:"ias", air:"da", daset:0, sigset:0.80, wt:2300, shape:"naca", naca:"2412", flap:0, view:"speed", ghost:false, cg:0.20, lines:false, bank:30 };
 const AREA = 174, CLA = 0.092, A0 = -2.0, ASTALL = 15;
 const PRESETS = [
   ["Sea level, standard day", {elev:0, alt:29.92, oat:15, dew:-10}],
@@ -678,7 +670,7 @@ function configure() {        // phone: squarer tunnel cropped around the wing, 
 const F = (n, b) => `${b ? "bold " : ""}${Math.round(n * FZ)}px ui-monospace, Menlo, Consolas, monospace`;
 configure();
 window.addEventListener("resize", configure);
-["chDA", "chDrag", "chLD", "boxes"].forEach(id => hidpi(document.getElementById(id)));
+["chDA", "chDrag", "chLD", "chTurn", "boxes"].forEach(id => hidpi(document.getElementById(id)));
 const field = document.createElement("canvas"); field.width = NX; field.height = NY;
 const fctx = field.getContext("2d"), img = fctx.createImageData(NX, NY);
 function lerp(a, b, t) { return a + (b - a) * t; }
@@ -1345,6 +1337,86 @@ function liftDragText(sp, M, best) {
   if ($("ldText").innerHTML !== t) $("ldText").innerHTML = t;
 }
 
+// ======================= parts of an airfoil =======================
+let partsNar = null;
+function drawParts() {
+  const c = $("chParts"), nar = !!NARROW;
+  if (nar !== partsNar) { partsNar = nar; c.setAttribute("width", nar ? 360 : 760); c.setAttribute("height", nar ? 310 : 268); hidpi(c); }
+  const g = c.getContext("2d"), W = +c.dataset.w, H = +c.dataset.h, x0 = nar ? 112 : 230, ch = nar ? 232 : 440, y0 = nar ? 160 : 140;
+  g.clearRect(0, 0, W, H);
+  const f0 = S.flap; S.flap = 0; const P = nacaPoly(S.naca); S.flap = f0;
+  const N = 40, X = x => x0 + x * ch, Y = y => y0 - y * ch, up = i => P[N - i], lo = i => i ? P[N + i] : P[N];
+  const cam = i => [(up(i)[0] + lo(i)[0]) / 2, (up(i)[1] + lo(i)[1]) / 2];
+  const near = (fn, x) => { let b = 0; for (let i = 0; i <= N; i++) if (Math.abs(fn(i)[0] - x) < Math.abs(fn(b)[0] - x)) b = i; return fn(b); };
+  // the airfoil
+  g.beginPath(); P.forEach(([x, y], i) => i ? g.lineTo(X(x), Y(y)) : g.moveTo(X(x), Y(y))); g.closePath();
+  const gr = g.createLinearGradient(0, y0 - 0.1 * ch, 0, y0 + 0.08 * ch); gr.addColorStop(0, "#eef3f9"); gr.addColorStop(1, "#c3cfde");
+  g.fillStyle = gr; g.fill(); g.strokeStyle = "#1b2330"; g.lineWidth = 2; g.stroke();
+  // chord line (extended ahead of the leading edge) and mean camber line
+  g.setLineDash([7, 5]); g.strokeStyle = "#1f5fbf"; g.lineWidth = 1.6; g.beginPath(); g.moveTo(X(0) - (nar ? 100 : 170), y0); g.lineTo(X(1), y0); g.stroke();
+  g.setLineDash([3, 4]); g.strokeStyle = "#c0392b"; g.beginPath(); for (let i = 0; i <= N; i++) { const [x, y] = cam(i); i ? g.lineTo(X(x), Y(y)) : g.moveTo(X(x), Y(y)); } g.stroke(); g.setLineDash([]);
+  // max thickness
+  let it = 0; for (let i = 0; i <= N; i++) if (up(i)[1] - lo(i)[1] > up(it)[1] - lo(it)[1]) it = i;
+  const tx0 = X((up(it)[0] + lo(it)[0]) / 2); g.strokeStyle = "#5b6675"; g.lineWidth = 1.3; g.beginPath(); g.moveTo(tx0, Y(up(it)[1]) + 2); g.lineTo(tx0, Y(lo(it)[1]) - 2); g.stroke();
+  const fs = nar ? 11.5 : 13; g.font = `600 ${fs}px -apple-system, system-ui, sans-serif`;
+  const lab = (t, lx, ly, px, py, col, align) => {         // label with a leader line to the point it names
+    g.strokeStyle = col; g.lineWidth = 1; g.beginPath(); g.moveTo(lx, ly + (py > ly ? 4 : -fs + 1)); g.lineTo(px, py); g.stroke();
+    g.fillStyle = col; g.beginPath(); g.arc(px, py, 2.6, 0, 7); g.fill();
+    const w = g.measureText(t).width; let tx = align === "right" ? lx - w : align === "center" ? lx - w / 2 : lx; tx = Math.max(3, Math.min(W - w - 3, tx));
+    g.fillStyle = "rgba(255,255,255,.9)"; g.fillRect(tx - 2, ly - fs, w + 4, fs + 4); g.fillStyle = col; g.textAlign = "left"; g.fillText(t, tx, ly);
+  };
+  const u = near(up, 0.16), m = near(cam, 0.72), l = near(lo, 0.3), top1 = y0 - (nar ? 92 : 100), top2 = y0 - (nar ? 118 : 100);
+  lab("upper camber", X(0.12), top1, X(u[0]), Y(u[1]), "#1b2330", "center");
+  lab("max thickness", tx0 + (nar ? 20 : 30), top2, tx0, Y(up(it)[1]) + 6, "#5b6675", "center");
+  lab("mean camber line", X(0.8), top1, X(m[0]), Y(m[1]), "#c0392b", "center");
+  lab("lower camber", X(0.3), y0 + 72, X(l[0]), Y(l[1]), "#1b2330", "center");
+  lab("chord line", X(0.66), y0 + 98, X(0.6), y0, "#1f5fbf", "center");
+  lab("trailing edge", X(1), y0 + 60, X(1), y0, "#1b2330", "right");
+  lab("leading edge", X(0) - 6, y0 + (nar ? 124 : 70), X(0), y0, "#1b2330", nar ? "center" : "right");
+  // relative wind and the angle of attack
+  const a = Math.max(-6, Math.min(18, S.aoa)) * Math.PI / 180, len = nar ? 88 : 150, ex = X(0) - 10, ey = y0, sx0 = ex - len * Math.cos(a), sy0 = ey + len * Math.sin(a);
+  g.strokeStyle = "#1f8a3b"; g.fillStyle = "#1f8a3b"; g.lineWidth = 3; g.beginPath(); g.moveTo(sx0, sy0); g.lineTo(ex - 9 * Math.cos(a), ey + 9 * Math.sin(a)); g.stroke();
+  g.beginPath(); g.moveTo(ex, ey); g.lineTo(ex - 13 * Math.cos(a - 0.4), ey + 13 * Math.sin(a - 0.4)); g.lineTo(ex - 13 * Math.cos(a + 0.4), ey + 13 * Math.sin(a + 0.4)); g.closePath(); g.fill();
+  const r = nar ? 56 : 92; g.lineWidth = 1.5; g.beginPath(); a >= 0 ? g.arc(ex, ey, r, Math.PI - a, Math.PI) : g.arc(ex, ey, r, Math.PI, Math.PI - a); g.stroke();
+  g.textAlign = "left"; g.fillText("relative wind", Math.max(3, sx0 - 4), Math.min(H - 6, Math.max(sy0, y0 + 14) + 18));
+  g.fillText(`angle of attack ${S.aoa.toFixed(1)}°`, 3, y0 - 12);
+}
+// ======================= lift in a turn =======================
+function drawTurn() {
+  const c = $("chTurn"), g = c.getContext("2d"), W = +c.dataset.w, H = +c.dataset.h, b = S.bank * Math.PI / 180, n = 1 / Math.cos(b);
+  g.clearRect(0, 0, W, H);
+  const cx = W / 2, cy = H * 0.6, U = 62;               // U = pixels for one airplane weight
+  g.save(); g.translate(cx, cy); g.rotate(b);           // airplane seen from behind, banked to the right
+  g.fillStyle = "#b7c3d3"; g.strokeStyle = "#1b2330"; g.lineWidth = 1.5;
+  g.beginPath(); g.roundRect ? g.roundRect(-120, -10, 240, 7, 3) : g.rect(-120, -10, 240, 7); g.fill(); g.stroke();      // wing
+  g.beginPath(); g.ellipse(0, 4, 17, 21, 0, 0, 7); g.fillStyle = "#dfe6ee"; g.fill(); g.stroke();                       // fuselage
+  g.beginPath(); g.rect(-34, -34, 68, 4); g.fillStyle = "#b7c3d3"; g.fill(); g.stroke(); g.beginPath(); g.rect(-2, -50, 4, 30); g.fill(); g.stroke();   // tail
+  g.restore();
+  const arrow = (x1, y1, x2, y2, col, w, dash) => { const an = Math.atan2(y2 - y1, x2 - x1); g.strokeStyle = col; g.fillStyle = col; g.lineWidth = w; g.setLineDash(dash || []);
+    g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2 - 8 * Math.cos(an), y2 - 8 * Math.sin(an)); g.stroke(); g.setLineDash([]);
+    if (Math.hypot(x2 - x1, y2 - y1) > 6) { g.beginPath(); g.moveTo(x2, y2); g.lineTo(x2 - 12 * Math.cos(an - 0.4), y2 - 12 * Math.sin(an - 0.4)); g.lineTo(x2 - 12 * Math.cos(an + 0.4), y2 - 12 * Math.sin(an + 0.4)); g.closePath(); g.fill(); } };
+  const k = Math.min(1, (cy - 14) / (U * 1)), Ls = U * k, lx = cx + Ls * Math.tan(b), ly = cy - Ls;     // total lift = n x weight, drawn to scale
+  const lxc = Math.min(W - 8, lx);
+  arrow(cx, cy, cx, cy + U * k, "#d98a00", 4);                                   // weight
+  arrow(cx, cy, cx, ly, "#1f5fbf", 2.5, [6, 4]);                                 // vertical part of lift
+  if (S.bank > 0) arrow(cx, ly, lxc, ly, "#7b4fbf", 2.5, [6, 4]);                // horizontal part
+  arrow(cx, cy, lxc, lx > W - 8 ? cy - (lxc - cx) / Math.tan(b) : ly, "#1f8a3b", 4.5);   // total lift
+  g.font = "600 12px -apple-system, system-ui, sans-serif"; g.textAlign = "left";
+  const tag = (t, x, y, col, al) => { const w = g.measureText(t).width, tx = Math.max(3, Math.min(W - w - 3, al === "right" ? x - w : x)); g.fillStyle = "rgba(255,255,255,.9)"; g.fillRect(tx - 2, y - 11, w + 4, 15); g.fillStyle = col; g.fillText(t, tx, y); };
+  tag("weight", cx + 8, cy + U * k - 4, "#b36f00");
+  tag("vertical part = weight", cx - 8, cy - Ls / 2, "#1f5fbf", "right");
+  if (S.bank > 4) tag("horizontal part: turns the airplane", cx + 6, Math.max(12, ly - 7), "#7b4fbf");
+  tag(`total lift ${n.toFixed(2)} × weight`, (cx + lxc) / 2 + 16, (cy + ly) / 2 + 22, "#1f8a3b");
+  // numbers
+  const clm = Math.max(0.3, shapeMax()[0]), vs = Math.sqrt(2 * S.wt / (RHO0 * AREA * clm)) / 1.68781, vsn = vs * Math.sqrt(n);
+  $("v_bank").textContent = S.bank + "°"; $("o_n").textContent = n.toFixed(2) + " G"; $("o_nl").textContent = fmt(S.wt * n) + " lb";
+  $("o_vs1").textContent = fmt(vs) + " KIAS"; $("o_vsn").textContent = `${fmt(vsn)} KIAS (+${Math.round((Math.sqrt(n) - 1) * 100)}%)`;
+  const t = S.bank < 1 ? `<p><b>Wings level.</b> All of the lift points straight up, so lift equals weight: 1 G. Bank the airplane to see the lift tilt.</p>`
+    : `<p><b>${S.bank}° of bank.</b> To hold altitude the wing must make <b>${n.toFixed(2)} times the weight</b> (${fmt(S.wt * n)} lb), so you add back pressure: a higher angle of attack. You feel ${n.toFixed(1)} G.</p>` +
+      `<p>The wing still stalls at the same critical angle of attack, but it now reaches that angle at a higher airspeed: the stall speed goes up by the square root of the load factor, from ${fmt(vs)} to <b>${fmt(vsn)} KIAS</b>.${S.bank >= 58 ? " At 60° of bank the load factor is 2 G and the stall speed is about 41% higher." : ""}</p>`;
+  if ($("turnText").innerHTML !== t) $("turnText").innerHTML = t;
+}
+
 // ======================= numbers + text =======================
 const $ = id => document.getElementById(id);
 const fmt = (v, d = 0) => v.toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d });
@@ -1443,6 +1515,7 @@ function update() {
   }
   chart("chDA", das, Ls, [A.da, L], "density altitude (ft)", "lift (lb)", v => fmt(v / 1000) + "k", v => fmt(v), { y: S.wt, label: "weight" });
   { const M = dragModel(); drawDragChart(sp, M); liftDragText(sp, M, drawLDChart()); }
+  drawParts(); drawTurn();
   boxes(A.sigma);
   syncMols(A.sigma);
   return { A, sp };
@@ -1464,6 +1537,8 @@ $("airmode").addEventListener("click", e => {
   cur = update();
 });
 ["elev", "alt", "oat", "dew", "aoa", "spd", "wt", "daset", "sigset", "cg"].forEach(k => bindRange(k, k));
+bindRange("bank", "bank");
+window.addEventListener("resize", () => { if (cur) drawParts(); });
 $("spd2").addEventListener("input", () => { S.spd = parseFloat($("spd2").value); $("spd").value = S.spd; cur = update(); });
 // ---------- pages: 1 = lift, 2 = density ----------
 let PAGE = "lift";
