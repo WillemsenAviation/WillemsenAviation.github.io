@@ -235,6 +235,7 @@ sch.innerHTML = `<defs>
  <linearGradient id="case" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b3139"/><stop offset="1" stop-color="#171b20"/></linearGradient>
  <linearGradient id="bronze" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6dcb4"/><stop offset=".45" stop-color="#c99660"/><stop offset="1" stop-color="#6d4626"/></linearGradient>
  <linearGradient id="brass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f8e2a6"/><stop offset=".5" stop-color="#d9a850"/><stop offset="1" stop-color="#8a5c22"/></linearGradient>
+ <pattern id="wallp" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="#646c77"/><line x1="0" y1="0" x2="0" y2="6" stroke="#000" stroke-opacity=".38" stroke-width="1.6"/></pattern>
  <radialGradient id="glow"><stop offset="0" stop-color="#ff7a2a" stop-opacity=".9"/><stop offset="1" stop-color="#ff7a2a" stop-opacity="0"/></radialGradient>
  <filter id="sh" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="3" stdDeviation="3" flood-color="#000" flood-opacity=".45"/></filter>
 </defs><g id="scene">
@@ -249,8 +250,8 @@ sch.innerHTML = `<defs>
 <rect x="560" y="0" width="440" height="560" fill="#101317"/>
 <text x="580" y="28" font-size="18" fill="#a3afbd">behind the instrument panel</text>
 
-<path id="pPit" d="M338 186 H470 V100 H668" fill="none" stroke="#ff9a3c" stroke-width="7" stroke-linecap="round" opacity=".85"/>
-<path id="pSta" d="M222 436 V476 H600 V136 H690 M600 286 H690 M600 470 H676" fill="none" stroke="#3cc8ff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" opacity=".85"/>
+<path id="pPit" d="M338 186 H470 V124 H684" fill="none" stroke="#ff9a3c" stroke-width="7" stroke-linecap="round" opacity=".85"/>
+<path id="pSta" d="M222 436 V476 H600 V160 H656 M600 286 H690 M600 456 H700" fill="none" stroke="#3cc8ff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" opacity=".85"/>
 <path d="M600 476 V508 H540" fill="none" stroke="#3cc8ff" stroke-width="5" stroke-dasharray="2 7" stroke-linecap="round" id="altLine"/>
 <g id="dots"></g>
 
@@ -279,12 +280,12 @@ sch.innerHTML = `<defs>
  <text x="340" y="514" font-size="17" fill="#14171b">alternate static</text><text x="340" y="534" font-size="15" fill="#3b444f">(cabin air)</text>
 </g>
 
-<g class="hot" data-k="asi"><rect class="hl" x="640" y="54" width="330" height="140" rx="14" fill="url(#case)" stroke="#3a424d"/><path id="capA" fill="url(#brass)" stroke="#ffe3b0" stroke-width="1.5"/><line id="rodA" stroke="#d7dde4" stroke-width="3"/><g id="miniA"></g>
- <text x="656" y="80" font-size="19" fill="#fff">airspeed indicator</text><text x="656" y="182" font-size="15" fill="#a3afbd">diaphragm: pitot inside, static in the case</text></g>
-<g class="hot" data-k="alt"><rect class="hl" x="640" y="214" width="330" height="140" rx="14" fill="url(#case)" stroke="#3a424d"/><g id="waf"></g><line id="rodL" stroke="#d7dde4" stroke-width="3"/><g id="miniL"></g>
- <text x="656" y="240" font-size="19" fill="#fff">altimeter</text><text x="656" y="342" font-size="15" fill="#a3afbd">sealed aneroid wafers, static in the case</text></g>
-<g class="hot" data-k="vsi"><rect class="hl" x="640" y="374" width="330" height="160" rx="14" fill="url(#case)" stroke="#3a424d"/><path id="capV" fill="url(#bronze)" stroke="#f3dcb8" stroke-width="1.5"/><line id="rodV" stroke="#d7dde4" stroke-width="3"/><g id="miniV"></g>
- <text x="656" y="400" font-size="19" fill="#fff">vertical speed indicator</text><text x="656" y="522" font-size="15" fill="#a3afbd">diaphragm direct, case through a leak</text></g>
+<g class="hot" data-k="asi"><rect class="hl" x="640" y="54" width="330" height="140" rx="8" fill="url(#wallp)" stroke="#aab2bc"/><rect x="648" y="62" width="314" height="124" rx="3" fill="#0c0e12" stroke="#000"/><path id="capAi"/><path id="capAo" fill="none" stroke="#150d05" stroke-width="5.5" stroke-linejoin="round"/><path id="capAw" fill="none" stroke="#d6a868" stroke-width="2.8" stroke-linejoin="round"/><line id="rodA" stroke="#d7dde4" stroke-width="3"/><g id="miniA"></g>
+ <text x="656" y="80" font-size="19" fill="#fff">airspeed indicator</text><text x="656" y="182" font-size="15" fill="#a3afbd">diaphragm (cut open): pitot inside, static around it</text></g>
+<g class="hot" data-k="alt"><rect class="hl" x="640" y="214" width="330" height="140" rx="8" fill="url(#wallp)" stroke="#aab2bc"/><rect x="648" y="222" width="314" height="124" rx="3" fill="#0c0e12" stroke="#000"/><g id="waf"></g><line id="rodL" stroke="#d7dde4" stroke-width="3"/><g id="miniL"></g>
+ <text x="656" y="240" font-size="19" fill="#fff">altimeter</text><text x="656" y="342" font-size="15" fill="#a3afbd">sealed aneroid wafers (cut open), static around them</text></g>
+<g class="hot" data-k="vsi"><rect class="hl" x="640" y="374" width="330" height="160" rx="8" fill="url(#wallp)" stroke="#aab2bc"/><rect x="648" y="382" width="314" height="144" rx="3" fill="#0c0e12" stroke="#000"/><path id="capVi"/><path id="capVo" fill="none" stroke="#150d05" stroke-width="5.5" stroke-linejoin="round"/><path id="capVw" fill="none" stroke="#d6a868" stroke-width="2.8" stroke-linejoin="round"/><line id="rodV" stroke="#d7dde4" stroke-width="3"/><g id="miniV"></g>
+ <text x="656" y="400" font-size="19" fill="#fff">vertical speed indicator</text><text x="656" y="522" font-size="15" fill="#a3afbd">diaphragm (cut open) direct, case through a leak</text></g>
 <g class="hot" data-k="leak"><rect class="hl" x="612" y="490" width="44" height="14" rx="4" fill="#556070" stroke="#9fb2c8"/><text x="584" y="552" font-size="15" fill="#a3afbd">calibrated leak</text></g>
 <path d="M650 497 H690 V470" fill="none" stroke="#3cc8ff" stroke-width="3" stroke-dasharray="3 5" id="leakLine"/>
 </g>`;
@@ -312,6 +313,13 @@ function bellows(x, y, w, h, n) {
   for (let i = n - 1; i >= 0; i--) d += ` L${x + sw * (i + .5)} ${y + h / 2 + 7} L${x + sw * i} ${y + h / 2}`;
   return d + " Z";
 }
+function capPath(x0, cy, g, H, horiz) {               // capsule cut through its centre: two corrugated discs joined at the rim
+  const xc = x0 + g / 2, K = 44, top = cy - H / 2, pf = t => Math.pow(Math.sin(Math.PI * t), .45), rp = t => 1.1 * Math.sin(t * Math.PI * 13) * Math.min(1, Math.sin(Math.PI * t) * 2.5);
+  const pt = (t, sd) => { const a = (xc + sd * (g / 2 * pf(t) + rp(t))).toFixed(1), b = (top + H * t).toFixed(1); return horiz ? b + " " + a : a + " " + b; };
+  let l = "", rt = "", back = ""; for (let k = 0; k <= K; k++) { l += (k ? "L" : "M") + pt(k / K, -1); rt += (k ? "L" : "M") + pt(k / K, 1); back = "L" + pt(k / K, 1) + back; }
+  return { walls: l + rt, inner: l + back + "Z" };
+}
+function setCap(id, c, fill) { $(id + "i").setAttribute("d", c.inner); $(id + "i").setAttribute("fill", fill); $(id + "o").setAttribute("d", c.walls); $(id + "w").setAttribute("d", c.walls); }
 function mini(g, cx, cy) { g.innerHTML = ""; el("circle", { cx, cy, r: 34, fill: "#0b0d10", stroke: "#4a5361", "stroke-width": 2 }, g); for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6; el("line", { x1: cx + 28 * Math.sin(a), y1: cy - 28 * Math.cos(a), x2: cx + 33 * Math.sin(a), y2: cy - 33 * Math.cos(a), stroke: "#cfd6de", "stroke-width": 2 }, g); } return el("line", { x1: cx, y1: cy, x2: cx, y2: cy - 26, stroke: "#fff", "stroke-width": 3, "stroke-linecap": "round" }, g); }
 const mA = mini($("miniA"), 920, 120), mL = mini($("miniL"), 920, 284), mV = mini($("miniV"), 920, 452);
 
@@ -880,18 +888,18 @@ function frame(now) {
   $("altLever").setAttribute("x", S.alt || S.glass ? 504 : 480); $("altLever").setAttribute("fill", S.alt ? "#5fe08a" : "#ffd24a");
   $("altLine").setAttribute("opacity", S.alt ? 1 : .3);
   // instrument insides
-  const qi = Math.max(0, L.pt - L.ps), wA = 70 + Math.min(120, qi / qOf(160) * 120);
-  $("capA").setAttribute("d", bellows(680, 124, wA, 44, 6));
-  $("rodA").setAttribute("x1", 680 + wA); $("rodA").setAttribute("y1", 124); $("rodA").setAttribute("x2", 886); $("rodA").setAttribute("y2", 124);
+  const qi = Math.max(0, L.pt - L.ps), qnS = Math.min(1.2, qi / qOf(160)), wA = 14 + 36 * qnS;
+  setCap("capA", capPath(684, 124, wA, 58), `rgba(255,154,60,${(.06 + .3 * Math.min(1, qnS)).toFixed(3)})`);
+  $("rodA").setAttribute("x1", 686 + wA); $("rodA").setAttribute("y1", 124); $("rodA").setAttribute("x2", 886); $("rodA").setAttribute("y2", 124);
   rotm(mA, 920, 120, aA(r.dAsi));
   const wh = 15 + 7 * Math.tanh((paOf(L.ps) - 5500) / 1500);
-  $("waf").innerHTML = [0, 1, 2].map(i => { const y = 316 - i * (wh + 4); return `<ellipse cx="770" cy="${y}" rx="54" ry="${wh / 2}" fill="url(#bronze)" stroke="#f3dcb8" stroke-width="1.5"/><path d="M716 ${y} h108" stroke="#3a2812" stroke-width="1.5"/>`; }).join("");
+  $("waf").innerHTML = [0, 1, 2].map(i => { const y = 316 - i * (wh + 4); const c = capPath(y - wh / 2, 770, wh, 108, true); return `<rect x="764" y="${y + wh / 2 - 1}" width="12" height="6" fill="#8d97a3"/><path d="${c.inner}" fill="#050607"/><path d="${c.walls}" fill="none" stroke="#150d05" stroke-width="4.6" stroke-linejoin="round"/><path d="${c.walls}" fill="none" stroke="#d6a868" stroke-width="2.3" stroke-linejoin="round"/>`; }).join("");
   const topW = 316 - 2 * (wh + 4) - wh / 2;
   $("rodL").setAttribute("x1", 824); $("rodL").setAttribute("y1", topW); $("rodL").setAttribute("x2", 886); $("rodL").setAttribute("y2", topW);
   rotm(mL, 920, 284, (r.alt % 1000) / 1000 * 360);
-  const dv = Math.max(-1, Math.min(1, r.vsi / 2000)) * (S.glass ? -1 : 1), wV = 110 + 50 * dv;
-  $("capV").setAttribute("d", bellows(690, 456, wV, 40, 6));
-  $("rodV").setAttribute("x1", 690 + wV); $("rodV").setAttribute("y1", 456); $("rodV").setAttribute("x2", 886); $("rodV").setAttribute("y2", 456);
+  const dv = Math.max(-1, Math.min(1, r.vsi / 2000)) * (S.glass ? -1 : 1), wV = 26 - 12 * dv;
+  setCap("capV", capPath(700, 456, wV, 52), "rgba(60,200,255,.14)");
+  $("rodV").setAttribute("x1", 702 + wV); $("rodV").setAttribute("y1", 456); $("rodV").setAttribute("x2", 886); $("rodV").setAttribute("y2", 456);
   rotm(mV, 920, 452, aV(r.dVsi));
   $("leakLine").setAttribute("stroke-dashoffset", (now / 40 * Math.sign(L.dleak) * (Math.abs(L.dleak) > 1e-6 ? 1 : 0)) % 8);
   // gauges
