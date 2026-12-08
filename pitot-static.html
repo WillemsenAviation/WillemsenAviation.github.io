@@ -235,6 +235,9 @@ sch.innerHTML = `<defs>
  <linearGradient id="case" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b3139"/><stop offset="1" stop-color="#171b20"/></linearGradient>
  <linearGradient id="bronze" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6dcb4"/><stop offset=".45" stop-color="#c99660"/><stop offset="1" stop-color="#6d4626"/></linearGradient>
  <linearGradient id="brass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f8e2a6"/><stop offset=".5" stop-color="#d9a850"/><stop offset="1" stop-color="#8a5c22"/></linearGradient>
+ <linearGradient id="mnb" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6a727c"/><stop offset=".35" stop-color="#22262b"/><stop offset=".7" stop-color="#08090a"/><stop offset="1" stop-color="#3a3f47"/></linearGradient>
+ <linearGradient id="mnn" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#d9dde2"/><stop offset=".5" stop-color="#fff"/><stop offset="1" stop-color="#c3c8cf"/></linearGradient>
+ <filter id="mns" x="-40%" y="-40%" width="180%" height="180%"><feDropShadow dx="1" dy="2.2" stdDeviation="1.4" flood-color="#000" flood-opacity=".8"/></filter>
  <pattern id="wallp" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="#646c77"/><line x1="0" y1="0" x2="0" y2="6" stroke="#000" stroke-opacity=".38" stroke-width="1.6"/></pattern>
  <radialGradient id="glow"><stop offset="0" stop-color="#ff7a2a" stop-opacity=".9"/><stop offset="1" stop-color="#ff7a2a" stop-opacity="0"/></radialGradient>
  <filter id="sh" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="3" stdDeviation="3" flood-color="#000" flood-opacity=".45"/></filter>
@@ -321,7 +324,6 @@ function capPath(x0, cy, g, H, horiz) {               // capsule cut through its
 }
 function setCap(id, c, fill) { $(id + "i").setAttribute("d", c.inner); $(id + "i").setAttribute("fill", fill); $(id + "o").setAttribute("d", c.walls); $(id + "w").setAttribute("d", c.walls); }
 function mini(g, cx, cy) { g.innerHTML = ""; el("circle", { cx, cy, r: 34, fill: "#0b0d10", stroke: "#4a5361", "stroke-width": 2 }, g); for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6; el("line", { x1: cx + 28 * Math.sin(a), y1: cy - 28 * Math.cos(a), x2: cx + 33 * Math.sin(a), y2: cy - 33 * Math.cos(a), stroke: "#cfd6de", "stroke-width": 2 }, g); } return el("line", { x1: cx, y1: cy, x2: cx, y2: cy - 26, stroke: "#fff", "stroke-width": 3, "stroke-linecap": "round" }, g); }
-const mA = mini($("miniA"), 920, 120), mL = mini($("miniL"), 920, 284), mV = mini($("miniV"), 920, 452);
 
 // ---------------- gauges ----------------
 // Drawn after the real 3-1/8 inch panel instruments: matte flange, satin bezel, flat black dial, fine white markings.
@@ -349,7 +351,7 @@ function face(svg, corner) {
 function tick(svg, a, r0, r1, w, col) { const [x0, y0] = pol(a, r0), [x1, y1] = pol(a, r1); return el("line", { x1: x0, y1: y0, x2: x1, y2: y1, stroke: col || "#f2f4f6", "stroke-width": w }, svg); }
 function arc(svg, a0, a1, r, col, w) { const [x0, y0] = pol(a0, r), [x1, y1] = pol(a1, r); el("path", { d: `M${x0} ${y0} A${r} ${r} 0 ${a1 - a0 > 180 ? 1 : 0} 1 ${x1} ${y1}`, stroke: col, "stroke-width": w, fill: "none" }, svg); }
 function lab(svg, a, r, t, fs) { const [x, y] = pol(a, r); el("text", { x, y: y + fs * .36, "font-size": fs, fill: "#f2f4f6", "text-anchor": "middle", "font-weight": 600, style: GF }, svg).textContent = t; }
-function txt(svg, x, y, t, fs, ls) { el("text", { x, y, "font-size": fs, fill: "#c9ced5", "text-anchor": "middle", "font-weight": 500, "letter-spacing": ls || .8, style: GF }, svg).textContent = t; }
+function txt(svg, x, y, t, fs, ls) { if (svg.dataset.mini) return; el("text", { x, y, "font-size": fs, fill: "#c9ced5", "text-anchor": "middle", "font-weight": 500, "letter-spacing": ls || .8, style: GF }, svg).textContent = t; }
 function hand(svg, parts) { const o = el("g", { filter: `url(#${svg.dataset.fid}s)` }, svg), g = el("g", {}, o); for (const [d, fill] of parts) el("path", { d, fill: fill || `url(#${svg.dataset.fid}n)` }, g); return g; }
 function hub(svg) {                                    // centre boss, then the glass over everything
   const id = svg.dataset.fid; el("circle", { cx: 110, cy: 110, r: 7.5, fill: "#0b0c0e", stroke: "#2f343b", "stroke-width": 1.2 }, svg); el("circle", { cx: 110, cy: 110, r: 2, fill: "#565c65" }, svg);
@@ -361,21 +363,23 @@ const POINTER = [["M108.3 110 L109.1 34 L110 21 L110.9 34 L111.7 110 Z"], ["M107
 // airspeed indicator: non-linear scale like the real one, 40 kt near 1 o'clock round to 200 kt near 11 o'clock
 const ASIT = [[0, 0], [40, 32], [60, 75], [80, 120], [100, 165], [120, 205], [140, 245], [160, 282], [180, 312], [200, 338], [210, 348]];
 const aA = v => { v = Math.max(0, Math.min(210, v)); let i = 1; while (v > ASIT[i][0]) i++; const [v0, a0] = ASIT[i - 1], [v1, a1] = ASIT[i]; return a0 + (v - v0) / (v1 - v0) * (a1 - a0); };
-{ const g = $("gA"); face(g);
+function marksA(g) {
   arc(g, aA(40), aA(85), 91.5, "#f2f4f6", 3.6); arc(g, aA(48), aA(129), 97, "#1fa84a", 5); arc(g, aA(129), aA(163), 97, "#f2c21a", 5);
   for (let v = 40; v <= 200; v += 5) tick(g, aA(v), v % 10 ? 82 : 78, 88.5, v % 10 ? 1.1 : 2);
   tick(g, aA(163), 80, 100, 3, "#e0261c");
   for (let v = 40; v <= 200; v += 20) lab(g, aA(v), 65, v, v >= 100 ? 14 : 15);
   txt(g, 110, 84, "AIRSPEED", 8.5, 1.6); txt(g, 110, 146, "KNOTS", 8.5, 1.6); }
+face($("gA")); marksA($("gA"));
 const nA = hand($("gA"), POINTER); hub($("gA"));
 
 // altimeter: three hands, Kollsman window at 3 o'clock, setting knob lower left
-{ const g = $("gL"); face(g, "knob");
+function marksL(g) {
   for (let i = 0; i < 50; i++) tick(g, i * 7.2, i % 5 ? 91 : 85, 98.5, i % 5 ? 1.1 : 2.2);
   for (let i = 0; i < 10; i++) lab(g, i * 36, 72, i, 21);
   txt(g, 110, 68, "ALT", 9, 2.5); txt(g, 110, 150, "CALIBRATED", 6, 1); txt(g, 110, 158, "TO 20,000 FEET", 6, 1);
   el("rect", { x: 125, y: 100, width: 42, height: 20, rx: 2, fill: "#000", stroke: "#30353c" }, g); el("rect", { x: 127, y: 102, width: 38, height: 16, rx: 1, fill: "#e9ecef" }, g);
   el("path", { d: "M169.5 106.5 L174.5 110 L169.5 113.5 Z", fill: "#f2f4f6" }, g); }
+face($("gL"), "knob"); marksL($("gL"));
 const kolT = el("text", { x: 146, y: 114.6, "font-size": 12.5, fill: "#0b0c0e", "text-anchor": "middle", "font-weight": 600, style: GF }, $("gL"));
 const n10k = hand($("gL"), [["M109.4 110 L109.4 24 L110.6 24 L110.6 110 Z"], ["M104.5 24 L115.5 24 L110 12 Z"]]);
 const n1k = hand($("gL"), [["M105.8 117 L105.8 76 L110 60 L114.2 76 L114.2 117 Z"]]);
@@ -383,13 +387,25 @@ const n100 = hand($("gL"), [["M108.2 126 L108.9 38 L110 24 L111.1 38 L111.8 126 
 
 // vertical speed indicator: zero at 9 o'clock, 2,000 fpm either way meets at 3 o'clock
 const aV = v => -90 + Math.max(-1.03, Math.min(1.03, v / 2000)) * 180;
-{ const g = $("gV"); face(g);
+function marksV(g) {
   for (let v = -2000; v <= 2000; v += 100) { if (Math.abs(v) > 1000 && v % 500) continue; tick(g, aV(v), v % 500 ? 91 : 85, 98.5, v % 500 ? 1.1 : 2.2); }
   for (const v of [0, 5, 10, 15, 20]) { lab(g, aV(v * 100), 71, v, v ? 17 : 18); if (v && v < 20) lab(g, aV(-v * 100), 71, v, 17); }
   txt(g, 133, 90, "VERTICAL SPEED", 7, 1); txt(g, 133, 134, "100 FEET PER MINUTE", 5.6, .6);
   txt(g, 76, 92, "UP", 9, 1.2); txt(g, 76, 134, "DN", 9, 1.2);
   el("path", { d: "M62 100 Q63 88 72 82 M72 82 l-5.5 .6 M72 82 l-1.6 5.2 M62 120 Q63 132 72 138 M72 138 l-5.5 -.6 M72 138 l-1.6 -5.2", fill: "none", stroke: "#c9ced5", "stroke-width": 1.2, "stroke-linecap": "round" }, g); }
+face($("gV")); marksV($("gV"));
 const nV = hand($("gV"), POINTER); hub($("gV"));
+
+// the same faces, small, on the instruments in the "behind the panel" drawing
+function miniFace(host, cx, cy, marks, hands) {
+  host.innerHTML = `<circle cx="${cx}" cy="${cy}" r="45.5" fill="url(#mnb)" stroke="#000"/><circle cx="${cx}" cy="${cy}" r="42" fill="#000"/><circle cx="${cx}" cy="${cy}" r="40.6" fill="#08090a"/>`;
+  const g = el("g", { transform: `translate(${cx} ${cy}) scale(.4) translate(-110 -110)` }, host); g.dataset.fid = "mn"; g.dataset.mini = "1";
+  marks(g); const hs = hands.map(h => hand(g, h)); el("circle", { cx: 110, cy: 110, r: 8, fill: "#0b0c0e", stroke: "#2f343b", "stroke-width": 1.5 }, g);
+  el("circle", { cx, cy, r: 40.6, fill: "#fff", opacity: .04, "pointer-events": "none" }, host); return hs;
+}
+const [mA] = miniFace($("miniA"), 920, 122, marksA, [POINTER]);
+const [mL10, mL1, mL] = miniFace($("miniL"), 920, 284, marksL, [[["M109.4 110 L109.4 24 L110.6 24 L110.6 110 Z"], ["M104.5 24 L115.5 24 L110 12 Z"]], [["M105.8 117 L105.8 76 L110 60 L114.2 76 L114.2 117 Z"]], [["M108.2 126 L108.9 38 L110 24 L111.1 38 L111.8 126 Z"]]]);
+const [mV] = miniFace($("miniV"), 920, 454, marksV, [POINTER]);
 const rot = (g, a) => g.setAttribute("transform", `rotate(${a} 110 110)`);
 const rotm = (ln, cx, cy, a) => ln.setAttribute("transform", `rotate(${a} ${cx} ${cy})`);
 
@@ -891,16 +907,16 @@ function frame(now) {
   const qi = Math.max(0, L.pt - L.ps), qnS = Math.min(1.2, qi / qOf(160)), wA = 14 + 36 * qnS;
   setCap("capA", capPath(684, 124, wA, 58), `rgba(255,154,60,${(.06 + .3 * Math.min(1, qnS)).toFixed(3)})`);
   $("rodA").setAttribute("x1", 686 + wA); $("rodA").setAttribute("y1", 124); $("rodA").setAttribute("x2", 886); $("rodA").setAttribute("y2", 124);
-  rotm(mA, 920, 120, aA(r.dAsi));
+  rot(mA, aA(r.dAsi));
   const wh = 15 + 7 * Math.tanh((paOf(L.ps) - 5500) / 1500);
   $("waf").innerHTML = [0, 1, 2].map(i => { const y = 316 - i * (wh + 4); const c = capPath(y - wh / 2, 770, wh, 108, true); return `<rect x="764" y="${y + wh / 2 - 1}" width="12" height="6" fill="#8d97a3"/><path d="${c.inner}" fill="#050607"/><path d="${c.walls}" fill="none" stroke="#150d05" stroke-width="4.6" stroke-linejoin="round"/><path d="${c.walls}" fill="none" stroke="#d6a868" stroke-width="2.3" stroke-linejoin="round"/>`; }).join("");
   const topW = 316 - 2 * (wh + 4) - wh / 2;
   $("rodL").setAttribute("x1", 824); $("rodL").setAttribute("y1", topW); $("rodL").setAttribute("x2", 886); $("rodL").setAttribute("y2", topW);
-  rotm(mL, 920, 284, (r.alt % 1000) / 1000 * 360);
+  { const ma = Math.max(0, r.alt); rot(mL, (ma % 1000) / 1000 * 360); rot(mL1, (ma % 10000) / 10000 * 360); rot(mL10, ma / 100000 * 360); }
   const dv = Math.max(-1, Math.min(1, r.vsi / 2000)) * (S.glass ? -1 : 1), wV = 26 - 12 * dv;
   setCap("capV", capPath(700, 456, wV, 52), "rgba(60,200,255,.14)");
   $("rodV").setAttribute("x1", 702 + wV); $("rodV").setAttribute("y1", 456); $("rodV").setAttribute("x2", 886); $("rodV").setAttribute("y2", 456);
-  rotm(mV, 920, 452, aV(r.dVsi));
+  rot(mV, aV(r.dVsi));
   $("leakLine").setAttribute("stroke-dashoffset", (now / 40 * Math.sign(L.dleak) * (Math.abs(L.dleak) > 1e-6 ? 1 : 0)) % 8);
   // gauges
   rot(nA, aA(r.dAsi));
