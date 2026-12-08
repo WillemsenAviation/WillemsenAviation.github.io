@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Thin Air Lift Lab</title>
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
   :root { --ink:#1b2330; --mut:#5b6675; --line:#d5dbe3; --bg:#f4f6f9; --card:#fff; --acc:#1f5fbf; --lift:#1f8a3b; --drag:#c0392b; --warn:#b3261e; }
   * { box-sizing:border-box; }
@@ -11,6 +11,23 @@
   header { display:flex; align-items:baseline; gap:14px; padding:10px 18px; background:#fff; border-bottom:1px solid var(--line); }
   header h1 { font-size:20px; margin:0; }
   header span { color:var(--mut); }
+  .tabs { display:flex; gap:6px; margin-left:auto; margin-right:150px; align-self:center; }   /* room for the site mark, top right */
+  .tabs button { border:1px solid var(--line); background:#fff; color:var(--ink); border-radius:8px; padding:6px 14px; font:inherit; font-weight:700; cursor:pointer; text-align:left; line-height:1.25; white-space:nowrap; }
+  .tabs button small { display:block; font-weight:400; font-size:11.5px; color:var(--mut); white-space:normal; }
+  .tabs button.on { background:var(--acc); border-color:var(--acc); color:#fff; } .tabs button.on small { color:#dbe7fa; }
+  body.pg-lift .p-air, body.pg-air .p-lift { display:none !important; }
+  .airintro { border-left:4px solid var(--acc); font-size:14px; line-height:1.5; }
+  .airintro h3 { margin:0 0 4px; font-size:16px; } .airintro p { margin:0 0 8px; } .airintro #explainAir { background:#fffbea; border:1px solid #f0e2a8; border-radius:6px; padding:8px 10px; font-size:13.5px; }
+  .chip { display:inline-block; margin-top:8px; font-size:12.5px; color:var(--mut); background:#f1f4f8; border:1px solid var(--line); border-radius:12px; padding:3px 10px; }
+  .chip a { color:var(--acc); font-weight:600; cursor:pointer; text-decoration:none; }
+  .wide { width:100%; margin-top:8px; border:1px solid var(--acc); background:#fff; color:var(--acc); border-radius:6px; padding:7px 8px; font:inherit; font-weight:600; cursor:pointer; min-height:36px; }
+  .legend { display:flex; flex-wrap:wrap; gap:4px 14px; } .legend i { display:inline-block; width:10px; height:10px; border-radius:2px; margin-right:5px; vertical-align:-1px; }
+  @media (min-width:761px) and (max-width:1000px) { .tabs button small { display:none; } }
+  @media (max-width:760px) {
+    .tabs { position:fixed; left:0; right:0; bottom:0; z-index:50; margin:0; gap:6px; background:#fff; border-top:1px solid var(--line); padding:6px 8px calc(6px + env(safe-area-inset-bottom)); box-shadow:0 -2px 10px rgba(0,0,0,.08); }
+    .tabs button { flex:1; min-height:46px; text-align:center; border-color:transparent; background:#f1f4f8; }
+    body { padding-bottom:calc(70px + env(safe-area-inset-bottom)); }
+  }
   .about { margin:12px 12px 0; background:#fff; border:1px solid var(--line); border-left:4px solid var(--lift); border-radius:8px; padding:10px 14px; }
   .about summary { cursor:pointer; list-style:none; font-size:14px; }
   .about summary::-webkit-details-marker { display:none; }
@@ -126,7 +143,7 @@
     .o1{order:1}.o2{order:2}.o3{order:3}.o4{order:4}.o5{order:5}.o6{order:6}.o7{order:7}.o8{order:8}.o9{order:9}.o10{order:10} .defs{order:11}
   }
   @media (max-width:1250px) { main { grid-template-columns:minmax(0,1fr) minmax(0,1fr); } main > section:nth-child(2) { display:contents; }
-    main > section:nth-child(2) > * { grid-column:1 / -1; } .tcard { order:-2; } .o5 { order:-1; } .spincard { order:8; } .charts, .ldcard { order:9; } .defs { order:10; }
+    main > section:nth-child(2) > * { grid-column:1 / -1; } .tcard, .airintro { order:-2; } .o5 { order:-1; } .spincard { order:8; } .charts, .ldcard { order:9; } .defs { order:10; }
     main > section:first-child { display:flex; flex-direction:column; } main > section:first-child > .o2 { order:-1; } }
   @media (max-width:760px) { main { grid-template-columns:1fr; } .charts, .ldgrid { grid-template-columns:1fr; } }
   /* reference: altitudes and airspeeds */
@@ -165,56 +182,70 @@
   footer { padding:4px 18px 16px; color:var(--mut); font-size:12px; }
 </style>
 </head>
-<body>
+<body class="pg-lift">
 <header>
   <h1>Thin Air Lift Lab</h1>
-  <span>See how a wing makes lift, and what changes it: L = ½ ρ V² S C<sub>L</sub></span>
+  <span>How a wing makes lift, and what the air does to it</span>
+  <nav class="tabs" id="tabs" aria-label="Pages"><button data-pg="lift" class="on">1 · Lift<small>wing, angle of attack, stalls, drag</small></button><button data-pg="air">2 · Density<small>density altitude and lift</small></button></nav>
 </header>
-<details class="about" id="about" open>
-  <summary><b>What this lab shows.</b> A wing makes lift by turning the airflow: air speeds up over the curved upper surface and its pressure drops, while the wing deflects air downward. Watch that happen in the wind tunnel, then change what the pilot controls and see the lift change.</summary>
+<details class="about p-lift" id="about" open>
+  <summary><b>Page 1: how a wing makes lift.</b> A wing makes lift by turning the airflow: air speeds up over the curved upper surface and its pressure drops, while the wing deflects air downward. Watch it in the wind tunnel, then change the three things the pilot controls.</summary>
   <div class="four">
-    <div><b>Angle of attack (C<sub>L</sub>)</b>The pilot's main lift control. More angle, more lift, up to the critical angle, then the wing stalls.</div>
-    <div><b>Airspeed (V²)</b>Lift grows with the square of speed: twice the airspeed, four times the lift.</div>
-    <div><b>Air density (ρ)</b>Thinner air (high density altitude) gives less lift at the same true airspeed.</div>
-    <div><b>Wing (S and shape)</b>Wing area, camber and flaps set how much lift each knot of airspeed buys.</div>
+    <div><b>1. Angle of attack</b>The main lift control. More angle, more lift, up to the critical angle. Past it the wing stalls.</div>
+    <div><b>2. Airspeed</b>Lift grows with the square of speed: twice the airspeed, four times the lift.</div>
+    <div><b>3. The wing</b>Shape, camber and flaps set how much lift the wing makes at each angle.</div>
+    <div><b>Then: the air</b>Thin air changes lift too. That is page 2, <a class="golink" data-pg="air" style="color:var(--acc);font-weight:600;cursor:pointer">Density</a>.</div>
   </div>
-  <p><b>Try it:</b> drag the wing to change the angle of attack, switch the tunnel between Speed, Pressure and Molecules views, press Stall demo, or pick a Quick example. Lift must equal weight in level flight, so slower flight needs a higher angle of attack. Based on the PHAK (FAA-H-8083-25) chapters 4 and 5.</p>
+  <p><b>Start here:</b> drag the wing nose up and down and watch the green lift arrow. Then tap a Quick example, or press Stall demo. In level flight lift equals weight, so flying slower needs a higher angle of attack.</p>
 </details>
 <main>
   <!-- ============ left: inputs ============ -->
   <section>
-    <div class="card o4">
+    <div class="card o3 p-lift">
       <h2>Quick examples</h2>
-      <div class="presets" id="presets"></div>
+      <div class="presets" id="lpresets"></div>
     </div>
-    <div class="card o3">
-      <h2>The air (density altitude)</h2>
-      <div class="small">Set the air by:</div>
-      <div class="seg" id="airmode"><button data-a="wx" class="on">Weather</button><button data-a="da">Density altitude</button><button data-a="rho">Air density</button></div>
-      <div id="setDA" style="display:none"><label class="row"><div class="lab">Density altitude <b id="v_daset"></b></div><input id="daset" type="range" min="-3000" max="16000" step="100"></label></div>
+    <div class="card o3 p-air">
+      <h2>1. Set the air</h2>
+      <div class="small">Set it by:</div>
+      <div class="seg" id="airmode"><button data-a="da" class="on">Density altitude</button><button data-a="wx">Weather</button><button data-a="rho">Air density</button></div>
+      <div id="setDA"><label class="row"><div class="lab">Density altitude <b id="v_daset"></b></div><input id="daset" type="range" min="-3000" max="16000" step="100"></label></div>
       <div id="setRho" style="display:none"><label class="row"><div class="lab">Air density <b id="v_sigset"></b></div><input id="sigset" type="range" min="0.55" max="1.15" step="0.01"></label></div>
-      <div id="setWx">
+      <div id="setWx" style="display:none">
       <label class="row"><div class="lab">Field elevation <b id="v_elev"></b></div><input id="elev" type="range" min="0" max="14000" step="10"></label>
       <label class="row"><div class="lab">Altimeter setting <b id="v_alt"></b></div><input id="alt" type="range" min="28.50" max="31.00" step="0.01"></label>
       <label class="row"><div class="lab">Temperature (OAT) <b id="v_oat"></b></div><input id="oat" type="range" min="-30" max="50" step="1"></label>
       <label class="row"><div class="lab">Dewpoint <b id="v_dew"></b></div><input id="dew" type="range" min="-40" max="35" step="1"></label>
       </div>
+      <div class="small" style="margin-top:8px">Or pick a real day:</div>
+      <div class="presets" id="presets" style="margin-top:4px"></div>
     </div>
-    <div class="card o2">
+    <div class="card o4 p-air">
+      <h2>2. Fly the same airplane</h2>
+      <label class="row"><div class="lab">Airspeed <b id="v_spd2"></b></div><input id="spd2" type="range" min="30" max="140" step="1"></label>
+      <div class="small" style="margin-top:6px">Hold that airspeed as:</div>
+      <div class="seg" id="mode"><button data-m="ias" class="on">Indicated (KIAS)</button><button data-m="tas">True (KTAS)</button></div>
+      <div class="small" id="airPlane" style="margin-top:8px"></div>
+    </div>
+    <div class="card o2 p-lift">
       <h2>The airplane</h2>
       <label class="row"><div class="lab">Angle of attack <b id="v_aoa"></b></div><input id="aoa" type="range" min="-6" max="22" step="0.5"></label>
       <label class="row"><div class="lab">Airspeed <b id="v_spd"></b></div><input id="spd" type="range" min="30" max="140" step="1"></label>
-      <div class="small" style="margin-top:6px">Hold the airspeed as:</div>
-      <div class="seg" id="mode"><button data-m="ias" class="on">Indicated (KIAS)</button><button data-m="tas">True (KTAS)</button></div>
-      <label class="row"><div class="lab">CG position (% of chord) <b id="v_cg"></b></div><input id="cg" type="range" min="0.10" max="0.45" step="0.01"></label>
       <label class="row"><div class="lab">Weight <b id="v_wt"></b></div><input id="wt" type="range" min="1600" max="2550" step="10"></label>
-      <div class="small">Wing area 174 sq ft, C<sub>Lmax</sub> about 1.56 flaps up, 2.25 flaps 30° (Cessna 172-type wing). Stall speeds here are model estimates, a few knots high: the C172S POH gives about 48 KCAS flaps up at 2,550 lb (about 46 at 2,300). Use the POH numbers in the airplane.</div>
+      <button class="wide" id="levelBtn" title="set the angle of attack so lift equals weight at this airspeed">Set angle of attack for level flight</button>
+      <label class="row"><div class="lab">CG position (% of chord) <b id="v_cg"></b></div><input id="cg" type="range" min="0.10" max="0.45" step="0.01"></label>
+      <div class="small" style="margin-top:6px">Cessna 172-type wing, 174 sq ft. Stall speeds are model estimates, a few knots high; use the POH numbers in the airplane.</div>
     </div>
   </section>
 
   <!-- ============ middle: tunnel ============ -->
   <section>
-    <div class="card tcard o1">
+    <div class="card airintro p-air">
+      <h3>Page 2: what air density does to lift</h3>
+      <p>Lift depends on how much air the wing meets: <b>L = ½ ρ V² S C<sub>L</sub></b>, where ρ (rho) is air density. Air gets thinner with <b>altitude</b>, <b>heat</b> and, a little, <b>humidity</b>. <b>Density altitude</b> rolls all three into one number: the altitude the airplane "feels".</p>
+      <div id="explainAir"></div>
+    </div>
+    <div class="card tcard o1 p-lift">
       <div class="tbar">
         <label>shape
           <select id="shape" style="width:auto">
@@ -234,13 +265,14 @@
         <b id="rCP" class="mk cp"><i class="ball"></i><em>CP</em></b><b id="rCG" class="mk cg">◐<em>CG</em></b></div><span class="end">100% TE</span></div>
       <div id="pitch"></div>
       <div id="hudPanel"></div>
-      <div class="cap"><b style="color:#7fdcff">Drag the wing</b> (nose or tail) to change the angle of attack; <b style="color:#ffffff">drag the CG marker</b> along the chord to move the CG. Streaks = air molecules (count follows the real air density you set). Green arrow = lift now, amber = weight at the CG, red = drag; in Pressure view, the colour painted on the surface shows where the air pushes (red, high pressure) and pulls (blue, low pressure), brighter and thicker = stronger; <b style="color:#ff8a7a">Stall demo</b> (wing only) raises the angle of attack past the critical angle to show the stall; arrow size = dynamic pressure (½ρV²) × the shape's typical lift or drag coefficient. The flow picture is a simplified 2D model: shapes and trends are right, it is not a certified calculation.</div>
-      <div hidden>Dots = air molecules (count follows the real air density you set). Green arrow = lift, red = drag; arrow size = dynamic pressure (½ρV²) × the shape's typical lift or drag coefficient. The flow picture is a simplified 2D model: shapes and trends are right, it is not a certified calculation.</div>
+      <div class="cap"><b style="color:#7fdcff">Drag the wing</b> (nose or tail) to change the angle of attack. <b style="color:#fff">Drag the CG marker</b> to move the CG.
+        <div class="legend" style="margin-top:4px"><span><i style="background:#3ddc84"></i>lift</span><span><i style="background:#ffb13b"></i>weight (at the CG)</span><span><i style="background:#ff5a4a"></i>drag</span><span>Speed view: red = fast air, blue = slow</span><span>Pressure view: blue = low pressure (suction), red = high</span><span>Molecules view: the air itself</span></div>
+        <div style="margin-top:4px">Simplified 2D flow model: the shapes and trends are right, the numbers are not certified.</div></div>
     </div>
     <div class="card o5">
       <div class="eq" id="eq"></div>
     </div>
-    <div class="card spincard">
+    <div class="card spincard p-lift">
       <div class="shead"><h2>Stall &rarr; spin &rarr; recovery</h2>
         <div class="seg" id="spinPh"><button data-p="0" class="on">Normal</button><button data-p="1">Stall</button><button data-p="2">Yaw</button><button data-p="3">Spin</button><button data-p="4">Recover</button></div>
         <button class="tbtn stall" id="spinPlay" style="background:#0a0d13;color:#ffb7a8;border:1px solid #6b2f2a;border-radius:3px;font:12px ui-monospace,Menlo,monospace;padding:6px 12px;cursor:pointer">&#9654; Play</button></div>
@@ -249,11 +281,12 @@
       <div id="spinCtl"></div>
       <div class="cap">Seen from behind, looking down the spin axis (left spin). Wing colour = how stalled it is: green attached, amber near the critical angle, red stalled. Green arrows = each wing's lift. The wing sections panel shows each wing at its own angle of attack, its centre of pressure (green dot) and the CG (black-and-white circle, set with the CG slider in the tunnel): once stalled, the CP moves aft, giving a nose-down pitch. An aft CG shrinks that arm, so the spin can go flatter and recovery gets harder. Simplified training picture of a typical high-wing trainer; always use your POH spin recovery procedure.</div>
     </div>
-    <div class="charts o10">
-      <div class="card"><h2>Lift vs density altitude (this airspeed and AoA)</h2><canvas id="chDA" width="440" height="230"></canvas></div>
-      <div class="card"><h2>Lift coefficient vs angle of attack</h2><canvas id="chCL" width="440" height="230"></canvas></div>
+    <div class="charts o10 p-air">
+      <div class="card"><h2>Lift vs density altitude (same airspeed and angle of attack)</h2><canvas id="chDA" width="440" height="230"></canvas></div>
+      <div class="card"><h2>Same box of air</h2><canvas id="boxes" width="276" height="130" style="max-width:420px;margin:0 auto"></canvas>
+        <div class="small" style="margin-top:6px">Fewer air molecules in every cubic foot means less air for the wing, the propeller and the engine.</div></div>
     </div>
-    <div class="card ldcard o10" id="liftdrag">
+    <div class="card ldcard o10 p-lift" id="liftdrag">
       <h2>Lift and drag: the FAA charts</h2>
       <p class="sub">Drawn like the lift/drag figures in the PHAK (FAA-H-8083-25, chapter 5), live with the wing, flaps, weight and airspeed you set. <b>Lift</b> acts at right angles to the relative wind; <b>drag</b> acts along it, opposing the airplane's motion.</p>
       <div class="ldgrid">
@@ -264,7 +297,7 @@
       </div>
       <div class="ldtext" id="ldText"></div>
     </div>
-    <div class="card defs" id="defs">
+    <div class="card defs p-air" id="defs">
       <h2>Altitudes and airspeeds</h2>
       <p class="sub">Quick reference (PHAK chapter 8; V-speed definitions from 14 CFR Part 1). Tap a dotted term anywhere in the lab to jump here.</p>
       <div class="tie"><b>Tie-in to this lab:</b> at a higher density altitude the <b>same indicated airspeed gives the same lift</b> (the wing feels ½ρV²), but the airplane is moving at a <b>higher true airspeed and groundspeed</b>, so takeoff and landing rolls get longer. The engine and propeller also have less air to work with, so you get <b>less power and less climb</b>.</div>
@@ -328,7 +361,7 @@
 
   <!-- ============ right: numbers ============ -->
   <section>
-    <div class="card o6">
+    <div class="card o3 p-air">
       <h2><a class="dl" href="#def-da">Density altitude</a></h2>
       <div class="big" id="o_da"></div>
       <table class="num">
@@ -339,27 +372,32 @@
         <tr><td>Rule of thumb DA</td><td id="o_rot"></td></tr>
       </table>
     </div>
-    <div class="card o9">
-      <h2>Same box of air</h2>
-      <canvas id="boxes" width="276" height="130"></canvas>
-    </div>
-    <div class="card o7">
-      <h2 id="liftHead">Your airplane: lift and speeds</h2>
+    <div class="card o7 p-air">
+      <h2>What the air does to the airplane</h2>
       <table class="num">
-        <tr><td><a class="dl" href="#def-ias">Indicated airspeed</a></td><td id="o_ias"></td></tr>
+        <tr><td><a class="dl" href="#def-ias">Indicated airspeed</a></td><td id="o_ias2"></td></tr>
         <tr><td><a class="dl" href="#def-tas">True airspeed</a></td><td id="o_tas"></td></tr>
-        <tr><td>Lift now</td><td id="o_lift"></td></tr>
+        <tr><td>Lift here</td><td id="o_lift2"></td></tr>
         <tr><td>Lift at sea level, same speed</td><td id="o_lift0"></td></tr>
-        <tr><td>Drag now (whole airplane)</td><td id="o_drag"></td></tr>
-        <tr><td>Lift / drag (airplane)</td><td id="o_ld"></td></tr>
-        <tr><td>Weight (lift needed)</td><td id="o_wt"></td></tr>
-        <tr><td>AoA to hold altitude</td><td id="o_aoareq"></td></tr>
-        <tr><td id="vsLab">Stall speed (flaps up)</td><td id="o_vs"></td></tr>
+        <tr><td>Stall speed</td><td id="o_vs2"></td></tr>
         <tr><td>Engine power available</td><td id="o_pwr"></td></tr>
-        <tr><td>Center of pressure (tunnel shape)</td><td id="o_cp"></td></tr>
       </table>
     </div>
-    <div class="card note o8" id="explain"></div>
+    <div class="card o7 p-lift">
+      <h2 id="liftHead">Your airplane: lift</h2>
+      <table class="num">
+        <tr><td>Lift now</td><td id="o_lift"></td></tr>
+        <tr><td>Weight (lift needed)</td><td id="o_wt"></td></tr>
+        <tr><td>Airspeed</td><td id="o_ias"></td></tr>
+        <tr><td>Angle of attack to hold altitude</td><td id="o_aoareq"></td></tr>
+        <tr><td id="vsLab">Stall speed (flaps up)</td><td id="o_vs"></td></tr>
+        <tr><td>Drag now (whole airplane)</td><td id="o_drag"></td></tr>
+        <tr><td>Lift / drag (airplane)</td><td id="o_ld"></td></tr>
+        <tr><td>Center of pressure</td><td id="o_cp"></td></tr>
+      </table>
+      <div class="chip" id="airChip"></div>
+    </div>
+    <div class="card note o8 p-lift" id="explain"></div>
   </section>
 </main>
 <footer>
@@ -375,7 +413,7 @@
   d.addEventListener("toggle", () => { try { localStorage.setItem("liftlab.about", d.open ? "open" : "closed"); } catch (e) {} });
 })();
 // ======================= state =======================
-const S = { elev:5434, alt:30.10, oat:33, dew:5, aoa:6, spd:70, mode:"ias", air:"wx", daset:8000, sigset:0.80, wt:2300, shape:"naca", naca:"2412", flap:0, view:"speed", ghost:false, cg:0.20, lines:false };
+const S = { elev:0, alt:29.92, oat:15, dew:-10, aoa:6.5, spd:70, mode:"ias", air:"da", daset:0, sigset:0.80, wt:2300, shape:"naca", naca:"2412", flap:0, view:"speed", ghost:false, cg:0.20, lines:false };
 const AREA = 174, CLA = 0.092, A0 = -2.0, ASTALL = 15;
 const PRESETS = [
   ["Sea level, standard day", {elev:0, alt:29.92, oat:15, dew:-10}],
@@ -640,7 +678,7 @@ function configure() {        // phone: squarer tunnel cropped around the wing, 
 const F = (n, b) => `${b ? "bold " : ""}${Math.round(n * FZ)}px ui-monospace, Menlo, Consolas, monospace`;
 configure();
 window.addEventListener("resize", configure);
-["chDA", "chCL", "chDrag", "chLD", "boxes"].forEach(id => hidpi(document.getElementById(id)));
+["chDA", "chDrag", "chLD", "boxes"].forEach(id => hidpi(document.getElementById(id)));
 const field = document.createElement("canvas"); field.width = NX; field.height = NY;
 const fctx = field.getContext("2d"), img = fctx.createImageData(NX, NY);
 function lerp(a, b, t) { return a + (b - a) * t; }
@@ -1317,7 +1355,7 @@ function update() {
   $("v_oat").textContent = `${S.oat}°C / ${fmt(S.oat * 9 / 5 + 32)}°F`;
   $("v_dew").textContent = `${Math.min(S.dew, S.oat)}°C`;
   $("v_aoa").textContent = S.aoa.toFixed(1) + "°";
-  $("v_spd").textContent = S.spd + (S.mode === "ias" ? " KIAS" : " KTAS");
+  $("v_spd").textContent = S.spd + (S.mode === "ias" ? " KIAS" : " KTAS"); $("v_spd2").textContent = $("v_spd").textContent; $("spd2").value = S.spd;
   $("v_wt").textContent = fmt(S.wt) + " lb";
   $("v_cg").textContent = Math.round(S.cg * 100) + "%";
   { const xc = cpOf(); $("rCP").style.left = Math.min(100, Math.max(0, xc * 100)) + "%"; $("rCP").querySelector("em").textContent = xc > 1 ? "CP aft" : "CP " + Math.round(xc * 100) + "%";
@@ -1333,9 +1371,9 @@ function update() {
   else $("o_rot").textContent = fmt(Math.round(A.rot / 10) * 10) + " ft";
   const L = liftAt(A.rhoSl, sp.ktas, S.aoa);
   const L0 = liftAt(RHO0, S.mode === "ias" ? S.spd : sp.ktas, S.aoa);
-  $("o_ias").textContent = fmt(sp.kias) + " kt";
+  $("o_ias").textContent = fmt(sp.kias) + " KIAS"; $("o_ias2").textContent = fmt(sp.kias) + " kt";
   $("o_tas").textContent = fmt(sp.ktas) + " kt";
-  $("o_lift").textContent = fmt(L) + " lb";
+  $("o_lift").textContent = fmt(L) + " lb"; $("o_lift2").textContent = fmt(L) + " lb";
   $("o_lift0").textContent = fmt(L0) + " lb";
   $("o_wt").textContent = fmt(S.wt) + " lb";
   const cdNow = airCD(), Dn = 0.5 * A.rhoSl * (sp.ktas * 1.68781) ** 2 * AREA * cdNow;
@@ -1348,14 +1386,18 @@ function update() {
   $("o_aoareq").innerHTML = aReq === null ? (S.shape === "cow" ? '<span class="warn">none: cows don\'t fly</span>' : '<span class="warn">too slow: stall</span>') : aReq.toFixed(1) + "°";
   const vsI = CLM > 0.05 ? Math.sqrt(2 * S.wt / (RHO0 * AREA * CLM)) / 1.68781 : Infinity;
   $("vsLab").textContent = S.shape === "naca" ? `Stall speed (flaps ${S.flap ? S.flap + "°" : "up"}, model)` : "Stall speed";
-  $("o_vs").textContent = isFinite(vsI) && vsI < 999 ? `${fmt(vsI)} KIAS = ${fmt(vsI / Math.sqrt(A.sigma))} KTAS` : "never flies";
+  $("o_vs").textContent = isFinite(vsI) && vsI < 999 ? `${fmt(vsI)} KIAS` : "never flies";
+  $("o_vs2").textContent = isFinite(vsI) && vsI < 999 ? `${fmt(vsI)} KIAS = ${fmt(vsI / Math.sqrt(A.sigma))} KTAS` : "never flies";
+  const std = Math.abs(A.sigma - 1) < 0.004;
+  $("airChip").innerHTML = (std ? "Air: sea level, standard day." : `Air: density altitude ${fmt(Math.round(A.da / 100) * 100)} ft.`) + ` <a class="golink" data-pg="air">Change the air ›</a>`;
+  $("airPlane").innerHTML = `Same airplane as page 1: ${SHAPE_NAME()}, ${S.aoa.toFixed(1)}° angle of attack, ${fmt(S.wt)} lb${S.shape === "naca" && S.flap ? ", flaps " + S.flap + "°" : ""}. <a class="golink" data-pg="lift" style="color:var(--acc);font-weight:600;cursor:pointer">Change it ›</a>`;
   const pwr = Math.max(0, 1.132 * A.sigma - 0.132);
   $("o_pwr").textContent = (pwr * 100).toFixed(0) + "%";
   const xcp = cpOf();
   $("o_cp").textContent = xcp > 1 ? "behind the wing" : Math.round(xcp * 100) + "% chord";
   // equation
   $("eq").innerHTML = `L = ½ × <span class="rho">ρ ${A.rhoSl.toFixed(5)}</span> × V² (${fmt(sp.ktas * 1.68781)} ft/s)² × S ${AREA} ft² × C<sub>L</sub> ${clS(S.aoa).toFixed(2)} <span class="small">(${SHAPE_NAME()})</span> = <b>${fmt(L)} lb</b>`;
-  $("liftHead").textContent = S.shape === "naca" ? "Your airplane: lift and speeds" : `If your wing were a ${SHAPE_NAME()}`;
+  $("liftHead").textContent = S.shape === "naca" ? "Your airplane: lift" : `If your wing were a ${SHAPE_NAME()}`;
   // explanation
   const pct = Math.round((1 - A.sigma) * 100);
   let t;
@@ -1363,6 +1405,13 @@ function update() {
   else t = `<b>Thin air.</b> Density altitude ${fmt(Math.round(A.da / 100) * 100)} ft: ${pct}% fewer air molecules than sea level standard.`;
   if (S.mode === "ias") t += ` You are holding <b>${S.spd} KIAS</b>. The airspeed indicator reads dynamic pressure (½ρV²), so the same indicated airspeed makes the <b>same lift</b> and the airplane stalls at the same indicated speed. But to get that you must move faster through the air: <b>${fmt(sp.ktas)} KTAS</b>. Faster true speed means a longer takeoff roll and landing roll, and with ${(pwr * 100).toFixed(0)}% engine power it takes longer to get there.`;
   else t += ` You are holding <b>${S.spd} KTAS</b> (true). With fewer molecules hitting the wing, lift drops to <b>${fmt(L)} lb</b> vs ${fmt(L0)} lb at sea level (${Math.round(A.sigma * 100)}%). Your airspeed indicator only shows ${fmt(sp.kias)} KIAS. To get the lift back: more angle of attack or more speed.`;
+  let tAir = std ? `<b>Standard sea-level air.</b> This is the baseline: density altitude 0 ft, 100% density. Raise the density altitude, switch to Weather, or pick a real day, and watch what happens to the lift, the true airspeed and the engine power.` : t;
+  if (A.da > 8000) tAir += ` <span class="warn">High density altitude: check POH takeoff and climb charts, lean for best power, and consider waiting for cooler air.</span>`;
+  { const r = L / S.wt, stalledNow = S.shape === "naca" && stallMargin() > 0;
+    t = `<b>Lift and weight.</b> At ${fmt(sp.kias)} KIAS and ${S.aoa.toFixed(1)}° angle of attack the ${S.shape === "naca" ? "wing" : SHAPE_NAME()} makes <b>${fmt(L)} lb</b> of lift; the airplane weighs ${fmt(S.wt)} lb. ` +
+      (stalledNow ? "" : Math.abs(r - 1) < 0.03 ? `Lift equals weight: <b>level flight</b>.`
+       : r > 1 ? `Lift is more than weight, so the flight path curves <b>upward</b> (you would feel more than 1 G). To hold altitude at this speed, lower the angle of attack${aReq !== null ? " to about " + aReq.toFixed(1) + "°" : ""}.`
+       : `Lift is less than weight, so the airplane <b>sinks</b>. To hold altitude, ${aReq !== null ? "raise the angle of attack to about " + aReq.toFixed(1) + "°" : "fly faster: this speed is below the stall speed"}, or press <b>Set angle of attack for level flight</b>.`); }
   if (S.shape === "naca" && S.flap > 0) {
     const f = flapNow(), clmU = CLA * (15 - nacaA0()), clmF = CLA * (f.stall - nacaA0()) + f.dcl;
     const vU = Math.sqrt(2 * S.wt / (RHO0 * AREA * clmU)) / 1.68781, vF = Math.sqrt(2 * S.wt / (RHO0 * AREA * clmF)) / 1.68781;
@@ -1376,7 +1425,7 @@ function update() {
   if (S.shape === "naca" || S.shape === "plate") {
     const sym = S.shape === "plate" || /^00/.test(S.naca);
     t += sym ? ` <br><br><b>Center of pressure:</b> on a symmetric shape it stays near 25% chord while the flow is attached; after the stall it moves aft.`
-             : ` <br><br><b>Center of pressure:</b> now at ${xcp > 1 ? "behind the wing" : Math.round(xcp * 100) + "% chord"}. On a cambered wing it moves <b>forward</b> as angle of attack increases and <b>aft</b> as it decreases (low AoA, high speed). After the stall it moves aft again, so the nose drops. Density changes how much lift there is, not where it acts.`;
+             : ` <br><br><b>Center of pressure:</b> now at ${xcp > 1 ? "behind the wing" : Math.round(xcp * 100) + "% chord"}. On a cambered wing it moves <b>forward</b> as angle of attack increases and <b>aft</b> as it decreases (low AoA, high speed). After the stall it moves aft again, so the nose drops.`;
   }
   if (S.shape === "naca" && stallMargin() > -1.6) {
     const f = flapNow(), clm = CLA * (f.stall - nacaA0()) + f.dcl;
@@ -1384,8 +1433,7 @@ function update() {
       ? ` <br><br><b class="warn">Stalled.</b> The angle of attack (${S.aoa.toFixed(1)}°) is past the critical angle (${f.stall.toFixed(0)}°)${flapTilt() ? ` (both measured on the flaps-up chord; on the flaps-down chord that is ${(S.aoa + flapTilt()).toFixed(1)}° past ${(f.stall + flapTilt()).toFixed(0)}°)` : ""}. Air can no longer follow the curved upper surface, so it separates into swirling eddies: the low pressure on top is lost, C<sub>L</sub> falls from ${clm.toFixed(2)} to ${clOf(S.aoa).toFixed(2)}, drag climbs steeply, and the center of pressure moves aft so the nose drops. The wing stalls at the same <b>angle of attack</b> at any airspeed, weight or density altitude. Recover by <b>reducing the angle of attack</b>.${L > S.wt ? ` <br>Note: at ${fmt(sp.kias)} KIAS the stalled wing still makes ${fmt(L)} lb, more than the ${fmt(S.wt)} lb weight. That is an <b>accelerated stall</b> (stalling above the normal stall speed, with more than 1 G). In a normal 1 G stall you slow to the stall speed first, so after the stall lift is <b>less</b> than weight and the airplane sinks: press <b>Stall demo</b> to see that.` : ` <br>Lift (${fmt(L)} lb) is now less than the weight (${fmt(S.wt)} lb), so the airplane sinks.`}`
       : ` <br><br><b>Approaching the stall.</b> ${(-stallMargin()).toFixed(1)}° below the critical angle: this is the most lift this wing can make (C<sub>L</sub> ≈ ${clm.toFixed(2)}). The flow is starting to separate near the trailing edge; you would feel buffet and hear the stall horn.`;
   }
-  if (A.da > 8000) t += ` <span class="warn">High density altitude: check POH takeoff and climb charts, lean for best power, and consider waiting for cooler air.</span>`;
-  $("explain").innerHTML = t;
+  $("explain").innerHTML = t; $("explainAir").innerHTML = tAir;
   // charts
   const das = [], Ls = [];
   for (let d = -2000; d <= 14000; d += 250) {
@@ -1394,9 +1442,6 @@ function update() {
     das.push(d); Ls.push(liftAt(RHO0 * sg, ktas, S.aoa));
   }
   chart("chDA", das, Ls, [A.da, L], "density altitude (ft)", "lift (lb)", v => fmt(v / 1000) + "k", v => fmt(v), { y: S.wt, label: "weight" });
-  const as = [], cs = [];
-  for (let a = -6; a <= 22; a += 0.5) { as.push(a); cs.push(clS(a)); }
-  chart("chCL", as, cs, [S.aoa, clS(S.aoa)], "angle of attack (deg)", "C_L", v => fmt(v) + "°", v => v.toFixed(1), { y: CLM, label: "max CL (" + SHAPE_NAME() + ")" });
   { const M = dragModel(); drawDragChart(sp, M); liftDragText(sp, M, drawLDChart()); }
   boxes(A.sigma);
   syncMols(A.sigma);
@@ -1419,6 +1464,40 @@ $("airmode").addEventListener("click", e => {
   cur = update();
 });
 ["elev", "alt", "oat", "dew", "aoa", "spd", "wt", "daset", "sigset", "cg"].forEach(k => bindRange(k, k));
+$("spd2").addEventListener("input", () => { S.spd = parseFloat($("spd2").value); $("spd").value = S.spd; cur = update(); });
+// ---------- pages: 1 = lift, 2 = density ----------
+let PAGE = "lift";
+function setPage(pg, keepScroll) {
+  if (pg !== "lift" && pg !== "air") return;
+  PAGE = pg; document.body.classList.toggle("pg-lift", pg === "lift"); document.body.classList.toggle("pg-air", pg === "air");
+  [...$("tabs").children].forEach(b => b.classList.toggle("on", b.dataset.pg === pg));
+  if (pg === "air" && demo) stopDemo();
+  if (!keepScroll) window.scrollTo(0, 0);
+  window.dispatchEvent(new Event("resize"));
+}
+document.addEventListener("click", e => { const b = e.target.closest && e.target.closest("[data-pg]"); if (b) { e.preventDefault(); setPage(b.dataset.pg); } });
+// ---------- lift page: level-flight helper and quick examples ----------
+function levelAoA() {           // angle of attack where lift = weight at the current airspeed (null if the wing cannot do it)
+  const A = atmos(), sp = speeds(A.sigma), q = 0.5 * A.rhoSl * (sp.ktas * 1.68781) ** 2, need = S.wt / (q * AREA), aM = shapeMax()[1];
+  for (let a = -6; a <= aM; a += 0.1) if (clS(a) >= need) return a;
+  return null;
+}
+function setAoA(a) { S.aoa = Math.max(-6, Math.min(22, Math.round(a * 2) / 2)); $("aoa").value = S.aoa; buildSolid(); cur = update(); }
+$("levelBtn").addEventListener("click", () => { if (demo) stopDemo(); const a = levelAoA(); setAoA(a === null ? shapeMax()[1] : a); });
+const LPRESETS = [
+  ["Cruise, 110 kt", { spd: 110, flap: 0 }], ["Slow flight, 55 kt", { spd: 55, flap: 0 }], ["Approach, flaps 30°", { spd: 65, flap: 30 }],
+  ["At the critical angle", { spd: 50, flap: 0, aoa: 15 }], ["Stalled", { spd: 50, flap: 0, aoa: 18 }],
+];
+$("lpresets").innerHTML = LPRESETS.map((p, i) => `<button data-i="${i}">${p[0]}</button>`).join("");
+$("lpresets").addEventListener("click", e => {
+  const i = e.target.dataset.i; if (i === undefined) return; const p = LPRESETS[i][1];
+  if (demo) stopDemo();
+  if (S.shape !== "naca") { $("shape").value = "naca"; $("shape").dispatchEvent(new Event("change")); }
+  if (S.mode !== "ias") $("mode").querySelector('[data-m="ias"]').click();
+  $("flaps").querySelector(`[data-f="${p.flap}"]`).click();
+  S.spd = p.spd; $("spd").value = S.spd;
+  if (p.aoa !== undefined) setAoA(p.aoa); else { const a = levelAoA(); setAoA(a === null ? shapeMax()[1] : a); }
+});
 $("presets").innerHTML = PRESETS.map((p, i) => `<button data-i="${i}">${p[0]}</button>`).join("");
 $("presets").addEventListener("click", e => {
   const i = e.target.dataset.i; if (i === undefined) return;
@@ -1446,6 +1525,7 @@ document.addEventListener("click", e => {
   const a = e.target.closest && e.target.closest("a.dl"); if (!a) return;
   const t = document.querySelector(a.getAttribute("href")); if (!t) return;
   e.preventDefault();
+  if (t.closest(".p-air") && PAGE !== "air") setPage("air", true);
   const d = t.closest("details"); if (d) d.open = true;
   t.scrollIntoView({ behavior: "smooth", block: "center" });
   for (const el of [t, t.nextElementSibling]) if (el) { el.classList.remove("flash"); void el.offsetWidth; el.classList.add("flash"); }
@@ -1495,11 +1575,13 @@ tc.addEventListener("pointermove", e => {
 const endDrag = () => { drag = null; tc.style.cursor = "default"; };
 tc.addEventListener("pointerup", endDrag); tc.addEventListener("pointercancel", endDrag);
 
+setPage(location.hash === "#density" ? "air" : "lift", true);
 initFlow(); buildSolid(); cur = update();
 for (let i = 0; i < 400 * G; i++) step();         // let the flow settle before the first frame
 let stepMs = 1.5, nSteps = 5;
 let wdFrame = 0;
 function frame() {
+  if (PAGE !== "lift") { requestAnimationFrame(frame); return; }     // the tunnel is on page 1 only
   const t0 = performance.now();
   for (let i = 0; i < nSteps; i++) step();
   if (++wdFrame % 30 === 0) {          // watchdog: if many cells went bad, restart the flow cleanly
