@@ -138,7 +138,7 @@ const DEF=[
 ['column','Control column',['link'],`A U-shaped tube assembly behind the panel that pivots near the floor. Pushing or pulling tilts the whole column, which moves the elevator push-pull tube. Turning a yoke rotates sprockets and chains on the column that pull the aileron cables.`],
 ['pulley','Pulleys',['link'],`Grooved wheels that let a cable change direction with very little friction. You will find one at every corner of every cable run.`],
 ['turnb','Turnbuckles',['link'],`Threaded barrels spliced into each cable run. Mechanics use them to set the cable tension when the controls are rigged.`],
-['ailc','Aileron cables',['link'],`Steel cables run from the control column, around pulleys, up the door posts and out through each wing to an aileron bellcrank. A carry-through cable across the cabin roof links the two bellcranks, so one aileron always rises as the other drops.`],
+['ailc','Aileron cables',['link'],`Steel cables run from the control column aft under the floor, around pulleys, up the rear door posts and out through each wing to an aileron bellcrank. A carry-through cable across the cabin roof links the two bellcranks, so one aileron always rises as the other drops.`],
 ['ailb','Aileron bellcranks',['link'],`A bellcrank in each wing turns the spanwise cable pull into fore-and-aft motion. A short push-pull rod connects it to the aileron.`],
 ['elevc','Elevator tube and cables',['link'],`A push-pull tube links the control column to a bellcrank under the floor. From there two cables run aft through the tailcone, one pulling for nose-up and the other for nose-down.`],
 ['elevb','Elevator bellcrank',['link'],`The rear bellcrank in the tailcone turns cable pull into push-pull rod movement. The rod rotates the elevator torque tube, so both elevator halves move together.`],
@@ -644,7 +644,7 @@ const busOn=()=>S.bat,flowing=()=>S.var==='carb'?(A.rpm>80?.25+S.thr*.5:0):S.shu
  /* aileron run */
  const ab=new THREE.Group();ab.position.set(-.75,.02,3.8);g.add(ab);plate('ailb',C.alu,[[-.09,-.025],[.09,-.025],[.025,.08],[-.025,.08]],.012,ab).rotation.x=PI/2;cyl('ailb',0x30343a,.014,.04,'y',[0,0,0],ab);[[-.075,0,-.01],[.075,0,-.01],[0,0,.065]].forEach(q=>sph('ailb',C.steel,.012,q,ab));AN['ab'+sd]=ab;
  const ap=new THREE.Group();g.add(ap);rod('ailb',C.ail,[-.8,0,3.8],[-1.07,-.05,3.8],.011,ap);sph('ailb',C.steel,.016,[-.8,0,3.8],ap);sph('ailb',C.steel,.016,[-1.07,-.05,3.8],ap);AN['ap'+sd]=ap;
- line('ailc',C.ail,[[-.05,0,.5],[-.3,.02,.9],[-.3,.02,3.75],[-.7,.02,3.8]],g,()=>sg*A.r*.12,{pulleys:1});
+ line('ailc',C.ail,[[-1,0,.5],[-.82,.02,.9],[-.82,.02,3.72],[-.72,.02,3.8]],g,()=>sg*A.r*.12,{pulleys:1});
  line('ailc',C.ail,[[-.8,.03,3.76],[-.9,.04,3.5],[-.9,.05,0]],g,()=>sg*A.r*.12,{pulleys:1,tb:1});
  /* flap run */
  const fpu=new THREE.Group();fpu.position.set(-.98,.02,1.55);g.add(fpu);cyl('flapc',0xe3e6ea,.055,.012,'y',[0,0,0],fpu);tor('flapc',0x8d96a0,.06,.006,'y',[0,0,0],fpu);box('flapc',C.steel,[.16,.014,.024],[-.03,0,0],fpu);cyl('flapc',0x30343a,.012,.04,'y',[0,0,0],fpu);AN.fp.push(fpu);
@@ -666,7 +666,7 @@ const busOn=()=>S.bat,flowing=()=>S.var==='carb'?(A.rpm>80?.25+S.thr*.5:0):S.shu
  line('vent',C.steel,[[-.5,.09,.72],[-.5,.09,0]],g,null,{r:.009});
  [[-.65,.75],[-.4,.75],[-.9,.75],[-.65,1.35],[-.4,1.95],[-.9,1.95]].forEach((q,i)=>{if(i===1)VAR='inj';if(i===0)VAR='carb';cyl('drains',C.trim,.015,.03,'y',[q[0],-.08,q[1]],g);cyl('drains',C.steel,.005,.02,'y',[q[0],-.1,q[1]],g);});VAR=null;
  /* fuselage side of the runs */
- line('ailc',C.ail,[[1,.08,sg*.27],[1,-.46,sg*.12],[.6,-.46,sg*.4],[.5,-.3,sg*.46],[.5,.53,sg*.43]],P,()=>sg*A.r*.12,{pulleys:1});
+ line('ailc',C.ail,[[1,.08,sg*.27],[1,-.46,sg*.12],[-.33,-.46,sg*.4],[-.45,-.3,sg*.46],[-.45,.53,sg*.43]],P,()=>sg*A.r*.12,{pulleys:1});
  line('lines',C.fuel,[[.17,.49,sg*.48],[.5,.45,sg*.45],[.5,-.4,sg*.45],[.3,-.5,sg*.3],[.25,-.5,sg*.09]],P,tf,{flow:1,r:.011,smooth:.08});
  line('lines',C.fuel,[[-.37,.49,sg*.48],[-.5,.45,sg*.45],[-.5,-.4,sg*.45],[-.3,-.52,sg*.2],[.15,-.52,sg*.2],[.25,-.5,sg*.09]],P,tf,{flow:1,r:.011,smooth:.08});
  /* strut and main gear */
