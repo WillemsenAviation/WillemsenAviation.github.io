@@ -1208,6 +1208,7 @@ figure.live figcaption { font-size: 0.88rem; margin-top: 6px; }
       `<radialGradient id="sunGlow"><stop offset="0" stop-color="#fff6c4" stop-opacity="0.85"/><stop offset="1" stop-color="#fff6c4" stop-opacity="0"/></radialGradient>` +
       `<filter id="soft" x="-10%" y="-15%" width="120%" height="135%"><feGaussianBlur stdDeviation="0.8"/></filter>` +
       `<filter id="softer" x="-10%" y="-40%" width="120%" height="180%"><feGaussianBlur stdDeviation="1.6"/></filter>` +
+      g("acG", [[0, "#ffffff"], [0.55, "#f4f6f9"], [1, "#b9c3cf"]]) +
       g("rainG", [[0, "#56749f", 0.42], [1, "#56749f", 0.08]]) +
       g("anvG", [[0, "#ffffff"], [0.6, "#eef2f7"], [1, "#aebccd"]]) +
       `<filter id="cloudF" x="-20%" y="-30%" width="140%" height="160%"><feTurbulence type="fractalNoise" baseFrequency="0.05" numOctaves="3" seed="7" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="11" xChannelSelector="R" yChannelSelector="G"/><feGaussianBlur stdDeviation="0.9"/></filter>` +
@@ -1325,16 +1326,38 @@ figure.live figcaption { font-size: 0.88rem; margin-top: 6px; }
     for (let k = 0; k < 12; k++) { const a = k * Math.PI / 6; rays += `M${(r * 1.3 * Math.cos(a)).toFixed(1)} ${(r * 1.3 * Math.sin(a)).toFixed(1)}L${(r * (k % 2 ? 1.6 : 1.85) * Math.cos(a)).toFixed(1)} ${(r * (k % 2 ? 1.6 : 1.85) * Math.sin(a)).toFixed(1)}`; }
     return `<g transform="translate(${cx} ${cy})"><circle r="${r * 3}" fill="url(#sunGlow)" stroke="none"/><path d="${rays}" stroke="#ffc933" stroke-width="3" class="sunrays"/><circle r="${r}" fill="url(#sunG)" stroke="none"/></g>`;
   }
-  // small high-wing airplane, nose to the right
+  // Cessna 172-style high-wing single in side profile, nose to the right
   function plane(x, y, k, rot) {
-    return `<g transform="translate(${x} ${y}) rotate(${rot || 0}) scale(${k || 1})"><g class="bob" stroke="none">` +
-      `<path d="M-28 -2L-34 -17L-27 -17L-17 -4Z" fill="#12355b"/>` +
-      `<path d="M-28 -2L-8 -6Q4 -9 14 -6L24 -3Q30 -1 28 2L24 5L2 6L-26 2Z" fill="#f5f7fa" stroke="#12355b" stroke-width="1.2"/>` +
-      `<path d="M-24 0L22 0L26 2L24 4L2 5L-25 1.6Z" fill="#c62828"/>` +
-      `<path d="M5 -5.5L14 -5.5L19 -2.2L5 -2.2Z" fill="#7fc4ff"/>` +
-      `<path d="M-8 -10H17Q21 -10 21 -8H-8Z" fill="#12355b"/><path d="M5 -8L9 4" stroke="#12355b" stroke-width="1.3"/>` +
-      `<path d="M8 6L7 11M-20 2L-22 6" stroke="#12355b" stroke-width="1.4"/><circle cx="7" cy="12" r="2.6" fill="#1f2b3a"/><circle cx="-22" cy="7" r="1.8" fill="#1f2b3a"/>` +
-      `<ellipse cx="29.5" cy="0.5" rx="1.3" ry="9" fill="#1f2b3a" opacity="0.55" class="prop"/></g></g>`;
+    const O = "#27313f";
+    return `<g transform="translate(${x} ${y}) rotate(${rot || 0}) scale(${(k || 1) * 1.15})"><g class="bob" stroke-linejoin="round">` +
+      // far-side main wheel and horizontal stabilizer
+      `<ellipse cx="2.5" cy="12.4" rx="3.6" ry="1.9" fill="#aab4c0" stroke="none"/>` +
+      `<path d="M-34 -3.9L-22.5 -4.6L-21 -3.3L-34 -2.6Z" fill="#c9d1da" stroke="${O}" stroke-width="0.5"/>` +
+      // vertical fin with dorsal fillet, rudder line and tail stripe
+      `<path d="M-11 -7.4L-23 -10.4L-28.6 -19C-29.6 -20.4 -32.4 -20 -32.8 -18.4L-33.4 -3.6L-20 -5.2Z" fill="url(#acG)" stroke="${O}" stroke-width="0.6"/>` +
+      `<path d="M-30.4 -19.6L-27.4 -17.2L-23.2 -10.6L-26.6 -11.4Z" fill="#1d4e89" stroke="none"/><path d="M-29.6 -19.4L-30 -4.2" stroke="${O}" stroke-width="0.4" opacity="0.6"/>` +
+      // fuselage
+      `<path d="M28.4 -3.4C24.5 -5 20.5 -5.6 16.4 -5.7L12.2 -10.2L-4 -10.2C-11 -9.4 -21 -5.6 -33 -4.2L-33.6 -1.6C-22 0.2 -11 4.2 -3 5.8L16 6.2C22.5 6.2 27.4 4.6 28.4 2.2Z" fill="url(#acG)" stroke="${O}" stroke-width="0.6"/>` +
+      // paint: blue sweep and thin red pinstripe
+      `<path d="M28 -0.6C16 0.8 2 0.8 -8 -0.6C-17 -1.8 -26 -3 -33.3 -3.4L-33.5 -2.2C-26 -1.6 -17 0 -8 1.4C2 2.8 16 2.6 28.2 1.2Z" fill="#1d4e89" stroke="none"/>` +
+      `<path d="M27.6 2.6C16 4 2 4 -7 2.8" stroke="#c62828" stroke-width="0.7" fill="none"/>` +
+      // cowl lines, door outline
+      `<path d="M16.4 -5.7L17 6.1M21 -5.2L21.4 5.6" stroke="${O}" stroke-width="0.35" opacity="0.55" fill="none"/><path d="M9.4 -4.6L9.2 5.4L1.6 5.2L1.8 -4.6" stroke="${O}" stroke-width="0.35" opacity="0.5" fill="none"/>` +
+      // windows: windshield, door window, rear side window, aft window
+      `<g fill="#9fd3ff" stroke="${O}" stroke-width="0.45"><path d="M11.8 -9.4L15.6 -5.3L10.4 -5.2L9.6 -9.4Z"/><path d="M8.6 -9.4L9.3 -5.2L2.2 -5.2L2.2 -9.4Z"/><path d="M1.2 -9.4L1.2 -5.3L-4.6 -5.7L-3.4 -9.4Z"/><path d="M-4.4 -9.3L-5.8 -5.9L-11.4 -6.9L-6.4 -9.2Z"/></g>` +
+      `<path d="M11 -8.8L13.4 -6" stroke="#fff" stroke-width="0.6" opacity="0.8"/>` +
+      // wing (seen edge-on above the cabin) and its strut
+      `<path d="M6.4 -10L8.6 4.8" stroke="${O}" stroke-width="1.5"/><path d="M6.4 -10L8.6 4.8" stroke="#e8edf2" stroke-width="0.8"/>` +
+      `<path d="M14.6 -10.6C14.6 -12.9 9 -13.6 2 -13.2L-8.6 -11.6L-8.6 -10.4L13.6 -9.9Z" fill="#f4f6f9" stroke="${O}" stroke-width="0.6"/><path d="M14.2 -10.4L-8.6 -10.6L-8.6 -10.2L13.6 -9.8Z" fill="#8b97a5" stroke="none"/>` +
+      // landing gear with wheel fairings
+      `<path d="M2 5.6L-0.4 11.4" stroke="${O}" stroke-width="1.5"/><path d="M20.6 6L21.4 10.8" stroke="${O}" stroke-width="1.1"/>` +
+      `<circle cx="-0.6" cy="13.2" r="2.3" fill="#1b222c" stroke="none"/><path d="M-5.6 12.6C-4.6 10.4 2.2 10 4 12.2C3.2 13.4 -4 13.8 -5.6 12.6Z" fill="url(#acG)" stroke="${O}" stroke-width="0.5"/>` +
+      `<circle cx="21.6" cy="12.6" r="2" fill="#1b222c" stroke="none"/><path d="M17.6 12C18.4 10.2 23.8 9.8 25.2 11.6C24.6 12.7 18.8 13 17.6 12Z" fill="url(#acG)" stroke="${O}" stroke-width="0.5"/>` +
+      // exhaust, spinner and spinning propeller
+      `<path d="M19 6.2L18.6 7.8" stroke="${O}" stroke-width="0.9"/>` +
+      `<path d="M28.4 -2.6Q33.4 -0.4 28.4 1.8Z" fill="#cfd6de" stroke="${O}" stroke-width="0.5"/>` +
+      `<ellipse cx="30.4" cy="-0.4" rx="1.9" ry="11" fill="#1f2b3a" opacity="0.13" stroke="none"/><ellipse cx="30.4" cy="-0.4" rx="1" ry="11" fill="#1f2b3a" opacity="0.5" stroke="none" class="prop"/>` +
+      `</g></g>`;
   }
   const cirrus = (x, y) => `<g filter="url(#wisp)" stroke="#fff" opacity="0.95"><path d="M${x} ${y + 16}q22 -18 48 -8q8 3 12 -3" stroke-width="2.6"/><path d="M${x + 12} ${y + 26}q20 -14 44 -6q7 2 10 -2" stroke-width="2.2"/><path d="M${x + 30} ${y + 6}q14 -9 32 -5q6 1 8 -3" stroke-width="2"/><path d="M${x - 8} ${y + 8}q12 -8 26 -5" stroke-width="1.6"/></g>`;
   const caption = (w, y, s) => lab(w / 2, y, s, { anchor: "middle", fill: "#fff", plain: true, size: 13, bold: true });
