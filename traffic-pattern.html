@@ -72,6 +72,7 @@ ol.steps .t{font-size:14px}
 button:disabled{opacity:.4;cursor:default}
 button.opt:disabled{opacity:1}
 #say{margin-top:6px}
+#voice{max-width:260px}
 #stepBody b{display:block;font-family:"Barlow Condensed",sans-serif;font-size:21px;margin-top:6px;line-height:1.15}
 .hide{display:none!important}
 footer{max-width:1180px;margin:0 auto;padding:4px 18px 26px;font-size:12.5px;color:var(--mute)}
@@ -96,6 +97,7 @@ svg text{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:60
     <div class="f"><label for="elev">Field elev ft</label><input id="elev" type="number" min="-200" max="12000" step="10" value="170"></div>
     <div class="f"><label for="tpa">Pattern ft MSL</label><input id="tpa" type="number" step="10" value="1200"></div>
     <div class="f"><label for="apt">Airport name</label><input id="apt" type="text" value="Twin Oaks" size="13" maxlength="24"></div>
+    <div class="f" id="voiceBox"><label for="voice">Radio voice</label><select id="voice"></select></div>
     <p class="facts">Stark’s Twin Oaks Airpark, Hillsboro, Oregon · Elevation 170 ft · Runway 02/20, 2,465 × 48 ft · Left traffic · Calm wind: runway 02 · No tower · Runway ends are not visible from each other</p>
     </div>
   </div>
@@ -173,7 +175,7 @@ function world(u,v){ const d = vec(rwyHdg()), p = patVec(); return [u*d[0]+v*p[0
 const compass = b => ["north","northeast","east","southeast","south","southwest","west","northwest"][Math.round(norm(b)/45)%8];
 const legHdg = () => { const h = rwyHdg(), k = sgn(); return {up:norm(h), cross:norm(h+90*k), down:norm(h+180), base:norm(h-90*k), final:norm(h)}; };
 const msl = agl => (Math.round((S.elev+agl)/10)*10).toLocaleString("en-US") + " ft";
-const call = t => `“${esc(S.apt)} traffic, Skyhawk 123AB, ${t}, ${esc(S.apt)}.”`;
+const call = t => `“${esc(S.apt)} traffic, Skyhawk 65KD, ${t}, ${esc(S.apt)}.”`;
 const esc = s => s.replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 
 /* ---------- routes ----------
@@ -264,9 +266,9 @@ function routes(){
       intro:`“Enter ${sw} base runway ${r}” is normal at a towered airport, and the radio calls below are tower examples. Twin Oaks has no tower, so avoid it here: you cut into the flow where pilots are not looking for you.`,
       pts:[[-HALF-W,2.7,T,0,0],[-HALF-W,1.5,T,0,1],[-HALF-W,0,T*0.45,R,2],[-HALF+0.12,0,0]],
       steps:[
-        {t:"Call the tower before Class D", x:`Establish two-way communication, state position and ATIS, and read back the instruction.`, r:`“Tower, Skyhawk 123AB, 8 miles ${compass(brg(...world(-1.2,2.7)))}, inbound with Alpha.”`},
-        {t:"Base leg", x:`Heading ${hdg(h.base)}. Start at pattern altitude and descend as you would on a normal base.`, r:`“Enter ${sw} base runway ${r}, 3AB.”`},
-        {t:"Final", x:`Heading ${hdg(h.final)}. Do not land without a clearance.`, r:`“Cleared to land runway ${r}, 3AB.”`}
+        {t:"Call the tower before Class D", x:`Establish two-way communication, state position and ATIS, and read back the instruction.`, r:`“Tower, Skyhawk 65KD, 8 miles ${compass(brg(...world(-1.2,2.7)))}, inbound with Alpha.”`},
+        {t:"Base leg", x:`Heading ${hdg(h.base)}. Start at pattern altitude and descend as you would on a normal base.`, r:`“Enter ${sw} base runway ${r}, 5KD.”`},
+        {t:"Final", x:`Heading ${hdg(h.final)}. Do not land without a clearance.`, r:`“Cleared to land runway ${r}, 5KD.”`}
       ],
       src:"AIM 4-3-2."
     },
@@ -491,14 +493,33 @@ function altitude(a){
   const n = +a.replace(/,/g,""), th = Math.floor(n/1000), hu = Math.floor(n%1000/100), rest = n%100;
   return [th ? digits(String(th))+" thousand" : "", hu ? DIGIT[hu]+" hundred" : "", rest || ""].filter(Boolean).join(" ");
 }
-// say it the way a pilot would: digits one at a time, no leading zero on runways
+// say it the way a pilot would: digits one at a time, and keep the zero so 02 is never heard as 2
 function spoken(t){
   return t.replace(/[“”]/g,"")
-    .replace(/\b123AB\b/g, "one two three alpha bravo")
-    .replace(/\b3AB\b/g, "three alpha bravo")
-    .replace(/runway (\d\d)/gi, (m,r) => "runway " + digits(String(+r).length === 1 ? String(+r) : r))
+    .replace(/\b65KD\b/g, "six five kilo delta")
+    .replace(/\b5KD\b/g, "five kilo delta")
+    .replace(/runway (\d\d)/gi, (m,r) => "runway " + digits(r))
     .replace(/([\d,]+) ft/g, (m,a) => altitude(a))
     .replace(/\b45\b/g, "forty five");
+}
+// devices list their most robotic voices first, so rank them and let the student change it
+const NOVELTY = /Albert|Bad News|Bahh|Bells|Boing|Bubbles|Cellos|Wobble|Eddy|Flo\b|Fred|Good News|Grandma|Grandpa|Jester|Junior|Kathy|Organ|Superstar|Ralph|Reed|Rocko|Sandy|Shelley|Trinoids|Whisper|Zarvox/;
+function rank(v){
+  const n = v.name;
+  if(NOVELTY.test(n)) return -1;
+  const quality = /Premium|Natural|Neural/i.test(n) ? 60 : /Enhanced|Siri/i.test(n) ? 50 : /^Google US/.test(n) ? 40
+    : /\b(Ava|Zoe|Evan|Allison|Nathan|Joelle|Noelle)\b/.test(n) ? 30 : /Samantha|Aria|Jenny/.test(n) ? 20 : 10;
+  return quality + (/en[-_]US/i.test(v.lang) ? 5 : 0);
+}
+const voices = () => speechSynthesis.getVoices().filter(v => /^en/i.test(v.lang) && rank(v) >= 0).sort((a,b) => rank(b)-rank(a));
+let voiceName = "";
+try{ voiceName = localStorage.getItem("wa-voice") || ""; }catch(e){}
+const chosenVoice = () => { const all = voices(); return all.find(v => v.name === voiceName) || all[0]; };
+function listVoices(){
+  const all = voices(), cur = chosenVoice();
+  $("voice").innerHTML = all.length
+    ? all.map(v => `<option value="${esc(v.name)}"${v === cur ? " selected" : ""}>${esc(v.name)}</option>`).join("")
+    : "<option>Device default</option>";
 }
 let saying = null;
 function stopSay(){
@@ -510,7 +531,8 @@ function say(){
   if(saying) return stopSay();
   setPlay(false);
   const u = new SpeechSynthesisUtterance(spoken($("callText").textContent));
-  u.lang = "en-US"; u.rate = 0.95;
+  const v = chosenVoice(); if(v) u.voice = v;
+  u.lang = v ? v.lang : "en-US"; u.rate = 1;
   u.onend = u.onerror = () => { if(saying === u) stopSay(); };
   speechSynthesis.cancel(); saying = u; speechSynthesis.speak(u);
   $("say").textContent = "■ Stop";
@@ -649,6 +671,11 @@ for(const [id,key,lo,hi] of [["wdir","wd",0,360],["wspd","ws",0,40],["elev","ele
 // the box shows MSL; the app keeps height above the field (600 to 1,500 ft)
 $("tpa").onchange = e => { const v = parseFloat(e.target.value); if(!isNaN(v)) S.tpa = Math.min(1500, Math.max(600, v - S.elev)); e.target.value = S.elev + S.tpa; reset(); };
 $("apt").onchange = e => { S.apt = e.target.value.trim() || "Twin Oaks"; reset(); };
+if(canSay){
+  listVoices();
+  speechSynthesis.addEventListener("voiceschanged", listVoices);
+  $("voice").onchange = e => { stopSay(); voiceName = e.target.value; try{ localStorage.setItem("wa-voice", voiceName); }catch(err){} };
+} else $("voiceBox").classList.add("hide");
 $("stepBody").onclick = e => { if(e.target.id === "say") say(); };
 $("back").onclick = () => goStep(curStep-1);
 $("nextStep").onclick = () => goStep(curStep+1);
