@@ -11,150 +11,134 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap">
 <style>
-/* Layout: a working desk. Left rail holds who-is-signing and who-is-being-endorsed; the right side is the reference,
-   and every endorsement renders as a ruled logbook slip filled from the rail. */
+/* Layout: one calm reading column. Pick a situation, read the steps, open an endorsement only when you need it. */
 :root{
-  --bg:#f3f5f7; --surface:#ffffff; --fg:#17212b; --muted:#5a6876; --line:#d5dce3;
-  --ink:#1f4fa3; --ink-soft:#e4ecf9; --paper:#eaf2e6; --rule:#c3d6bd; --paper-fg:#1b2a22;
-  --ok:#1d6b3a; --ok-bg:#dff3e5; --bad:#a3271f; --bad-bg:#fbe3e0;
-  --warn:#8a5a00; --warn-bg:#fdf1d6; --gap-bg:#fff3b8; --gap-fg:#5c4500;
+  --bg:#f7f8fa; --surface:#ffffff; --fg:#1b2530; --muted:#66727f; --line:#e3e7ec;
+  --ink:#2457b3; --ink-soft:#eaf0fb; --paper:#f0f5ee; --paper-fg:#1b2a22;
+  --ok:#1d6b3a; --ok-bg:#e4f4e9; --bad:#a3271f; --bad-bg:#fbe7e4; --warn:#9a6a00;
   --display:"Space Grotesk","IBM Plex Sans",system-ui,sans-serif;
   --body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
   --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
-  --bg:#11161b; --surface:#19212a; --fg:#e6ecf2; --muted:#9aa8b6; --line:#2c3844;
-  --ink:#8db4f5; --ink-soft:#1e2c44; --paper:#1a2620; --rule:#2c4034; --paper-fg:#dfeadf;
-  --ok:#7fd49a; --ok-bg:#16301f; --bad:#f29b93; --bad-bg:#3a1a17;
-  --warn:#f0c669; --warn-bg:#33290f; --gap-bg:#4a3d0c; --gap-fg:#ffe58a; color-scheme:dark}}
+  --bg:#12171c; --surface:#1a222b; --fg:#e6ecf2; --muted:#98a5b3; --line:#2a343f;
+  --ink:#8db4f5; --ink-soft:#1d2a40; --paper:#18231d; --paper-fg:#e0ebe0;
+  --ok:#7fd49a; --ok-bg:#16301f; --bad:#f29b93; --bad-bg:#3a1a17; --warn:#f0c669; color-scheme:dark}}
 :root[data-theme="dark"]{
-  --bg:#11161b; --surface:#19212a; --fg:#e6ecf2; --muted:#9aa8b6; --line:#2c3844;
-  --ink:#8db4f5; --ink-soft:#1e2c44; --paper:#1a2620; --rule:#2c4034; --paper-fg:#dfeadf;
-  --ok:#7fd49a; --ok-bg:#16301f; --bad:#f29b93; --bad-bg:#3a1a17;
-  --warn:#f0c669; --warn-bg:#33290f; --gap-bg:#4a3d0c; --gap-fg:#ffe58a; color-scheme:dark}
+  --bg:#12171c; --surface:#1a222b; --fg:#e6ecf2; --muted:#98a5b3; --line:#2a343f;
+  --ink:#8db4f5; --ink-soft:#1d2a40; --paper:#18231d; --paper-fg:#e0ebe0;
+  --ok:#7fd49a; --ok-bg:#16301f; --bad:#f29b93; --bad-bg:#3a1a17; --warn:#f0c669; color-scheme:dark}
 *{box-sizing:border-box}
 html,body{margin:0}
 img{max-width:100%}
 [hidden]{display:none!important}
-body{background:var(--bg);color:var(--fg);font:15px/1.55 var(--body);
-  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 60px}
-.wrap{max-width:980px;margin:0 auto;display:flex;flex-direction:column;gap:26px}
-header.top{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 16px}
-h1{font:600 26px/1.15 var(--display);margin:0;letter-spacing:-.01em}
-.src{color:var(--muted);font-size:13px}
-.src b{font-family:var(--mono);font-weight:500;color:var(--fg)}
-a{color:var(--ink)}
-.banner{color:var(--muted);font-size:13px;border-left:3px solid var(--ok);padding-left:10px;max-width:84ch}
-.desk{display:flex;flex-direction:column;gap:26px}
-.who{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:0 18px}
-.who>summary{list-style:none;cursor:pointer;display:flex;flex-wrap:wrap;gap:4px 20px;align-items:baseline;justify-content:space-between;padding:13px 0}
-.who>summary::-webkit-details-marker{display:none}
-#who-sum{color:var(--muted);font-size:14px;min-width:0;display:flex;flex-wrap:wrap;gap:2px 22px}
-#who-sum b{color:var(--fg);font-weight:500}
-.edit{color:var(--ink);font-weight:500;font-size:14px}
-.rail{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:22px 40px;border-top:1px solid var(--line);padding:18px 0}
-.rail .stack{gap:12px}
-.rail h2{font:600 12px/1 var(--body);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0}
-.fields{display:flex;flex-direction:column;gap:9px}
-label.f{display:flex;flex-direction:column;gap:3px;font-size:12.5px;color:var(--muted)}
-input,select,button{font:inherit;color:inherit}
-input[type=text],input[type=date],select{background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:7px 9px;width:100%;min-width:0;font-size:14px;color:var(--fg)}
-input:focus-visible,select:focus-visible,button:focus-visible,summary:focus-visible,a:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
-.row2{display:grid;grid-template-columns:86px minmax(0,1fr);gap:8px}
-.hint{font-size:12px;color:var(--muted);margin:0}
-main{min-width:0;display:flex;flex-direction:column;gap:26px}
-nav.tabs{display:flex;gap:6px;border-bottom:1px solid var(--line);flex-wrap:wrap}
-nav.tabs a{padding:9px 14px;text-decoration:none;color:var(--muted);font-weight:500;border-bottom:2px solid transparent;margin-bottom:-1px}
-nav.tabs a[aria-current="page"]{color:var(--fg);border-bottom-color:var(--ink)}
-h2.sec{font:600 19px/1.2 var(--display);margin:0;text-wrap:balance}
-h3{font:600 15px/1.3 var(--body);margin:0}
+body{background:var(--bg);color:var(--fg);font:16px/1.6 var(--body);
+  padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px));padding-block:30px 72px}
+.wrap{max-width:800px;margin:0 auto;display:flex;flex-direction:column;gap:26px}
+h1{font:600 22px/1.2 var(--display);margin:0}
+h2.sec{font:600 21px/1.25 var(--display);margin:0;text-wrap:balance}
+h3{font:600 16px/1.35 var(--body);margin:0}
 p{margin:0}
-.stack{display:flex;flex-direction:column;gap:16px}
-.stack>h2.sec:not(:first-child){margin-top:22px}
-.prose{max-width:68ch}
-.prose ul,.prose ol{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:5px}
+a{color:var(--ink)}
+input,select,button,textarea{font:inherit;color:inherit}
+input:focus-visible,select:focus-visible,button:focus-visible,summary:focus-visible,a:focus-visible,textarea:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.desk{display:flex;flex-direction:column;gap:26px}
+.stack{display:flex;flex-direction:column;gap:18px}
+.stack>h2.sec:not(:first-child){margin-top:28px}
+.prose{max-width:66ch}
+.prose ul,.prose ol{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:8px}
+.note,.said,.hint{font-size:14px;color:var(--muted);margin:0}
+/* names and signature */
+.who>summary{list-style:none;cursor:pointer;display:flex;flex-wrap:wrap;gap:4px 20px;justify-content:space-between;align-items:baseline;font-size:14.5px}
+.who>summary::-webkit-details-marker{display:none}
+#who-sum{color:var(--muted);display:flex;flex-wrap:wrap;gap:2px 24px;min-width:0}
+#who-sum b{color:var(--fg);font-weight:500}
+.edit{color:var(--ink);font-weight:500}
+.rail{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:24px 44px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:22px;margin-top:14px}
+.rail .stack{gap:14px}
+.rail h2{font:600 15px/1.3 var(--body);margin:0}
+.fields{display:flex;flex-direction:column;gap:12px}
+label.f{display:flex;flex-direction:column;gap:5px;font-size:13.5px;color:var(--muted)}
+input[type=text],input[type=date],select{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:9px 11px;width:100%;min-width:0;font-size:15px;color:var(--fg)}
+.row2{display:grid;grid-template-columns:90px minmax(0,1fr);gap:10px}
+/* tabs */
+main{min-width:0;display:flex;flex-direction:column;gap:30px}
+nav.tabs{display:flex;gap:2px 24px;flex-wrap:wrap;border-bottom:1px solid var(--line)}
+nav.tabs a{padding:6px 0 12px;text-decoration:none;color:var(--muted);border-bottom:2px solid transparent;margin-bottom:-1px}
+nav.tabs a[aria-current="page"]{color:var(--fg);font-weight:600;border-bottom-color:var(--ink)}
 /* scenarios */
-.pick{display:grid;grid-template-columns:220px minmax(0,1fr);gap:44px;align-items:start}
-.slist{display:flex;flex-direction:column;gap:2px}
-.sgroup>summary{list-style:none;cursor:pointer;font:600 12px/1 var(--body);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);padding:11px 8px;border-radius:6px}
-.sgroup>summary::-webkit-details-marker{display:none}
-.sgroup>summary::after{content:"+";float:right;font-weight:400}
-.sgroup[open]>summary::after{content:"\2212"}
-.sgroup[open]>summary{color:var(--fg)}
-.sgroup .sbtns{display:flex;flex-direction:column;gap:2px;padding-bottom:8px}
-.sbtn{background:none;border:0;text-align:left;padding:7px 8px;border-radius:6px;cursor:pointer;font-size:14px}
-.sbtn:hover{background:var(--ink-soft)}
-.sbtn[aria-pressed="true"]{background:var(--ink-soft);color:var(--ink);font-weight:600}
+.pickf{max-width:440px}
+.pickf select{font-size:16px;padding:11px 12px}
 ol.steps{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-direction:column;gap:26px;counter-reset:s}
-ol.steps>li{counter-increment:s;display:grid;grid-template-columns:28px minmax(0,1fr);gap:14px}
-ol.steps>li::before{content:counter(s);font:500 13px/26px var(--mono);width:26px;height:26px;text-align:center;border-radius:50%;background:var(--ink);color:var(--surface)}
-.stepbody{display:flex;flex-direction:column;gap:10px;min-width:0;max-width:70ch}
-.tips{border-left:3px solid var(--line);padding-left:12px;color:var(--muted);font-size:14px}
-.tips ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:4px}
-/* endorsement cards */
-details.e{background:var(--surface);border:1px solid var(--line);border-radius:8px}
-details.e>summary{list-style:none;cursor:pointer;padding:12px 16px;display:grid;grid-template-columns:52px minmax(0,1fr);gap:4px 10px;align-items:baseline}
+ol.steps>li{counter-increment:s;display:grid;grid-template-columns:30px minmax(0,1fr);gap:14px}
+ol.steps>li::before{content:counter(s);font:600 14px/28px var(--body);width:28px;height:28px;text-align:center;border-radius:50%;background:var(--ink-soft);color:var(--ink)}
+.stepbody{display:flex;flex-direction:column;gap:12px;min-width:0}
+.tips{border-top:1px solid var(--line);padding-top:18px;color:var(--muted);font-size:15px}
+.tips ul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:8px}
+/* endorsement rows */
+details.e{background:var(--surface);border:1px solid var(--line);border-radius:10px}
+details.e>summary{list-style:none;cursor:pointer;padding:13px 16px;display:flex;gap:12px;align-items:baseline}
 details.e>summary::-webkit-details-marker{display:none}
-.num{font:500 13px var(--mono);color:var(--ink)}
-.ttl{font-weight:500}
-.cite{grid-column:2;font:12.5px var(--mono);color:var(--muted)}
-.tag{display:inline-block;font:500 11px/1 var(--body);letter-spacing:.04em;text-transform:uppercase;padding:3px 6px;border-radius:4px;background:var(--warn-bg);color:var(--warn);margin-left:6px;vertical-align:1px}
-.ebody{padding:6px 16px 18px;display:flex;flex-direction:column;gap:14px;border-top:1px solid var(--line)}
-.extra{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:9px;padding-top:10px}
-.slip{background:var(--paper);color:var(--paper-fg);border-radius:4px;padding:6px 14px 8px;font-size:15px;line-height:28px;
-  background-image:repeating-linear-gradient(to bottom,transparent 0 27px,var(--rule) 27px 28px);background-position:0 6px;white-space:pre-wrap;overflow-wrap:anywhere}
-.slip .gap{background:var(--gap-bg);color:var(--gap-fg);border-radius:3px;padding:0 3px}
-.slip .sig{font-family:var(--mono);font-size:13.5px}
-.acts{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-.btn,.pbtn{background:var(--ink);color:var(--surface);border:0;border-radius:6px;padding:7px 14px;font-weight:500;cursor:pointer}
+details.e>summary::after{content:"+";margin-left:auto;color:var(--muted);padding-left:8px}
+details.e[open]>summary::after{content:"\2212"}
+.num{font:500 14px var(--mono);color:var(--ink);flex:0 0 auto;min-width:42px}
+.ttl{font-weight:500;min-width:0}
+.ebody{padding:0 16px 18px;display:flex;flex-direction:column;gap:14px}
+.meta{font-size:13.5px;color:var(--muted)}
+.tag{color:var(--warn);font-weight:500}
+.extra{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
+.slip{background:var(--paper);color:var(--paper-fg);border-radius:10px;padding:16px 18px;font-size:16px;line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere}
+.slip .gap{color:var(--warn);border-bottom:1.5px dashed currentColor}
+.slip .sig{font-family:var(--mono);font-size:14px;opacity:.85}
+.acts{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.btn,.pbtn{background:var(--ink);color:var(--surface);border:0;border-radius:8px;padding:9px 16px;font-weight:500;cursor:pointer}
 .pbtn.alt{background:none;color:var(--ink);border:1px solid var(--line)}
 .pbtn:disabled{opacity:.5;cursor:default}
+.acn>summary{cursor:pointer;font-size:14px;color:var(--ink)}
+.acn p{font-size:14px;color:var(--muted);margin-top:8px}
+/* library */
+.search{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.search input{max-width:440px}
+#lib{gap:0}
+details.cat{border-bottom:1px solid var(--line)}
+details.cat>summary{list-style:none;cursor:pointer;padding:14px 0;display:flex;justify-content:space-between;gap:12px;font-weight:500}
+details.cat>summary::-webkit-details-marker{display:none}
+details.cat>summary span{color:var(--muted);font-weight:400;font-size:14px}
+.cards{display:flex;flex-direction:column;gap:8px;padding:0 0 18px}
+/* guide */
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:10px 12px 10px 0;border-bottom:1px solid var(--line);vertical-align:top}
+th{font:600 13px var(--body);color:var(--muted)}
+td.d{font-variant-numeric:tabular-nums;white-space:nowrap}
+.scroll{overflow-x:auto}
+.anat{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px 30px}
+.anat div{border-top:1px solid var(--line);padding-top:10px;font-size:15px;color:var(--muted)}
+.anat b{display:block;color:var(--fg)}
+/* practice and lesson entries */
 .phead{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:baseline;justify-content:space-between}
-.pmeta{font:13px var(--mono);color:var(--muted);font-variant-numeric:tabular-nums}
-.story{background:var(--surface);border:1px solid var(--line);border-left:3px solid var(--ink);border-radius:6px;padding:12px 14px;max-width:72ch}
-fieldset.opts{border:0;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
-fieldset.opts legend{font-weight:600;padding:0 0 8px}
-label.opt{display:grid;grid-template-columns:20px minmax(0,1fr);gap:8px;align-items:start;background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:8px 10px;cursor:pointer}
-label.opt input{margin-top:4px}
-label.opt .cite{grid-column:auto;display:block}
+.pmeta{font-size:14px;color:var(--muted);font-variant-numeric:tabular-nums}
+.story{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:18px 20px}
+fieldset.opts{border:0;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+fieldset.opts legend{font-weight:600;padding:0 0 10px}
+label.opt{display:grid;grid-template-columns:22px minmax(0,1fr);gap:10px;align-items:start;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:11px 14px;cursor:pointer}
+label.opt input{margin-top:5px}
 label.opt.ok{background:var(--ok-bg);border-color:var(--ok)}
 label.opt.bad{background:var(--bad-bg);border-color:var(--bad)}
-.verdict{font:600 11px/1 var(--body);letter-spacing:.05em;text-transform:uppercase;display:block;padding:4px 0 2px}
+.verdict{font-weight:600;font-size:13.5px;display:block;padding-top:4px}
 .ok .verdict,.res.ok{color:var(--ok)} .bad .verdict,.res.bad{color:var(--bad)}
-.why{display:block;font-size:13.5px}
+.why{display:block;font-size:14.5px}
 .res{font-weight:600}
-textarea{font:15px/1.5 var(--body);color:var(--fg);background:var(--paper);border:1px solid var(--rule);border-radius:6px;padding:10px 12px;width:100%;min-height:150px;resize:vertical}
-ul.chk{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px;font-size:14px}
+textarea{font:16px/1.6 var(--body);color:var(--paper-fg);background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:14px 16px;width:100%;min-height:160px;resize:vertical}
+ul.chk{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;font-size:15px}
 ul.chk li{display:grid;grid-template-columns:70px minmax(0,1fr);gap:8px}
-ul.chk b{font:600 11px/20px var(--body);letter-spacing:.05em;text-transform:uppercase}
+ul.chk b{font-weight:600;font-size:13.5px}
 ul.chk .ok b{color:var(--ok)} ul.chk .bad b{color:var(--bad)}
-.said{font-size:13px;color:var(--muted)}
-.note{font-size:13.5px;color:var(--muted)}
-.cat{display:flex;flex-direction:column;gap:8px}
-.cat>h3{color:var(--muted);font:600 12px/1.3 var(--body);letter-spacing:.08em;text-transform:uppercase;padding-top:14px}
-.search{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-.search input{max-width:360px}
-table{border-collapse:collapse;width:100%;font-size:14px}
-th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top}
-th{font:600 12px var(--body);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
-td.d{font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
-.scroll{overflow-x:auto}
-.anat{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px 22px}
-.anat div{border-top:2px solid var(--ink);padding-top:6px}
-.anat b{display:block}
-@media (max-width:860px){
-  .pick{grid-template-columns:minmax(0,1fr)}
-  .pick{gap:22px}
-}
+.foot{border-top:1px solid var(--line);padding-top:18px;font-size:13.5px;color:var(--muted);max-width:72ch}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <header class="top">
-    <h1>CFI Endorsement Desk</h1>
-    <span class="src">Based on <b>AC 61-65K</b>, Appendix A, issued November 14, 2025</span>
-  </header>
-  <div class="banner">Endorsement wording is taken word for word from <a href="https://www.faa.gov/documentLibrary/media/Advisory_Circular/AC_61-65K.pdf">AC 61-65K, Appendix A</a>. The AC is guidance and the cited regulation controls. Scenario steps and lesson-entry items are study aids, so read the regulation before you sign.</div>
+  <header class="top"><h1>CFI Endorsement Desk</h1></header>
 
   <div class="desk">
     <details class="who" id="who"><summary><span id="who-sum"></span><span class="edit">Edit names and signature</span></summary>
@@ -191,10 +175,8 @@ td.d{font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:nowra
       </nav>
 
       <section id="v-scenarios" class="stack">
-        <div class="pick">
-          <div class="slist" id="slist"></div>
-          <div class="stack" id="sdetail"></div>
-        </div>
+        <label class="f pickf">What is the situation?<select id="spick"></select></label>
+        <div class="stack" id="sdetail"></div>
       </section>
 
       <section id="v-practice" class="stack" hidden><div id="pwrap" class="stack"></div></section>
@@ -298,6 +280,7 @@ td.d{font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:nowra
       </section>
     </main>
   </div>
+  <footer class="foot">Based on AC 61-65K, issued November 14, 2025. Endorsement wording is taken word for word from <a href="https://www.faa.gov/documentLibrary/media/Advisory_Circular/AC_61-65K.pdf">AC 61-65K, Appendix A</a>. The AC is guidance and the cited regulation controls. Scenario steps and lesson-entry items are study aids, so read the regulation before you sign.</footer>
 </div>
 
 <script>
@@ -500,16 +483,16 @@ function sigLine(){
   if(kind==="GI")return`/s/  ${d}  ${n}  ${c}`;
   return`/s/  ${d}  ${n}  ${c}CFI  ${$("#i-retype").value} ${gv("i-redate")||"[date]"}`;
 }
+const TAGS={new:"New in revision K",check:"Signed by the examiner or checking instructor",other:"Not signed by the training instructor"};
 function cardHTML(e,ctx,open){
-  const flag=e[6]==="new"?'<span class="tag">New in K</span>':e[6]==="check"?'<span class="tag">Examiner signs</span>':e[6]==="other"?'<span class="tag">Not a CFI endorsement</span>':"";
-  return`<details class="e" data-n="${e[0]}" data-ctx="${ctx}"${open?" open":""}><summary><span class="num">A.${e[0]}</span><span class="ttl">${esc(e[2])}${flag}</span><span class="cite">${esc(e[3])}</span></summary><div class="ebody"></div></details>`;
+  return`<details class="e" data-n="${e[0]}" data-ctx="${ctx}"${open?" open":""}><summary><span class="num">A.${e[0]}</span><span class="ttl">${esc(e[2])}</span></summary><div class="ebody"></div></details>`;
 }
 function renderBody(d){
   const e=BYN[d.dataset.n], ctx=d.dataset.ctx, body=d.querySelector(".ebody");
   const ls=labels(e), v=vals[e[0]]||(vals[e[0]]={});
-  body.innerHTML=(ls.length?`<div class="extra">${ls.map((l,i)=>`<label class="f">${esc(l.replace(/\.$/,""))}<input type="text" id="x-${ctx}-${e[0]}-${i}" data-l="${esc(l)}" value="${esc(v[l]||"")}" autocomplete="off"></label>`).join("")}</div>`:"")+
+  body.innerHTML=`<p class="meta">${esc(e[3])}${e[6]?` · <span class="tag">${TAGS[e[6]]}</span>`:""}</p>`+(ls.length?`<div class="extra">${ls.map((l,i)=>`<label class="f">${esc(l.replace(/\.$/,""))}<input type="text" id="x-${ctx}-${e[0]}-${i}" data-l="${esc(l)}" value="${esc(v[l]||"")}" autocomplete="off"></label>`).join("")}</div>`:"")+
     `<div class="slip"></div><div class="acts"><button class="btn" type="button">Copy endorsement</button><span class="said" aria-live="polite"></span></div>`+
-    (e[7]?`<p class="note"><b>From the AC:</b> ${esc(e[7])}</p>`:"")+
+    (e[7]?`<details class="acn"><summary>What the AC adds</summary><p>${esc(e[7])}</p></details>`:"")+
     (e[5]?`<p class="note">${esc(e[5])}</p>`:"");
   paint(d);
 }
@@ -539,9 +522,10 @@ document.addEventListener("click",ev=>{
 
 /* scenarios */
 const ALLS=SCEN.flatMap(g=>g.items);
-$("#slist").innerHTML=SCEN.map(g=>`<details class="sgroup" name="sg"><summary>${g.g}</summary><div class="sbtns">${g.items.map(s=>`<button class="sbtn" type="button" data-id="${s.id}" aria-pressed="false">${esc(s.t)}</button>`).join("")}</div></details>`).join("");
+$("#spick").innerHTML=SCEN.map(g=>`<optgroup label="${esc(g.g)}">${g.items.map(s=>`<option value="${s.id}">${esc(s.t)}</option>`).join("")}</optgroup>`).join("");
+document.addEventListener("change",ev=>{if(ev.target.id==="spick")showScen(ev.target.value)});
 function showScen(id){
-  const s=ALLS.find(x=>x.id===id)||ALLS[0];
+  const s=ALLS.find(x=>x.id===id)||ALLS[0];$("#spick").value=s.id;
   document.querySelectorAll(".sbtn").forEach(b=>b.setAttribute("aria-pressed",b.dataset.id===s.id));
   document.querySelectorAll("details.sgroup").forEach(d=>{d.open=!!d.querySelector('[aria-pressed="true"]')});
   $("#sdetail").innerHTML=`<h2 class="sec">${esc(s.t)}</h2><p class="prose">${esc(s.intro)}</p><ol class="steps">${s.steps.map((st,i)=>`<li><div class="stepbody"><p>${esc(st[1])}</p>${st[0].map(n=>cardHTML(BYN[n],"s",false)).join("")}</div></li>`).join("")}</ol>${s.tips.length?`<div class="tips"><ul>${s.tips.map(t=>`<li>${esc(t)}</li>`).join("")}</ul></div>`:""}`;
@@ -555,7 +539,7 @@ function renderLib(){
   const hit=e=>{const h=`a.${e[0]} ${e[2]} ${e[3]} ${CATS[e[1]]} ${e[4]}`.toLowerCase();return terms.every(t=>h.includes(t))};
   const list=E.filter(hit);
   $("#qcount").textContent=q?`${list.length} of ${E.length}`:"";
-  $("#lib").innerHTML=list.length?CATS.map((c,i)=>{const es=list.filter(e=>e[1]===i);return es.length?`<div class="cat"><h3>${esc(c)}</h3>${es.map(e=>cardHTML(e,"l",false)).join("")}</div>`:""}).join(""):`<p class="note">Nothing matches. Try a regulation number such as 61.87, or a word such as solo.</p>`;
+  $("#lib").innerHTML=list.length?CATS.map((c,i)=>{const es=list.filter(e=>e[1]===i);return es.length?`<details class="cat"${q?" open":""}><summary>${esc(c)}<span>${es.length}</span></summary><div class="cards">${es.map(e=>cardHTML(e,"l",false)).join("")}</div></details>`:""}).join(""):`<p class="note">Nothing matches. Try a regulation number such as 61.87, or a word such as solo.</p>`;
 }
 
 /* date math */
@@ -646,7 +630,7 @@ function pShow(){
   if(!P.opts.includes(0))P.opts.push(0);
   w.innerHTML=`<div class="phead"><h2 class="sec">What do you sign?</h2><span class="pmeta">Scenario ${P.pos+1} of ${PR.length} · ${P.right} exact so far</span></div>
   <p class="story">${esc(s.s)}</p>
-  <fieldset class="opts"><legend>Pick every endorsement you need to write today.</legend>${P.opts.map(n=>`<label class="opt" data-n="${n}"><input type="checkbox" id="po-${n}" value="${n}"><span>${n?`<span class="num">A.${n}</span> ${esc(BYN[n][2])}<span class="cite">${esc(BYN[n][3])}</span>`:esc(NONE)}<span class="fb"></span></span></label>`).join("")}</fieldset>
+  <fieldset class="opts"><legend>Pick every endorsement you need to write today.</legend>${P.opts.map(n=>`<label class="opt" data-n="${n}"><input type="checkbox" id="po-${n}" value="${n}"><span>${n?`<span class="num">A.${n}</span> ${esc(BYN[n][2])}`:esc(NONE)}<span class="fb"></span></span></label>`).join("")}</fieldset>
   <div class="acts"><button class="pbtn" type="button" data-p="check">Check my picks</button><button class="pbtn alt" type="button" data-p="skip">Skip</button></div><div id="pafter" class="stack"></div>`;
 }
 function pCheck(){
