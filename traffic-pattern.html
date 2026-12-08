@@ -64,26 +64,39 @@ ol.steps .t{font-size:14px}
 .opt{display:block;width:100%;text-align:left;margin-bottom:6px;font-family:Literata,Georgia,serif;font-weight:400;font-size:15px}
 .opt.right{background:#e3f4e6;border-color:var(--ok)}
 .opt.wrong{background:#fbe9e7;border-color:var(--bad)}
+#more{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:flex-end;width:100%}
+#more .facts{width:100%;margin:0;font-size:13.5px;color:var(--mute)}
+#stepCard{border:2px solid var(--path);border-radius:10px;background:#fff;padding:8px 10px;margin-top:8px}
+#stepCard .nav{display:flex;justify-content:space-between;align-items:center;gap:8px}
+#stepCard button{min-width:92px;min-height:42px}
+button:disabled{opacity:.4;cursor:default}
+button.opt:disabled{opacity:1}
+#stepBody b{display:block;font-family:"Barlow Condensed",sans-serif;font-size:21px;margin-top:6px;line-height:1.15}
 .hide{display:none!important}
 footer{max-width:1180px;margin:0 auto;padding:4px 18px 26px;font-size:12.5px;color:var(--mute)}
 svg text{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:600;paint-order:stroke;stroke:#fffdf7;stroke-linejoin:round;fill:#16233a}
+@media (min-width:861px){#chart{aspect-ratio:auto;height:clamp(300px,calc(100vh - 330px),620px)}}
 @media (max-width:860px){.layout{grid-template-columns:1fr}#chart{aspect-ratio:1}}
 </style>
 </head>
 <body>
 <header><div class="wrap">
   <h1>Twin Oaks (7S3) Traffic Pattern Trainer</h1>
-  <p>Stark’s Twin Oaks Airpark, Hillsboro, Oregon · CTAF 123.05 · Elevation 170 ft · Pattern 1,200 ft MSL · Runway 02/20, 2,465 × 48 ft · Left traffic · Calm wind: runway 02 · No tower · Runway ends are not visible from each other</p>
+  <p>CTAF 123.05 · Pattern altitude 1,200 ft MSL</p>
 </div></header>
 <main>
   <div class="bar">
     <div class="f"><span class="lab">Runway in use</span><div class="seg" id="rwySeg"><button data-v="02">02</button><button data-v="20">20</button></div></div>
     <div class="f"><span class="lab">Traffic</span><div class="seg" id="sideSeg"><button data-v="L">Left</button><button data-v="R">Right</button></div></div>
+    <button id="moreBtn" aria-expanded="false" aria-controls="more">Settings &amp; airport info ▾</button>
+    <div id="more" class="hide">
     <div class="f"><label for="wdir">Wind from °</label><input id="wdir" type="number" min="0" max="360" step="10" value="50"></div>
     <div class="f"><label for="wspd">Wind kt</label><input id="wspd" type="number" min="0" max="40" value="10"></div>
     <div class="f"><label for="elev">Field elev ft</label><input id="elev" type="number" min="-200" max="12000" step="10" value="170"></div>
     <div class="f"><label for="tpa">Pattern ft MSL</label><input id="tpa" type="number" step="10" value="1200"></div>
     <div class="f"><label for="apt">Airport name</label><input id="apt" type="text" value="Twin Oaks" size="13" maxlength="24"></div>
+    <p class="facts">Stark’s Twin Oaks Airpark, Hillsboro, Oregon · Elevation 170 ft · Runway 02/20, 2,465 × 48 ft · Left traffic · Calm wind: runway 02 · No tower · Runway ends are not visible from each other</p>
+    </div>
   </div>
   <p class="windline" id="windline" aria-live="polite"></p>
 
@@ -97,6 +110,10 @@ svg text{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:60
     <section class="card">
       <div class="seg" id="viewSeg" style="margin-bottom:8px"><button data-v="pattern">Pattern view</button><button data-v="field">Airfield close-up</button></div>
       <svg id="chart" role="img" aria-label="North-up diagram of runway 02/20 and the flight path"></svg>
+      <div id="stepCard">
+        <div class="nav"><button id="back">‹ Back</button><span class="lab" id="stepNum"></span><button id="nextStep" class="on">Next ›</button></div>
+        <div id="stepBody" aria-live="polite"></div>
+      </div>
       <p class="src hide" id="fieldNote">Close-up: runway length is to scale (2,465 ft); width and symbols are enlarged, and the windsock position is illustrative. At Twin Oaks you cannot see one runway end from the other, so listen and announce before taking the runway.</p>
       <div class="hud">
         <div><span>Heading</span><b class="num" id="hHdg"></b></div>
@@ -186,7 +203,7 @@ function routes(){
 
   return {
     lap:{ name:"Full pattern", tag:["ok",`${sw[0].toUpperCase()+sw.slice(1)} traffic, runway ${r}`],
-      intro:`All turns are to the ${sw}. The pattern is on the <b>${compass(rwyHdg()+90*sgn())}</b> side of the runway. Tap a leg, or press Fly.`,
+      intro:`All turns are to the ${sw}. The pattern is on the <b>${compass(rwyHdg()+90*sgn())}</b> side of the runway. Tap Next to go one leg at a time, or press Fly.`,
       pts:[[-HALF,0,0,0,0],[HALF+0.6,0,T-300,R],[HALF+0.6,W,T,R,2],[0,W,T,0,3],...finish(4)],
       marks:{1:1},
       steps:[
@@ -454,7 +471,19 @@ function place(){
   if(n !== curStep){
     curStep = n;
     document.querySelectorAll("ol.steps li").forEach((li,i) => li.classList.toggle("on", i===n));
+    showStep(n);
   }
+}
+function showStep(n){
+  const st = route.steps[n];
+  $("stepNum").textContent = `Step ${n+1} of ${route.steps.length}`;
+  $("stepBody").innerHTML = `<b>${st.t}</b><div>${st.x}</div>${st.r?`<div class="radio">📻 ${st.r}</div>`:""}`;
+  $("back").disabled = n === 0;
+  $("nextStep").disabled = n === route.steps.length-1;
+}
+function goStep(n){
+  if(n < 0 || n >= stepAt.length) return;
+  setPlay(false); S.s = total ? stepAt[n]/total : 0; place();
 }
 
 /* ---------- panels ---------- */
@@ -560,6 +589,7 @@ function sync(){
   $("entryPick").classList.toggle("hide", S.tab!=="entry");
   $("info").classList.toggle("hide", S.tab==="quiz");
   $("quiz").classList.toggle("hide", S.tab!=="quiz");
+  $("stepCard").classList.toggle("hide", S.tab==="quiz");
 }
 function reset(){ S.s = 0; setPlay(false); sync(); windText(); showRoute(); }
 function setPlay(on){ S.playing = on; $("play").textContent = on ? "❚❚ Pause" : "▶ Fly"; }
@@ -575,7 +605,9 @@ $("side").addEventListener("click", e => {
   const b = e.target.closest("button"), li = e.target.closest("ol.steps li");
   const key = b && (b.dataset.go || (b.parentElement.id==="entrySeg" || b.parentElement.id==="depSeg" ? b.dataset.v : null));
   if(key){ S.entry = key; reset(); }
-  if(li){ setPlay(false); S.s = total ? stepAt[+li.dataset.i]/total : 0; place(); }
+  if(li) goStep(+li.dataset.i);
+  // on a phone the list is below the diagram, so bring the diagram back into view
+  if((key || li) && matchMedia("(max-width:860px)").matches) $("viewSeg").scrollIntoView({behavior:"smooth", block:"start"});
 });
 $("side").addEventListener("keydown", e => { if((e.key==="Enter"||e.key===" ") && e.target.matches("ol.steps li")){ e.preventDefault(); e.target.click(); } });
 for(const [id,key,lo,hi] of [["wdir","wd",0,360],["wspd","ws",0,40],["elev","elev",-200,12000]])
@@ -583,6 +615,13 @@ for(const [id,key,lo,hi] of [["wdir","wd",0,360],["wspd","ws",0,40],["elev","ele
 // the box shows MSL; the app keeps height above the field (600 to 1,500 ft)
 $("tpa").onchange = e => { const v = parseFloat(e.target.value); if(!isNaN(v)) S.tpa = Math.min(1500, Math.max(600, v - S.elev)); e.target.value = S.elev + S.tpa; reset(); };
 $("apt").onchange = e => { S.apt = e.target.value.trim() || "Twin Oaks"; reset(); };
+$("back").onclick = () => goStep(curStep-1);
+$("nextStep").onclick = () => goStep(curStep+1);
+$("moreBtn").onclick = () => {
+  const open = !$("more").classList.toggle("hide");
+  $("moreBtn").setAttribute("aria-expanded", open);
+  $("moreBtn").textContent = `Settings & airport info ${open?"▴":"▾"}`;
+};
 $("play").onclick = () => { if(!S.playing && S.s >= 1) S.s = 0; setPlay(!S.playing); };
 $("scrub").oninput = e => { setPlay(false); S.s = e.target.value/1000; place(); };
 let last = 0;
