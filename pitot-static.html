@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Pitot-Static Lab</title>
+<meta name="claude:search" content="An interactive pitot-static system trainer for student pilots. Fly a simulated airplane, block the pitot tube or static port, and watch the airspeed indicator, altimeter and vertical speed indicator react. Animated cutaways with guided walkthroughs show the diaphragm, aneroid wafers, gears and calibrated leak inside each instrument, on a dark instrument-panel layout.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -32,17 +33,18 @@ h2{font-size:22px;font-weight:600;margin-bottom:8px}
 .wrap>main{grid-column:1;grid-row:2;align-self:start}.wrap>aside{grid-column:2;grid-row:1/span 2;align-self:start}
 @media(max-width:980px){.wrap{grid-template-rows:auto}.wrap>aside{grid-column:1;grid-row:3}}
 .g{background:#0d0f12;border:1px solid var(--line);border-radius:12px;padding:6px 8px;text-align:center;line-height:1.3}
-.g svg{width:100%;max-width:190px;height:auto;display:block;margin:0 auto}
+.g svg{width:100%;max-width:212px;height:auto;display:block;margin:0 auto}
 .g .nm{font:600 17px "Barlow Condensed",sans-serif;letter-spacing:.02em;white-space:nowrap}.g .sm{display:none}
 .g .rd{font-size:14px;color:var(--mute)} .g .rd b{color:var(--ink);font-weight:600;white-space:nowrap}
 .g .rd .er{color:var(--bad)} .g .rd .okk{color:var(--ok)}
-@media(max-width:520px){.g .lg{display:none}.g .sm{display:inline}.g{padding:4px 3px}.g svg{max-width:112px}.gauges{gap:6px;padding:6px 0}.g .nm{font-size:14px}.g .rd{font-size:13px}}
+@media(max-width:520px){.g .lg{display:none}.g .sm{display:inline}.g{padding:4px 3px}.g svg{max-width:124px}.gauges{gap:6px;padding:6px 0}.g .nm{font-size:14px}.g .rd{font-size:13px}}
 .side{display:flex;flex-direction:column;gap:14px}
 label.sl{display:block;margin:10px 0 2px;font-size:15px}
 label.sl b{float:right;font-weight:600;white-space:nowrap}
 input[type=range]{width:100%;height:32px;accent-color:var(--sta)}
 .seg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
-button{font:500 15px Barlow,sans-serif;color:var(--ink);background:var(--panel2);border:1px solid var(--line);border-radius:8px;min-height:44px;padding:6px 10px;cursor:pointer}
+button{font:500 15px Barlow,sans-serif;color:var(--ink);background:var(--panel2);border:1px solid var(--line);border-radius:8px;min-height:44px;padding:6px 10px;cursor:pointer;transition:background .15s,border-color .15s,transform .08s}
+button:hover{border-color:#5b6675}button:active{transform:scale(.95)}
 button:focus-visible,input:focus-visible{outline:2px solid var(--warn);outline-offset:2px}
 button.on{background:#2f4f63;border-color:var(--sta)}
 .fails{display:grid;gap:6px}
@@ -66,7 +68,15 @@ button.on{background:#2f4f63;border-color:var(--sta)}
 .tabs{display:flex;flex-wrap:wrap;gap:6px}.tabs button.on{background:#2f4f63;border-color:var(--sta)}
 #howC{display:block;width:100%;height:auto;background:#0d0f12;border:1px solid var(--line);border-radius:12px}
 .howtxt{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:12px}
-.howtxt div{background:var(--panel2);border-radius:10px;padding:12px 14px}.howtxt h3{font-size:20px;color:var(--warn);margin-bottom:4px}.howtxt p{margin:6px 0}
+.howtxt div{background:var(--panel2);border-radius:10px;padding:12px 14px;cursor:pointer;border:1px solid transparent;transition:border-color .2s,box-shadow .2s}.howtxt div:hover{border-color:var(--line)}.howtxt div.on{border-color:var(--warn);box-shadow:0 0 0 1px var(--warn),0 0 20px #ffd24a40}.howtxt div:focus-visible{outline:2px solid var(--warn);outline-offset:2px}
+.howcap{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin-bottom:10px}
+#howPlay{background:#3d3a1c;border-color:var(--warn);font-weight:600;white-space:nowrap}#howPlay.on{background:#5a2420;border-color:var(--bad)}
+.capbox{flex:1 1 320px;background:var(--panel2);border-radius:10px;padding:9px 12px 11px;min-height:44px;position:relative;overflow:hidden}#howCap b{color:var(--warn)}
+.prog{position:absolute;left:0;right:0;bottom:0;height:3px}.prog i{display:block;height:100%;width:0;background:var(--warn)}
+#howStat{font:600 17px "Barlow Condensed",sans-serif;color:var(--sta);white-space:nowrap}
+.see{margin-top:10px;width:100%;background:#3d3a1c;border-color:var(--warn);font-weight:600}
+.flash{animation:fl .4s}@keyframes fl{0%{background:var(--sta);color:#04121a}}
+@keyframes selp{50%{stroke-width:6;stroke:#fff3a0}}.howtxt h3{font-size:20px;color:var(--warn);margin-bottom:4px}.howtxt p{margin:6px 0}
 @media(max-width:900px){.howtxt{grid-template-columns:minmax(0,1fr)}}
 .ref{padding:0 max(3vw,14px) 24px;max-width:1500px}
 table{width:100%;border-collapse:collapse;font-size:15px}
@@ -75,8 +85,8 @@ th{font:600 16px "Barlow Condensed",sans-serif;color:var(--mute)}
 td:first-child{font-weight:600}
 .src{font-size:13px;color:var(--mute);margin-top:8px}
 svg text{font-family:"Barlow Condensed",Barlow,sans-serif}
-.hot{cursor:pointer}.hot:hover>.hl,.hot.sel>.hl{stroke:var(--warn);stroke-width:3}
-@media(prefers-reduced-motion:reduce){.anim{display:none}}
+.hot{cursor:pointer}.hot:hover>.hl,.hot.sel>.hl{stroke:var(--warn);stroke-width:3}.hot.sel>.hl{animation:selp 1.3s ease-in-out infinite}
+@media(prefers-reduced-motion:reduce){.anim{display:none}.hot.sel>.hl,.flash{animation:none}}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute);font-weight:400}.stack td:empty{display:none}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
@@ -132,11 +142,12 @@ svg text{font-family:"Barlow Condensed",Barlow,sans-serif}
 <section class="ref" id="how">
   <div class="card">
     <h2 style="font-size:30px">How each instrument works</h2>
-    <p class="howlead">A slow-motion look inside, driven by the same airplane you are flying above. Dots are air molecules; orange dots are the <b>extra</b> pressure that moves the needle (exaggerated so you can see it).</p>
+    <p class="howlead">A slow-motion look inside, driven by the same airplane you are flying above. Dots are air molecules; orange dots and arrows are the <b>extra</b> pressure that moves the needle (exaggerated so you can see it). Dots run along a pipe whenever air is flowing in or out.</p>
     <div class="howbar">
       <div class="tabs" id="howTabs"><button data-t="asi" class="on">Airspeed indicator</button><button data-t="alt">Altimeter</button><button data-t="vsi">VSI</button></div>
       <div class="tabs" id="howFly"><button data-a="dn">Descend</button><button data-a="lv">Level</button><button data-a="up">Climb</button><button data-a="slow">−10 kt</button><button data-a="fast">+10 kt</button></div>
     </div>
+    <div class="howcap"><button id="howPlay">▶ Play walkthrough</button><div class="capbox"><div id="howCap" aria-live="polite"></div><div class="prog"><i id="howProg"></i></div></div><div id="howStat"></div></div>
     <canvas id="howC"></canvas>
     <div id="howTxt" class="howtxt"></div>
   </div>
@@ -222,6 +233,8 @@ sch.innerHTML = `<defs>
  <linearGradient id="skin" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d9dee3"/><stop offset="1" stop-color="#9aa3ad"/></linearGradient>
  <linearGradient id="tube" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#eef1f4"/><stop offset=".5" stop-color="#aab2bb"/><stop offset="1" stop-color="#6b7480"/></linearGradient>
  <linearGradient id="case" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b3139"/><stop offset="1" stop-color="#171b20"/></linearGradient>
+ <linearGradient id="bronze" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6dcb4"/><stop offset=".45" stop-color="#c99660"/><stop offset="1" stop-color="#6d4626"/></linearGradient>
+ <linearGradient id="brass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f8e2a6"/><stop offset=".5" stop-color="#d9a850"/><stop offset="1" stop-color="#8a5c22"/></linearGradient>
  <radialGradient id="glow"><stop offset="0" stop-color="#ff7a2a" stop-opacity=".9"/><stop offset="1" stop-color="#ff7a2a" stop-opacity="0"/></radialGradient>
  <filter id="sh" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="3" stdDeviation="3" flood-color="#000" flood-opacity=".45"/></filter>
 </defs><g id="scene">
@@ -266,11 +279,11 @@ sch.innerHTML = `<defs>
  <text x="340" y="514" font-size="17" fill="#14171b">alternate static</text><text x="340" y="534" font-size="15" fill="#3b444f">(cabin air)</text>
 </g>
 
-<g class="hot" data-k="asi"><rect class="hl" x="640" y="54" width="330" height="140" rx="14" fill="url(#case)" stroke="#3a424d"/><path id="capA" fill="#c58b3a" stroke="#ffcf8a" stroke-width="2"/><line id="rodA" stroke="#d7dde4" stroke-width="3"/><g id="miniA"></g>
+<g class="hot" data-k="asi"><rect class="hl" x="640" y="54" width="330" height="140" rx="14" fill="url(#case)" stroke="#3a424d"/><path id="capA" fill="url(#brass)" stroke="#ffe3b0" stroke-width="1.5"/><line id="rodA" stroke="#d7dde4" stroke-width="3"/><g id="miniA"></g>
  <text x="656" y="80" font-size="19" fill="#fff">airspeed indicator</text><text x="656" y="182" font-size="15" fill="#a3afbd">diaphragm: pitot inside, static in the case</text></g>
 <g class="hot" data-k="alt"><rect class="hl" x="640" y="214" width="330" height="140" rx="14" fill="url(#case)" stroke="#3a424d"/><g id="waf"></g><line id="rodL" stroke="#d7dde4" stroke-width="3"/><g id="miniL"></g>
  <text x="656" y="240" font-size="19" fill="#fff">altimeter</text><text x="656" y="342" font-size="15" fill="#a3afbd">sealed aneroid wafers, static in the case</text></g>
-<g class="hot" data-k="vsi"><rect class="hl" x="640" y="374" width="330" height="160" rx="14" fill="url(#case)" stroke="#3a424d"/><path id="capV" fill="#3a8fb5" stroke="#9fe3ff" stroke-width="2"/><line id="rodV" stroke="#d7dde4" stroke-width="3"/><g id="miniV"></g>
+<g class="hot" data-k="vsi"><rect class="hl" x="640" y="374" width="330" height="160" rx="14" fill="url(#case)" stroke="#3a424d"/><path id="capV" fill="url(#bronze)" stroke="#f3dcb8" stroke-width="1.5"/><line id="rodV" stroke="#d7dde4" stroke-width="3"/><g id="miniV"></g>
  <text x="656" y="400" font-size="19" fill="#fff">vertical speed indicator</text><text x="656" y="522" font-size="15" fill="#a3afbd">diaphragm direct, case through a leak</text></g>
 <g class="hot" data-k="leak"><rect class="hl" x="612" y="490" width="44" height="14" rx="4" fill="#556070" stroke="#9fb2c8"/><text x="584" y="552" font-size="15" fill="#a3afbd">calibrated leak</text></g>
 <path d="M650 497 H690 V470" fill="none" stroke="#3cc8ff" stroke-width="3" stroke-dasharray="3 5" id="leakLine"/>
@@ -303,12 +316,33 @@ function mini(g, cx, cy) { g.innerHTML = ""; el("circle", { cx, cy, r: 34, fill:
 const mA = mini($("miniA"), 920, 120), mL = mini($("miniL"), 920, 284), mV = mini($("miniV"), 920, 452);
 
 // ---------------- gauges ----------------
-function face(svg) { svg.innerHTML = ""; el("circle", { cx: 110, cy: 110, r: 106, fill: "#2a2f36" }, svg); el("circle", { cx: 110, cy: 110, r: 98, fill: "#08090b" }, svg); }
+let gid = 0;
+function face(svg, knob) {
+  const id = svg.dataset.fid = "gf" + (++gid), sc = (x, y) => `<circle cx="${x}" cy="${y}" r="6.5" fill="url(#${id}b)" stroke="#000"/><path d="M${x - 4} ${y - 2.5} L${x + 4} ${y + 2.5}" stroke="#0c0e11" stroke-width="2"/>`;
+  svg.setAttribute("viewBox", "-14 -14 248 248");
+  svg.innerHTML = `<defs>
+   <linearGradient id="${id}a" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4d555f"/><stop offset=".5" stop-color="#24282e"/><stop offset="1" stop-color="#121418"/></linearGradient>
+   <linearGradient id="${id}b" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#aab3bd"/><stop offset=".35" stop-color="#30353c"/><stop offset=".7" stop-color="#0b0d10"/><stop offset="1" stop-color="#626b76"/></linearGradient>
+   <radialGradient id="${id}c" cx=".5" cy=".4" r=".62"><stop offset="0" stop-color="#191c20"/><stop offset="1" stop-color="#020203"/></radialGradient>
+   <linearGradient id="${id}g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".2"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+   <clipPath id="${id}k"><circle cx="110" cy="110" r="100"/></clipPath>
+   <filter id="${id}s" x="-40%" y="-40%" width="180%" height="180%"><feDropShadow dx="1.5" dy="3" stdDeviation="1.8" flood-color="#000" flood-opacity=".75"/></filter>
+  </defs>
+  <rect x="-12" y="-12" width="244" height="244" rx="42" fill="url(#${id}a)" stroke="#000" stroke-width="1.5"/>
+  ${sc(9, 9)}${sc(211, 9)}${sc(211, 211)}${knob ? `<circle cx="11" cy="209" r="15" fill="url(#${id}b)" stroke="#000" stroke-width="1.5" stroke-dasharray="2.2 1.6"/><circle cx="11" cy="209" r="11" fill="#1d2126" stroke="#565e69"/>` : sc(9, 211)}
+  <circle cx="110" cy="110" r="111" fill="url(#${id}b)"/><circle cx="110" cy="110" r="103.5" fill="#040405"/><circle cx="110" cy="110" r="100" fill="url(#${id}c)"/>`;
+}
+function hub(svg) {                                    // centre cap, then the glass on top of everything
+  const id = svg.dataset.fid; el("circle", { cx: 110, cy: 110, r: 9, fill: "#14171b", stroke: "#5b646f", "stroke-width": 1.5 }, svg); el("circle", { cx: 110, cy: 110, r: 3, fill: "#9aa3ad" }, svg);
+  el("ellipse", { cx: 92, cy: 46, rx: 96, ry: 56, fill: `url(#${id}g)`, "clip-path": `url(#${id}k)`, "pointer-events": "none" }, svg);
+  el("circle", { cx: 110, cy: 110, r: 100, fill: "none", stroke: "#000", "stroke-width": 3, opacity: .6, "pointer-events": "none" }, svg);
+}
+function hand(svg, parts) { const o = el("g", { filter: `url(#${svg.dataset.fid}s)` }, svg), g = el("g", {}, o); for (const [d, fill] of parts) el("path", { d, fill, stroke: "#0006", "stroke-width": .6 }, g); return g; }
+const LANCE = [["M106.8 112 L108.3 42 L110 22 L111.7 42 L113.2 112 Z", "#f6f8fa"], ["M105.5 110 L105.5 133 A4.5 4.5 0 0 0 114.5 133 L114.5 110 Z", "#1a1d21"]];
 const pol = (a, r) => [110 + r * Math.sin(a * Math.PI / 180), 110 - r * Math.cos(a * Math.PI / 180)];
 function arc(svg, a0, a1, r, col, w) { const [x0, y0] = pol(a0, r), [x1, y1] = pol(a1, r); el("path", { d: `M${x0} ${y0} A${r} ${r} 0 ${a1 - a0 > 180 ? 1 : 0} 1 ${x1} ${y1}`, stroke: col, "stroke-width": w, fill: "none" }, svg); }
 function tick(svg, a, r0, r1, w) { const [x0, y0] = pol(a, r0), [x1, y1] = pol(a, r1); el("line", { x1: x0, y1: y0, x2: x1, y2: y1, stroke: "#eef2f6", "stroke-width": w }, svg); }
 function lab(svg, a, r, t, fs) { const [x, y] = pol(a, r); el("text", { x, y: y + fs * .35, "font-size": fs, fill: "#eef2f6", "text-anchor": "middle", "font-weight": 600 }, svg).textContent = t; }
-function needle(svg, len, w, col, tail) { const g = el("g", {}, svg); el("path", { d: `M${110 - w / 2} ${110 + (tail || 14)} L${110 - w / 2} ${110 - len + 8} L110 ${110 - len} L${110 + w / 2} ${110 - len + 8} L${110 + w / 2} ${110 + (tail || 14)} Z`, fill: col }, g); return g; }
 const aA = v => -150 + (Math.max(25, Math.min(205, v)) - 30) * 300 / 170;
 face($("gA"));
 arc($("gA"), aA(33), aA(85), 84, "#f2f2f2", 7); arc($("gA"), aA(44), aA(129), 92, "#2fbf4f", 8); arc($("gA"), aA(129), aA(163), 92, "#f5c518", 8);
@@ -316,15 +350,17 @@ tick($("gA"), aA(163), 84, 97, 4); $("gA").lastChild.setAttribute("stroke", "#e8
 for (let v = 30; v <= 200; v += 10) tick($("gA"), aA(v), v % 20 === 0 ? 76 : 80, 88, v % 20 === 0 ? 2.5 : 1.5);
 for (let v = 40; v <= 200; v += 20) lab($("gA"), aA(v), 62, v, 16);
 el("text", { x: 110, y: 148, "font-size": 13, fill: "#a3afbd", "text-anchor": "middle" }, $("gA")).textContent = "KNOTS";
-const nA = needle($("gA"), 86, 6, "#fff"); el("circle", { cx: 110, cy: 110, r: 8, fill: "#333" }, $("gA"));
-face($("gL"));
+el("text", { x: 110, y: 82, "font-size": 11, fill: "#cfd6de", "text-anchor": "middle", "letter-spacing": 1.5 }, $("gA")).textContent = "AIRSPEED";
+const nA = hand($("gA"), LANCE); hub($("gA"));
+face($("gL"), true);
 for (let i = 0; i < 50; i++) tick($("gL"), i * 7.2, i % 5 ? 86 : 78, 94, i % 5 ? 1.5 : 3);
 for (let i = 0; i < 10; i++) lab($("gL"), i * 36, 64, i, 20);
-el("rect", { x: 122, y: 101, width: 46, height: 19, rx: 3, fill: "#d7dde4" }, $("gL"));
+el("rect", { x: 120.5, y: 99.5, width: 49, height: 22, rx: 4, fill: "#000", stroke: "#3a414b" }, $("gL")); el("rect", { x: 122.5, y: 101.5, width: 45, height: 18, rx: 2.5, fill: "#e4e8ec" }, $("gL")); el("path", { d: "M172 107 L177 110.5 L172 114 Z", fill: "#eef2f6" }, $("gL"));
+el("text", { x: 110, y: 78, "font-size": 12, fill: "#cfd6de", "text-anchor": "middle", "letter-spacing": 2 }, $("gL")).textContent = "ALT";
 const kolT = el("text", { x: 145, y: 115.5, "font-size": 14, fill: "#111", "text-anchor": "middle", "font-weight": 700 }, $("gL"));
 el("text", { x: 110, y: 152, "font-size": 12, fill: "#a3afbd", "text-anchor": "middle" }, $("gL")).textContent = "100 FEET";
 const n10k = el("g", {}, $("gL")); el("line", { x1: 110, y1: 110, x2: 110, y2: 22, stroke: "#eef2f6", "stroke-width": 1.5 }, n10k); el("path", { d: "M104 30 L116 30 L110 16 Z", fill: "#eef2f6" }, n10k);
-const n1k = needle($("gL"), 50, 10, "#eef2f6"), n100 = needle($("gL"), 84, 5, "#eef2f6"); el("circle", { cx: 110, cy: 110, r: 7, fill: "#333" }, $("gL"));
+const n1k = hand($("gL"), [["M105.5 118 L105.5 80 L100 80 L110 58 L120 80 L114.5 80 L114.5 118 Z", "#f6f8fa"]]), n100 = hand($("gL"), [["M107.6 124 L108.6 44 L110 24 L111.4 44 L112.4 124 Z", "#f6f8fa"]]); hub($("gL"));
 const aV = v => -90 + Math.max(-1.03, Math.min(1.03, v / 2000)) * 180;
 face($("gV"));
 for (let v = -2000; v <= 2000; v += 100) tick($("gV"), aV(v), v % 500 ? 84 : 76, 92, v % 500 ? 1.5 : 3);
@@ -332,13 +368,14 @@ for (const v of [0, 5, 10, 15, 20]) { lab($("gV"), aV(v * 100), 62, v, 18); if (
 el("text", { x: 110, y: 86, "font-size": 13, fill: "#a3afbd", "text-anchor": "middle" }, $("gV")).textContent = "UP";
 el("text", { x: 110, y: 144, "font-size": 13, fill: "#a3afbd", "text-anchor": "middle" }, $("gV")).textContent = "DOWN";
 el("text", { x: 146, y: 127, "font-size": 10, fill: "#a3afbd", "text-anchor": "middle" }, $("gV")).textContent = "×100 FT/MIN";
-const nV = needle($("gV"), 84, 6, "#fff"); el("circle", { cx: 110, cy: 110, r: 8, fill: "#333" }, $("gV"));
+el("text", { x: 142, y: 104, "font-size": 9, fill: "#a3afbd", "text-anchor": "middle", "letter-spacing": .8 }, $("gV")).textContent = "VERTICAL SPEED";
+const nV = hand($("gV"), LANCE); hub($("gV"));
 const rot = (g, a) => g.setAttribute("transform", `rotate(${a} 110 110)`);
 const rotm = (ln, cx, cy, a) => ln.setAttribute("transform", `rotate(${a} ${cx} ${cy})`);
 
 // ---------------- explanations ----------------
 const INFO = {
-  pitot: ["Pitot tube", "<p>Points forward into the relative wind, usually under the wing outside the propeller blast. Air rams into the open front and stops, so the line fills with <b>total pressure</b>: static pressure plus the extra pressure from the airplane's motion (dynamic pressure, ½ρV²).</p><p>It feeds <b>only the airspeed indicator</b>. Preflight: cover off, inlet and drain hole clear, and in many airplanes a quick touch to check the pitot heat warms it (careful, it gets hot).</p>"],
+  pitot: ["Pitot tube", "<p>Points forward into the relative wind, usually under the wing outside the propeller blast. Air rams into the open front and stops, so the line fills with <b>total pressure</b>: static pressure plus the extra pressure from the airplane's motion (dynamic pressure).</p><p>It feeds <b>only the airspeed indicator</b>. Preflight: cover off, inlet and drain hole clear, and in many airplanes a quick touch to check the pitot heat warms it (careful, it gets hot).</p>"],
   ram: ["Ram air inlet", "<p>The open front of the pitot tube. Ice, insects, a mud dauber nest or a forgotten cover can plug it.</p><p>Plugged inlet with the drain open: the trapped air leaks out the drain, the pitot line falls to static pressure, and the airspeed <b>drops to zero</b>.</p>"],
   drain: ["Drain hole", "<p>A small hole on the bottom of the pitot tube that lets water out, so rain doesn't block the line. It is small enough that it barely lowers the ram pressure.</p><p>If the inlet <b>and</b> the drain are both blocked, the air in the line is trapped. The airspeed indicator then reacts only to changes in static pressure: it acts like an <b>altimeter</b>, reading higher as you climb and lower as you descend.</p>"],
   heat: ["Pitot heat", "<p>An electric heater element inside the tube. Turn it on <b>before</b> flying into visible moisture near or below freezing (check your POH and the ice protection approvals). Once ice has blocked the inlet, the heater takes time to clear it.</p><p>It uses a lot of current (about 3 to 4 amps in a light single), so watch the ammeter, and remember it only works with electrical power.</p>"],
@@ -350,9 +387,11 @@ const INFO = {
   leak: ["Calibrated leak", "<p>A tiny restricted opening that lets static air into the VSI case slowly. Because the case lags behind the diaphragm, the pressure difference is proportional to how fast you are climbing or descending.</p><p>If the static port is blocked, both sides of the VSI settle to the same trapped pressure and the needle stays at <b>zero</b>.</p>"]
 };
 const CHIPS = [["pitot", "Pitot tube"], ["ram", "Ram inlet"], ["drain", "Drain hole"], ["heat", "Pitot heat"], ["static", "Static port"], ["altsrc", "Alternate static"], ["asi", "Airspeed"], ["alt", "Altimeter"], ["vsi", "VSI"], ["leak", "Calibrated leak"]];
+const SEE = { pitot: "asi", ram: "asi", drain: "asi", asi: "asi", static: "alt", alt: "alt", vsi: "vsi", leak: "vsi" };
+const SEEN = { asi: "airspeed indicator", alt: "altimeter", vsi: "VSI" };
 function showInfo(k) {
   S.info = k; const [t, h] = INFO[k];
-  $("info").innerHTML = `<h3>${t}</h3>${h}<div class="chips">${CHIPS.map(([c, n]) => `<button data-k="${c}" class="${c === k ? "on" : ""}">${n}</button>`).join("")}</div>`;
+  $("info").innerHTML = `<h3>${t}</h3>${h}${SEE[k] ? `<button class="see" data-how="${SEE[k]}">▶ Watch the ${SEEN[SEE[k]]} work</button>` : ""}<div class="chips">${CHIPS.map(([c, n]) => `<button data-k="${c}" class="${c === k ? "on" : ""}">${n}</button>`).join("")}</div>`;
   sch.querySelectorAll(".hot").forEach(g => g.classList.toggle("sel", g.dataset.k === k));
 }
 $("info").addEventListener("click", e => { const b = e.target.closest("button[data-k]"); if (b) showInfo(b.dataset.k); });
@@ -377,7 +416,8 @@ function liveText(r) {
 }
 
 // ---------------- controls ----------------
-function syncVs() { $("vs").value = S.vsT; $("vsV").textContent = (S.vsT > 0 ? "+" : "") + fmt(S.vsT) + " fpm"; $("vsBtns").querySelectorAll("button").forEach(b => b.classList.toggle("on", +b.dataset.v === S.vsT)); }
+function syncVs() { $("vs").value = S.vsT; $("vsV").textContent = (S.vsT > 0 ? "+" : "") + fmt(S.vsT) + " fpm"; $("vsBtns").querySelectorAll("button").forEach(b => b.classList.toggle("on", +b.dataset.v === S.vsT));
+  $("howFly").querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.a === (S.vsT < 0 ? "dn" : S.vsT > 0 ? "up" : "lv"))); }
 function syncAll() {
   syncVs(); $("ias").value = S.iasT; $("iasV").textContent = S.iasT + " KIAS"; $("kol").value = S.kol; $("kolV").textContent = S.kol.toFixed(2);
   $("fails").querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.f === S.fail));
@@ -390,7 +430,7 @@ $("ias").addEventListener("input", e => { S.iasT = +e.target.value; syncAll(); }
 $("kol").addEventListener("input", e => { S.kol = +e.target.value; syncAll(); });
 $("kolSet").addEventListener("click", () => { S.kol = LOCAL; syncAll(); });
 $("tScale").addEventListener("click", () => { S.ts = S.ts === 1 ? 4 : 1; syncAll(); });
-$("reset").addEventListener("click", () => { Object.assign(S, { h: 5500, vs: 0, vsT: 0, ias: 100, iasT: 100, kol: 30.12, fail: "none", heat: false, alt: false, glass: false, ice: 0 }); initLines(); syncAll(); });
+$("reset").addEventListener("click", () => { stopDemo(); Object.assign(S, { h: 5500, vs: 0, vsT: 0, ias: 100, iasT: 100, kol: 30.12, fail: "none", heat: false, alt: false, glass: false, ice: 0 }); initLines(); syncAll(); });
 $("fails").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; S.fail = b.dataset.f; if (S.fail !== "ice") S.ice = 0; syncAll(); showInfo(S.fail === "st" || S.fail === "all" ? "static" : S.fail === "pd" ? "drain" : S.fail === "ram" ? "ram" : S.fail === "ice" ? "heat" : S.info); });
 $("heat").addEventListener("click", () => { S.heat = !S.heat; syncAll(); });
 $("alt").addEventListener("click", () => { S.alt = !S.alt; syncAll(); });
@@ -400,9 +440,9 @@ syncAll();
 
 // ---------------- how it works (cutaway animations) ----------------
 const HOW = {
- asi: [["Total minus static = dynamic", "<p>The pitot tube faces the wind. Air rams into it and stops, so the pressure inside is <b>total pressure</b>: the still-air (static) pressure plus the pressure of motion, <b>dynamic pressure q = ½ρV²</b>.</p><p>The diaphragm gets total pressure inside and static pressure outside (in the case). The static parts cancel, so only <b>q</b> pushes the diaphragm out. Double the airspeed and q goes up four times, which is why the low end of the scale is crowded.</p>"],
+ asi: [["Total minus static = ram pressure", "<p>The pitot tube faces the wind. Air rams into it and stops, so the pressure inside is <b>total pressure</b>: the still-air (static) pressure plus the extra <b>ram (dynamic) pressure</b> from the airplane's speed.</p><p>The diaphragm gets total pressure inside and static pressure outside (in the case). The static parts cancel, so only the <b>ram pressure</b> pushes the diaphragm out. More speed, more ram pressure, more needle.</p>"],
        ["From diaphragm to needle", "<p>The diaphragm is a thin corrugated metal capsule. As it swells, it pushes a <b>rocking shaft</b>; a <b>sector gear</b> on the shaft turns a small <b>pinion</b> that carries the needle, and a hairspring pulls it back. A tiny movement of the capsule becomes a big swing of the needle.</p>"],
-       ["What the number means", "<p>It reads <b>indicated airspeed</b> because it measures q, the same thing the wing feels: same IAS, same lift and same stall speed at any altitude. <b>IAS → CAS</b> corrects position and instrument error (POH table). <b>CAS → TAS</b> corrects for thinner air: TAS is about 2% higher per 1,000 ft. Right now: <span id=\"hTas\"></span>.</p>"]],
+       ["What the number means", "<p>It reads <b>indicated airspeed</b> because it measures ram pressure, the same thing the wing feels: same IAS, same lift and same stall speed at any altitude. <b>IAS → CAS</b> corrects position and instrument error (POH table). <b>CAS → TAS</b> corrects for thinner air: TAS is about 2% higher per 1,000 ft. Right now: <span id=\"hTas\"></span>.</p>"]],
  alt: [["Static pressure falls as you climb", "<p>The weight of the air above you sets the static pressure: 29.92 in. Hg at sea level on a standard day, about <b>1 inch less per 1,000 ft</b> down low. The altimeter is a barometer with its scale marked in feet using the standard atmosphere.</p>"],
        ["Aneroid wafers", "<p>A stack of sealed wafers with most of the air pumped out sits in a case that gets static air. As outside pressure drops, the wafers <b>expand</b>; a linkage and gears turn three hands: 100s of feet (long), 1,000s (short), 10,000s (thin with a triangle).</p>"],
        ["Kollsman window and errors", "<p>The knob sets the local <b>altimeter setting</b> and shifts the scale about <b>1,000 ft per inch</b>: try it with the slider above. Not reset when flying to lower pressure, or into colder air, it reads <b>higher than you are</b> (high to low, look out below). On the ground with the local setting it should read field elevation within 75 ft for IFR.</p>"]],
@@ -410,159 +450,323 @@ const HOW = {
        ["Climb: the case lags behind", "<p>Climbing, static pressure falls. The diaphragm drops at once; the case can only bleed out slowly through the leak, so it stays a bit higher and <b>squeezes the diaphragm</b>: the needle points up. The faster you climb, the bigger the difference. Descending does the opposite.</p>"],
        ["Trend now, rate later", "<p>The needle starts moving immediately (<b>trend</b>), but needs about <b>6 to 9 seconds</b> to settle on the real <b>rate</b>: watch the graph. An instantaneous VSI (IVSI) adds small accelerometer pumps to cut the lag. Static port blocked: both sides trapped, needle at zero.</p>"]]
 };
+// spotlight boxes for each explanation card: [panel (0 left, 1 right), x, y, w, h]
+const FOCUS = {
+ asi: [[0, 44, 146, 384, 84], [1, 50, 108, 266, 160], [1, 288, 66, 126, 150]],
+ alt: [[0, 8, 46, 224, 346], [1, 36, 146, 190, 178], [1, 326, 226, 96, 62]],
+ vsi: [[1, 56, 96, 250, 304], [1, 250, 296, 150, 62], [0, 8, 44, 424, 288]]
+};
+// guided walkthroughs: [seconds, card to spotlight, what the airplane does, caption]
+const DEMO = {
+ asi: [[5, 0, { vsT: 0, iasT: 100 }, "Level at 100 knots. Air rams into the pitot tube and stops, so the line holds <b>total pressure</b>."],
+       [6, 0, { iasT: 150 }, "Speeding up to 150. More ram pressure (orange) packs into the pitot line."],
+       [6, 1, {}, "The extra pressure swells the diaphragm. The rocking shaft and sector gear turn the needle."],
+       [7, 1, { iasT: 60 }, "Slowing to 60. The pressure bleeds off, the diaphragm relaxes and the needle falls."],
+       [6, 2, { iasT: 100 }, "Back to 100. The needle shows <b>indicated airspeed</b>: the dynamic pressure the wing feels."]],
+ alt: [[5, 0, { vsT: 0, iasT: 100 }, "Level flight. Static pressure is the weight of the air above the airplane."],
+       [8, 0, { vsT: 1500, ts: 20 }, "Climbing (time sped up). Less air above, so static pressure falls and air flows out of the case."],
+       [6, 1, { vsT: 0 }, "With less pressure squeezing them, the sealed wafers have expanded and the gears turned the hands."],
+       [8, 1, { vsT: -1500, ts: 20 }, "Descending. Pressure rises, squeezes the wafers flat again and the hands wind back down."],
+       [6, 2, { vsT: 0, kol: 29.62 }, "Turn the Kollsman knob down half an inch: the hands drop about 500 ft, though the airplane has not moved."],
+       [5, 2, { kol: LOCAL }, "Back to the local setting and the altitude is correct again."]],
+ vsi: [[5, 0, { vsT: 0, iasT: 100 }, "Level flight. The diaphragm and the case hold the same pressure: needle at zero."],
+       [7, 1, { vsT: 1000 }, "Starting a climb. Diaphragm pressure drops at once; the case can only bleed out through the leak."],
+       [7, 2, {}, "On the graph the VSI (blue) trails the actual rate (white) for 6 to 9 seconds."],
+       [9, 2, { vsT: 0 }, "Levelling off. The needle needs several seconds to come back to zero."],
+       [8, 1, { vsT: -1000 }, "Descending. Now the case lags low, the diaphragm swells and the needle points down."],
+       [7, 0, { vsT: 0 }, "Level again. Both pressures equalise through the leak."]]
+};
 const hc = $("howC"), hg = hc.getContext("2d"), HDPR = Math.min(2, window.devicePixelRatio || 1);
-let HW = 900, HH = 430, hNar = null, howTab = "asi";
+let HW = 900, HH = 430, hNar = null, howTab = "asi", howFocus = -1, hT = 0, HDT = 0.016, statT = 1;
 const hist = []; let histT = 0, simT = 0;
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 function hsize() { const n = innerWidth < 700; if (n === hNar) return; hNar = n; HW = n ? 440 : 900; HH = n ? 850 : 430; hc.width = HW * HDPR; hc.height = HH * HDPR; hc.style.aspectRatio = HW + " / " + HH; }
 hsize(); addEventListener("resize", hsize);
-function howText() { $("howTxt").innerHTML = HOW[howTab].map(([h, t]) => `<div><h3>${h}</h3>${t}</div>`).join(""); }
-$("howTabs").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; howTab = b.dataset.t; $("howTabs").querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b)); howText(); });
-$("howFly").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; const a = b.dataset.a;
+function setFocus(i) { howFocus = i; $("howTxt").querySelectorAll("[data-i]").forEach(d => d.classList.toggle("on", +d.dataset.i === i)); }
+function howText() { $("howTxt").innerHTML = HOW[howTab].map(([h, t], i) => `<div data-i="${i}" role="button" tabindex="0" class="${i === howFocus ? "on" : ""}"><h3>${h}</h3>${t}</div>`).join(""); }
+function setTab(t) { howTab = t; howFocus = -1; $("howTabs").querySelectorAll("button").forEach(x => x.classList.toggle("on", x.dataset.t === t)); howText(); capUpdate(); }
+
+// walkthrough player
+const D = { on: false, i: 0, t: 0, kolT: null };
+function capUpdate(done) {
+  const st = DEMO[howTab];
+  $("howCap").innerHTML = D.on ? `<b>Step ${D.i + 1} of ${st.length}</b> &nbsp;${st[D.i][3]}` : done ? "Walkthrough finished. Play it again, or fly it yourself with the buttons on the right." : "Press <b>Play walkthrough</b> for a guided tour of this instrument, or tap a card below to spotlight that part in the drawing.";
+  $("howPlay").textContent = D.on ? "■ Stop" : "▶ Play walkthrough"; $("howPlay").classList.toggle("on", D.on);
+  if (!D.on) $("howProg").style.width = "0";
+}
+function demoStep(i) {
+  const st = DEMO[howTab][i], a = st[2]; D.i = i; D.t = 0;
+  if ("vsT" in a) S.vsT = a.vsT; if ("iasT" in a) S.iasT = a.iasT; if ("kol" in a) D.kolT = a.kol; S.ts = a.ts || 1;
+  setFocus(st[1]); syncAll(); capUpdate();
+}
+function startDemo() { Object.assign(S, { fail: "none", alt: false, glass: false, ice: 0 }); D.on = true; D.kolT = null; demoStep(0); }
+function stopDemo(done) { if (!D.on) return; D.on = false; D.kolT = null; S.ts = 1; S.vsT = 0; if (howTab === "alt") S.kol = LOCAL; setFocus(-1); syncAll(); capUpdate(done); }
+function demoTick(dt) {
+  if (!D.on) return; D.t += dt;
+  if (D.kolT !== null && Math.abs(S.kol - D.kolT) > 0.004) { S.kol += (D.kolT - S.kol) * Math.min(1, dt * 2); syncAll(); }
+  const st = DEMO[howTab]; $("howProg").style.width = (D.i + Math.min(1, D.t / st[D.i][0])) / st.length * 100 + "%";
+  if (D.t >= st[D.i][0]) { if (D.i + 1 < st.length) demoStep(D.i + 1); else stopDemo(true); }
+}
+$("howPlay").addEventListener("click", () => { if (D.on) stopDemo(); else startDemo(); });
+$("howTabs").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; stopDemo(); setTab(b.dataset.t); });
+$("howFly").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; const a = b.dataset.a; stopDemo();
   if (a === "dn") S.vsT = -800; if (a === "lv") S.vsT = 0; if (a === "up") S.vsT = 800;
-  if (a === "slow") S.iasT = Math.max(45, S.iasT - 10); if (a === "fast") S.iasT = Math.min(160, S.iasT + 10); syncAll(); });
-howText();
+  if (a === "slow") S.iasT = Math.max(45, S.iasT - 10); if (a === "fast") S.iasT = Math.min(160, S.iasT + 10);
+  if (a === "slow" || a === "fast") { b.classList.remove("flash"); void b.offsetWidth; b.classList.add("flash"); }
+  syncAll(); statT = 1; });
+function cardPick(e) { const c = e.target.closest("[data-i]"); if (!c) return; if (e.type === "keydown") { if (e.key !== "Enter" && e.key !== " ") return; e.preventDefault(); } stopDemo(); const i = +c.dataset.i; setFocus(howFocus === i ? -1 : i); }
+$("howTxt").addEventListener("click", cardPick); $("howTxt").addEventListener("keydown", cardPick);
+$("info").addEventListener("click", e => { const b = e.target.closest("button[data-how]"); if (!b) return; stopDemo(); setTab(b.dataset.how); $("how").scrollIntoView({ behavior: reduce ? "auto" : "smooth" }); startDemo(); });
+howText(); capUpdate();
+
+// drawing helpers
 const R = (a, b) => a + Math.random() * (b - a);
-const gas = {};
-function cloud(key, n, x, y, w, h, col, skip) {        // jiggling molecules in a box; count follows n
+const gas = {}, flows = {};
+function rrect(x, y, w, h, r) { hg.beginPath(); if (hg.roundRect) hg.roundRect(x, y, w, h, r); else { hg.moveTo(x + r, y); hg.arcTo(x + w, y, x + w, y + h, r); hg.arcTo(x + w, y + h, x, y + h, r); hg.arcTo(x, y + h, x, y, r); hg.arcTo(x, y, x + w, y, r); hg.closePath(); } }
+function cloud(key, n, x, y, w, h, col, skip) {        // molecules bouncing around a box; count follows n
   const a = gas[key] || (gas[key] = []); n = Math.max(0, Math.round(n));
-  while (a.length < n) a.push({ u: Math.random(), v: Math.random() }); a.length = n;
-  hg.fillStyle = col;
-  for (const m of a) { m.u = Math.min(1, Math.max(0, m.u + R(-.025, .025))); m.v = Math.min(1, Math.max(0, m.v + R(-.025, .025)));
-    const px = x + m.u * w, py = y + m.v * h; if (skip && skip(px, py)) continue; hg.beginPath(); hg.arc(px, py, 3, 0, 7); hg.fill(); }
+  while (a.length < n) { const an = R(0, 6.283); a.push({ u: Math.random(), v: Math.random(), du: Math.cos(an), dv: Math.sin(an) }); } a.length = n;
+  hg.fillStyle = col; const sp = 42 * HDT;
+  for (const m of a) {
+    if (Math.random() < 0.03) { const an = R(0, 6.283); m.du = Math.cos(an); m.dv = Math.sin(an); }
+    m.u += m.du * sp / Math.max(20, w); m.v += m.dv * sp / Math.max(20, h);
+    if (m.u < 0 || m.u > 1) { m.du = -m.du; m.u = clamp(m.u, 0, 1); } if (m.v < 0 || m.v > 1) { m.dv = -m.dv; m.v = clamp(m.v, 0, 1); }
+    const px = x + m.u * w, py = y + m.v * h; if (skip && skip(px, py)) continue; hg.beginPath(); hg.arc(px, py, 3, 0, 7); hg.fill();
+  }
 }
+function flow(key, pts, speed, col, n) {               // dots travelling along a pipe; speed in px/s, + = first point to last
+  const f = flows[key] || (flows[key] = { s: 0 }), seg = []; let len = 0;
+  for (let i = 1; i < pts.length; i++) { const d = Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]); seg.push(d); len += d; }
+  f.s = ((f.s + speed * HDT / len) % 1 + 1) % 1; hg.fillStyle = col; hg.globalAlpha = Math.abs(speed) > 3 ? 1 : .3;
+  for (let k = 0; k < n; k++) { let d = ((f.s + k / n) % 1) * len, i = 0; while (i < seg.length - 1 && d > seg[i]) { d -= seg[i]; i++; } const t = d / seg[i]; hg.beginPath(); hg.arc(pts[i][0] + (pts[i + 1][0] - pts[i][0]) * t, pts[i][1] + (pts[i + 1][1] - pts[i][1]) * t, 3.2, 0, 7); hg.fill(); }
+  hg.globalAlpha = 1;
+}
+function arrow(x, y, dx, dy, col, w) { const l = Math.hypot(dx, dy); if (l < 4) return; const ux = dx / l, uy = dy / l, hd = Math.min(8, l * .6); hg.strokeStyle = hg.fillStyle = col; hg.lineWidth = w || 3; hg.lineCap = "round"; hg.beginPath(); hg.moveTo(x, y); hg.lineTo(x + dx - ux * hd, y + dy - uy * hd); hg.stroke(); hg.beginPath(); hg.moveTo(x + dx, y + dy); hg.lineTo(x + dx - ux * hd - uy * hd * .6, y + dy - uy * hd + ux * hd * .6); hg.lineTo(x + dx - ux * hd + uy * hd * .6, y + dy - uy * hd - ux * hd * .6); hg.closePath(); hg.fill(); }
+function focusBox(x, y, w, h) { const p = .5 + .5 * Math.sin(hT * 5); hg.save(); hg.strokeStyle = "#ffd24a"; hg.lineWidth = 2.5 + 1.5 * p; hg.setLineDash([10, 7]); hg.lineDashOffset = -hT * 30; hg.shadowColor = "#ffd24a"; hg.shadowBlur = 8 + 10 * p; rrect(x - 4 * p, y - 4 * p, w + 8 * p, h + 8 * p, 14); hg.stroke(); hg.restore(); }
 function T(t, x, y, sz, col, al, wt) { hg.font = `${wt || 500} ${sz}px "Barlow Condensed", Barlow, sans-serif`; hg.fillStyle = col || "#eef2f6"; hg.textAlign = al || "left"; hg.fillText(t, x, y); }
-function pipe(pts, col, w) { hg.strokeStyle = col; hg.lineWidth = w || 10; hg.lineCap = "round"; hg.lineJoin = "round"; hg.beginPath(); pts.forEach(([x, y], i) => i ? hg.lineTo(x, y) : hg.moveTo(x, y)); hg.stroke(); }
-function caseBox(x, y, w, h) { const gr = hg.createLinearGradient(0, y, 0, y + h); gr.addColorStop(0, "#2b3139"); gr.addColorStop(1, "#171b20"); hg.fillStyle = gr; hg.strokeStyle = "#4a5361"; hg.lineWidth = 3; hg.beginPath(); hg.roundRect(x, y, w, h, 16); hg.fill(); hg.stroke(); }
-function capsule(cx, cy, w, h, col) {                 // corrugated diaphragm
-  hg.fillStyle = col; hg.strokeStyle = "#fff8"; hg.lineWidth = 2; hg.beginPath();
-  const n = 7; for (let i = 0; i <= n; i++) { const x = cx - w / 2 + w * i / n; hg.lineTo(x, cy - h / 2 - (i % 2 ? 7 : 0)); }
-  for (let i = n; i >= 0; i--) { const x = cx - w / 2 + w * i / n; hg.lineTo(x, cy + h / 2 + (i % 2 ? 7 : 0)); }
-  hg.closePath(); hg.globalAlpha = .35; hg.fill(); hg.globalAlpha = 1; hg.stroke();
+function metal(x0, y0, x1, y1, stops) { const g = hg.createLinearGradient(x0, y0, x1, y1); stops.forEach((c, i) => g.addColorStop(i / (stops.length - 1), c)); return g; }
+const BRASS = ["#f8e2a6", "#d9a850", "#96672a", "#c79847"], BRONZE = ["#f0d2a8", "#c4905a", "#7c5330", "#b48350"], STEEL = ["#f2f5f8", "#b4bcc6", "#6d7682", "#a9b1bb"];
+function trace(pts) { hg.beginPath(); pts.forEach(([x, y], i) => i ? hg.lineTo(x, y) : hg.moveTo(x, y)); }
+function pipe(pts, col, w) {                           // tubing: dark wall, coloured air, a highlight along the top
+  w = w || 10; hg.lineCap = "round"; hg.lineJoin = "round";
+  hg.strokeStyle = "#000b"; hg.lineWidth = w + 4; trace(pts); hg.stroke(); hg.strokeStyle = col; hg.lineWidth = w; trace(pts); hg.stroke();
+  hg.save(); hg.translate(-w * .2, -w * .2); hg.strokeStyle = "#ffffff59"; hg.lineWidth = Math.max(1.5, w * .2); trace(pts); hg.stroke(); hg.restore();
 }
-function gear(cx, cy, r, teeth, ang, col) { hg.save(); hg.translate(cx, cy); hg.rotate(ang); hg.fillStyle = col; hg.beginPath(); for (let i = 0; i < teeth * 2; i++) { const a = i * Math.PI / teeth, rr = i % 2 ? r : r + 4; hg.lineTo(rr * Math.cos(a), rr * Math.sin(a)); } hg.closePath(); hg.fill(); hg.restore(); }
-function dial(cx, cy, r, ang, lbl) {
-  hg.fillStyle = "#08090b"; hg.strokeStyle = "#4a5361"; hg.lineWidth = 3; hg.beginPath(); hg.arc(cx, cy, r, 0, 7); hg.fill(); hg.stroke();
-  hg.strokeStyle = "#cfd6de"; hg.lineWidth = 2; for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6; hg.beginPath(); hg.moveTo(cx + (r - 9) * Math.sin(a), cy - (r - 9) * Math.cos(a)); hg.lineTo(cx + (r - 2) * Math.sin(a), cy - (r - 2) * Math.cos(a)); hg.stroke(); }
-  for (const [a, len, w] of ang) { hg.strokeStyle = "#fff"; hg.lineWidth = w; hg.beginPath(); hg.moveTo(cx, cy); hg.lineTo(cx + len * Math.sin(a * Math.PI / 180), cy - len * Math.cos(a * Math.PI / 180)); hg.stroke(); }
-  hg.fillStyle = "#444"; hg.beginPath(); hg.arc(cx, cy, 6, 0, 7); hg.fill(); if (lbl) T(lbl, cx, cy + r + 20, 16, "#eef2f6", "center", 600);
+function pin(x, y, r) { r = r || 4.5; hg.fillStyle = metal(x - r, y - r, x + r, y + r, STEEL); hg.beginPath(); hg.arc(x, y, r, 0, 7); hg.fill(); hg.strokeStyle = "#000a"; hg.lineWidth = 1; hg.stroke(); }
+function rod(pts) {                                    // steel link with a pivot pin at each joint
+  hg.lineCap = "round"; hg.lineJoin = "round"; hg.strokeStyle = "#000a"; hg.lineWidth = 7.5; trace(pts); hg.stroke();
+  hg.strokeStyle = "#bfc7d0"; hg.lineWidth = 4.5; trace(pts); hg.stroke();
+  hg.save(); hg.translate(-.8, -1.2); hg.strokeStyle = "#ffffffb0"; hg.lineWidth = 1.2; trace(pts); hg.stroke(); hg.restore();
+  for (const [x, y] of pts) pin(x, y);
+}
+function screw(x, y) { pin(x, y, 4); hg.strokeStyle = "#0009"; hg.lineWidth = 1.2; hg.beginPath(); hg.moveTo(x - 2.5, y - 1.5); hg.lineTo(x + 2.5, y + 1.5); hg.stroke(); }
+function caseBox(x, y, w, h) {                         // the instrument can, cut open: thick metal wall, dark inside
+  hg.save(); hg.shadowColor = "#000c"; hg.shadowBlur = 16; hg.shadowOffsetY = 5; hg.fillStyle = metal(0, y - 9, 0, y + h + 9, ["#78828e", "#3a414b", "#20252b", "#454d58"]); rrect(x - 9, y - 9, w + 18, h + 18, 22); hg.fill(); hg.restore();
+  hg.strokeStyle = "#98a2ae"; hg.lineWidth = 1; rrect(x - 8.5, y - 8.5, w + 17, h + 17, 21.5); hg.stroke();
+  hg.fillStyle = metal(0, y, 0, y + h, ["#0c0e12", "#171b21", "#0b0d10"]); rrect(x, y, w, h, 14); hg.fill(); hg.strokeStyle = "#000"; hg.lineWidth = 2; hg.stroke();
+  hg.strokeStyle = "#ffffff14"; hg.lineWidth = 1; rrect(x + 3, y + 3, w - 6, h - 6, 12); hg.stroke();
+}
+function capsule(cx, cy, w, h, stops) {                // corrugated metal diaphragm capsule, seen from the side
+  const x0 = cx - w / 2, n = 6, top = cy - h / 2, bot = cy + h / 2, amp = 7, K = 48;
+  const outline = () => { hg.beginPath(); for (let i = 0; i <= K; i++) { const t = i / K; hg.lineTo(x0 + w * t, top - amp * Math.abs(Math.sin(t * n * Math.PI))); } for (let i = K; i >= 0; i--) { const t = i / K; hg.lineTo(x0 + w * t, bot + amp * Math.abs(Math.sin(t * n * Math.PI))); } hg.closePath(); };
+  hg.save(); hg.shadowColor = "#000a"; hg.shadowBlur = 10; hg.shadowOffsetY = 4; outline(); hg.fillStyle = metal(0, top - amp, 0, bot + amp, stops); hg.fill(); hg.restore();
+  for (let i = 0; i < n; i++) { const xa = x0 + w * i / n, sw = w / n, g = hg.createLinearGradient(xa, 0, xa + sw, 0); g.addColorStop(0, "#0006"); g.addColorStop(.5, "#ffffff3a"); g.addColorStop(1, "#0006"); hg.fillStyle = g; hg.fillRect(xa, top, sw, h); }   // each convolution catches the light
+  hg.strokeStyle = "#fff5"; hg.lineWidth = 1.2; outline(); hg.stroke();
+  hg.fillStyle = metal(0, top, 0, bot, STEEL); hg.fillRect(x0 - 3, top + 4, 5, h - 8); hg.fillRect(x0 + w - 2, top + 4, 5, h - 8);                                       // end plates
+}
+function gear(cx, cy, r, teeth, ang, stops, a0, a1) {  // clockwork wheel, or a sector gear between angles a0..a1
+  stops = stops || BRASS; const sec = a1 !== undefined, s0 = sec ? a0 : 0, s1 = sec ? a1 : Math.PI * 2, st = Math.PI * 2 / teeth, th = Math.max(3.5, Math.min(6, r * .2)), ro = r + th, P = (rr, a) => hg.lineTo(rr * Math.cos(a), rr * Math.sin(a));
+  const body = () => { hg.beginPath(); if (sec) hg.moveTo(0, 0); for (let a = s0; a < s1 - 1e-6; a += st) { P(r, a); P(r, a + st * .14); P(r + th * .75, a + st * .3); P(ro, a + st * .4); P(ro, a + st * .6); P(r + th * .75, a + st * .7); P(r, a + st * .86); } P(r, s1); hg.closePath(); };
+  hg.save(); hg.translate(cx, cy); hg.rotate(ang);
+  const rg = hg.createRadialGradient(-r * .35, -r * .35, r * .05, 0, 0, ro * 1.1); rg.addColorStop(0, stops[0]); rg.addColorStop(.55, stops[1]); rg.addColorStop(1, stops[2]);
+  hg.save(); hg.shadowColor = "#000c"; hg.shadowBlur = 7; hg.shadowOffsetY = 3; body(); hg.fillStyle = rg; hg.fill(); hg.restore();
+  hg.strokeStyle = "#2a1c08cc"; hg.lineWidth = 1; body(); hg.stroke();
+  hg.lineWidth = 1; hg.strokeStyle = "#00000059"; hg.beginPath(); hg.arc(0, 0, r - 2, s0, s1); hg.stroke(); hg.strokeStyle = "#ffffff59"; hg.beginPath(); hg.arc(0, 0, r - 3.2, s0, s1); hg.stroke();   // bevelled rim
+  const win = (b0, b1, ri, rw) => { hg.beginPath(); hg.arc(0, 0, rw, b0, b1); hg.arc(0, 0, ri, b1, b0, true); hg.closePath(); hg.fillStyle = "#0b0d10"; hg.fill(); hg.strokeStyle = "#ffffff40"; hg.lineWidth = 1; hg.stroke(); };
+  if (sec) win(s0 + .2, s1 - .2, r * .34, r * .74);                                           // cut-out in the sector arm
+  else if (r > 13) { const n = 5, sp = Math.PI * 2 / n; for (let k = 0; k < n; k++) win(k * sp + sp * .16, (k + 1) * sp - sp * .16, r * .36, r * .76); }   // five spokes
+  if (!sec || r > 13) { hg.fillStyle = metal(-r * .3, -r * .3, r * .3, r * .3, [stops[0], stops[2]]); hg.beginPath(); hg.arc(0, 0, Math.max(4, r * .28), 0, 7); hg.fill(); hg.strokeStyle = "#0007"; hg.lineWidth = 1; hg.stroke(); }
+  hg.restore(); pin(cx, cy, Math.max(2.5, r * .13));
+}
+function hairspring(cx, cy, r, wind) { hg.strokeStyle = "#e8edf2cc"; hg.lineWidth = 1; hg.beginPath(); for (let i = 0; i <= 90; i++) { const t = i / 90, a = t * (5.5 * Math.PI + wind) + 1, rr = 2 + (r - 2) * t; hg.lineTo(cx + rr * Math.cos(a), cy + rr * Math.sin(a)); } hg.stroke(); }
+function arcC(cx, cy, r, a0, a1, col, w) { hg.strokeStyle = col; hg.lineWidth = w; hg.lineCap = "butt"; hg.beginPath(); hg.arc(cx, cy, r, (a0 - 90) * Math.PI / 180, (a1 - 90) * Math.PI / 180); hg.stroke(); }
+function dial(cx, cy, r, ang, lbl, deco) {            // the face: bezel, markings, tapered hands, glass
+  hg.save(); hg.shadowColor = "#000d"; hg.shadowBlur = 12; hg.shadowOffsetY = 3; hg.fillStyle = metal(cx - r, cy - r, cx + r, cy + r, ["#a4adb8", "#3a4049", "#0c0e11", "#59626d"]); hg.beginPath(); hg.arc(cx, cy, r + 6, 0, 7); hg.fill(); hg.restore();
+  hg.fillStyle = "#07080a"; hg.beginPath(); hg.arc(cx, cy, r - 1, 0, 7); hg.fill();
+  if (deco) deco();
+  hg.strokeStyle = "#e6ebf0"; hg.lineCap = "butt"; for (let i = 0; i < 36; i++) { const a = i * Math.PI / 18, big = i % 3 === 0; hg.lineWidth = big ? 2 : 1; hg.beginPath(); hg.moveTo(cx + (r - (big ? 11 : 7)) * Math.sin(a), cy - (r - (big ? 11 : 7)) * Math.cos(a)); hg.lineTo(cx + (r - 3) * Math.sin(a), cy - (r - 3) * Math.cos(a)); hg.stroke(); }
+  for (const [a, len, w] of ang) { hg.save(); hg.translate(cx, cy); hg.rotate(a * Math.PI / 180); hg.shadowColor = "#000"; hg.shadowBlur = 4; hg.shadowOffsetY = 2; hg.fillStyle = "#f4f6f8"; hg.beginPath(); hg.moveTo(-w / 2, 9); hg.lineTo(-w / 2, -len + 7); hg.lineTo(0, -len); hg.lineTo(w / 2, -len + 7); hg.lineTo(w / 2, 9); hg.closePath(); hg.fill(); hg.restore(); }
+  hg.fillStyle = metal(cx - 6, cy - 6, cx + 6, cy + 6, ["#9aa3ad", "#2a2f36"]); hg.beginPath(); hg.arc(cx, cy, 6, 0, 7); hg.fill();
+  hg.save(); hg.beginPath(); hg.arc(cx, cy, r - 1, 0, 7); hg.clip(); hg.fillStyle = "#ffffff12"; hg.beginPath(); hg.ellipse(cx - r * .35, cy - r * .55, r * .95, r * .5, -.5, 0, 7); hg.fill(); hg.restore();   // glare on the glass
+  if (lbl) T(lbl, cx, cy + r + 22, 16, "#eef2f6", "center", 600);
 }
 function bar(x, y, label, base, extra, val) { T(label, x, y - 4, 15, "#a3afbd"); hg.fillStyle = "#3cc8ff"; hg.fillRect(x, y, base, 14); if (extra > 0.5) { hg.fillStyle = "#ff9a3c"; hg.fillRect(x + base, y, extra, 14); } T(val, x + base + Math.max(0, extra) + 8, y + 12, 15, "#eef2f6"); }
+const lineFlow = v => clamp(v * 9000, -140, 140);       // pressure change in a line -> dot speed
+
 const FS = Array.from({ length: 70 }, () => ({ x: R(0, 430), y: R(70, 330) }));
-function asiScene(dt, r) {
-  const p = ambient(S.h), q = qOf(S.ias), qi = Math.max(0, L.pt - L.ps), qn = Math.min(1.2, qi / qOf(160)), tas = S.ias / Math.sqrt(sig(S.h));
+function asiScene(r) {
+  const dt = HDT, p = ambient(S.h), q = qOf(S.ias), qi = Math.max(0, L.pt - L.ps), qn = Math.min(1.2, qi / qOf(160)), tas = S.ias / Math.sqrt(sig(S.h));
+  const pul = .5 + .5 * Math.sin(hT * 4), pF = lineFlow(L.dpt), sF = lineFlow(L.dps), blocked = blockedRam();
   // left: the pitot tube in the airstream
   T("1  The pitot tube in the airstream", 14, 30, 20, "#ff9a3c", "left", 600);
-  const blocked = blockedRam();
-  for (const m of FS) {
-    m.x += tas * 2.4 * dt; const inRow = Math.abs(m.y - 200) < 13;
-    if (inRow && m.x > 146 && m.x < 410) { m.x = R(-30, 0); m.y = R(70, 330); }
-    if (m.x > 440) { m.x = R(-30, 0); m.y = R(70, 330); }
-    hg.strokeStyle = "#9fdcff"; hg.lineWidth = 2; hg.beginPath(); hg.moveTo(m.x, m.y); hg.lineTo(m.x - 4 - tas * .06, m.y); hg.stroke();
+  hg.strokeStyle = "#9fdcff"; hg.lineWidth = 2; hg.lineCap = "round";
+  for (const m of FS) {                                  // streamlines bend around the tube; the centre one rams in and stops
+    m.x += tas * 2.4 * dt; const d = m.y - 200, ad = Math.abs(d), mid = ad < 6;
+    if (mid && m.x > 144 || m.x > 440) { m.x = R(-30, 0); m.y = R(70, 330); continue; }
+    const ramp = clamp((m.x - 96) / 50, 0, 1) * clamp((455 - m.x) / 40, 0, 1), y = mid ? m.y : m.y + (d < 0 ? -1 : 1) * Math.max(0, 26 - ad) * ramp;
+    const sl = mid ? clamp((150 - m.x) / 70, .15, 1) : 1;
+    hg.globalAlpha = mid ? .4 + .6 * sl : .85; hg.beginPath(); hg.moveTo(m.x, y); hg.lineTo(m.x - (4 + tas * .06) * sl, y); hg.stroke();
   }
+  hg.globalAlpha = 1;
   T("relative wind →", 14, 62, 15, "#a3afbd");
+  if (!blocked) { const rad = 26 + 8 * pul + qn * 14, g = hg.createRadialGradient(150, 200, 2, 150, 200, rad); g.addColorStop(0, "#ff9a3cdd"); g.addColorStop(1, "#ff9a3c00"); hg.fillStyle = g; hg.beginPath(); hg.arc(150, 200, rad, 0, 7); hg.fill(); }
   const tg = hg.createLinearGradient(0, 184, 0, 216); tg.addColorStop(0, "#eef1f4"); tg.addColorStop(.5, "#aab2bb"); tg.addColorStop(1, "#6b7480");
-  hg.fillStyle = tg; hg.beginPath(); hg.roundRect(146, 182, 270, 36, 12); hg.fill();
+  hg.fillStyle = tg; rrect(146, 182, 270, 36, 12); hg.fill();
   hg.fillStyle = "#14171b"; hg.fillRect(150, 191, 262, 18);
   cloud("ch", 10, 152, 193, 256, 14, "#3cc8ff"); cloud("chq", qn * 16, 152, 193, 256, 14, "#ff9a3c");
-  if (!blocked) { hg.fillStyle = "#ff9a3c"; for (let i = 0; i < 6; i++) { hg.globalAlpha = .25 + .12 * i; hg.beginPath(); hg.arc(150 - i * 5, 200, 6 - i * .6, 0, 7); hg.fill(); } hg.globalAlpha = 1; }
-  else { hg.fillStyle = "#e8251a"; hg.beginPath(); hg.arc(148, 200, 13, 0, 7); hg.fill(); T("blocked", 148, 238, 15, "#ff8a7a", "center"); }
-  pipe([[405, 182], [405, 120], [430, 120]], "#ff9a3c", 8);
+  if (blocked) { hg.fillStyle = "#e8251a"; hg.beginPath(); hg.arc(148, 200, 13, 0, 7); hg.fill(); T("blocked", 148, 238, 15, "#ff8a7a", "center"); }
+  hg.fillStyle = metal(395, 0, 415, 0, STEEL); hg.fillRect(395, 112, 20, 72);                 // mast up to the wing
+  pipe([[405, 182], [405, 120], [436, 120]], "#ff9a3c", 8); flow("ap1", [[405, 182], [405, 120], [436, 120]], pF, "#fff1dc", 4);
+  T("to the airspeed indicator", 400, 108, 14, "#ffd0a0", "right");
   T("air stops here:", 140, 168, 15, "#ffd0a0", "right"); T("total pressure", 140, 184, 15, "#ffd0a0", "right");
-  T(`static pressure Ps   ${p.toFixed(2)} in. Hg`, 14, 352, 16, "#9fdcff");
-  T(`dynamic pressure q = ½ρV²   ${q.toFixed(3)} in. Hg (${(q * 70.726).toFixed(1)} lb/ft²)`, 14, 374, 16, "#ffd0a0");
-  T(`total Pt = Ps + q   ${(p + q).toFixed(2)} in. Hg`, 14, 396, 16, "#eef2f6");
+  T(`static pressure (still air)   ${p.toFixed(2)} in. Hg`, 14, 352, 16, "#9fdcff");
+  T(`+ ram pressure from speed   ${q.toFixed(2)} in. Hg`, 14, 374, 16, "#ffd0a0");
+  T(`= total pressure in the pitot line   ${(p + q).toFixed(2)} in. Hg`, 14, 396, 16, "#eef2f6");
   // right: inside the airspeed indicator
   hg.save(); hg.translate(hNar ? 0 : 460, hNar ? 420 : 0);
   T("2  Inside the airspeed indicator", 14, 30, 20, "#3cc8ff", "left", 600);
   caseBox(20, 50, 400, 270);
   const w = 70 + 80 * qn, cx = 40 + w / 2 + 20, cy = 190;
-  cloud("ac", 36, 30, 62, 380, 248, "#3cc8ff", (x, y) => Math.abs(x - cx) < w / 2 + 6 && Math.abs(y - cy) < 72 || Math.hypot(x - 350, y - 130) < 60);
-  capsule(cx, cy, w, 120, "#c58b3a");
+  cloud("ac", 36, 30, 62, 380, 248, "#3cc8ff", (x, y) => Math.abs(x - cx) < w / 2 + 6 && Math.abs(y - cy) < 72 || Math.hypot(x - 356, y - 130) < 60);
+  capsule(cx, cy, w, 120, BRASS);
   cloud("ad", 12, cx - w / 2 + 6, cy - 54, w - 12, 108, "#3cc8ff"); cloud("adq", qn * 22, cx - w / 2 + 6, cy - 54, w - 12, 108, "#ff9a3c");
-  pipe([[0, cy], [cx - w / 2, cy]], "#ff9a3c", 9); pipe([[380, 0], [380, 50]], "#3cc8ff", 9);
+  pipe([[0, cy], [cx - w / 2, cy]], "#ff9a3c", 9); flow("ap2", [[0, cy], [cx - w / 2, cy]], pF, "#fff1dc", 3);
+  pipe([[380, 0], [380, 50]], "#3cc8ff", 9); flow("as", [[380, 0], [380, 50]], sF, "#e4f7ff", 2);
   T("pitot in", 4, cy - 14, 14, "#ffd0a0"); T("static in", 372, 14, 14, "#9fdcff", "right");
-  const rk = cx + w / 2, ang = aA(r.asi) * Math.PI / 180;
-  hg.strokeStyle = "#d7dde4"; hg.lineWidth = 4; hg.beginPath(); hg.moveTo(rk, cy); hg.lineTo(250, cy); hg.lineTo(268, cy - 12 - 8 * qn); hg.stroke();
-  gear(285, 168, 24, 10, -qn * 1.2, "#8d97a3"); gear(350, 130, 10, 8, ang, "#d7dde4");
-  T("rocking shaft", 225, cy + 26, 14, "#a3afbd", "center"); T("sector gear", 256, 152, 14, "#a3afbd", "right");
-  dial(350, 130, 55, [[aA(r.asi), 46, 4]], `${fmt(Math.max(0, r.asi))} KIAS`);
+  // pressure arrows: q pushes the diaphragm wall out, static in the case pushes back
+  const rk = cx + w / 2, ql = (6 + 34 * qn) * (.88 + .12 * pul);
+  for (const dy of [-36, 36]) { arrow(rk - 6 - ql, cy + dy, ql, 0, "#ff9a3c", 4); arrow(rk + 26, cy + dy, -18, 0, "#3cc8ff", 3); }
+  if (qn > .08) T("ram", rk - 14 - ql, cy - 31, 15, "#ffd0a0", "right", 600);
+  const ang = aA(r.asi) * Math.PI / 180, sw = -(qn - .5) * .62, ph = (110 - qn * 36) * Math.PI / 180, ex = 254 + 40 * Math.cos(ph), ey = 152 + 40 * Math.sin(ph);
+  gear(300, 152, 8, 6, -sw * 34 / 8 + .5, STEEL); hairspring(300, 152, 15, ang * .5);                 // pinion on the hand staff, with its hairspring
+  gear(254, 152, 34, 26, sw, BRASS, -1.05, 1.05);                                             // sector gear on the rocking shaft
+  rod([[254, 152], [ex, ey]]); rod([[rk + 2, cy], [ex, ey]]);
+  T("rocking shaft", 236, cy + 30, 14, "#a3afbd", "center"); T("sector gear", 250, 104, 14, "#a3afbd", "center"); T("pinion + hairspring", 296, 86, 14, "#a3afbd", "right");
+  hg.strokeStyle = "#a3afbd88"; hg.lineWidth = 1; hg.beginPath(); hg.moveTo(292, 90); hg.lineTo(299, 138); hg.stroke();
+  dial(356, 130, 50, [[aA(r.asi), 42, 5]], `${fmt(Math.max(0, r.asi))} KIAS`, () => { arcC(356, 130, 41, aA(33), aA(85), "#f2f2f2", 3); arcC(356, 130, 46, aA(44), aA(129), "#2fbf4f", 4); arcC(356, 130, 46, aA(129), aA(163), "#f5c518", 4); arcC(356, 130, 45.5, aA(163) - 1.5, aA(163) + 1.5, "#e8251a", 7); });
   T("diaphragm", cx, cy + 92, 15, "#ffd0a0", "center");
-  bar(20, 350, "inside the diaphragm: Ps + q", 200, qn * 130, `${(L.pt).toFixed(2)}`);
-  bar(20, 392, "in the case: Ps", 200, 0, `${(L.ps).toFixed(2)}`);
-  T("orange difference = q: it moves the needle", 20, 424, 14, "#ffd0a0");
+  bar(20, 350, "inside the diaphragm: static + ram", 200, qn * 130, `${(L.pt).toFixed(2)}`);
+  bar(20, 392, "in the case: static only", 200, 0, `${(L.ps).toFixed(2)}`);
+  T("orange difference = ram pressure: it moves the needle", 20, 424, 14, "#ffd0a0");
   hg.restore();
   const tEl = $("hTas"); if (tEl) tEl.textContent = `${fmt(S.ias)} KIAS at ${fmt(S.h)} ft is about ${fmt(tas)} KTAS`;
 }
-function altScene(dt, r) {
+const AIR = Array.from({ length: 190 }, () => { let h; do { h = Math.random() * 14000; } while (Math.random() > Math.pow(pStd(h) / P0, 2.2)); return { h, x: R(70, 180), ph: R(0, 6.283) }; });
+function altScene(r) {
+  const sF = lineFlow(L.dps), pul = .5 + .5 * Math.sin(hT * 4);
   T("1  Static pressure at the airplane", 14, 30, 20, "#3cc8ff", "left", 600);
-  const top = 60, bot = 380, hy = h => bot - h / 14000 * (bot - top);
-  for (let i = 0; i < 240; i++) { const h = ((i * 977) % 14000), yy = hy(h), x = 70 + ((i * 53) % 110); if (Math.random() < pStd(h) / P0 * .9) { hg.fillStyle = "#3cc8ff"; hg.globalAlpha = .7; hg.beginPath(); hg.arc(x + R(-1.5, 1.5), yy + R(-1.5, 1.5), 2.6, 0, 7); hg.fill(); } }
+  const top = 60, bot = 380, hy = h => bot - h / 14000 * (bot - top), ay = hy(clamp(S.h, 0, 14000));
+  hg.fillStyle = "#3cc8ff1c"; hg.fillRect(64, top, 122, ay - top);                    // the column of air above the airplane
+  hg.fillStyle = "#3cc8ff";
+  for (const m of AIR) { hg.globalAlpha = m.h > S.h ? .95 : .45; hg.beginPath(); hg.arc(m.x + 3 * Math.sin(hT * 1.3 + m.ph), hy(m.h) + 3 * Math.cos(hT * 1.1 + m.ph * 2), 2.6, 0, 7); hg.fill(); }
   hg.globalAlpha = 1; hg.strokeStyle = "#4a5361"; hg.lineWidth = 1;
   for (let h = 0; h <= 14000; h += 2000) { const yy = hy(h); hg.beginPath(); hg.moveTo(64, yy); hg.lineTo(186, yy); hg.stroke(); T(h ? fmt(h) : "sea level", 58, yy + 5, 14, "#a3afbd", "right"); T(pStd(h).toFixed(2), 192, yy + 5, 14, "#9fdcff"); }
-  const ay = hy(Math.min(14000, Math.max(0, S.h)));
-  hg.fillStyle = "#fff"; hg.beginPath(); hg.moveTo(150, ay); hg.lineTo(118, ay - 8); hg.lineTo(118, ay + 8); hg.closePath(); hg.fill();
-  T(`airplane ${fmt(S.h)} ft`, 250, ay - 6, 16, "#eef2f6"); T(`Ps ${L.ps.toFixed(2)} in. Hg`, 250, ay + 14, 16, "#9fdcff");
+  if (ay - top > 46) { const span = ay - top - 30; for (let k = 0; k < 2; k++) { const yy = top + ((hT * 34 + k * span / 2) % span); arrow(236, yy, 0, 16, "#9fdcff", 3); } }   // weight of the air pressing down
+  hg.save(); hg.translate(128, ay + 1.5 * Math.sin(hT * 2.2)); hg.rotate(-clamp(S.vs / 1500, -1, 1) * .3);          // the airplane, pitched with the climb
+  hg.fillStyle = "#fff"; hg.beginPath(); hg.ellipse(0, 0, 24, 5, 0, 0, 7); hg.fill(); hg.beginPath(); hg.moveTo(-22, -2); hg.lineTo(-29, -15); hg.lineTo(-20, -15); hg.lineTo(-11, -2); hg.closePath(); hg.fill();
+  hg.fillStyle = "#b9c4cf"; hg.beginPath(); hg.ellipse(3, 3, 10, 3, 0, 0, 7); hg.fill(); hg.restore();
+  T(`airplane ${fmt(S.h)} ft`, 250, ay - 6, 16, "#eef2f6"); T(`static ${L.ps.toFixed(2)} in. Hg`, 250, ay + 14, 16, "#9fdcff");
   T("more air above = more weight", 250, 352, 15, "#a3afbd"); T("= more pressure (more dots)", 250, 372, 15, "#a3afbd"); T("≈ 1 in. Hg per 1,000 ft", 250, 392, 15, "#a3afbd");
   hg.save(); hg.translate(hNar ? 0 : 460, hNar ? 420 : 0);
   T("2  Inside the altimeter", 14, 30, 20, "#3cc8ff", "left", 600);
   caseBox(20, 50, 400, 270);
-  const hn = Math.max(0, Math.min(1, (P0 - L.ps) / (P0 - pStd(14000)))), wh = 16 + 20 * hn;
+  const hn = Math.tanh((paOf(L.ps) - 5500) / 2500), wh = 27 + 14 * hn;                   // capsule thickness (movement exaggerated)
   cloud("lc", L.ps / P0 * 60, 30, 62, 380, 248, "#3cc8ff", (x, y) => x > 40 && x < 210 && y > 300 - 3 * (wh + 6) - 6 || Math.hypot(x - 340, y - 128) < 66 || y > 304);
   let yy = 300;
-  for (let i = 0; i < 3; i++) { yy -= wh + 6; hg.fillStyle = "#b8c0c9"; hg.strokeStyle = "#eef2f6"; hg.lineWidth = 2; hg.beginPath(); hg.ellipse(125, yy + wh / 2, 80, wh / 2, 0, 0, 7); hg.fill(); hg.stroke(); hg.strokeStyle = "#6b7480"; hg.setLineDash([6, 5]); hg.beginPath(); hg.moveTo(55, yy + wh / 2); hg.lineTo(195, yy + wh / 2); hg.stroke(); hg.setLineDash([]); }
-  hg.fillStyle = "#6b7480"; hg.fillRect(60, 300, 130, 8);
+  for (let i = 0; i < 3; i++) {
+    yy -= wh + 6; const my = yy + wh / 2, K = 40, prof = t => Math.pow(Math.sin(Math.PI * t), .55) * wh / 2 + 1.6 * Math.sin(t * 9 * Math.PI) * Math.sin(Math.PI * t);
+    const shape = () => { hg.beginPath(); for (let k = 0; k <= K; k++) hg.lineTo(45 + 160 * k / K, my - prof(k / K)); for (let k = K; k >= 0; k--) hg.lineTo(45 + 160 * k / K, my + prof(k / K)); hg.closePath(); };
+    hg.fillStyle = metal(0, yy + wh, 0, yy + wh + 6, STEEL); hg.fillRect(117, yy + wh - 2, 16, 10);                                   // spacer between capsules
+    hg.save(); hg.shadowColor = "#000b"; hg.shadowBlur = 9; hg.shadowOffsetY = 4; shape(); hg.fillStyle = metal(0, yy, 0, yy + wh, ["#f6dcb4", "#c99660", "#8a5c34", "#6d4626", "#b98a56"]); hg.fill(); hg.restore();
+    hg.strokeStyle = "#fff7"; hg.lineWidth = 1.3; hg.beginPath(); for (let k = 2; k <= K - 2; k++) hg.lineTo(45 + 160 * k / K, my - prof(k / K) + 1.5); hg.stroke();      // light on the top skin
+    hg.strokeStyle = "#2c1d0ecc"; hg.lineWidth = 1.5; hg.beginPath(); hg.moveTo(47, my); hg.lineTo(203, my); hg.stroke();                                         // soldered seam
+    hg.fillStyle = metal(0, my - 3, 0, my + 3, STEEL); hg.fillRect(41, my - 2.5, 7, 5); hg.fillRect(202, my - 2.5, 7, 5);
+  }
+  hg.fillStyle = metal(0, 299, 0, 305, STEEL); hg.fillRect(54, 299, 142, 6);
+  const pl = (8 + 30 * clamp((L.ps - 17) / 13, 0, 1)) * (.88 + .12 * pul);            // static pressure squeezing the stack
+  for (const ax of [62, 92]) arrow(ax, yy - 6 - pl, 0, pl, "#3cc8ff", 4);
   T("aneroid wafers: sealed, almost no air inside", 125, 318, 13, "#a3afbd", "center");
-  hg.strokeStyle = "#d7dde4"; hg.lineWidth = 4; hg.beginPath(); hg.moveTo(125, yy); hg.lineTo(125, yy - 14); hg.lineTo(230, yy - 14); hg.lineTo(258, 150); hg.stroke();
-  gear(262, 150, 18, 9, hn * 3, "#8d97a3");
+  const th = hn * .5, hand = r.alt / 1000 * Math.PI * 2, ax = 236 - 36 * Math.cos(th), ayy = 236 - 36 * Math.sin(th);   // gear train: sector → wheel → hand pinion
+  gear(236, 196, 24, 18, -hand * 7 / 24, BRASS);
+  gear(236, 165, 7, 5, hand + .3, STEEL);
+  gear(236, 236, 30, 22, th, BRASS, -Math.PI / 2 - .95, -Math.PI / 2 + .95);
+  gear(236, 196, 8, 6, -hand * 7 / 24, STEEL);
+  rod([[236, 236], [ax, ayy]]); rod([[125, yy + 2], [125, yy - 10], [ax, ayy]]);
+  T("gear train", 236, 290, 14, "#a3afbd", "center");
   const a = Math.max(0, r.alt); dial(340, 128, 60, [[a / 100000 * 360, 60, 1.5], [(a % 10000) / 10000 * 360, 32, 6], [(a % 1000) / 1000 * 360, 52, 3]], `${fmt(r.alt)} ft`);
-  pipe([[0, 100], [20, 100]], "#3cc8ff", 9); T("static in", 4, 88, 14, "#9fdcff");
-  hg.fillStyle = "#3a424d"; hg.beginPath(); hg.arc(404, 247, 14, 0, 7); hg.fill(); hg.fillStyle = "#d7dde4"; hg.fillRect(338, 236, 50, 22); T(S.kol.toFixed(2), 363, 253, 15, "#111", "center", 700);
+  pipe([[0, 100], [30, 100]], "#3cc8ff", 9); flow("ls", [[0, 100], [30, 100]], sF, "#e4f7ff", 2); T("static in", 4, 88, 14, "#9fdcff");
+  hg.save(); hg.translate(404, 247); hg.rotate((S.kol - P0) * 12); hg.fillStyle = metal(-14, -14, 14, 14, ["#7d8793", "#2a2f36", "#555e69"]); hg.beginPath(); for (let i = 0; i < 24; i++) { const a = i * Math.PI / 12, rr = i % 2 ? 14 : 12.5; hg.lineTo(rr * Math.cos(a), rr * Math.sin(a)); } hg.closePath(); hg.fill(); hg.fillStyle = "#eef2f6"; hg.fillRect(-1.5, -12, 3, 8); hg.restore();
+  hg.fillStyle = "#d7dde4"; hg.fillRect(338, 236, 50, 22); T(S.kol.toFixed(2), 363, 253, 15, "#111", "center", 700);
   T("Kollsman knob", 416, 280, 14, "#a3afbd", "right");
   const off = Math.round((S.kol - P0) * 1000);
-  T(`setting ${S.kol.toFixed(2)}: scale shifted ${off >= 0 ? "+" : ""}${fmt(off)} ft from standard`, 20, 352, 16, "#eef2f6");
-  T(`pressure altitude ${fmt(paOf(L.ps))} ft · indicated ${fmt(r.alt)} ft`, 20, 376, 16, "#9fdcff");
-  T(`wafers expand as Ps falls: ${L.ps.toFixed(2)} in. Hg now`, 20, 400, 16, "#a3afbd");
+  T(`less pressure → wafers expand → hands show higher`, 20, 352, 16, "#eef2f6");
+  T(`static pressure now ${L.ps.toFixed(2)} in. Hg · altimeter shows ${fmt(r.alt)} ft`, 20, 376, 16, "#9fdcff");
+  T(`Kollsman ${S.kol.toFixed(2)}: 1 inch of setting ≈ 1,000 ft on the hands`, 20, 400, 16, "#a3afbd");
   hg.restore();
 }
 const LK = Array.from({ length: 10 }, (_, i) => ({ s: i / 10 }));
-function vsiScene(dt, r) {
+function vsiScene(r) {
+  const dt = HDT, sF = lineFlow(L.dps), pul = .5 + .5 * Math.sin(hT * 4);
   T("1  Actual climb rate vs what the VSI shows", 14, 30, 20, "#3cc8ff", "left", 600);
-  const x0 = 50, x1 = 420, y0 = 60, y1 = 300, ym = (y0 + y1) / 2, sy = v => ym - Math.max(-2000, Math.min(2000, v)) / 2000 * (y1 - y0) / 2;
+  const x0 = 50, x1 = 420, y0 = 60, y1 = 300, ym = (y0 + y1) / 2, sy = v => ym - clamp(v, -2000, 2000) / 2000 * (y1 - y0) / 2;
   hg.strokeStyle = "#323943"; hg.lineWidth = 1;
   for (const v of [-2000, -1000, 0, 1000, 2000]) { hg.beginPath(); hg.moveTo(x0, sy(v)); hg.lineTo(x1, sy(v)); hg.stroke(); T(v > 0 ? "+" + v / 1000 + "k" : v / 1000 + (v ? "k" : ""), x0 - 6, sy(v) + 5, 13, "#a3afbd", "right"); }
   const tNow = simT, sx = t => x1 - (tNow - t) / 40 * (x1 - x0);
-  for (const [k, col, dash] of [["vs", "#eef2f6", [6, 5]], ["vsi", "#3cc8ff", []]]) { hg.strokeStyle = col; hg.lineWidth = 3; hg.setLineDash(dash); hg.beginPath(); hist.forEach((h, i) => i ? hg.lineTo(sx(h.t), sy(h[k])) : hg.moveTo(sx(h.t), sy(h[k]))); hg.stroke(); }
+  for (const [k, col, dash] of [["vs", "#eef2f6", [6, 5]], ["vsi", "#3cc8ff", []]]) { hg.strokeStyle = col; hg.lineWidth = 3; hg.setLineDash(dash); hg.beginPath(); hist.forEach((h, i) => i ? hg.lineTo(sx(h.t), sy(h[k])) : hg.moveTo(sx(h.t), sy(h[k]))); hg.lineTo(x1, sy(k === "vs" ? S.vs : r.vsi)); hg.stroke(); }
   hg.setLineDash([]);
+  const ya = sy(S.vs), yv = sy(r.vsi);                                               // live ends of both curves, and the gap between them
+  if (Math.abs(ya - yv) > 7) { hg.strokeStyle = "#ff9a3c"; hg.lineWidth = 2; hg.setLineDash([3, 4]); hg.beginPath(); hg.moveTo(x1, ya); hg.lineTo(x1, yv); hg.stroke(); hg.setLineDash([]); T("lag", x1 - 10, (ya + yv) / 2 + 5, 15, "#ff9a3c", "right", 600); }
+  hg.fillStyle = "#eef2f6"; hg.beginPath(); hg.arc(x1, ya, 5, 0, 7); hg.fill();
+  hg.save(); hg.shadowColor = "#3cc8ff"; hg.shadowBlur = 8 + 8 * pul; hg.fillStyle = "#3cc8ff"; hg.beginPath(); hg.arc(x1, yv, 6, 0, 7); hg.fill(); hg.restore();
   T("— — actual", x0, y1 + 24, 15, "#eef2f6"); T("—— VSI", x0 + 100, y1 + 24, 15, "#3cc8ff"); T("last 40 s (sim time)", x1, y1 + 24, 14, "#a3afbd", "right");
   T("Press Climb, then Level: the VSI curve lags the actual one.", 14, 360, 15, "#a3afbd");
   T(`Actual ${(S.vs > 0 ? "+" : "") + fmt(S.vs)} fpm · VSI ${(r.vsi > 0 ? "+" : "") + fmt(r.vsi)} fpm`, 14, 384, 16, "#eef2f6");
   hg.save(); hg.translate(hNar ? 0 : 460, hNar ? 420 : 0);
   T("2  Inside the VSI", 14, 30, 20, "#3cc8ff", "left", 600);
   caseBox(20, 50, 400, 260);
-  const dn = Math.max(-1.2, Math.min(1.2, (L.pc - L.ps) / (6 * (2000 / 60) * Math.abs(dpdh(paOf(L.ps)))))), w = 140 - 60 * dn, cx = 140, cy = 175;
-  cloud("vc", 40, 30, 62, 380, 238, "#3cc8ff", (x, y) => Math.abs(x - cx) < w / 2 + 6 && Math.abs(y - cy) < 62 || Math.hypot(x - 345, y - 130) < 60);
-  cloud("vcq", Math.max(0, dn) * 26, 30, 62, 380, 238, "#ff9a3c", (x, y) => Math.abs(x - cx) < w / 2 + 6 && Math.abs(y - cy) < 62 || Math.hypot(x - 345, y - 130) < 60);
-  capsule(cx, cy, w, 100, "#3a8fb5");
+  const full = 6 * (2000 / 60) * Math.abs(dpdh(paOf(L.ps))), dn = clamp((L.pc - L.ps) / full, -1.2, 1.2), w = 140 - 60 * dn, cx = 140, cy = 175;
+  const out = (x, y) => Math.abs(x - cx) < w / 2 + 6 && Math.abs(y - cy) < 62 || Math.hypot(x - 345, y - 130) < 60;
+  cloud("vc", 40, 30, 62, 380, 238, "#3cc8ff", out); cloud("vcq", Math.max(0, dn) * 26, 30, 62, 380, 238, "#ff9a3c", out);
+  capsule(cx, cy, w, 100, BRONZE);
   cloud("vd", 12, cx - w / 2 + 6, cy - 44, w - 12, 88, "#3cc8ff"); cloud("vdq", Math.max(0, -dn) * 16, cx - w / 2 + 6, cy - 44, w - 12, 88, "#ff9a3c");
+  const al = (8 + 28 * Math.abs(dn)) * (.88 + .12 * pul);                             // which side is winning
+  if (dn > .03) for (const ax of [cx - 30, cx + 30]) { arrow(ax, cy - 62 - al, 0, al, "#ff9a3c", 4); arrow(ax, cy + 62 + al, 0, -al, "#ff9a3c", 4); }
+  if (dn < -.03) for (const ax of [cx - 30, cx + 30]) { arrow(ax, cy - 10, 0, -Math.min(al, 34), "#ff9a3c", 4); arrow(ax, cy + 10, 0, Math.min(al, 34), "#ff9a3c", 4); }
   pipe([[cx, 395], [cx, cy + 50]], "#3cc8ff", 9); pipe([[cx, 350], [280, 350], [280, 318]], "#3cc8ff", 7);
-  hg.fillStyle = "#556070"; hg.fillRect(270, 306, 20, 10);
+  flow("vs1", [[cx, 395], [cx, cy + 50]], sF, "#e4f7ff", 4);
+  const fl = (L.ps - L.pc) / full, act = Math.abs(fl) > .02;                          // + = air flowing into the case
+  hg.fillStyle = metal(0, 303, 0, 318, BRASS); hg.fillRect(267, 303, 26, 15); hg.strokeStyle = "#0008"; hg.lineWidth = 1; hg.strokeRect(267, 303, 26, 15); hg.fillStyle = "#0e1115"; hg.fillRect(279, 303, 2, 15);   // restrictor fitting with a pin-hole orifice
+  if (act) { hg.strokeStyle = "#ffd24a"; hg.globalAlpha = .9 - .6 * pul; hg.lineWidth = 3; hg.beginPath(); hg.arc(280, 311, 13 + 7 * pul, 0, 7); hg.stroke(); hg.globalAlpha = 1; }
   T("static in", cx + 10, 392, 14, "#9fdcff"); T("calibrated leak", 300, 342, 15, "#ffd24a");
-  const flow = (L.ps - L.pc) / (6 * (2000 / 60) * Math.abs(dpdh(paOf(L.ps))));   // + = air flowing into the case
-  for (const d of LK) { d.s += flow * dt * 1.2; d.s = (d.s % 1 + 1) % 1; const y = 350 - d.s * 60; hg.fillStyle = Math.abs(flow) > .02 ? "#ff9a3c" : "#ff9a3c44"; hg.beginPath(); hg.arc(280, y, 3.2, 0, 7); hg.fill(); }
+  if (act) T(fl > 0 ? "air seeping in" : "air seeping out", 300, 360, 14, "#ffd0a0");
+  for (const d of LK) { d.s += fl * dt * 1.2; d.s = (d.s % 1 + 1) % 1; const y = 350 - d.s * 60; hg.fillStyle = act ? "#ff9a3c" : "#ff9a3c44"; hg.beginPath(); hg.arc(280, y, 3.2, 0, 7); hg.fill(); }
   const rk = cx + w / 2;
-  hg.strokeStyle = "#d7dde4"; hg.lineWidth = 4; hg.beginPath(); hg.moveTo(rk, cy); hg.lineTo(262, cy); hg.lineTo(282, 150); hg.stroke();
-  gear(282, 150, 16, 8, -dn * 1.5, "#8d97a3");
+  gear(266, 132, 17, 12, -dn * 1.5, BRASS);
+  rod([[rk + 2, cy], [252, cy], [258 + 5 * dn, 144]]);
   dial(345, 130, 55, [[aV(r.vsi), 46, 4]], `${(r.vsi > 0 ? "+" : "") + fmt(Math.round(r.vsi / 10) * 10)} fpm`);
-  T("diaphragm: static direct", cx, cy - 64, 14, "#9fdcff", "center");
-  T(dn > .03 ? "case pressure higher → diaphragm squeezed → needle UP" : dn < -.03 ? "case pressure lower → diaphragm swells → needle DOWN" : "case and diaphragm equal → needle at zero", 20, 420 - 0, 15, "#eef2f6");
+  T("diaphragm: static direct", cx, 74, 14, "#9fdcff", "center");
+  T(dn > .03 ? "case pressure higher → diaphragm squeezed → needle UP" : dn < -.03 ? "case pressure lower → diaphragm swells → needle DOWN" : "case and diaphragm equal → needle at zero", 20, 420, 15, "#eef2f6");
   hg.restore();
 }
 function how(dt, r) {
   simT += dt * S.ts; if ((histT += dt * S.ts) > 0.25) { histT = 0; hist.push({ t: simT, vs: S.vs, vsi: r.vsi }); while (hist.length && simT - hist[0].t > 40) hist.shift(); }
+  hT += dt; HDT = dt; demoTick(dt);
+  if ((statT += dt) > 0.2) { statT = 0; $("howStat").textContent = `${S.vsT > 0 ? "Climbing" : S.vsT < 0 ? "Descending" : "Level"} ${(S.vs > 0 ? "+" : "") + fmt(Math.round(S.vs / 10) * 10)} fpm · ${fmt(S.ias)} KIAS · ${fmt(S.h)} ft`; }
   const rc = hc.getBoundingClientRect(); if (rc.bottom < 0 || rc.top > innerHeight) return;    // off screen: skip drawing
-  hg.setTransform(HDPR, 0, 0, HDPR, 0, 0); hg.clearRect(0, 0, HW, HH);
-  if (!hNar) { hg.strokeStyle = "#323943"; hg.beginPath(); hg.moveTo(450, 20); hg.lineTo(450, 410); hg.stroke(); }
-  (howTab === "asi" ? asiScene : howTab === "alt" ? altScene : vsiScene)(dt, r);
+  hg.setTransform(HDPR, 0, 0, HDPR, 0, 0); hg.clearRect(0, 0, HW, HH); hg.globalAlpha = 1; hg.setLineDash([]);
+  if (!hNar) { hg.strokeStyle = "#323943"; hg.lineWidth = 1; hg.beginPath(); hg.moveTo(450, 20); hg.lineTo(450, 410); hg.stroke(); }
+  (howTab === "asi" ? asiScene : howTab === "alt" ? altScene : vsiScene)(r);
+  const f = FOCUS[howTab][howFocus]; if (f) focusBox(f[1] + (f[0] && !hNar ? 460 : 0), f[2] + (f[0] && hNar ? 420 : 0), f[3], f[4]);
 }
 
 // ---------------- draw loop ----------------
@@ -591,7 +795,7 @@ function frame(now) {
     const rate = d.k === "pit" ? L.dpt : L.dps, v = Math.max(-260, Math.min(260, rate * 9000));
     d.s += v * dt; if (d.s < 0) d.s += d.len; if (d.s > d.len) d.s -= d.len;
     const p = d.path.getPointAtLength(d.s); d.e.setAttribute("cx", p.x); d.e.setAttribute("cy", p.y);
-    d.e.setAttribute("opacity", Math.abs(v) > 4 ? 1 : .35);
+    d.e.setAttribute("opacity", Math.abs(v) > 4 ? 1 : .32 + .14 * Math.sin(now / 450 + d.s * .04));
   }
   // blockages drawn on the parts
   plug($("plugRam"), S.fail === "ram" || S.fail === "pd" || S.fail === "all", 150, 186, 13, "#e8251a");
@@ -608,8 +812,8 @@ function frame(now) {
   $("capA").setAttribute("d", bellows(680, 124, wA, 44, 6));
   $("rodA").setAttribute("x1", 680 + wA); $("rodA").setAttribute("y1", 124); $("rodA").setAttribute("x2", 886); $("rodA").setAttribute("y2", 124);
   rotm(mA, 920, 120, aA(r.asi));
-  const hw = Math.max(0, Math.min(1, paOf(L.ps) / 14000)), wh = 12 + 12 * hw;
-  $("waf").innerHTML = [0, 1, 2].map(i => { const y = 316 - i * (wh + 4); return `<ellipse cx="770" cy="${y}" rx="54" ry="${wh / 2}" fill="#b8c0c9" stroke="#eef2f6" stroke-width="2"/><path d="M720 ${y} h100" stroke="#6b7480" stroke-dasharray="6 5"/>`; }).join("");
+  const wh = 15 + 7 * Math.tanh((paOf(L.ps) - 5500) / 2500);
+  $("waf").innerHTML = [0, 1, 2].map(i => { const y = 316 - i * (wh + 4); return `<ellipse cx="770" cy="${y}" rx="54" ry="${wh / 2}" fill="url(#bronze)" stroke="#f3dcb8" stroke-width="1.5"/><path d="M716 ${y} h108" stroke="#3a2812" stroke-width="1.5"/>`; }).join("");
   const topW = 316 - 2 * (wh + 4) - wh / 2;
   $("rodL").setAttribute("x1", 824); $("rodL").setAttribute("y1", topW); $("rodL").setAttribute("x2", 886); $("rodL").setAttribute("y2", topW);
   rotm(mL, 920, 284, (r.alt % 1000) / 1000 * 360);
@@ -627,7 +831,7 @@ function frame(now) {
   $("rL").innerHTML = `shows <b>${fmt(r.alt)} ft</b><br><span class="${cls(r.alt - r.trueAlt, 30)}">actual ${fmt(r.trueAlt)} ft</span>`;
   $("rV").innerHTML = `shows <b>${(r.vsi > 0 ? "+" : "") + fmt(Math.round(r.vsi / 10) * 10)}</b><br><span class="${cls(r.vsi - r.trueVs, 80)}">actual ${(S.vs > 0 ? "+" : "") + fmt(Math.round(S.vs / 10) * 10)} fpm</span>`;
   if ((liveT += dt) > 0.25) { liveT = 0; $("live").innerHTML = liveText(r); }
-  how(dt, r);
+  try { how(dt, r); } catch (err) { if (!frame.warned) { frame.warned = true; console.error(err); } }
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
