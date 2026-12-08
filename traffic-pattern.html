@@ -151,7 +151,7 @@ svg text{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:60
 <footer>
   Training aid only. 7S3 data: FAA record effective 26 November 2026, as listed by AirNav. Procedure sources: AIM 4-3-2 to 4-3-5, AC 90-66C, Airplane Flying Handbook (FAA-H-8083-3C) chapter 8, 14 CFR 91.113 and 91.126.
   Always check the Chart Supplement for the real traffic direction and pattern altitude, and your POH for speeds. Headings and wind are magnetic
-  (METAR wind is true; ATIS and tower wind is magnetic). The diagram is north up and not for navigation.
+  (wind in a written METAR is true). The diagram is north up and not for navigation.
 </footer>
 
 <script>
@@ -222,7 +222,7 @@ function routes(){
       intro:`The standard entry when you arrive from the pattern side. It gives you time to see everyone in the pattern.`,
       pts:[[...at45(2.3),T,0,0],[...at45(0.9),T,0,1],[...J,T,0.35,2],...finish(3)],
       steps:[
-        {t:"Plan 10 miles out", x:`Tune CTAF 123.05, listen, get nearby weather, confirm runway ${r}. Be at ${msl(T)} well before the pattern.`, r:call(`10 miles ${compass(brg(...world(1,1.4)))}, ${msl(T)}, inbound for landing runway ${r}`)},
+        {t:"Plan 10 miles out", x:`Tune CTAF 123.05, listen, get nearby weather, confirm runway ${r}. Be at ${msl(T)} well before the pattern.`, r:call(`10 miles ${compass(brg(...world(1,1.4)))}, inbound for landing runway ${r}`)},
         {t:"On the 45", x:`Heading ${hdg(h.down + 45*sgn())}, level at pattern altitude, aimed at a point abeam the middle of the runway. Do not descend into the pattern.`, r:call(`on the 45 for ${sw} downwind runway ${r}`)},
         mid(2,`Turn ${otherTurn()} 45° to join. Give way to traffic already on downwind.`),
         ...finishSteps
@@ -252,8 +252,8 @@ function routes(){
       ],
       src:"AFH chapter 8, figure 8-3B; AC 90-66C appendix A."
     },
-    straight:{ name:"Straight-in", tag:["bad","Discouraged at non-towered"], group:"in",
-      intro:`The FAA discourages VFR straight-in approaches because of midair risk. A straight-in has <b>no priority</b> over traffic in the pattern. Twin Oaks has no tower, so join the pattern. (At a towered airport ATC may clear you for a straight-in.)`,
+    straight:{ name:"Straight-in", tag:["bad","Discouraged"], group:"in",
+      intro:`The FAA discourages VFR straight-in approaches because of midair risk. A straight-in has <b>no priority</b> over traffic in the pattern. At Twin Oaks, join the pattern.`,
       pts:[[-3.3,0,T,0,0],[-2.2,0,T*0.9,0,1],[-1.2,0,T*0.5,0,2],[-HALF+0.12,0,0]],
       steps:[
         {t:"Announce 8 to 10 miles out", x:`Listen first. If others are in the pattern, join the pattern instead.`, r:call(`10 miles ${compass(rwyHdg()+180)}, straight-in runway ${r}`)},
@@ -262,15 +262,15 @@ function routes(){
       ],
       src:"AC 90-66C paragraphs 8.2.1 and 9.11.1; AIM 4-3-3 note."
     },
-    base:{ name:"Direct base", tag:["warn","When ATC instructs"], group:"in",
-      intro:`“Enter ${sw} base runway ${r}” is normal at a towered airport, and the radio calls below are tower examples. Twin Oaks has no tower, so avoid it here: you cut into the flow where pilots are not looking for you.`,
+    base:{ name:"Direct base", tag:["warn","Not recommended"], group:"in",
+      intro:`Joining straight onto base is not the standard entry: you cut into the flow where pilots may not be looking for you. Use the 45° to downwind instead. Know what it looks like so you can watch for others doing it.`,
       pts:[[-HALF-W,2.7,T,0,0],[-HALF-W,1.5,T,0,1],[-HALF-W,0,T*0.45,R,2],[-HALF+0.12,0,0]],
       steps:[
-        {t:"Call the tower before Class D", x:`Establish two-way communication, state position and ATIS, and read back the instruction.`, r:`“Tower, Skyhawk 65KD, 8 miles ${compass(brg(...world(-1.2,2.7)))}, inbound with Alpha.”`},
-        {t:"Base leg", x:`Heading ${hdg(h.base)}. Start at pattern altitude and descend as you would on a normal base.`, r:`“Enter ${sw} base runway ${r}, 5KD.”`},
-        {t:"Final", x:`Heading ${hdg(h.final)}. Do not land without a clearance.`, r:`“Cleared to land runway ${r}, 5KD.”`}
+        {t:"Announce 10 miles out", x:`Listen on CTAF 123.05 first. If anyone is in the pattern, join on the 45 instead.`, r:call(`10 miles ${compass(brg(...world(-1.2,2.7)))}, inbound for ${sw} base runway ${r}`)},
+        {t:"Base leg", x:`Heading ${hdg(h.base)}. Give way to traffic already in the pattern. Start at pattern altitude and descend as you would on a normal base.`, r:call(`${sw} base runway ${r}`)},
+        {t:"Final", x:`Heading ${hdg(h.final)}. Check the runway is clear. Go around if there is any conflict.`, r:call(`final runway ${r}`)}
       ],
-      src:"AIM 4-3-2."
+      src:"AC 90-66C paragraph 11.3; AFH chapter 8."
     },
     dstraight:{ name:"Straight out", tag:["ok","Departure"], group:"out",
       intro:`Leaving the area on runway heading.`,
@@ -497,7 +497,6 @@ function altitude(a){
 function spoken(t){
   return t.replace(/[“”]/g,"")
     .replace(/\b65KD\b/g, "six five kilo delta")
-    .replace(/\b5KD\b/g, "five kilo delta")
     .replace(/runway (\d\d)/gi, (m,r) => "runway " + digits(r))
     .replace(/([\d,]+) ft/g, (m,a) => altitude(a))
     .replace(/\b45\b/g, "forty five");
