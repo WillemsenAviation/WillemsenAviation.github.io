@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Mental Math">
+<meta name="theme-color" content="#16233a">
+<title>Flight Mental Math</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Literata:opsz,wght@7..72,400;7..72,600&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#f6f1e6;--card:#fffdf7;--ink:#16233a;--mute:#5d6678;--line:#e1d8c4;--acc:#1f5fbf;--ok:#1f7a3b;--bad:#b3261e}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--paper);color:var(--ink);font-family:Literata,Georgia,serif;line-height:1.45;font-size:16px;
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+h1,h2,h3,button,label,.big,.lab{font-family:"Barlow Condensed","Arial Narrow",sans-serif}
+header{background:var(--ink);color:#fff;padding:16px 18px}
+header a{color:#c9d2e0;font-size:14px;text-decoration:none}
+h1{margin:4px 0 0;font-size:clamp(28px,6vw,38px);line-height:1.05}
+header p{margin:4px 0 0;color:#c9d2e0;font-size:14px}
+main{max-width:760px;margin:0 auto;padding:12px}
+.tabs{display:flex;gap:6px;margin:4px 0 12px}
+.tabs button{flex:1;font-size:20px}
+button{font-size:18px;font-weight:600;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:10px;padding:8px 14px;min-height:44px;cursor:pointer}
+button.on{background:var(--ink);border-color:var(--ink);color:#fff}
+button.go{background:var(--acc);border-color:var(--acc);color:#fff}
+button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:1px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:12px}
+.lab{font-size:13px;letter-spacing:1px;text-transform:uppercase;color:var(--mute)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.chips button{font-size:16px;min-height:38px;padding:5px 12px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;text-align:center}
+.stats div{background:var(--ink);color:#fff;border-radius:8px;padding:6px 2px}
+.stats b{display:block;font-family:"Barlow Condensed",sans-serif;font-size:24px;line-height:1}
+.stats span{font-size:11px;letter-spacing:1px;text-transform:uppercase;color:#c9d2e0}
+.q{font-size:21px;margin:6px 0 12px}
+.row{display:flex;gap:8px;align-items:center}
+input{font:inherit;font-size:24px;border:1px solid var(--line);border-radius:10px;padding:6px 10px;background:#fff;color:var(--ink);min-height:48px;width:100%;min-width:0}
+.unit{font-family:"Barlow Condensed",sans-serif;font-size:18px;color:var(--mute);white-space:nowrap}
+.fb{margin-top:12px;font-size:18px;font-weight:600}
+.fb.ok{color:var(--ok)}.fb.bad{color:var(--bad)}
+ol.steps{margin:8px 0 0;padding-left:22px}
+ol.steps li{margin:3px 0}
+.hint{color:var(--mute);font-size:14px;margin-top:8px}
+h2{font-size:24px;margin:0 0 6px}
+.rule{border-top:1px solid var(--line);padding:10px 0}
+.rule:first-of-type{border-top:0}
+.rule h3{margin:0;font-size:20px}
+.rule p{margin:4px 0}
+.ex{background:#f1ebdc;border-radius:8px;padding:6px 10px;font-size:15px}
+table{border-collapse:collapse;margin:6px 0;font-size:15px}
+td,th{border:1px solid var(--line);padding:3px 10px;text-align:center}
+th{font-family:"Barlow Condensed",sans-serif;font-size:15px}
+.gph{display:flex;gap:8px;align-items:center;margin-top:10px}
+.gph input{width:90px;font-size:18px;min-height:38px}
+footer{max-width:760px;margin:0 auto;padding:0 16px 30px;font-size:13px;color:var(--mute)}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header><div style="max-width:760px;margin:0 auto">
+  <a href="../index.html">← All apps</a>
+  <h1>Flight Mental Math</h1>
+  <p>Quick, round-number math for descents, wind, fuel and distance.</p>
+</div></header>
+<main>
+  <div class="tabs">
+    <button id="tPractice" class="on">Practice</button>
+    <button id="tRules">Rules</button>
+  </div>
+
+  <section id="practice">
+    <div class="card">
+      <div class="lab">Topics</div>
+      <div class="chips" id="topics"></div>
+      <div class="gph"><span class="lab">My fuel burn</span><input id="gph" type="number" inputmode="decimal" min="3" max="30" step="0.5"><span class="unit">GPH</span></div>
+    </div>
+    <div class="card">
+      <div class="stats">
+        <div><b id="sScore">0/0</b><span>Right</span></div>
+        <div><b id="sStreak">0</b><span>Streak</span></div>
+        <div><b id="sBest">0</b><span>Best</span></div>
+        <div><b id="sTime">–</b><span>Avg sec</span></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="lab" id="qTopic"></div>
+      <div class="q" id="qText"></div>
+      <form id="ansForm" class="row" autocomplete="off">
+        <input id="ans" type="text" inputmode="decimal" aria-label="Your answer">
+        <span class="unit" id="qUnit"></span>
+      </form>
+      <div class="row" style="margin-top:10px">
+        <button class="go" id="check" style="flex:1">Check</button>
+        <button id="show">Show how</button>
+        <button id="next">Next →</button>
+      </div>
+      <div class="fb" id="fb"></div>
+      <ol class="steps" id="steps"></ol>
+    </div>
+  </section>
+
+  <section id="rules" hidden>
+    <div class="card">
+      <h2>Speed to miles per minute</h2>
+      <div class="rule">
+        <p>Groundspeed ÷ 60 = miles per minute. Drop the zero and divide by 6.</p>
+        <table><tr><th>Groundspeed</th><td>60</td><td>90</td><td>120</td><td>150</td><td>180</td></tr>
+        <tr><th>Miles / min</th><td>1</td><td>1.5</td><td>2</td><td>2.5</td><td>3</td></tr></table>
+        <p class="ex">120 kt → 12 ÷ 6 = 2 miles a minute. Use groundspeed, not airspeed.</p>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Descent planning</h2>
+      <div class="rule"><h3>3 steps</h3>
+        <p>1. Altitude to lose, rounded to the nearest thousand.<br>2. Minutes to the fix = distance ÷ miles per minute.<br>3. Descent rate = altitude to lose ÷ minutes.</p>
+        <p class="ex">Lose 4,000 ft, 20 miles out at 120 kt (2 a minute) → 10 minutes → 400 ft/min.</p></div>
+      <div class="rule"><h3>3-to-1 rule (when to start down)</h3>
+        <p>Thousands of feet to lose × 3 = miles out to start down.</p>
+        <p class="ex">Lose 5,000 ft → 5 × 3 = start 15 miles out.</p></div>
+      <div class="rule"><h3>Descent rate for a normal 3° path</h3>
+        <p>Groundspeed × 5 = feet per minute.</p>
+        <p class="ex">100 kt → 100 × 5 = 500 ft/min.</p></div>
+      <div class="rule"><h3>1° = 100 ft per mile</h3>
+        <p class="ex">3° path → 300 ft per mile. Over 3 miles → 900 ft.</p></div>
+    </div>
+    <div class="card">
+      <h2>Wind</h2>
+      <div class="rule"><h3>Clock rule for crosswind</h3>
+        <p>Angle between wind and runway or course, read as minutes on a clock:</p>
+        <table><tr><th>Angle</th><td>15°</td><td>30°</td><td>45°</td><td>60° or more</td></tr>
+        <tr><th>Crosswind</th><td>¼</td><td>½</td><td>¾</td><td>all of it</td></tr></table>
+        <p class="ex">Wind 30° off at 20 kt → ½ × 20 = 10 kt crosswind.</p></div>
+      <div class="rule"><h3>Headwind</h3>
+        <p>Small angle (30° or less): almost all of the wind is headwind. At 45°: about ¾. At 60°: about ½. At 90°: none.</p></div>
+      <div class="rule"><h3>Wind correction angle</h3>
+        <p>Crosswind ÷ miles per minute (true airspeed ÷ 60) = degrees to correct. Turn into the wind.</p>
+        <p class="ex">10 kt crosswind at 120 kt (2 a minute) → 10 ÷ 2 = 5°.</p></div>
+      <div class="rule"><h3>Groundspeed</h3>
+        <p>True airspeed − headwind (or + tailwind).</p></div>
+    </div>
+    <div class="card">
+      <h2>Fuel</h2>
+      <div class="rule"><h3>Fuel used</h3><p>Fuel burn × hours. 30 min = half, 15 min = a quarter.</p>
+        <p class="ex">8 GPH for 1 h 30 min → 8 + 4 = 12 gal.</p></div>
+      <div class="rule"><h3>Endurance</h3><p>Gallons ÷ fuel burn = hours.</p>
+        <p class="ex">32 gal at 8 GPH → 4 hours.</p></div>
+      <div class="rule"><h3>Weight</h3><p>Avgas weighs 6 lb per gallon.</p>
+        <p class="ex">20 gal → 120 lb.</p></div>
+      <div class="rule"><h3>VFR reserve</h3><p>Day: 30 minutes. Night: 45 minutes (14 CFR 91.151).</p>
+        <p class="ex">At 8 GPH: day reserve 4 gal, night reserve 6 gal.</p></div>
+    </div>
+    <div class="card">
+      <h2>Distance and time</h2>
+      <div class="rule"><p>Distance = miles per minute × minutes.<br>Groundspeed = miles flown in 6 minutes × 10.</p>
+        <p class="ex">12 miles in 6 minutes → 120 kt.</p></div>
+      <div class="rule"><h3>60-to-1 rule</h3><p>1° off course at 60 miles = 1 mile off. At 30 miles = ½ mile.</p></div>
+    </div>
+  </section>
+</main>
+<footer>For study only. Do practice drills on the ground or with an instructor watching. Always use your POH and current FAA guidance.</footer>
+<script>
+const $=s=>document.querySelector(s);
+const store={get(k,d){try{const v=localStorage.getItem('mm_'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},
+  set(k,v){try{localStorage.setItem('mm_'+k,JSON.stringify(v))}catch(e){}}};
+const R=a=>a[Math.floor(Math.random()*a.length)];
+const n=x=>(+(+x).toFixed(2)).toLocaleString();
+const hdg=h=>String(((h%360)+360)%360||360).padStart(3,'0');
+const mpmOf=gs=>gs/60;
+
+/* Every problem uses round numbers so the answer is easy in your head. */
+const GEN={
+ 'Descent':[
+  ()=>{const gs=R([60,90,120,150,180]);return{q:`Groundspeed ${gs} kt. Miles per minute?`,a:gs/60,u:'mi/min',
+    steps:[`Drop the zero: ${gs/10}`,`Divide by 6: ${gs/10} ÷ 6 = ${n(gs/60)}`]}},
+  ()=>{const gs=R([60,90,120,150,180]),m=gs/60,t=R([4,6,8,10,12,15,20]),d=m*t;
+    return{q:`${n(d)} miles to go at ${gs} kt. How many minutes?`,a:t,u:'min',
+    steps:[`${gs} kt = ${n(m)} miles a minute`,`${n(d)} ÷ ${n(m)} = ${t} minutes`]}},
+  ()=>{const gs=R([90,120,150]),m=gs/60,t=R([5,10]),lose=R([2,3,4,5,6]),d=m*t,top=lose*1000+R([1000,1500,2000]);
+    return{q:`Cruising at ${top.toLocaleString()} ft. Pattern altitude ${(top-lose*1000).toLocaleString()} ft. ${n(d)} miles out at ${gs} kt. Descent rate to get there?`,
+    a:lose*1000/t,u:'ft/min',steps:[`Altitude to lose: ${(lose*1000).toLocaleString()} ft`,`${gs} kt = ${n(m)} miles a minute → ${n(d)} ÷ ${n(m)} = ${t} minutes`,`${(lose*1000).toLocaleString()} ÷ ${t} = ${n(lose*1000/t)} ft/min`]}},
+  ()=>{const lose=R([2,3,4,5,6,7,8,9]);return{q:`You need to lose ${(lose*1000).toLocaleString()} ft. How many miles out do you start down (3-to-1 rule)?`,a:lose*3,u:'miles',
+    steps:[`Thousands of feet: ${lose}`,`${lose} × 3 = ${lose*3} miles`]}},
+  ()=>{const gs=R([60,70,80,90,100,110,120]);return{q:`Groundspeed ${gs} kt on a normal 3° descent. About what descent rate?`,a:gs*5,u:'ft/min',
+    steps:[`Groundspeed × 5`,`${gs} × 5 = ${gs*5} ft/min`]}},
+  ()=>{const deg=R([2,3,4]),mi=R([1,2,3,4,5]);return{q:`On a ${deg}° path, how many feet do you descend in ${mi} miles?`,a:deg*100*mi,u:'ft',
+    steps:[`1° = 100 ft per mile, so ${deg}° = ${deg*100} ft per mile`,`${deg*100} × ${mi} = ${deg*100*mi} ft`]}}
+ ],
+ 'Wind':[
+  ()=>{const ang=R([15,30,45,60,90]),ws=R([8,12,16,20,24]),f={15:.25,30:.5,45:.75,60:1,90:1}[ang],rwy=R([9,18,27,36,4,13,22,31]),
+    side=R([1,-1]),wd=rwy*10+side*ang;
+    return{q:`Runway ${rwy}. Wind ${hdg(wd)}° at ${ws} kt. Crosswind?`,a:ws*f,u:'kt',
+    steps:[`Runway heading ${hdg(rwy*10)}°. Wind is ${ang}° off`,`${ang}° on the clock = ${ang>=60?'all of it':{15:'¼',30:'½',45:'¾'}[ang]}`,`${ws} × ${f} = ${n(ws*f)} kt`]}},
+  ()=>{const tas=R([60,90,120,150]),m=tas/60,xw=m*R([2,4,5,6,8,10]);
+    return{q:`Crosswind ${xw} kt. True airspeed ${tas} kt. Wind correction angle?`,a:xw/m,u:'°',
+    steps:[`${tas} kt = ${n(m)} miles a minute`,`${xw} ÷ ${n(m)} = ${n(xw/m)}°`]}},
+  ()=>{const tas=R([60,120]),m=tas/60,ws=R([10,20]),crs=R([0,30,60,90,120,180,210,270,300,330]),side=R([1,-1]),wca=ws/m;
+    return{q:`Course ${hdg(crs)}°. Wind from ${hdg(crs+90*side)}° at ${ws} kt (straight across). True airspeed ${tas} kt. What heading do you fly?`,
+    a:((crs+side*wca)%360+360)%360||360,circ:true,u:'°',
+    steps:[`Wind is 90° off, so all ${ws} kt is crosswind`,`${tas} kt = ${n(m)} miles a minute → ${ws} ÷ ${n(m)} = ${n(wca)}°`,`Wind from the ${side>0?'right':'left'}, turn ${side>0?'right':'left'}: ${hdg(crs)} ${side>0?'+':'−'} ${n(wca)} = ${hdg(crs+side*wca)}°`]}},
+  ()=>{const tas=R([90,100,110,120]),hw=R([5,10,15,20]),tail=Math.random()<.3;
+    return{q:`True airspeed ${tas} kt with a ${hw} kt ${tail?'tailwind':'headwind'}. Groundspeed?`,a:tail?tas+hw:tas-hw,u:'kt',
+    steps:[`${tas} ${tail?'+':'−'} ${hw} = ${tail?tas+hw:tas-hw} kt`]}},
+  ()=>{const ws=R([10,20,30]),tas=R([60,120]);return{q:`True airspeed ${tas} kt, wind ${ws} kt. Biggest wind correction you could ever need?`,a:ws/(tas/60),u:'°',
+    steps:[`Biggest correction is when the wind is straight across`,`${ws} ÷ ${n(tas/60)} miles a minute = ${n(ws/(tas/60))}°`]}}
+ ],
+ 'Fuel':[
+  ()=>{const g=gphR(),t=R([30,60,90,120,150,180,15,45]);return{q:`Burning ${n(g)} GPH. Fuel used in ${tStr(t)}?`,a:g*t/60,u:'gal',
+    steps:[`${tStr(t)} = ${n(t/60)} hours`,`${n(g)} × ${n(t/60)} = ${n(g*t/60)} gal`]}},
+  ()=>{const g=R([6,8,10,12]),h=R([2,2.5,3,3.5,4,4.5,5]),f=g*h;return{q:`${f} gallons usable at ${g} GPH. How many hours of fuel?`,a:h,u:'hours',
+    steps:[`${f} ÷ ${g} = ${h} hours`]}},
+  ()=>{const gal=R([5,10,15,20,25,30,38,40]);return{q:`How much does ${gal} gallons of avgas weigh?`,a:gal*6,u:'lb',
+    steps:[`Avgas is 6 lb a gallon`,`${gal} × 6 = ${gal*6} lb`]}},
+  ()=>{const g=gphR(),night=Math.random()<.5,t=night?45:30;return{q:`VFR ${night?'night':'day'} reserve at ${n(g)} GPH. How many gallons?`,a:g*t/60,u:'gal',
+    steps:[`${night?'Night':'Day'} reserve is ${t} minutes = ${night?'¾':'½'} hour`,`${n(g)} × ${night?'0.75':'0.5'} = ${n(g*t/60)} gal`]}},
+  ()=>{const gs=R([60,90,120]),m=gs/60,t=R([30,60,90,120]),d=m*t,g=R([6,8,10]);
+    return{q:`Trip is ${d} miles at ${gs} kt. Burning ${g} GPH. Fuel for the trip?`,a:g*t/60,u:'gal',
+    steps:[`${gs} kt = ${n(m)} miles a minute → ${d} ÷ ${n(m)} = ${t} min`,`${t} min = ${n(t/60)} hours`,`${g} × ${n(t/60)} = ${n(g*t/60)} gal`]}},
+  ()=>{const g=R([6,8,10]),start=R([30,36,40,48]),t=R([30,60,90,120]);return{q:`Took off with ${start} gal. Flown ${tStr(t)} at ${g} GPH. Fuel left?`,a:start-g*t/60,u:'gal',
+    steps:[`Used: ${g} × ${n(t/60)} = ${n(g*t/60)} gal`,`${start} − ${n(g*t/60)} = ${n(start-g*t/60)} gal`]}}
+ ],
+ 'Distance':[
+  ()=>{const gs=R([60,90,120,150]),m=gs/60,t=R([4,6,10,12,20,30]);return{q:`Groundspeed ${gs} kt. How far do you go in ${t} minutes?`,a:m*t,u:'miles',
+    steps:[`${gs} kt = ${n(m)} miles a minute`,`${n(m)} × ${t} = ${n(m*t)} miles`]}},
+  ()=>{const gs=R([80,90,100,110,120,130,140]);return{q:`You covered ${gs/10} miles in 6 minutes. Groundspeed?`,a:gs,u:'kt',
+    steps:[`6 minutes is 1/10 of an hour`,`${gs/10} × 10 = ${gs} kt`]}},
+  ()=>{const t=R([10,15,20,30]),gs=R([60,90,120]),d=gs*t/60;return{q:`Checkpoints ${d} miles apart took ${t} minutes. Groundspeed?`,a:gs,u:'kt',
+    steps:[`${d} ÷ ${t} = ${n(d/t)} miles a minute`,`${n(d/t)} × 60 = ${gs} kt`]}},
+  ()=>{const deg=R([1,2,3,5]),dist=R([30,60,120]);return{q:`You are ${deg}° off course, ${dist} miles from the station. How many miles off course?`,a:deg*dist/60,u:'miles',
+    steps:[`60-to-1: 1° at 60 miles = 1 mile`,`${deg} × ${dist} ÷ 60 = ${n(deg*dist/60)} miles`]}}
+ ]
+};
+function tStr(t){const h=Math.floor(t/60),m=t%60;return (h?h+' h':'')+(h&&m?' ':'')+(m?m+' min':'')}
+function gphR(){const g=+$('#gph').value||8;return Math.random()<.6?g:R([6,8,10,12])}
+
+let topics=store.get('topics',Object.keys(GEN)), st=store.get('stats',{r:0,n:0,s:0,b:0,secs:0});
+let cur=null, t0=0, done=false;
+$('#gph').value=store.get('gph',8);
+$('#gph').addEventListener('change',()=>store.set('gph',+$('#gph').value||8));
+
+function drawTopics(){const box=$('#topics');box.innerHTML='';
+  Object.keys(GEN).forEach(k=>{const b=document.createElement('button');b.textContent=k;b.className=topics.includes(k)?'on':'';
+    b.onclick=()=>{topics=topics.includes(k)?topics.filter(x=>x!==k):[...topics,k];if(!topics.length)topics=[k];store.set('topics',topics);drawTopics();nextQ()};
+    box.appendChild(b)})}
+function drawStats(){$('#sScore').textContent=st.r+'/'+st.n;$('#sStreak').textContent=st.s;$('#sBest').textContent=st.b;
+  $('#sTime').textContent=st.n?Math.round(st.secs/st.n):'–'}
+function nextQ(){const k=R(topics);cur=GEN[k][Math.floor(Math.random()*GEN[k].length)]();cur.topic=k;
+  $('#qTopic').textContent=k;$('#qText').textContent=cur.q;$('#qUnit').textContent=cur.u;
+  $('#ans').value='';$('#fb').textContent='';$('#fb').className='fb';$('#steps').innerHTML='';done=false;t0=Date.now();
+  $('#ans').focus({preventScroll:true})}
+function showSteps(){$('#steps').innerHTML=cur.steps.map(s=>'<li>'+s+'</li>').join('')}
+function near(v){const a=cur.a;if(cur.circ){const d=Math.abs(((v-a)%360+540)%360-180);return d<=2}
+  const tol=Math.max(Math.abs(a)*0.05,a<20?0.3:1);return Math.abs(v-a)<=tol}
+function check(){const v=parseFloat($('#ans').value.replace(/,/g,''));if(isNaN(v)){$('#ans').focus();return}
+  const ok=near(v);
+  if(!done){done=true;st.n++;st.secs+=Math.min(120,(Date.now()-t0)/1000);
+    if(ok){st.r++;st.s++;st.b=Math.max(st.b,st.s)}else st.s=0;store.set('stats',st);drawStats()}
+  $('#fb').className='fb '+(ok?'ok':'bad');
+  $('#fb').textContent=ok?`Right — ${n(cur.a)} ${cur.u}`:`Answer: ${n(cur.a)} ${cur.u}`;showSteps()}
+$('#ansForm').onsubmit=e=>{e.preventDefault();done?nextQ():check()};
+$('#check').onclick=check;$('#next').onclick=nextQ;$('#show').onclick=showSteps;
+$('#sScore').parentElement.ondblclick=()=>{st={r:0,n:0,s:0,b:st.b,secs:0};store.set('stats',st);drawStats()};
+function tab(p){$('#practice').hidden=!p;$('#rules').hidden=p;$('#tPractice').className=p?'on':'';$('#tRules').className=p?'':'on'}
+$('#tPractice').onclick=()=>tab(true);$('#tRules').onclick=()=>tab(false);
+drawTopics();drawStats();nextQ();
+</script>
+<style>wa-mark{display:block;position:absolute;top:calc(env(safe-area-inset-top,0px) + 3px);right:calc(env(safe-area-inset-right,0px) + 8px);z-index:2147483647;pointer-events:none;-webkit-user-select:none;user-select:none;font:600 10px/1 system-ui,-apple-system,sans-serif;letter-spacing:.4px;text-transform:none;color:#8a8f99;opacity:.75;white-space:nowrap}@media (max-width:600px){wa-mark{top:calc(env(safe-area-inset-top,0px) + 1px);font-size:8.5px}}@media screen and (min-width:601px){wa-mark{position:fixed;top:4px;font-size:12px;padding:3px 7px;border-radius:5px;background:rgba(22,35,58,.6);color:#fff;opacity:.9}}@media print{wa-mark{display:none}}</style>
+<wa-mark>WillemsenAviation&#8482;</wa-mark>
+</body>
+</html>
