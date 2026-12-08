@@ -17,6 +17,28 @@
   .tabs button small { display:block; font-weight:400; font-size:11.5px; color:var(--mut); white-space:normal; }
   .tabs button.on { background:var(--acc); border-color:var(--acc); color:#fff; } .tabs button.on small { color:#dbe7fa; }
   body.pg-lift .p-air, body.pg-air .p-lift, body.pg-forces .p-lift, body.pg-forces .p-air, body.pg-forces main { display:none !important; }
+  body.pg-wings .p-lift, body.pg-wings .p-air, body.pg-wings main { display:none !important; }
+  #page4 { display:none; padding:12px; } body.pg-wings #page4 { display:block; }
+  #page4 > .card { margin:0 0 12px; }
+  .w4h { font-size:18px; margin:20px 0 2px; } .w4s { color:var(--mut); font-size:13px; margin:0 0 10px; line-height:1.45; }
+  .w4grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(290px, 1fr)); gap:12px; }
+  .w4grid .card { margin:0; display:flex; flex-direction:column; }
+  .w4grid h3 { font-size:15.5px; margin:0 0 6px; }
+  .w4grid canvas, .w4pair canvas { width:100%; display:block; border-radius:6px; }
+  .w4what { font-size:13.5px; margin:8px 0 6px; line-height:1.4; }
+  .pc { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .pc h4 { font-size:11.5px; text-transform:uppercase; letter-spacing:.05em; margin:0 0 3px; } .pc .pro h4 { color:#17692d; } .pc .con h4 { color:#a3271c; }
+  .pc ul { margin:0; padding-left:1.1em; font-size:13px; line-height:1.4; } .pc li { margin:2px 0; }
+  .pc .none { color:var(--mut); font-size:12.5px; font-style:italic; line-height:1.35; }
+  .w4n { font-size:12.5px; background:#fffbea; border:1px solid #f0e2a8; border-radius:6px; padding:6px 8px; margin-top:8px; line-height:1.4; }
+  .cite { font-size:11.5px; color:var(--mut); margin-top:auto; padding-top:8px; line-height:1.35; }
+  .w4grid label.row { margin:6px 0 0; }
+  .w4pair { display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:12px; margin:12px 0; align-items:start; } .w4pair .card { margin:0; }
+  #page4 .sub { font-size:13px; color:var(--mut); margin:0 0 8px; line-height:1.45; } #page4 .terms.one { grid-template-columns:1fr; }
+  @media (max-width:1250px) and (min-width:761px) { .tabs button small { display:none; } }
+  @media (max-width:900px) { .w4pair { grid-template-columns:1fr; } }
+  @media (max-width:760px) { #page4 { padding:8px; } .w4grid { gap:8px; } .tabs button { font-size:12.5px; padding:6px 2px; } }
+  @media (max-width:420px) { .pc { grid-template-columns:1fr; } }
   #page3 { display:none; grid-template-columns:repeat(2, minmax(0,1fr)); gap:12px; padding:12px; align-items:start; }
   body.pg-forces #page3 { display:grid; }
   #page3 .card { margin:0; } #page3 .full { grid-column:1 / -1; }
@@ -251,7 +273,7 @@
   <h1>Thin Air Lift Lab</h1>
   <span>How a wing makes lift, and what the air does to it</span>
   <button id="teachBtn" title="a step-by-step lesson path through the lab">&#9654; Teach it</button>
-  <nav class="tabs" id="tabs" aria-label="Pages"><button data-pg="lift" class="on">1 · Lift<small>wing, angle of attack, stalls, drag</small></button><button data-pg="air">2 · Density<small>density altitude and lift</small></button><button data-pg="forces">3 · Forces<small>four forces, stability, turns</small></button></nav>
+  <nav class="tabs" id="tabs" aria-label="Pages"><button data-pg="lift" class="on">1 · Lift<small>wing, angle of attack, stalls, drag</small></button><button data-pg="air">2 · Density<small>density altitude and lift</small></button><button data-pg="forces">3 · Forces<small>four forces, stability, turns</small></button><button data-pg="wings">4 · Wings<small>wing types, flaps, geometry</small></button></nav>
 </header>
 <details class="about p-lift" id="about" open>
   <summary><b>Page 1: how a wing makes lift.</b> A wing makes lift by turning the airflow: air speeds up over the curved upper surface and its pressure drops, while the wing deflects air downward. Watch it in the wind tunnel, then change the three things the pilot controls.</summary>
@@ -576,33 +598,7 @@
       <li><b>Dihedral (lateral stability):</b> the wings angle up. In a sideslip the low wing meets the air at a bigger angle, makes more lift, and rolls back level.</li>
       <li><b>High wing:</b> the weight hangs below the wing. That helps too (keel effect).</li>
       <li><b>Vertical fin (directional stability):</b> works like a weathervane. If the nose yaws, the air hits the side of the fin and pushes the tail back.</li>
-    </ul>
-  </div>
-
-  <div class="card" id="cPlan">
-    <h2>Wing shape: aspect ratio</h2>
-    <p class="sub"><b>Aspect ratio = span &times; span &divide; wing area.</b> A long, narrow wing has less tip for its size, so weaker vortices and less induced drag.</p>
-    <canvas id="chPlan" width="440" height="230"></canvas>
-    <label class="row"><div class="lab">Aspect ratio of the second wing <b id="v_par"></b></div><input id="par" type="range" min="4" max="25" step="0.5" value="18"></label>
-    <div class="big3" id="plBig"></div>
-    <ul class="terms one">
-      <li><b>Cessna 150M:</b> 33 ft 4 in span, 160 sq ft. Aspect ratio about 7.</li>
-      <li><b>Glider:</b> very long, narrow wings. Low induced drag, flat glide.</li>
-      <li>Both wings here have the same area, weight and speed. Only the shape changes.</li>
-    </ul>
-  </div>
-
-  <div class="card" id="cWash">
-    <h2>Wing twist: the root stalls first</h2>
-    <p class="sub"><b>Washout:</b> the wing is twisted so the tip sits at a lower angle than the root. Raise the angle of attack and watch where the stall starts.</p>
-    <canvas id="chWash" width="440" height="220"></canvas>
-    <label class="row"><div class="lab">Angle of attack at the root <b id="v_wa"></b></div><input id="wa" type="range" min="10" max="19" step="0.5" value="12"></label>
-    <div class="big3" id="waBig"></div>
-    <ul class="terms one">
-      <li>The stall starts at the root and moves out toward the tips.</li>
-      <li>The root's burble shakes the tail: buffet warns you.</li>
-      <li>The ailerons are near the tips, so they keep working into the stall.</li>
-      <li>Illustration only. The angles are not Cessna 150M numbers.</li>
+      <li>Dihedral, incidence, sweepback, aspect ratio and washout: <a class="golink" data-pg="wings" style="color:var(--acc);font-weight:600;cursor:pointer">page 4, Wing geometry &rsaquo;</a></li>
     </ul>
   </div>
 
@@ -649,6 +645,82 @@
     </ul>
   </div>
   <div class="card quiz full" id="quizForces"><h2>Check yourself: forces, stability and turns</h2><div class="qbody"></div></div>
+</div>
+<div id="page4">
+  <div class="card p3intro"><b>Page 4: wings and flaps.</b> Types of wings, flaps and other lift devices, and the geometry of a wing. Every pro and con here is one the FAA states, with the handbook and page on each card. Where the FAA states none, the card says so. Sources: Pilot's Handbook of Aeronautical Knowledge (PHAK, FAA-H-8083-25C) and Airplane Flying Handbook (AFH, FAA-H-8083-3C). N66589 notes come from the Cessna 150M POH.</div>
+  <h2 class="w4h" id="w4posH">Wing position and number</h2><p class="w4s">Where the wing sits on the fuselage, and how many wings.</p><div class="w4grid" id="w4pos"></div>
+  <h2 class="w4h" id="w4planH">Wing planforms</h2><p class="w4s">The planform is the shape of the wing seen from directly above. Red shading shows where the FAA says the stall starts. The PHAK and AFH text does not cover the delta wing, so it is left out.</p><div class="w4grid" id="w4plan"></div>
+  <h2 class="w4h" id="w4flapH">Trailing-edge flaps</h2><p class="w4s">Flaps increase both lift and induced drag at any angle of attack. They let one wing give a high cruise speed and a low landing speed. Up to about 15° gives mostly lift. Past 15° gives a large increase in drag. Extend them in steps. <span class="cite">(PHAK p. 6-8; AFH pp. 9-2, 12-2)</span></p><div class="w4grid" id="w4flap"></div>
+  <h2 class="w4h" id="w4leH">Leading-edge devices and spoilers</h2><p class="w4s">High-lift devices on the front of the wing, and high-drag devices on top of it.</p><div class="w4grid" id="w4le"></div>
+  <h2 class="w4h" id="w4geoH">Wing geometry</h2><p class="w4s">The angles and measurements a designer builds into the wing, and what each one does.</p><div class="w4grid" id="w4geo"></div>
+  <div class="w4pair">
+  <div class="card" id="cPlan">
+    <h2>Aspect ratio</h2>
+    <p class="sub"><b>Aspect ratio = wing span &divide; average chord.</b> More aspect ratio means less drag, most of all at high angles of attack.</p>
+    <canvas id="chPlan" width="440" height="230"></canvas>
+    <label class="row"><div class="lab">Aspect ratio of the second wing <b id="v_par"></b></div><input id="par" type="range" min="4" max="25" step="0.5" value="18"></label>
+    <div class="big3" id="plBig"></div>
+    <ul class="terms one">
+      <li><b>More aspect ratio:</b> less drag, especially at high angles of attack. Better climb.</li>
+      <li><b>The cost:</b> a longer span means a heavier wing structure. Part of the gain is lost.</li>
+      <li><b>Very low aspect ratio:</b> high wing loading and high stall speeds.</li>
+      <li><b>Trainers</b> fly at high lift coefficients, so they need comparatively high aspect ratios. High aspect ratio airplanes are usually more forgiving.</li>
+      <li><b>N66589:</b> span 33 ft 4 in and 160 sq ft (POH Figure 1-1) give an average chord of 4.8 ft, so an aspect ratio of about 6.9.</li>
+    </ul>
+    <div class="cite">Source: PHAK FAA-H-8083-25C, Ch. 5, pp. 5-20 to 5-22; Glossary "Aspect ratio".</div>
+  </div>
+
+  <div class="card" id="cWash">
+    <h2>Washout and wing twist: the root stalls first</h2>
+    <p class="sub"><b>Washout:</b> the wing is twisted so the tip sits at a lower angle than the root. Raise the angle of attack and watch where the stall starts.</p>
+    <canvas id="chWash" width="440" height="220"></canvas>
+    <label class="row"><div class="lab">Angle of attack at the root <b id="v_wa"></b></div><input id="wa" type="range" min="10" max="19" step="0.5" value="12"></label>
+    <div class="big3" id="waBig"></div>
+    <ul class="terms one">
+      <li>The outboard part of the wing flies at a slightly lower angle of attack than the root.</li>
+      <li>The roots pass the critical angle first, so the <b>roots stall first</b> and the stall moves outward.</li>
+      <li>The ailerons should keep some effect in the stall.</li>
+      <li><b>Caution:</b> using the ailerons before reducing the angle of attack can make the stall worse.</li>
+      <li>Another way to make the root stall first: <b>stall strips</b> on the first 20 to 25% of the leading edge.</li>
+      <li>The drawing is an illustration. The FAA and the POH give no twist angle for the Cessna 150M.</li>
+    </ul>
+    <div class="cite">Source: AFH FAA-H-8083-3C, Ch. 5, p. 5-15; PHAK FAA-H-8083-25C, Ch. 5, p. 5-25; Glossary "Wing twist".</div>
+  </div>
+
+  </div>
+  <div class="card" id="terms4">
+    <h2>Terms on this page</h2>
+    <ul class="terms">
+      <li><b>Monoplane / biplane:</b> one set of wings / two sets of wings.</li>
+      <li><b>Semi-cantilever wing:</b> a wing braced by external struts.</li>
+      <li><b>Full cantilever wing:</b> a wing that carries its loads with no external struts.</li>
+      <li><b>Planform:</b> the shape of a wing as viewed from above.</li>
+      <li><b>Taper:</b> a decrease in chord or thickness from wing root to wingtip.</li>
+      <li><b>Sweepback:</b> the rearward slant of a wing.</li>
+      <li><b>Wing span:</b> the maximum distance from wingtip to wingtip.</li>
+      <li><b>Wing area:</b> the total surface of the wing, in square feet.</li>
+      <li><b>Chord line:</b> a straight line through the airfoil from leading edge to trailing edge.</li>
+      <li><b>Mean aerodynamic chord (MAC):</b> the average distance from the leading edge to the trailing edge of the wing.</li>
+      <li><b>Aspect ratio:</b> span of a wing divided by its average chord.</li>
+      <li><b>Dihedral:</b> the upward angle of the wings. It adds lateral stability.</li>
+      <li><b>Anhedral:</b> a downward slant from root to tip of a wing or horizontal tail.</li>
+      <li><b>Angle of incidence:</b> the angle between the wing's chord line and the airplane's longitudinal axis. Fixed.</li>
+      <li><b>Washout (wing twist):</b> twist that gives the outboard wing a lower angle of attack than the root.</li>
+      <li><b>Stall strip:</b> a strip on the inboard leading edge that makes the root stall first.</li>
+      <li><b>Keel effect:</b> the steadying, pendulum-like effect of a fuselage hanging below a high wing.</li>
+      <li><b>Plain flap:</b> a hinged section of the trailing edge.</li>
+      <li><b>Split flap:</b> a flap that hinges down from the lower surface only.</li>
+      <li><b>Slotted flap:</b> a flap with a gap that feeds high-energy air over its top.</li>
+      <li><b>Fowler flap:</b> a slotted flap that slides back on tracks and adds wing area.</li>
+      <li><b>Fixed slot:</b> a fixed gap behind the leading edge that delays airflow separation.</li>
+      <li><b>Slat:</b> a movable leading-edge segment that opens a slot.</li>
+      <li><b>Leading-edge flap:</b> a leading-edge section that adds camber.</li>
+      <li><b>Leading-edge cuff:</b> a fixed, drooped extension of the leading edge.</li>
+      <li><b>Spoiler:</b> a high-drag panel raised from the wing to reduce lift and add drag.</li>
+    </ul>
+    <div class="cite">Source: PHAK FAA-H-8083-25C Glossary and Ch. 3, 5, 6; AFH FAA-H-8083-3C Ch. 5 and 12.</div>
+  </div>
+  <div class="card quiz" id="quizWings"><h2>Check yourself: wings and flaps</h2><div class="qbody"></div></div>
 </div>
 <div id="teach" hidden>
   <div class="tl-head"><span class="tl-n" id="tl_n"></span><span class="tl-t" id="tl_t"></span><button id="tl_big">Big text</button><button id="tl_x" aria-label="close the lesson path">Close</button></div>
@@ -1904,8 +1976,8 @@ $("spd2").addEventListener("input", () => { S.spd = parseFloat($("spd2").value);
 // ---------- pages: 1 = lift, 2 = density ----------
 let PAGE = "lift";
 function setPage(pg, keepScroll) {
-  if (pg !== "lift" && pg !== "air" && pg !== "forces") return;
-  PAGE = pg; document.body.classList.toggle("pg-lift", pg === "lift"); document.body.classList.toggle("pg-air", pg === "air"); document.body.classList.toggle("pg-forces", pg === "forces");
+  if (pg !== "lift" && pg !== "air" && pg !== "forces" && pg !== "wings") return;
+  PAGE = pg; document.body.classList.toggle("pg-lift", pg === "lift"); document.body.classList.toggle("pg-air", pg === "air"); document.body.classList.toggle("pg-forces", pg === "forces"); document.body.classList.toggle("pg-wings", pg === "wings");
   [...$("tabs").children].forEach(b => b.classList.toggle("on", b.dataset.pg === pg));
   if (pg !== "lift" && demo) stopDemo();
   if (!keepScroll) window.scrollTo(0, 0);
@@ -2024,8 +2096,8 @@ tc.addEventListener("pointermove", e => {
 const endDrag = () => { drag = null; tc.style.cursor = "default"; };
 tc.addEventListener("pointerup", endDrag); tc.addEventListener("pointercancel", endDrag);
 
-setPage(location.hash === "#density" ? "air" : location.hash === "#forces" ? "forces" : "lift", true);
-window.addEventListener("hashchange", () => { if (location.hash === "#density") setPage("air"); else if (location.hash === "#lift") setPage("lift"); else if (location.hash === "#forces") setPage("forces"); });
+setPage(location.hash === "#density" ? "air" : location.hash === "#forces" ? "forces" : location.hash === "#wings" ? "wings" : "lift", true);
+window.addEventListener("hashchange", () => { if (location.hash === "#density") setPage("air"); else if (location.hash === "#lift") setPage("lift"); else if (location.hash === "#forces") setPage("forces"); else if (location.hash === "#wings") setPage("wings"); });
 initFlow(); buildSolid(); cur = update();
 for (let i = 0; i < 400 * G; i++) step();         // let the flow settle before the first frame
 let stepMs = 1.5, nSteps = 5;
@@ -2322,10 +2394,10 @@ const P3 = (() => {
       // tip vortices sized by induced drag
       const r = Math.min(20, 9 * Math.sqrt(AR0 / ar) + 2); for (const sg of [-1, 1]) curve(g, W / 2 + sg * (w / 2), y + h / 2 + 2, r, sg > 0 ? Math.PI * 0.1 : Math.PI * 0.9, sg > 0 ? Math.PI * 1.4 : -Math.PI * 0.4, "#1f8fc9", 2.2);
     };
-    wing(AR0, 66, INK, "Cessna 150M"); wing(st.par, 166, "#40688f", st.par >= 14 ? "Glider-type wing" : st.par < AR0 - 0.3 ? "Short, wide wing" : "Second wing");
+    wing(AR0, 66, INK, "Cessna 150M"); wing(st.par, 166, "#40688f", "Second wing");
     const rel = AR0 / st.par * 100;
     $("v_par").textContent = st.par.toFixed(1);
-    put("plBig", `Induced drag: ${fmt(rel)}% of the Cessna 150M's ${rel < 97 ? "(less)" : rel > 103 ? "(more)" : "(about the same)"}`);
+    put("plBig", rel < 97 ? "Higher aspect ratio than the Cessna 150M: less drag" : rel > 103 ? "Lower aspect ratio than the Cessna 150M: more drag" : "About the same aspect ratio as the Cessna 150M");
   }
   $("par").addEventListener("input", e => { st.par = +e.target.value; drawPlan(); });
 
@@ -2339,7 +2411,7 @@ const P3 = (() => {
     g.fillStyle = BODY; g.beginPath(); g.ellipse(mid, y0 + h * 0.6, 12, h * 0.95, 0, 0, 7); g.fill();
     txt(g, "Wing from above", 8, 20, INK, "left", 14, true);
     txt(g, "aileron", x0 + 4, y0 + h + 16, MUT, "left", 12); txt(g, "aileron", x1 - 4, y0 + h + 16, MUT, "right", 12);
-    txt(g, `root ${st.wa.toFixed(1)}°`, mid, y0 - 8, INK, "center", 12, true); txt(g, `tip ${(st.wa - 3).toFixed(1)}°`, x0, y0 - 8, INK, "left", 12, true); txt(g, `tip ${(st.wa - 3).toFixed(1)}°`, x1, y0 - 8, INK, "right", 12, true);
+    txt(g, `root ${st.wa.toFixed(1)}°`, mid - 12, y0 - 8, INK, "right", 12, true); txt(g, `tip ${(st.wa - 3).toFixed(1)}°`, x0, y0 - 8, INK, "left", 12, true); txt(g, `tip ${(st.wa - 3).toFixed(1)}°`, x1, y0 - 8, INK, "right", 12, true);
     // legend + root / tip sections
     g.fillStyle = "#2f7d4a"; g.fillRect(24, H - 44, 14, 12); txt(g, "flying", 44, H - 33, INK, "left", 12); g.fillStyle = "#c0392b"; g.fillRect(100, H - 44, 14, 12); txt(g, "stalled", 120, H - 33, INK, "left", 12);
     const foil = (x, y, a, lab) => { g.save(); g.translate(x, y); g.rotate(-a * D); g.fillStyle = BODY; g.beginPath(); g.moveTo(-28, 0); g.bezierCurveTo(-28, -11, 8, -10, 34, 0); g.bezierCurveTo(8, 3, -28, 5, -28, 0); g.fill(); g.restore(); txt(g, lab, x, y + 26, MUT, "center", 12); };
@@ -2461,6 +2533,229 @@ QUIZ.quizForces = [
 ];
 buildQuiz("quizLift"); buildQuiz("quizForces");
 
+// ======================= page 4: wings and flaps (FAA sources only) =======================
+const P4 = (() => {
+  const INK = "#1b2330", BODY = "#34404f", LIFT = "#1f8a3b", DRG = "#c0392b", THR = "#1f5fbf", MUT = "#5b6675", AIR = "#1f8fc9", HOT = "#e0672a", SKY = "#eef5fc", D = Math.PI / 180;
+  const PH = "PHAK FAA-H-8083-25C", AF = "AFH FAA-H-8083-3C";
+  const T = (g, t, x, y, col = INK, al = "left", px = 12, bold = false) => { g.font = `${bold ? "700 " : ""}${px}px system-ui, -apple-system, sans-serif`; g.textAlign = al; g.fillStyle = col; g.fillText(t, x, y); };
+  function arr(g, x0, y0, x1, y1, col, w = 3) { const dx = x1 - x0, dy = y1 - y0, l = Math.hypot(dx, dy); if (l < 3) return; const ux = dx / l, uy = dy / l, h = Math.min(l, 5 + w * 1.6);
+    g.save(); g.strokeStyle = col; g.fillStyle = col; g.lineWidth = w; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1 - ux * h * 0.8, y1 - uy * h * 0.8); g.stroke();
+    g.beginPath(); g.moveTo(x1, y1); g.lineTo(x1 - ux * h - uy * h * 0.55, y1 - uy * h + ux * h * 0.55); g.lineTo(x1 - ux * h + uy * h * 0.55, y1 - uy * h - ux * h * 0.55); g.closePath(); g.fill(); g.restore(); }
+  // ---- airfoil pieces (chord c, leading edge at 0,0) ----
+  function foilMain(g, c, te = 0.72, col = BODY) { g.fillStyle = col; g.beginPath(); g.moveTo(0, 0); g.bezierCurveTo(0, -0.14 * c, 0.34 * c, -0.14 * c, te * c, -0.055 * c); g.lineTo(te * c, 0.03 * c); g.bezierCurveTo(0.3 * c, 0.05 * c, 0, 0.055 * c, 0, 0); g.fill(); }
+  function foilFull(g, c, col = BODY) { g.fillStyle = col; g.beginPath(); g.moveTo(0, 0); g.bezierCurveTo(0, -0.14 * c, 0.4 * c, -0.14 * c, c, 0); g.bezierCurveTo(0.5 * c, 0.05 * c, 0, 0.055 * c, 0, 0); g.fill(); }
+  function flapPiece(g, c, col = HOT) { g.fillStyle = col; g.beginPath(); g.moveTo(0, -0.055 * c); g.quadraticCurveTo(0.15 * c, -0.04 * c, 0.28 * c, 0); g.lineTo(0, 0.03 * c); g.closePath(); g.fill(); }
+  const ease = u => u * u * (3 - 2 * u);
+  function flapDraw(kind) { return (g, W, H, t) => {
+    const c = W * 0.62, x = W * 0.12, y = H * 0.46, u = ease(t);
+    g.save(); g.translate(x, y);
+    if (kind === "split") { foilFull(g, c); g.save(); g.translate(0.72 * c, 0.028 * c); g.rotate(u * 48 * D); g.fillStyle = HOT; g.fillRect(0, -2, 0.27 * c, 5); g.restore(); }
+    else { foilMain(g, c); g.save();
+      if (kind === "plain") { g.translate(0.72 * c, 0); g.rotate(u * 34 * D); }
+      else if (kind === "slotted") { g.translate(0.72 * c + u * 0.035 * c, u * 0.05 * c); g.rotate(u * 34 * D); }
+      else { const a = Math.min(1, u * 2), b = Math.max(0, u * 2 - 1); g.translate(0.72 * c + a * 0.2 * c, a * 0.045 * c); g.rotate((a * 8 + b * 28) * D); }
+      flapPiece(g, c); g.restore();
+      if (kind !== "plain" && u > 0.25) { g.globalAlpha = Math.min(1, (u - 0.25) * 2); const sx0 = 0.72 * c + (kind === "fowler" ? Math.min(1, u * 2) * 0.1 * c : 0.01 * c); arr(g, sx0 - 0.03 * c, 0.1 * c, sx0 + 0.07 * c, -0.07 * c, AIR, 2.5); g.globalAlpha = 1; }
+    }
+    g.restore();
+    T(g, kind === "fowler" ? (u < 0.5 ? "slides back: more wing area" : "then deflects down") : `flap ${Math.round(u * (kind === "split" ? 48 : 34))}°`, 8, 18, MUT, "left", 12, true);
+    if (kind === "fowler" && u > 0.1) { g.strokeStyle = MUT; g.setLineDash([3, 3]); g.lineWidth = 1; const xe = x + c + Math.min(1, u * 2) * 0.2 * c; g.beginPath(); g.moveTo(x + c, y - 0.2 * c); g.lineTo(x + c, y + 0.22 * c); g.moveTo(xe, y - 0.2 * c); g.lineTo(xe, y + 0.22 * c); g.stroke(); g.setLineDash([]); }
+    if ((kind === "slotted" || kind === "fowler") && u > 0.5) T(g, "air through the slot", W - 8, H - 10, AIR, "right", 12);
+    if (kind === "split" && u > 0.5) T(g, "top surface does not move", W - 8, 18, MUT, "right", 12);
+  }; }
+  function leDraw(kind) { return (g, W, H, t) => {
+    const c = W * 0.66, x = W * 0.2, y = H * 0.52, u = kind === "slot" || kind === "cuff" ? 1 : ease(t);
+    g.save(); g.translate(x, y);
+    if (kind === "spoiler") { foilFull(g, c); g.save(); g.translate(0.5 * c, -0.105 * c); g.rotate(-u * 50 * D); g.fillStyle = HOT; g.fillRect(0, -2.5, 0.2 * c, 5); g.restore();
+      if (u > 0.4) { g.globalAlpha = (u - 0.4) / 0.6; arr(g, 0.6 * c, -0.3 * c, 0.6 * c, -0.14 * c, DRG, 3); arr(g, 0.86 * c, -0.14 * c, 1.0 * c, -0.14 * c, DRG, 3); g.globalAlpha = 1; } }
+    else if (kind === "slot") { foilFull(g, c); g.strokeStyle = SKY; g.lineWidth = 6; g.lineCap = "round"; g.beginPath(); g.moveTo(0.1 * c, 0.05 * c); g.quadraticCurveTo(0.1 * c, -0.06 * c, 0.2 * c, -0.125 * c); g.stroke(); arr(g, 0.04 * c, 0.16 * c, 0.19 * c, -0.13 * c, AIR, 2.5); }
+    else if (kind === "slat") { foilFull(g, c); g.save(); g.translate(-u * 0.09 * c, u * 0.03 * c); g.fillStyle = HOT; g.beginPath(); g.moveTo(0, 0); g.bezierCurveTo(0, -0.11 * c, 0.1 * c, -0.13 * c, 0.2 * c, -0.127 * c); g.quadraticCurveTo(0.07 * c, -0.07 * c, 0.03 * c, 0.03 * c); g.closePath(); g.fill(); g.restore();
+      if (u > 0.5) { g.globalAlpha = (u - 0.5) * 2; arr(g, -0.07 * c, 0.15 * c, 0.1 * c, -0.14 * c, AIR, 2.5); g.globalAlpha = 1; } }
+    else if (kind === "leflap") { g.save(); g.beginPath(); g.rect(0.1 * c, -c, c, 2 * c); g.clip(); foilFull(g, c); g.restore(); g.save(); g.translate(0.1 * c, 0.02 * c); g.rotate(-u * 32 * D); g.fillStyle = HOT; g.beginPath(); g.moveTo(0, -0.115 * c); g.bezierCurveTo(-0.07 * c, -0.11 * c, -0.11 * c, -0.05 * c, -0.1 * c, -0.02 * c); g.quadraticCurveTo(-0.08 * c, 0.03 * c, 0, 0.03 * c); g.closePath(); g.fill(); g.restore(); }
+    else { foilFull(g, c); g.fillStyle = HOT; g.beginPath(); g.moveTo(0.02 * c, -0.075 * c); g.bezierCurveTo(-0.06 * c, -0.06 * c, -0.09 * c, 0.03 * c, -0.05 * c, 0.065 * c); g.quadraticCurveTo(0, 0.08 * c, 0.1 * c, 0.05 * c); g.quadraticCurveTo(0, 0.04 * c, 0.02 * c, -0.075 * c); g.fill(); }
+    g.restore();
+    T(g, { slot: "fixed: always open", slat: u < 0.5 ? "low angle of attack: flush" : "high angle of attack: open", leflap: `leading-edge flap ${Math.round(u * 32)}°`, cuff: "fixed: drooped leading edge", spoiler: u < 0.4 ? "stowed" : "raised: less lift, more drag" }[kind], 8, 18, MUT, "left", 12, true);
+  }; }
+  // ---- top views ----
+  function fus(g, cx, y, l) { g.fillStyle = BODY; g.beginPath(); g.ellipse(cx, y, 7, l, 0, 0, 7); g.fill(); g.fillRect(cx - 16, y + l - 10, 32, 6); }
+  function planDraw(kind) { return (g, W, H) => {
+    const cx = W / 2, y = H * 0.50, hs = W * 0.40, stall = "rgba(192,57,43,.85)";
+    const half = sg => { g.beginPath();
+      if (kind === "rect") { g.rect(sg > 0 ? cx : cx - hs, y - 16, hs, 32); }
+      else if (kind === "ellipse") { g.ellipse(cx, y, hs, 20, 0, sg > 0 ? -Math.PI / 2 : Math.PI / 2, sg > 0 ? Math.PI / 2 : Math.PI * 1.5); }
+      else if (kind === "taper") { g.moveTo(cx, y - 22); g.lineTo(cx + sg * hs, y - 9); g.lineTo(cx + sg * hs, y + 7); g.lineTo(cx, y + 20); }
+      else { g.moveTo(cx, y - 34); g.lineTo(cx + sg * hs, y + 14); g.lineTo(cx + sg * hs, y + 32); g.lineTo(cx, y - 2); }
+      g.closePath(); };
+    for (const sg of [-1, 1]) { g.fillStyle = INK; half(sg); g.fill();
+      if (kind === "rect" || kind === "swept") { g.save(); half(sg); g.clip(); g.fillStyle = stall; if (kind === "rect") g.fillRect(sg > 0 ? cx : cx - hs * 0.32, y - 40, hs * 0.32, 80); else g.fillRect(sg > 0 ? cx + hs * 0.7 : cx - hs, y - 40, hs * 0.3, 90); g.restore(); } }
+    fus(g, cx, y + 6, 44);
+    if (kind === "rect") T(g, "stalls first at the root", cx, H - 8, DRG, "center", 12, true);
+    if (kind === "swept") T(g, "tends to stall at the tips", cx, H - 8, DRG, "center", 12, true);
+  }; }
+  // ---- front views ----
+  function front(g, cx, y, half, o = {}) { const dih = (o.dih || 0) * D, wy = o.low ? y + 16 : y - 16;
+    g.save(); g.translate(cx, y); g.rotate(o.bank || 0); g.translate(-cx, -y);
+    g.strokeStyle = INK; g.lineWidth = 6; g.lineCap = "round"; g.beginPath(); g.moveTo(cx - half, wy - half * Math.tan(dih)); g.lineTo(cx, wy); g.lineTo(cx + half, wy - half * Math.tan(dih)); g.stroke();
+    if (o.bi) { g.beginPath(); g.moveTo(cx - half * 0.86, y + 18); g.lineTo(cx + half * 0.86, y + 18); g.stroke(); g.lineWidth = 2; for (const sg of [-1, 1]) for (const f of [0.45, 0.75]) { g.beginPath(); g.moveTo(cx + sg * half * f, wy); g.lineTo(cx + sg * half * f, y + 18); g.stroke(); } }
+    g.fillStyle = BODY; g.beginPath(); g.ellipse(cx, y, 14, 19, 0, 0, 7); g.fill();
+    if (o.strut) { g.strokeStyle = BODY; g.lineWidth = 2.2; g.beginPath(); g.moveTo(cx - half * 0.5, wy - half * 0.5 * Math.tan(dih)); g.lineTo(cx - 10, y + 14); g.moveTo(cx + half * 0.5, wy - half * 0.5 * Math.tan(dih)); g.lineTo(cx + 10, y + 14); g.stroke(); }
+    g.strokeStyle = BODY; g.lineWidth = 2.2; g.beginPath(); g.moveTo(cx - 8, y + 16); g.lineTo(cx - 22, y + 30); g.moveTo(cx + 8, y + 16); g.lineTo(cx + 22, y + 30); g.stroke();
+    g.fillStyle = BODY; g.beginPath(); g.arc(cx - 22, y + 31, 4.5, 0, 7); g.fill(); g.beginPath(); g.arc(cx + 22, y + 31, 4.5, 0, 7); g.fill();
+    g.restore(); }
+  const V = { dih: 4, inc: 2, aoa: 6 };
+  const DRAW = {
+    high: (g, W, H) => { front(g, W / 2, H * 0.50, W * 0.36, { strut: 1 }); T(g, "struts: semi-cantilever", W / 2, H - 8, MUT, "center", 12); },
+    low: (g, W, H) => { front(g, W / 2, H * 0.42, W * 0.36, { low: 1, dih: 5 }); T(g, "no struts: full cantilever", W / 2, H - 8, MUT, "center", 12); },
+    mono: (g, W, H) => { front(g, W * 0.27, H * 0.48, W * 0.2, { strut: 1 }); front(g, W * 0.74, H * 0.46, W * 0.2, { bi: 1 }); T(g, "monoplane", W * 0.27, H - 8, MUT, "center", 12); T(g, "biplane", W * 0.74, H - 8, MUT, "center", 12); },
+    dihedral: (g, W, H, t) => { const cx = W / 2, y = H * 0.50, half = W * 0.36, d = V.dih;
+      g.strokeStyle = "#9db3cc"; g.setLineDash([4, 4]); g.lineWidth = 1.2; g.beginPath(); g.moveTo(cx - half - 10, y - 16); g.lineTo(cx + half + 10, y - 16); g.stroke(); g.setLineDash([]);
+      front(g, cx, y, half, { dih: d });
+      T(g, d > 0.2 ? `dihedral ${d}°` : d < -0.2 ? `anhedral ${-d}°` : "flat wing", 8, 18, INK, "left", 13, true);
+      if (d > 0.2) { const k = 0.5 + 0.5 * Math.sin(t * Math.PI * 2), tipy = y - 16 - half * 0.7 * Math.tan(d * D);
+        arr(g, cx - half - 4, H - 22, cx - half + 46, H - 22, AIR, 3); T(g, "sideslip: wind from this side", cx - half + 52, H - 18, AIR, "left", 12);
+        arr(g, cx - half * 0.7, tipy - 6, cx - half * 0.7, tipy - 22 - d * 2.4 - k * 6, LIFT, 4); arr(g, cx + half * 0.7, tipy - 6, cx + half * 0.7, tipy - 18, LIFT, 4);
+        T(g, "more lift", cx - half * 0.7 + 10, 40, LIFT, "left", 12, true); T(g, "less lift", cx + half * 0.7 - 10, 40, LIFT, "right", 12); }
+      else if (d < -0.2) T(g, "The FAA only defines anhedral.", cx, H - 12, MUT, "center", 12); },
+    incid: (g, W, H) => { const cx = W * 0.5, y = H * 0.56, a = V.aoa, inc = V.inc, pitch = (a - inc) * D;
+      g.save(); g.translate(cx, y); g.rotate(-pitch);
+      g.fillStyle = "#c9d3de"; g.beginPath(); g.moveTo(96, 2); g.quadraticCurveTo(92, -16, 50, -18); g.lineTo(-30, -15); g.lineTo(-116, -5); g.lineTo(-116, 3); g.lineTo(-30, 14); g.lineTo(60, 16); g.quadraticCurveTo(92, 16, 96, 2); g.fill();
+      g.beginPath(); g.moveTo(-116, -5); g.lineTo(-130, -40); g.lineTo(-112, -40); g.lineTo(-90, -8); g.fill();
+      g.strokeStyle = INK; g.setLineDash([6, 4]); g.lineWidth = 1.6; g.beginPath(); g.moveTo(-140, 0); g.lineTo(138, 0); g.stroke(); g.setLineDash([]);
+      g.save(); g.rotate(-inc * D); g.translate(-28, -4); foilFull(g, 86, INK); g.strokeStyle = HOT; g.lineWidth = 2; g.beginPath(); g.moveTo(-26, 0); g.lineTo(150, 0); g.stroke(); g.restore();
+      g.restore();
+      arr(g, W - 6, y - 4, W - 66, y - 4, AIR, 3); T(g, "relative wind", W - 8, y + 14, AIR, "right", 12);
+      T(g, `incidence ${inc}° (built in)`, 8, 18, HOT, "left", 12, true); T(g, `angle of attack ${a}° (flown)`, 8, 34, AIR, "left", 12, true); T(g, "dashed: longitudinal axis   orange: chord line", W / 2, H - 8, MUT, "center", 11.5); },
+    measure: (g, W, H) => { const cx = W / 2, y = H * 0.52, hs = W * 0.40;
+      g.fillStyle = INK; g.beginPath(); g.moveTo(cx - hs, y - 8); g.lineTo(cx, y - 20); g.lineTo(cx + hs, y - 8); g.lineTo(cx + hs, y + 10); g.lineTo(cx, y + 20); g.lineTo(cx - hs, y + 10); g.closePath(); g.fill(); fus(g, cx, y + 6, 40);
+      g.strokeStyle = THR; g.lineWidth = 1.5; g.beginPath(); g.moveTo(cx - hs, y - 34); g.lineTo(cx + hs, y - 34); g.moveTo(cx - hs, y - 40); g.lineTo(cx - hs, y - 28); g.moveTo(cx + hs, y - 40); g.lineTo(cx + hs, y - 28); g.stroke(); T(g, "span", cx, y - 40, THR, "center", 12, true);
+      g.strokeStyle = HOT; g.lineWidth = 2; g.beginPath(); g.moveTo(cx + 24, y - 19); g.lineTo(cx + 24, y + 19); g.moveTo(cx + hs - 6, y - 8); g.lineTo(cx + hs - 6, y + 10); g.stroke();
+      T(g, "root chord", cx + 30, y + 36, HOT, "left", 12, true); T(g, "tip chord", cx + hs, y + 52, HOT, "right", 12, true); T(g, "taper: chord shrinks toward the tip", cx, H - 8, MUT, "center", 12); },
+    keel: (g, W, H, t) => { const cx = W / 2, y = H * 0.46, b = Math.sin(t * Math.PI * 2) * 12 * D;
+      front(g, cx, y, W * 0.34, { strut: 1, bank: b }); const px = cx - Math.sin(b) * 34, py = y + Math.cos(b) * 34;
+      arr(g, px, py, px, py + 30, HOT, 4); T(g, "weight hangs below the wing, like a pendulum", cx, H - 8, MUT, "center", 12); },
+    sweepstab: (g, W, H, t) => { const cx = W / 2, y = H * 0.52, yaw = Math.sin(t * Math.PI * 2) * 14 * D;
+      g.save(); g.translate(cx, y); g.rotate(yaw); g.fillStyle = INK; for (const sg of [-1, 1]) { g.beginPath(); g.moveTo(0, -30); g.lineTo(sg * W * 0.34, 14); g.lineTo(sg * W * 0.34, 30); g.lineTo(0, 0); g.closePath(); g.fill(); }
+      g.fillStyle = BODY; g.beginPath(); g.ellipse(0, 4, 7, 46, 0, 0, 7); g.fill(); g.restore();
+      const fwd = yaw > 0 ? -1 : 1; if (Math.abs(yaw) > 4 * D) { arr(g, cx + fwd * W * 0.26, y + 30, cx + fwd * W * 0.26, y + 58, DRG, 4); T(g, "forward wing: more drag", cx + fwd * W * 0.26, H - 6, DRG, "center", 12, true); }
+      for (const dx of [-90, 0, 90]) arr(g, cx + dx, 6, cx + dx, 24, AIR, 2); },
+    rect: planDraw("rect"), ellipse: planDraw("ellipse"), taper: planDraw("taper"), swept: planDraw("swept"),
+    plain: flapDraw("plain"), split: flapDraw("split"), slotted: flapDraw("slotted"), fowler: flapDraw("fowler"),
+    slot: leDraw("slot"), slat: leDraw("slat"), leflap: leDraw("leflap"), cuff: leDraw("cuff"), spoiler: leDraw("spoiler")
+  };
+  const ANIM = new Set(["plain", "split", "slotted", "fowler", "slat", "leflap", "spoiler", "dihedral", "keel", "sweepstab"]);
+  const NONE = "The FAA handbooks state none.";
+  const CARDS = [
+    // ---- position and number ----
+    { sec: "w4pos", id: "high", t: "High wing", what: "The wing is attached at the top of the fuselage.",
+      pros: ["Laterally stable: the fuselage hangs below the wing like a pendulum (keel effect).", "Worth about 5° of effective dihedral over a low wing.", "Fuel tanks sit above the carburetor, so fuel can feed by gravity."],
+      cons: ["Restricted visibility above. Raise the wing and look before a turn.", "Flaps past 15° give a significant nose-up pitching moment in most high-wing airplanes.", "Many need external struts."],
+      n: "N66589: the Cessna 150M is a high-wing monoplane with externally braced (strut) wings. POH Section 7.", cite: `${PH} pp. 3-4, 5-18, 7-25, 14-30; ${AF} pp. 8-5, 12-2.` },
+    { sec: "w4pos", id: "low", t: "Low wing", what: "The wing is attached at the lower part of the fuselage.",
+      pros: ["Most have a full cantilever wing: no external struts."],
+      cons: ["Limited visibility below. Lower the wing and look before a turn.", "Fuel tanks sit below the carburetor, so fuel pumps are needed.", "On soft fields the flaps can be damaged by mud, stones or slush thrown up by the wheels.", "About 5° less effective dihedral than a high wing."],
+      cite: `${PH} pp. 3-4, 5-18, 7-25, 14-30; ${AF} pp. 8-5, 9-23 (soft-field landing).` },
+    { sec: "w4pos", id: "mono", t: "Monoplane and biplane", what: "One set of wings is a monoplane. Two sets is a biplane.", pros: [], cons: [], none: "The FAA handbooks define the two types but state no pros or cons for either.",
+      n: "N66589 is a monoplane.", cite: `${PH} p. 3-4, Figure 3-6; Glossary "Biplanes".` },
+    // ---- planforms ----
+    { sec: "w4plan", id: "rect", t: "Rectangular", what: "Same chord from root to tip.",
+      pros: ["Tends to stall first at the wing root.", "Adequate stall warning.", "Adequate aileron effectiveness in the stall.", "Usually quite stable.", "Favored for low cost, low speed airplanes."],
+      cons: ["Less efficient than the elliptical wing. Designers add twist to bring its lift distribution closer."],
+      n: "N66589: the POH three-view (Figure 1-1) shows a straight wing with a constant-chord inboard section and tapered outer panels.", cite: `${PH} p. 5-22, Figure 5-33.` },
+    { sec: "w4plan", id: "ellipse", t: "Elliptical", what: "Curved leading and trailing edges. The ideal subsonic planform.",
+      pros: ["Minimum induced drag for a given aspect ratio.", "Best lift coefficients before reaching an incipient stall."],
+      cons: ["Little advance warning of a complete stall.", "Lateral control may be difficult: poor aileron effectiveness.", "Comparatively difficult to construct."], cite: `${PH} p. 5-22, Figure 5-33.` },
+    { sec: "w4plan", id: "taper", t: "Tapered", what: "The chord gets shorter from root to tip.",
+      pros: ["Desirable for weight and stiffness.", "Tapering causes a decrease in drag, most effective at high speeds, and an increase in lift.", "Saves weight in the wing structure."],
+      cons: ["Not as efficient aerodynamically as the elliptical wing.", "Tip stall tendency is greatest when taper is combined with sweep."], cite: `${PH} pp. 5-22, 5-49, Figure 5-33.` },
+    { sec: "w4plan", id: "swept", t: "Swept", what: "The wing slants rearward. Built for high-speed flight.",
+      pros: ["Delays the onset of compressibility effects: higher critical Mach number.", "Softens the drag, lift and pitching changes at force divergence.", "Adds lateral stability: about 1° of effective dihedral for each 10° of sweep.", "Helps place the center of pressure aft of the CG."],
+      cons: ["Tends to stall at the wingtips, not the roots.", "A tip stall moves the center of lift forward and forces the nose up further.", "With a low aspect ratio it needs very precise technique, especially at slow speeds."], cite: `${PH} pp. 5-18 to 5-22, 5-48, 5-49.` },
+    // ---- trailing-edge flaps ----
+    { sec: "w4flap", id: "plain", t: "Plain flap", what: "A hinged section of the trailing edge. It adds camber.",
+      pros: ["The simplest of the four types.", "Significant increase in lift coefficient at a given angle of attack.", "Good for takeoff at partial deflection: the air stays attached, so little drag at small deflections."],
+      cons: ["Greatly increases drag.", "Moves the center of pressure aft: nose-down pitching moment.", "Fully extended: high drag with little additional lift."], cite: `${PH} p. 6-8, Figure 6-17; ${AF} p. 12-4, Figure 12-4.` },
+    { sec: "w4flap", id: "split", t: "Split flap", what: "Only the lower surface hinges down. The top of the wing does not move.",
+      pros: ["Slightly greater increase in lift than the plain flap.", "Less pitching moment than the plain flap.", "More useful for landing."],
+      cons: ["More drag: a turbulent air pattern behind the wing.", "Significant drag even at small deflections.", "More complex than the plain flap.", "Fully extended: high drag with little additional lift."], cite: `${PH} p. 6-8, Figure 6-17; ${AF} p. 12-4, Figure 12-4.` },
+    { sec: "w4flap", id: "slotted", t: "Slotted flap", what: "A gap opens between wing and flap. High-energy air from below flows over the flap and delays separation.",
+      pros: ["The most popular flap on aircraft today.", "Much greater increase in maximum lift coefficient than the plain or split flap (PHAK).", "Higher lift-drag ratio: better takeoff and climb performance.", "Can be used for takeoff."],
+      cons: ["Small deflections give more drag than the plain flap."],
+      n: "N66589: the Cessna 150M has single-slot type flaps, 0° to 40°, with stops at 10° and 20° (POH Section 7). The two handbooks differ on one point: the AFH ranks slotted-flap lift below the split flap.", cite: `${PH} pp. 6-8, 6-9, Figure 6-17; ${AF} p. 12-4, Figure 12-4.` },
+    { sec: "w4flap", id: "fowler", t: "Fowler flap", what: "A slotted flap that slides back on tracks, then deflects down. It adds wing area as well as camber.",
+      pros: ["First part of travel: a great deal of lift for very little drag.", "Gives the maximum lift coefficient."],
+      cons: ["Last part of travel: more drag with little additional lift.", "The most complex of the trailing-edge systems.", "Structural complexity and slots that are hard to seal: mostly used on larger airplanes."], cite: `${PH} p. 6-9, Figure 6-17; ${AF} p. 12-4, Figure 12-4.` },
+    // ---- leading edge and spoilers ----
+    { sec: "w4le", id: "slot", t: "Fixed slot", what: "A fixed gap that directs air to the upper surface and delays separation at high angles of attack.",
+      pros: ["Higher maximum lift coefficient: the stall is delayed to a greater angle of attack."], cons: [], none: NONE, extra: "It does not increase the wing's camber.", cite: `${PH} pp. 6-9, 6-10, Figure 6-18.` },
+    { sec: "w4le", id: "slat", t: "Movable slat", what: "A leading-edge segment on tracks. It opens a slot so air from below flows over the top.",
+      pros: ["Delays airflow separation.", "Automatic type: held flush at low angles of attack, moves forward as the angle of attack increases.", "Some are pilot operated and can be deployed at any angle of attack."], cons: [], none: NONE, cite: `${PH} p. 6-10, Figure 6-18.` },
+    { sec: "w4le", id: "leflap", t: "Leading-edge flap", what: "A leading-edge section that droops to add camber.",
+      pros: ["Increases both maximum lift coefficient and camber.", "Used with trailing-edge flaps, it can reduce their nose-down pitching.", "A small amount increases lift much more than drag."],
+      cons: ["As it extends further, drag increases at a greater rate than lift."], cite: `${PH} p. 6-10, Figure 6-18.` },
+    { sec: "w4le", id: "cuff", t: "Leading-edge cuff", what: "A fixed extension of the leading edge, down and forward.",
+      pros: ["Air attaches better to the upper surface at high angles of attack.", "Lowers the stall speed.", "Increases both maximum lift coefficient and camber."],
+      cons: ["Fixed, so it costs maximum cruise airspeed. Newer designs have reduced the penalty."], cite: `${PH} p. 6-10, Figure 6-18.` },
+    { sec: "w4le", id: "spoiler", t: "Spoilers and speed brakes", what: "Panels raised from the top of the wing to spoil the airflow: less lift, more drag.",
+      pros: ["Descend without gaining speed.", "Gliders: control the rate of descent for accurate landings.", "Roll control with no adverse yaw.", "After landing: dump lift, put weight on the wheels, better braking.", "Fast, clean airplanes use them as speed brakes."], cons: [], none: NONE, cite: `${PH} pp. 5-49, 6-10, Figure 6-19.` },
+    // ---- geometry ----
+    { sec: "w4geo", id: "dihedral", t: "Dihedral and anhedral", what: "Dihedral: the wingtips are higher than the roots. It rolls the airplane level after a sideslip.",
+      ctl: `<label class="row"><div class="lab">Wing angle <b id="v_w4dih"></b></div><input id="w4dih" type="range" min="-6" max="10" step="1" value="4"></label>`,
+      pros: ["A gust rolls the airplane and it sideslips toward the low wing.", "The wing slipping into the wind gets a higher angle of attack and more lift.", "The other wing gets less. The airplane rolls back level."],
+      cons: [], none: "The PHAK states no drawback for dihedral. Anhedral is only defined: a downward slant from root to tip.",
+      n: "N66589: the POH gives no dihedral angle.", cite: `${PH} p. 5-18, Figures 5-28 and 5-29; Glossary "Dihedral", "Anhedral".` },
+    { sec: "w4geo", id: "incid", t: "Angle of incidence versus angle of attack", what: "Incidence is built in: chord line against the airplane's long axis. Angle of attack is flown: chord line against the relative wind.",
+      ctl: `<label class="row"><div class="lab">Angle of incidence (the builder) <b id="v_w4inc"></b></div><input id="w4inc" type="range" min="0" max="5" step="0.5" value="2"></label><label class="row"><div class="lab">Angle of attack (the pilot) <b id="v_w4aoa"></b></div><input id="w4aoa" type="range" min="0" max="16" step="1" value="6"></label>`,
+      pros: [], cons: [], none: "The FAA handbooks define the angle of incidence but state no pros or cons.", extra: "The pilot cannot change the angle of incidence. Changing pitch changes the angle of attack.",
+      n: "N66589: the POH gives no incidence angle. The slider is an illustration.", cite: `${PH} Glossary p. G-4 "Angle of incidence"; ${AF} Glossary.` },
+    { sec: "w4geo", id: "measure", t: "Span, chord, taper, wing area and MAC", what: "The basic measurements of a wing.",
+      pros: [], cons: [], none: "These are definitions. The FAA states no pros or cons.",
+      extra: "<b>Span:</b> wingtip to wingtip. <b>Chord:</b> leading edge to trailing edge. <b>Taper:</b> the chord shrinks from root to tip. <b>Wing area:</b> the total wing surface in square feet. <b>Mean aerodynamic chord (MAC):</b> the average distance from leading edge to trailing edge. The CG can be given in inches from the datum or in percent of MAC.",
+      n: "N66589: span 33 ft 4 in, wing area 160 sq ft (POH Figure 1-1). Its CG limits are in inches aft of datum.", cite: `${PH} pp. 5-20, 10-4; Glossary pp. G-19, G-35.` },
+    { sec: "w4geo", id: "keel", t: "Keel effect: high wing versus low wing", what: "With the wing on top, the fuselage acts like a keel and its weight like a pendulum.",
+      pros: ["One wing dips: the fuselage weight swings the airplane back to level.", "A high wing gives about 5° of effective dihedral over a low wing.", "Laterally stable airplanes have most of the keel area above the CG."], cons: [], none: NONE,
+      n: "N66589 is a high-wing airplane.", cite: `${PH} pp. 5-18, 5-19, Figure 5-31.` },
+    { sec: "w4geo", id: "sweepstab", t: "Sweepback and stability", what: "Sweep helps the airplane steady itself in roll and, a little, in yaw.",
+      pros: ["Roll: the low wing meets the air more squarely, gains lift and rises. About 1° of effective dihedral per 10° of sweep.", "Yaw: the forward wing gets more drag and is pulled back.", "Helps place the center of pressure aft of the CG for pitch stability."],
+      cons: ["The wing's part in directional stability is usually small.", "Swept wings tend to stall at the tips. See the Swept planform card."], cite: `${PH} pp. 5-18 to 5-20, 5-49, Figure 5-30.` }
+  ];
+  const cv = {};
+  for (const c of CARDS) {
+    const el = document.createElement("div"); el.className = "card"; el.id = "w_" + c.id;
+    const ul = a => `<ul>${a.map(x => `<li>${x}</li>`).join("")}</ul>`;
+    el.innerHTML = `<h3>${c.t}</h3><canvas width="340" height="170"></canvas>${c.ctl || ""}<div class="w4what">${c.what}</div>` +
+      (c.extra ? `<div class="w4what">${c.extra}</div>` : "") +
+      (c.pros.length || c.cons.length ? `<div class="pc"><div class="pro"><h4>Pros (FAA)</h4>${c.pros.length ? ul(c.pros) : `<div class="none">${c.none || NONE}</div>`}</div><div class="con"><h4>Cons (FAA)</h4>${c.cons.length ? ul(c.cons) : `<div class="none">${c.none || NONE}</div>`}</div></div>` : `<div class="pc" style="grid-template-columns:1fr"><div class="none">${c.none || NONE}</div></div>`) +
+      (c.n ? `<div class="w4n">${c.n}</div>` : "") + `<div class="cite">Source: ${c.cite}</div>`;
+    $(c.sec).appendChild(el);
+    const k = el.querySelector("canvas"); hidpi(k); cv[c.id] = k;
+  }
+  function draw(id, t) { const k = cv[id], g = k.getContext("2d"), W = +k.dataset.w, H = +k.dataset.h; g.clearRect(0, 0, W, H); g.fillStyle = SKY; g.fillRect(0, 0, W, H); DRAW[id](g, W, H, t); }
+  function sync() { $("v_w4dih").textContent = V.dih + "°"; $("v_w4inc").textContent = V.inc + "°"; $("v_w4aoa").textContent = V.aoa + "°"; }
+  $("w4dih").addEventListener("input", e => { V.dih = +e.target.value; sync(); draw("dihedral", 0); });
+  $("w4inc").addEventListener("input", e => { V.inc = +e.target.value; sync(); draw("incid", 0); });
+  $("w4aoa").addEventListener("input", e => { V.aoa = +e.target.value; sync(); draw("incid", 0); });
+  sync(); for (const c of CARDS) draw(c.id, 1);
+  // animated cards: extend, hold, retract, hold (flaps); slow cycle for the others
+  const seen = new Set();
+  if ("IntersectionObserver" in window) { const io = new IntersectionObserver(es => es.forEach(e => { const id = e.target.dataset.id; e.isIntersecting ? seen.add(id) : seen.delete(id); })); for (const id of ANIM) { cv[id].dataset.id = id; io.observe(cv[id]); } }
+  else for (const id of ANIM) seen.add(id);
+  const cyc = s => { const u = s % 6; return u < 2 ? u / 2 : u < 3.4 ? 1 : u < 5 ? 1 - (u - 3.4) / 1.6 : 0; };
+  function loop(now) { requestAnimationFrame(loop); if (PAGE !== "wings") return; const s = now / 1000; for (const id of seen) draw(id, id === "dihedral" || id === "keel" || id === "sweepstab" ? (s / 4) % 1 : cyc(s)); }
+  requestAnimationFrame(loop);
+  return { V, draw };
+})();
+QUIZ.quizWings = [
+  { q: "Which planform tends to stall first at the wing root and gives adequate stall warning?", o: ["Elliptical", "Swept", "Rectangular", "All stall at the tip first"], a: 2, why: "The rectangular wing stalls first at the root, keeps adequate aileron effectiveness and is usually quite stable. PHAK p. 5-22." },
+  { q: "The elliptical wing is the ideal subsonic planform because it has:", o: ["Minimum induced drag for a given aspect ratio", "The best stall warning", "The simplest construction", "The best aileron control in a stall"], a: 0, why: "Its weak points are little stall warning, poor aileron effectiveness and difficult construction. PHAK p. 5-22." },
+  { q: "Which flap adds wing area as well as camber?", o: ["Plain", "Split", "Slotted", "Fowler"], a: 3, why: "The Fowler flap slides back on tracks. Early in its travel it adds a great deal of lift for very little drag. PHAK p. 6-9." },
+  { q: "What does the slot in a slotted flap do?", o: ["Reduces the wing area", "Lets high-energy air from below flow over the flap and delay separation", "Lets fuel vent overboard", "Increases parasite drag only"], a: 1, why: "That gives a much greater increase in maximum lift coefficient than a plain or split flap. N66589 has single-slot flaps. PHAK pp. 6-8, 6-9." },
+  { q: "A fixed leading-edge cuff lowers the stall speed. What does it cost?", o: ["Aileron control", "Some maximum cruise airspeed", "Fuel capacity", "Nothing"], a: 1, why: "It is fixed, so it is always in the airflow. PHAK p. 6-10." },
+  { q: "The angle of incidence is the angle between the wing's chord line and the:", o: ["Relative wind", "Horizon", "Longitudinal axis of the airplane", "Flight path"], a: 2, why: "It is built in and the pilot cannot change it. The angle of attack is measured to the relative wind. PHAK Glossary." },
+  { q: "An airplane with dihedral sideslips toward its low wing. That wing:", o: ["Gets a higher angle of attack, more lift, and rises", "Loses lift and drops further", "Stalls", "Is not affected"], a: 0, why: "The wing slipping into the wind gains lift and the other loses it, so the airplane rolls back level. PHAK p. 5-18." },
+  { q: "Washout makes the wing roots stall before the tips. Why does that help?", o: ["It raises cruise speed", "The ailerons, near the tips, keep some effectiveness", "It removes the need for a rudder", "It lowers fuel burn"], a: 1, why: "The outboard wing is at a slightly lower angle of attack. Still reduce the angle of attack before leaning on the ailerons. AFH p. 5-15." }
+];
+buildQuiz("quizWings");
+
 // ======================= Teach it: guided lesson path =======================
 (() => {
   const preset = i => () => $("lpresets").children[i].click();
@@ -2482,10 +2777,13 @@ buildQuiz("quizLift"); buildQuiz("quizForces");
     { t: "Adverse yaw and coordination", pg: "forces", el: "cTurn2", go: () => P3.set("tn", "adv"), say: ["The tilted lift turns the airplane.", "Down aileron: more lift, more drag. Nose yaws away.", "Aileron and rudder together. Then tap Steep turn."], ask: "Rolling left, the ball slides left. Which rudder?", ans: "Left. Step on the ball." },
     { t: "Left-turning tendencies", pg: "forces", el: "cLeft", go: () => P3.set("lt", "torque"), say: ["Torque. P-factor. Slipstream. Precession.", "All pull the nose left.", "Worst at high power, low speed, nose high."], ask: "Full power, climbing at Vx. What do your feet do?", ans: "Right rudder to keep the ball centered." },
     { t: "Stability and the CG", pg: "forces", el: "cStab", go: () => P3.set("scg", 35), say: ["CG ahead of the lift. Tail pushes down.", "Forward CG: stable, higher stall speed.", "Aft CG: lighter, less stable, harder to recover."], ask: "Why is a CG behind the aft limit dangerous?", ans: "The airplane is unstable in pitch and may not recover from a stall or spin." },
-    { t: "Wing shape", pg: "forces", el: "cPlan", go: () => { P3.set("par", 18); P3.set("wa", 12); }, say: ["Long narrow wing: less induced drag.", "Twist: the root stalls first.", "Ailerons keep working. Scroll to the next card."], ask: "Why do we want the root to stall before the tip?", ans: "Buffet warns you, and the ailerons at the tips keep working." },
+    { t: "Types of wings", pg: "wings", el: "w_high", go: () => {}, say: ["High wing or low wing. N66589 is a high wing.", "Planform: the shape from above.", "Rectangular: stalls at the root first, good warning."], ask: "Why is a rectangular wing favored for trainers?", ans: "It stalls first at the root, gives adequate warning and aileron control, and is usually quite stable." },
+    { t: "Types of flaps", pg: "wings", el: "w_plain", go: () => {}, say: ["Plain, split, slotted, Fowler.", "All add lift and drag.", "N66589: single-slot flaps, 0° to 40°."], ask: "Which flap adds wing area as well as camber?", ans: "The Fowler flap. It slides back on tracks, then deflects down." },
+    { t: "Wing geometry", pg: "wings", el: "w_dihedral", go: () => {}, say: ["Dihedral: rolls the airplane level after a slip.", "Incidence is built in. Angle of attack is flown.", "Move the sliders."], ask: "Can the pilot change the angle of incidence?", ans: "No. It is fixed by the builder. The pilot changes the angle of attack with pitch." },
+    { t: "Aspect ratio and washout", pg: "wings", el: "cPlan", go: () => { P3.set("par", 18); P3.set("wa", 12); }, say: ["More aspect ratio: less drag at high angles of attack.", "Washout: the root stalls first.", "The ailerons keep some effect. Scroll to the next card."], ask: "Why do we want the root to stall before the tip?", ans: "The ailerons, near the tips, keep some effectiveness in the stall." },
     { t: "Stall to spin", pg: "lift", el: "spin", go: () => {}, say: ["A spin needs a stall plus yaw.", "One wing more stalled than the other.", "Recovery: PARE. Press Play."], ask: "What are the two things a spin needs?", ans: "A stall and yaw. No stall, no spin. Keep the ball centered." },
     { t: "Thin air: density altitude", pg: "air", el: "daset", go: () => range("daset", 8000), say: ["Same indicated airspeed, same lift.", "But higher true airspeed: longer takeoff roll.", "Less power: less climb."], ask: "Hot day, high airport. Does the indicated stall speed change?", ans: "No. Same indicated stall speed. True airspeed and groundspeed are higher." },
-    { t: "Check yourself", pg: "lift", el: "quizLift", go: () => {}, say: ["One quiz on each page.", "Answer, then read why.", "Page 3 has the forces and turns quiz."], ask: "Ready?", ans: "Start with question 1." }
+    { t: "Check yourself", pg: "lift", el: "quizLift", go: () => {}, say: ["One quiz on each page.", "Answer, then read why.", "Pages 3 and 4 have their own quizzes."], ask: "Ready?", ans: "Start with question 1." }
   ];
   let i = 0, on = false, tmr = 0;
   function show(scroll) {
