@@ -573,11 +573,35 @@ function rod(pts) {                                    // steel link with a pivo
   for (const [x, y] of pts) pin(x, y);
 }
 function screw(x, y) { pin(x, y, 4); hg.strokeStyle = "#0009"; hg.lineWidth = 1.2; hg.beginPath(); hg.moveTo(x - 2.5, y - 1.5); hg.lineTo(x + 2.5, y + 1.5); hg.stroke(); }
-function caseBox(x, y, w, h) {                         // the instrument can, cut open: thick metal wall, dark inside
-  hg.save(); hg.shadowColor = "#000c"; hg.shadowBlur = 16; hg.shadowOffsetY = 5; hg.fillStyle = metal(0, y - 9, 0, y + h + 9, ["#78828e", "#3a414b", "#20252b", "#454d58"]); rrect(x - 9, y - 9, w + 18, h + 18, 22); hg.fill(); hg.restore();
-  hg.strokeStyle = "#98a2ae"; hg.lineWidth = 1; rrect(x - 8.5, y - 8.5, w + 17, h + 17, 21.5); hg.stroke();
-  hg.fillStyle = metal(0, y, 0, y + h, ["#0c0e12", "#171b21", "#0b0d10"]); rrect(x, y, w, h, 14); hg.fill(); hg.strokeStyle = "#000"; hg.lineWidth = 2; hg.stroke();
-  hg.strokeStyle = "#ffffff14"; hg.lineWidth = 1; rrect(x + 3, y + 3, w - 6, h - 6, 12); hg.stroke();
+function caseBox(x, y, w, h) {                         // instrument housing cut open: hatched aluminium wall, dark cavity
+  const t = 11;
+  hg.save(); hg.shadowColor = "#000c"; hg.shadowBlur = 16; hg.shadowOffsetY = 5; hg.fillStyle = metal(0, y - t, 0, y + h + t, ["#98a1ac", "#646c77", "#414851", "#5f6772"]); rrect(x - t, y - t, w + 2 * t, h + 2 * t, 9); hg.fill(); hg.restore();
+  hg.save(); rrect(x - t, y - t, w + 2 * t, h + 2 * t, 9); hg.clip(); hg.beginPath(); hg.rect(x - t, y - t, w + 2 * t, h + 2 * t); hg.rect(x, y, w, h); hg.clip("evenodd");
+  hg.strokeStyle = "#0000004d"; hg.lineWidth = 1; hg.beginPath(); for (let i = -h - 2 * t; i < w + 2 * t; i += 6) { hg.moveTo(x - t + i, y + h + t); hg.lineTo(x - t + i + h + 2 * t, y - t); } hg.stroke(); hg.restore();   // section hatching
+  hg.strokeStyle = "#d3d9e0"; hg.lineWidth = .8; rrect(x - t + .5, y - t + .5, w + 2 * t - 1, h + 2 * t - 1, 9); hg.stroke();
+  hg.fillStyle = metal(0, y, 0, y + h, ["#0b0d10", "#14171c", "#090b0d"]); rrect(x, y, w, h, 4); hg.fill(); hg.strokeStyle = "#000"; hg.lineWidth = 2; hg.stroke();
+  const sh = hg.createLinearGradient(0, y, 0, y + 26); sh.addColorStop(0, "#0009"); sh.addColorStop(1, "#0000"); hg.fillStyle = sh; hg.fillRect(x + 1, y + 1, w - 2, 26);
+}
+function nut(x, y, w, h) {                             // brass union where a line passes through the case wall
+  const wide = w > h; hg.fillStyle = wide ? metal(x - w / 2, 0, x + w / 2, 0, BRASS) : metal(0, y - h / 2, 0, y + h / 2, BRASS); hg.fillRect(x - w / 2, y - h / 2, w, h);
+  hg.strokeStyle = "#1c1206"; hg.lineWidth = 1; hg.strokeRect(x - w / 2, y - h / 2, w, h); hg.strokeStyle = "#00000059"; hg.beginPath();
+  if (wide) for (const d of [-w / 5, w / 5]) { hg.moveTo(x + d, y - h / 2); hg.lineTo(x + d, y + h / 2); } else for (const d of [-h / 5, h / 5]) { hg.moveTo(x - w / 2, y + d); hg.lineTo(x + w / 2, y + d); }
+  hg.stroke();
+}
+function capsuleSec(x0, cy, g, H, tint) {              // diaphragm capsule cut through its centre: two thin corrugated discs soldered at the rim
+  const xc = x0 + g / 2, K = 72, top = cy - H / 2, pf = t => Math.pow(Math.sin(Math.PI * t), .45), rp = t => 1.7 * Math.sin(t * Math.PI * 19) * Math.min(1, Math.sin(Math.PI * t) * 2.5);
+  const X = (t, sd) => xc + sd * (g / 2 * pf(t) + rp(t)), wall = sd => { hg.beginPath(); for (let k = 0; k <= K; k++) hg.lineTo(X(k / K, sd), top + H * k / K); };
+  hg.beginPath(); for (let k = 0; k <= K; k++) hg.lineTo(X(k / K, -1), top + H * k / K); for (let k = K; k >= 0; k--) hg.lineTo(X(k / K, 1), top + H * k / K); hg.closePath();
+  hg.fillStyle = "#050607"; hg.fill(); hg.fillStyle = tint; hg.fill();
+  hg.lineJoin = "round"; hg.lineCap = "round";
+  for (const sd of [-1, 1]) {
+    hg.save(); hg.shadowColor = "#000a"; hg.shadowBlur = 5; hg.shadowOffsetX = 2; wall(sd); hg.strokeStyle = "#150d05"; hg.lineWidth = 6; hg.stroke(); hg.restore();
+    wall(sd); hg.strokeStyle = metal(0, top, 0, top + H, ["#f4dcb2", "#c9965c", "#8e6038", "#cfa068", "#84582f"]); hg.lineWidth = 4; hg.stroke();
+    hg.save(); hg.translate(-1, 0); wall(sd); hg.strokeStyle = "#ffffff66"; hg.lineWidth = .9; hg.stroke(); hg.restore();
+  }
+  for (const yy of [top, top + H]) { hg.fillStyle = metal(0, yy - 4, 0, yy + 4, BRASS); rrect(xc - 5.5, yy - 4, 11, 8, 3); hg.fill(); hg.strokeStyle = "#1c1206"; hg.lineWidth = 1; hg.stroke(); }   // soldered rim
+  hg.fillStyle = metal(0, cy - 9, 0, cy + 9, STEEL); hg.fillRect(x0 + g - 1, cy - 8, 6, 16); hg.strokeStyle = "#000a"; hg.strokeRect(x0 + g - 1, cy - 8, 6, 16);                                        // centre boss on the moving face
+  return { xc, xr: x0 + g + 5, inside: (x, y) => { const t = (y - top) / H; return t > .05 && t < .95 && Math.abs(x - xc) < g / 2 * pf(t) - 5; } };
 }
 function capsule(cx, cy, w, h, stops) {                // corrugated metal diaphragm capsule, seen from the side
   const x0 = cx - w / 2, n = 6, top = cy - h / 2, bot = cy + h / 2, amp = 7, K = 48;
@@ -683,25 +707,25 @@ function asiScene(r) {
   hg.save(); hg.translate(hNar ? 0 : 460, hNar ? 420 : 0);
   T("2  Inside the airspeed indicator", 14, 30, 20, "#3cc8ff", "left", 600);
   caseBox(20, 50, 400, 270);
-  const w = 50 + 95 * qn + (reduce ? 0 : .8 * Math.sin(hT * 3)), cx = 60 + w / 2, cy = 190;
-  cloud("ac", 36, 30, 62, 380, 248, "#3cc8ff", (x, y) => Math.abs(x - cx) < w / 2 + 6 && Math.abs(y - cy) < 72 || Math.hypot(x - 356, y - 130) < 60);
-  capsule(cx, cy, w, 120, BRASS);
-  cloud("ad", 12, cx - w / 2 + 6, cy - 54, w - 12, 108, "#3cc8ff"); cloud("adq", qn * 22, cx - w / 2 + 6, cy - 54, w - 12, 108, "#ff9a3c");
-  pipe([[0, cy], [cx - w / 2, cy]], "#ff9a3c", 9); flow("ap2", [[0, cy], [cx - w / 2, cy]], pF, "#fff1dc", 3);
-  pipe([[380, 0], [380, 50]], "#3cc8ff", 9); flow("as", [[380, 0], [380, 50]], sF, "#e4f7ff", 2);
-  T("pitot in", 4, cy - 14, 14, "#ffd0a0"); T("static in", 372, 14, 14, "#9fdcff", "right");
-  // pressure arrows: q pushes the diaphragm wall out, static in the case pushes back
-  const rk = cx + w / 2, ql = (6 + 34 * qn) * (.88 + .12 * pul);
-  for (const dy of [-36, 36]) { arrow(rk - 6 - ql, cy + dy, ql, 0, "#ff9a3c", 4); arrow(rk + 26, cy + dy, -18, 0, "#3cc8ff", 3); }
-  if (qn > .08) T("ram", rk - 14 - ql, cy - 31, 15, "#ffd0a0", "right", 600);
+  const g = 30 + 62 * qn + (reduce ? 0 : .6 * Math.sin(hT * 3)), x0 = 86, cy = 190, H = 140;
+  cloud("ac", 36, 30, 62, 380, 248, "#3cc8ff", (x, y) => Math.abs(x - x0 - g / 2) < g / 2 + 9 && Math.abs(y - cy) < H / 2 + 9 || Math.hypot(x - 356, y - 130) < 62);
+  hg.fillStyle = metal(72, 0, 79, 0, STEEL); hg.fillRect(72, cy + 12, 7, 308 - cy); hg.fillRect(62, 313, 27, 6);            // post holding the fixed face to the case
+  pipe([[0, cy], [x0 - 2, cy]], "#ff9a3c", 9); flow("ap2", [[0, cy], [x0 - 2, cy]], pF, "#fff1dc", 3); nut(14, cy, 14, 22);
+  const cap = capsuleSec(x0, cy, g, H, `rgba(255,154,60,${(.05 + .2 * Math.min(1, qn)).toFixed(3)})`), rk = cap.xr, inC = (x, y) => !cap.inside(x, y);
+  cloud("ad", 9, x0, cy - H / 2, g, H, "#3cc8ff", inC); cloud("adq", qn * 20, x0, cy - H / 2, g, H, "#ff9a3c", inC);
+  pipe([[380, 0], [380, 50]], "#3cc8ff", 9); flow("as", [[380, 0], [380, 50]], sF, "#e4f7ff", 2); nut(380, 44, 22, 14);
+  T("pitot in", 26, cy - 18, 14, "#ffd0a0"); T("static in", 364, 14, 14, "#9fdcff", "right");
+  // pressure arrows: ram pressure pushes the moving face out, static in the case pushes back
+  const ql = Math.max(0, Math.min(g / 2 - 8, 6 + 30 * qn)) * (.9 + .1 * pul);
+  for (const dy of [-34, 34]) { arrow(rk - 16 - ql, cy + dy, ql, 0, "#ff9a3c", 2.5); arrow(rk + 24, cy + dy, -15, 0, "#3cc8ff", 2); }
   const ang = (aA(r.dAsi) - 180) * Math.PI / 180, sw = -ang * 8 / 34, ph = 1.82 + sw, ex = 254 + 40 * Math.cos(ph), ey = 152 + 40 * Math.sin(ph);
   gear(300, 152, 8, 6, ang + .5, STEEL); hairspring(300, 152, 15, ang * .5);                 // pinion on the hand staff, with its hairspring
   gear(254, 152, 34, 26, sw, BRASS, -1.3, 1.3);                                             // sector gear on the rocking shaft
-  rod([[254, 152], [ex, ey]]); rod([[rk + 2, cy], [ex, ey]]);
+  rod([[254, 152], [ex, ey]]); rod([[rk, cy], [ex, ey]]);
   T("rocking shaft", 236, cy + 30, 14, "#a3afbd", "center"); T("sector gear", 250, 104, 14, "#a3afbd", "center"); T("pinion + hairspring", 296, 86, 14, "#a3afbd", "right");
   hg.strokeStyle = "#a3afbd88"; hg.lineWidth = 1; hg.beginPath(); hg.moveTo(292, 90); hg.lineTo(299, 138); hg.stroke();
   realDial("asi", 356, 130, 52, r.dAsi, `${fmt(Math.max(0, r.asi))} KIAS`);
-  T("diaphragm", cx, cy + 92, 15, "#ffd0a0", "center");
+  T("diaphragm (cut open)", cap.xc + 14, cy + 96, 15, "#ffd0a0", "center");
   bar(20, 350, "inside the diaphragm: static + ram", 200, qn * 130, `${(L.pt).toFixed(2)}`);
   bar(20, 392, "in the case: static only", 200, 0, `${(L.ps).toFixed(2)}`);
   T("orange difference = ram pressure: it moves the needle", 20, 424, 14, "#ffd0a0");
@@ -731,18 +755,14 @@ function altScene(r) {
   cloud("lc", L.ps / P0 * 60, 30, 62, 380, 248, "#3cc8ff", (x, y) => x > 40 && x < 210 && y > 300 - 3 * (wh + 6) - 6 || Math.hypot(x - 340, y - 128) < 66 || y > 304);
   let yy = 300;
   for (let i = 0; i < 3; i++) {
-    yy -= wh + 6; const my = yy + wh / 2, K = 40, prof = t => Math.pow(Math.sin(Math.PI * t), .55) * wh / 2 + 1.6 * Math.sin(t * 9 * Math.PI) * Math.sin(Math.PI * t);
-    const shape = () => { hg.beginPath(); for (let k = 0; k <= K; k++) hg.lineTo(45 + 160 * k / K, my - prof(k / K)); for (let k = K; k >= 0; k--) hg.lineTo(45 + 160 * k / K, my + prof(k / K)); hg.closePath(); };
+    yy -= wh + 6; const my = yy + wh / 2;
     hg.fillStyle = metal(0, yy + wh, 0, yy + wh + 6, STEEL); hg.fillRect(117, yy + wh - 2, 16, 10);                                   // spacer between capsules
-    hg.save(); hg.shadowColor = "#000b"; hg.shadowBlur = 9; hg.shadowOffsetY = 4; shape(); hg.fillStyle = metal(0, yy, 0, yy + wh, ["#f6dcb4", "#c99660", "#8a5c34", "#6d4626", "#b98a56"]); hg.fill(); hg.restore();
-    hg.strokeStyle = "#fff7"; hg.lineWidth = 1.3; hg.beginPath(); for (let k = 2; k <= K - 2; k++) hg.lineTo(45 + 160 * k / K, my - prof(k / K) + 1.5); hg.stroke();      // light on the top skin
-    hg.strokeStyle = "#2c1d0ecc"; hg.lineWidth = 1.5; hg.beginPath(); hg.moveTo(47, my); hg.lineTo(203, my); hg.stroke();                                         // soldered seam
-    hg.fillStyle = metal(0, my - 3, 0, my + 3, STEEL); hg.fillRect(41, my - 2.5, 7, 5); hg.fillRect(202, my - 2.5, 7, 5);
+    hg.save(); hg.translate(125, my); hg.rotate(-Math.PI / 2); capsuleSec(-wh / 2, 0, wh, 160, "rgba(0,0,0,0)"); hg.restore();
   }
   hg.fillStyle = metal(0, 299, 0, 305, STEEL); hg.fillRect(54, 299, 142, 6);
   const pl = (8 + 30 * clamp((L.ps - 17) / 13, 0, 1)) * (.88 + .12 * pul);            // static pressure squeezing the stack
-  for (const ax of [62, 92]) arrow(ax, yy - 6 - pl, 0, pl, "#3cc8ff", 4);
-  T("aneroid wafers: sealed, almost no air inside", 125, 318, 13, "#a3afbd", "center");
+  for (const ax of [62, 92]) arrow(ax, yy - 8 - pl, 0, pl, "#3cc8ff", 2.5);
+  T("aneroid wafers (cut open): sealed, almost no air inside", 30, 318, 13, "#a3afbd");
   const th = hn * .5, hand = r.alt / 250 * Math.PI * 2, ax = 236 - 36 * Math.cos(th), ayy = 236 - 36 * Math.sin(th);   // gear train: sector → wheel → hand pinion
   gear(236, 196, 24, 18, -hand * 7 / 24, BRASS);
   gear(236, 165, 7, 5, hand + .3, STEEL);
@@ -751,7 +771,7 @@ function altScene(r) {
   rod([[236, 236], [ax, ayy]]); rod([[125, yy + 2], [125, yy - 10], [ax, ayy]]);
   T("gear train", 236, 290, 14, "#a3afbd", "center");
   realDial("alt", 340, 128, 60, { alt: Math.max(0, r.alt), kol: S.kol }, `${fmt(r.alt)} ft`);
-  pipe([[0, 100], [30, 100]], "#3cc8ff", 9); flow("ls", [[0, 100], [30, 100]], sF, "#e4f7ff", 2); T("static in", 4, 88, 14, "#9fdcff");
+  pipe([[0, 100], [32, 100]], "#3cc8ff", 9); flow("ls", [[0, 100], [32, 100]], sF, "#e4f7ff", 2); nut(14, 100, 14, 22); T("static in", 26, 84, 14, "#9fdcff");
   hg.save(); hg.translate(404, 247); hg.rotate((S.kol - P0) * 12); hg.fillStyle = metal(-14, -14, 14, 14, ["#7d8793", "#2a2f36", "#555e69"]); hg.beginPath(); for (let i = 0; i < 24; i++) { const a = i * Math.PI / 12, rr = i % 2 ? 14 : 12.5; hg.lineTo(rr * Math.cos(a), rr * Math.sin(a)); } hg.closePath(); hg.fill(); hg.fillStyle = "#eef2f6"; hg.fillRect(-1.5, -12, 3, 8); hg.restore();
   hg.fillStyle = "#d7dde4"; hg.fillRect(338, 236, 50, 22); T(S.kol.toFixed(2), 363, 253, 15, "#111", "center", 700);
   T("Kollsman knob", 416, 280, 14, "#a3afbd", "right");
@@ -781,28 +801,28 @@ function vsiScene(r) {
   hg.save(); hg.translate(hNar ? 0 : 460, hNar ? 420 : 0);
   T("2  Inside the VSI", 14, 30, 20, "#3cc8ff", "left", 600);
   caseBox(20, 50, 400, 260);
-  const full = 6 * (2000 / 60) * Math.abs(dpdh(paOf(L.ps))), dn = clamp((L.pc - L.ps) / full, -1.2, 1.2), w = 140 - 60 * dn, cx = 140, cy = 175;
-  const out = (x, y) => Math.abs(x - cx) < w / 2 + 6 && Math.abs(y - cy) < 62 || Math.hypot(x - 345, y - 130) < 60;
+  const full = 6 * (2000 / 60) * Math.abs(dpdh(paOf(L.ps))), dn = clamp((L.pc - L.ps) / full, -1.2, 1.2), g = 62 - 30 * dn, dx0 = 100, cy = 175, H = 124, cx = dx0 + g / 2;
+  const out = (x, y) => Math.abs(x - cx) < g / 2 + 9 && Math.abs(y - cy) < H / 2 + 9 || Math.hypot(x - 345, y - 130) < 66;
   cloud("vc", 40, 30, 62, 380, 238, "#3cc8ff", out); cloud("vcq", Math.max(0, dn) * 26, 30, 62, 380, 238, "#ff9a3c", out);
-  capsule(cx, cy, w, 100, BRONZE);
-  cloud("vd", 12, cx - w / 2 + 6, cy - 44, w - 12, 88, "#3cc8ff"); cloud("vdq", Math.max(0, -dn) * 16, cx - w / 2 + 6, cy - 44, w - 12, 88, "#ff9a3c");
-  const al = (8 + 28 * Math.abs(dn)) * (.88 + .12 * pul);                             // which side is winning
-  if (dn > .03) for (const ax of [cx - 30, cx + 30]) { arrow(ax, cy - 62 - al, 0, al, "#ff9a3c", 4); arrow(ax, cy + 62 + al, 0, -al, "#ff9a3c", 4); }
-  if (dn < -.03) for (const ax of [cx - 30, cx + 30]) { arrow(ax, cy - 10, 0, -Math.min(al, 34), "#ff9a3c", 4); arrow(ax, cy + 10, 0, Math.min(al, 34), "#ff9a3c", 4); }
-  pipe([[cx, 395], [cx, cy + 50]], "#3cc8ff", 9); pipe([[cx, 350], [280, 350], [280, 318]], "#3cc8ff", 7);
-  flow("vs1", [[cx, 395], [cx, cy + 50]], sF, "#e4f7ff", 4);
+  pipe([[60, 395], [60, cy], [dx0 - 2, cy]], "#3cc8ff", 9); pipe([[60, 350], [280, 350], [280, 318]], "#3cc8ff", 7); nut(60, 316, 22, 14);
+  const cap = capsuleSec(dx0, cy, g, H, "rgba(60,200,255,.09)"), inC = (x, y) => !cap.inside(x, y);
+  cloud("vd", 10, dx0, cy - H / 2, g, H, "#3cc8ff", inC); cloud("vdq", Math.max(0, -dn) * 14, dx0, cy - H / 2, g, H, "#ff9a3c", inC);
+  const al = (8 + 24 * Math.abs(dn)) * (.9 + .1 * pul);                               // which side is winning
+  if (dn > .03) for (const dy of [-30, 30]) { arrow(dx0 - 10 - al, cy + dy, al, 0, "#ff9a3c", 2.5); arrow(cap.xr + 6 + al, cy + dy, -al, 0, "#ff9a3c", 2.5); }
+  if (dn < -.03) for (const dy of [-30, 30]) { const l = Math.min(al, g / 2 - 9); arrow(cx + 2, cy + dy, l, 0, "#ff9a3c", 2.5); arrow(cx - 2, cy + dy, -l, 0, "#ff9a3c", 2.5); }
+  flow("vs1", [[60, 395], [60, cy], [dx0 - 2, cy]], sF, "#e4f7ff", 6);
   const fl = (L.ps - L.pc) / full, act = Math.abs(fl) > .02;                          // + = air flowing into the case
   hg.fillStyle = metal(0, 303, 0, 318, BRASS); hg.fillRect(267, 303, 26, 15); hg.strokeStyle = "#0008"; hg.lineWidth = 1; hg.strokeRect(267, 303, 26, 15); hg.fillStyle = "#0e1115"; hg.fillRect(279, 303, 2, 15);   // restrictor fitting with a pin-hole orifice
   if (act) { hg.strokeStyle = "#ffd24a"; hg.globalAlpha = .9 - .6 * pul; hg.lineWidth = 3; hg.beginPath(); hg.arc(280, 311, 13 + 7 * pul, 0, 7); hg.stroke(); hg.globalAlpha = 1; }
-  T("static in", cx + 10, 392, 14, "#9fdcff"); T("calibrated leak", 300, 342, 15, "#ffd24a");
+  T("static in", 72, 392, 14, "#9fdcff"); T("calibrated leak", 300, 342, 15, "#ffd24a");
   if (act) T(fl > 0 ? "air seeping in" : "air seeping out", 300, 360, 14, "#ffd0a0");
   for (const d of LK) { d.s += fl * dt * 1.2; d.s = (d.s % 1 + 1) % 1; const y = 350 - d.s * 60; hg.fillStyle = act ? "#ff9a3c" : "#ff9a3c44"; hg.beginPath(); hg.arc(280, y, 3.2, 0, 7); hg.fill(); }
-  const rk = cx + w / 2;
+  const rk = cap.xr;
   const va = (aV(r.dVsi) + 90) * Math.PI / 180, ga = -va * 7 / 17;
   gear(290, 132, 7, 5, va + .3, STEEL); gear(266, 132, 17, 12, ga, BRASS);
-  rod([[rk + 2, cy], [250, cy], [266 + 11 * Math.cos(2.3 + ga), 132 + 11 * Math.sin(2.3 + ga)]]);
+  rod([[rk, cy], [250, cy], [266 + 11 * Math.cos(2.3 + ga), 132 + 11 * Math.sin(2.3 + ga)]]);
   realDial("vsi", 345, 130, 56, r.dVsi, `${(r.vsi > 0 ? "+" : "") + fmt(Math.round(r.vsi / 10) * 10)} fpm`);
-  T("diaphragm: static direct", cx, 74, 14, "#9fdcff", "center");
+  T("diaphragm (cut open): static direct", 40, 82, 14, "#9fdcff");
   T(dn > .03 ? "case pressure higher → diaphragm squeezed → needle UP" : dn < -.03 ? "case pressure lower → diaphragm swells → needle DOWN" : "case and diaphragm equal → needle at zero", 20, 420, 15, "#eef2f6");
   hg.restore();
 }
