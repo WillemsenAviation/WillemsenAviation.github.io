@@ -111,6 +111,25 @@ button[aria-pressed=true]{background:var(--land);color:light-dark(#fff,#111);bor
  .band{padding:0}.math{background:none;padding:0;margin:0}
  .form th,.form td{padding:6px 8px;font-size:12px}
 }
+#sheet{display:none}
+.prac{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px 28px}
+.prac label{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;justify-content:space-between;margin:6px 0}
+.prac input,.prac select{width:150px;font:16px Barlow,sans-serif;min-height:44px;padding:8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
+.prac ul{margin:0;padding-left:20px}
+.mark{flex-basis:100%;text-align:right;font-weight:600}
+@media print{
+ @page{size:letter portrait;margin:.45in}
+ .msg{display:none}
+ body.psheet{background:#fff;color:#000}
+ body.psheet main .wrap>*:not(#sheet){display:none!important}
+ body.psheet #sheet{display:block}
+ #sheet h2{margin:0 0 6px;font-size:20px}#sheet p{margin:7px 0;font-size:13px}
+ #sheet table{border-collapse:collapse;width:100%}
+ #sheet th,#sheet td{border:1px solid #555;padding:0 7px;height:27px;font-size:12px;color:#000;text-align:right}
+ #sheet th:first-child,#sheet td:first-child{text-align:left}
+ #sheet tr.sum td{font-weight:700;border-top:2px solid #000}
+ #sheet svg{display:block;width:5.6in;height:auto;margin:8px auto 0}
+}
 </style>
 </head>
 <body>
@@ -123,6 +142,7 @@ button[aria-pressed=true]{background:var(--land);color:light-dark(#fff,#111);bor
 <div class="bar">
  <button type="button" class="pri" id="bTeach" aria-expanded="false" aria-controls="teach">Student walk-through</button>
  <button type="button" id="bQuiz" aria-pressed="false">Student mode: hide answers</button>
+ <button type="button" id="bPrac">Practice problems</button>
  <button type="button" data-go="form">The form</button>
  <button type="button" data-go="changes">How weight changes</button>
  <button type="button" data-go="effects">Effects of weight and CG</button>
@@ -135,6 +155,24 @@ button[aria-pressed=true]{background:var(--land);color:light-dark(#fff,#111);bor
  <svg class="pic" id="tPic" viewBox="0 0 640 260" role="img" aria-label="Picture for this step"></svg>
  <div id="tBody"></div>
  <div class="bar" style="margin:12px 0 0"><button type="button" id="tPrev">Back</button><button type="button" class="pri" id="tNext">Next step</button><button type="button" id="tClose">Close walk-through</button></div>
+</section>
+<section class="teach" id="prac" hidden aria-label="Practice problems">
+ <h2>Practice problem: N66589</h2>
+ <div class="prac">
+  <div><p><b>Given</b></p><ul id="pGiven"></ul>
+   <p>Empty weight and moment come from the form. Seats 39 in, fuel 42 in, baggage 64 and 84 in. Work it on paper first.</p></div>
+  <div>
+   <label>Takeoff weight (lb) <input type="number" step="0.1" id="pW"><span class="mark" id="kW"></span></label>
+   <label>Takeoff CG (in) <input type="number" step="0.01" id="pC"><span class="mark" id="kC"></span></label>
+   <label>Landing CG (in) <input type="number" step="0.01" id="pL"><span class="mark" id="kL"></span></label>
+   <label>Can we go? <select id="pG"><option value="">Choose</option><option value="go">Go</option><option value="no">No-go</option></select><span class="mark" id="kG"></span></label>
+  </div>
+ </div>
+ <div class="bar" style="margin:12px 0 0">
+  <button type="button" class="pri" id="pCheck">Check my answers</button><button type="button" id="pNew">New problem</button>
+  <button type="button" id="pShow">Show the solution</button><button type="button" id="pPrint">Print this problem</button><button type="button" id="pClose">Close</button>
+ </div>
+ <div id="pSol"></div>
 </section>
 <div class="grid">
  <section aria-label="Loading">
@@ -167,7 +205,7 @@ button[aria-pressed=true]{background:var(--land);color:light-dark(#fff,#111);bor
  <p>Fills in from the loads above. Date: ______ &nbsp; Pilot: ______________ &nbsp; Route: ______________</p>
  <div class="scroll"><table class="form" id="fTable"><thead><tr><th>Item</th><th>Weight (lb)</th><th>Arm (in)</th><th>Moment (lb-in)</th><th>Moment / 1000</th></tr></thead><tbody></tbody></table></div>
  <p id="fRange"></p>
- <div class="bar noprint" style="margin:10px 0 0"><button type="button" id="bPrint">Print the form</button></div>
+ <div class="bar noprint" style="margin:10px 0 0"><button type="button" id="bPrint">Print the filled form</button><button type="button" id="bBlank">Print blank worksheet</button></div>
 </section>
 <section class="math" id="changes" aria-label="How the airplane changes weight">
  <h2>How the airplane changes weight</h2>
@@ -283,6 +321,7 @@ button[aria-pressed=true]{background:var(--land);color:light-dark(#fff,#111);bor
  <p id="aSteps"></p>
 </section>
 <p class="foot">Planning and teaching aid. Empty weight and moment from the N66589 weight and balance worksheet; arms from the Cessna 150M POH (1977), Section 6, Loading Graph and Sample Loading Problem. Check against the airplane's current weight and balance records before flight.</p>
+<div id="sheet" aria-hidden="true"></div>
 </div></main>
 
 <script>
@@ -577,6 +616,23 @@ function planePic(r, hi, showCg, sized) {
  return g;
 }
 
+/* stacked bar: what makes up the gross weight */
+function weightPic(r) {
+ const X = w => 30 + w / 1800 * 580, quiz = document.body.classList.contains("quiz");
+ const parts = [["Basic empty", s.ew, "light-dark(#123a6b,#3d6fb5)"], ["Payload", r.W - r.fuelLb - s.ew, "light-dark(#c9772e,#b0682a)"], ["Usable fuel", r.fuelLb, "light-dark(#5aa9e6,#3d8fd0)"]];
+ let at = 0, g = "";
+ parts.forEach(([n, w, col], i) => {
+  g += `<rect x="${X(at)}" y="90" width="${Math.max(0, X(at + w) - X(at))}" height="60" fill="${col}"/>
+   <rect x="40" y="${196 + i * 30}" width="16" height="16" fill="${col}"/><text x="64" y="${209 + i * 30}" font-size="15" fill="var(--ink)">${n}: ${f1(w)} lb</text>`;
+  at += w;
+ });
+ const bracket = (a, b, y, t) => `<path d="M${X(a)} ${y + 8} V${y} H${X(b)} V${y + 8}" fill="none" stroke="var(--ink)" stroke-width="1.5"/><text x="${(X(a) + X(b)) / 2}" y="${y - 8}" text-anchor="middle" font-size="15" font-weight="600" fill="var(--ink)">${t}</text>`;
+ g += bracket(s.ew, 1600, 66, `Useful load ${f0(1600 - s.ew)} lb`) +
+  `<line x1="${X(1600)}" x2="${X(1600)}" y1="58" y2="170" stroke="var(--bad)" stroke-width="3"/><text x="${X(1600)}" y="186" text-anchor="middle" font-size="14" fill="var(--bad)">Max 1,600</text>` +
+  (quiz ? "" : `<text x="320" y="24" text-anchor="middle" font-size="17" font-weight="700" fill="var(--ink)">Gross weight now ${f1(r.W)} lb</text>`);
+ return g;
+}
+
 /* ---------- How weight changes ---------- */
 function changes(r) {
  const gph = Math.max(1, parseFloat($("gph").value) || 4.7);
@@ -610,6 +666,10 @@ function effects() {
 const T = {on:false, step:0};
 const q = () => document.body.classList.contains("quiz");
 const STEPS = [
+ {t:"Know the types of weight", rows:[], f:[], pic:r => weightPic(r),
+  get:["Basic empty: the airplane with optional equipment, unusable fuel and full oil.", "Payload: people and bags. Usable fuel: what you can burn.", "Useful load: max weight minus basic empty (payload + usable fuel).", "Gross: what it weighs as loaded. Zero fuel: gross minus usable fuel.", "Standard empty: before optional equipment. Max takeoff and landing: 1,600 lb."],
+  fill:"Nothing to fill in yet. These are the names on every line of the form.", ask:"Can we always fill both seats, both baggage areas and the tanks?",
+  work:r => `<p>Useful load: 1,600 − ${f1(s.ew)} = <b>${f1(1600 - s.ew)} lb</b>.</p><p>Now: payload ${f1(r.W - r.fuelLb - r.oilW - s.ew)} lb + usable fuel ${f1(r.fuelLb)} lb${r.oilW ? ` + oil ${f1(r.oilW)} lb` : ""} + empty ${f1(s.ew)} lb = gross <b>${f1(r.W)} lb</b>. Zero fuel weight ${f1(r.W - r.fuelLb)} lb.</p>`},
  {t:"Find the empty weight and moment", rows:["ew"], f:["ew"], pic:r => planePic(r, ["ew"], false),
   get:["The airplane's current weight and balance record (not the sample in the POH).", "Basic empty weight and its moment. The arm is moment ÷ weight."],
   fill:"Empty weight line of the form.", ask:"Why can't we use the sample airplane in the POH?",
@@ -692,14 +752,108 @@ $("bQuiz").onclick = () => {
  document.querySelectorAll(".shown").forEach(e => e.classList.remove("shown"));
  const d = $("tBody").querySelector("details"); if (d) d.remove();
  update();
- $("msg").textContent = on ? "Student mode: work each blurred number by hand, then tap it to check. Tap the chart to plot the dots. Printing gives a blank-answer worksheet." : "";
+ $("msg").textContent = on ? "Student mode: work each blurred number by hand, then tap it to check. Tap the chart to plot the dots. Printing now gives a worksheet with these loads and empty answer boxes." : "";
 };
 document.addEventListener("click", e => {
  if (!q()) return;
  const t = e.target.closest('[id^="m-"],#tW,#tA,#tM,.read b,#status,#fTable td.calc,#eq,#eq2,#mList li,#env');
  if (t) t.classList.toggle("shown");
 });
-$("bPrint").onclick = () => { try { window.print(); } catch (e) {} setTimeout(() => $("msg").textContent = "If no print window opened, open the copy in your Aviation Apps folder and print from the browser.", 400); };
+$("bPrint").onclick = () => { document.body.classList.remove("psheet"); try { window.print(); } catch (e) {} setTimeout(() => $("msg").textContent = "If no print window opened, open the copy in your Aviation Apps folder and print from the browser.", 400); };
+
+/* ---------- Blank worksheet ---------- */
+/* given = loads to print as the problem, or null for an empty sheet; answers are never printed */
+function sheet(given) {
+ const g = given, v = x => g ? x : "", arm = s.ew ? (s.em / s.ew).toFixed(2) : "";
+ const row = (n, w, a, m = "", cls = "") => `<tr class="${cls}"><td>${n}</td><td>${w}</td><td>${a}</td><td>${m}</td><td></td></tr>`;
+ let env = "";
+ const X = c => 50 + (c - 30.5) / 8 * 500, Y = w => 250 - (w - 1000) / 700 * 240;
+ for (let c = 31; c <= 38; c += .5) env += `<line x1="${X(c)}" x2="${X(c)}" y1="10" y2="250" stroke="#ccc"/>` + (c % 1 ? "" : `<text x="${X(c)}" y="265" font-size="11" text-anchor="middle">${c}</text>`);
+ for (let w = 1000; w <= 1700; w += 50) env += `<line x1="50" x2="550" y1="${Y(w)}" y2="${Y(w)}" stroke="#ccc"/>` + (w % 100 ? "" : `<text x="44" y="${Y(w) + 4}" font-size="11" text-anchor="end">${w}</text>`);
+ env += `<polygon points="${[[31.5,1000],[31.5,1280],[32.9,1600],[37.5,1600],[37.5,1000]].map(q => X(q[0]) + "," + Y(q[1])).join(" ")}" fill="none" stroke="#000" stroke-width="2"/><text x="300" y="280" font-size="11" text-anchor="middle">CG (inches aft of datum) across, weight (lb) up. Plot takeoff and landing.</text>`;
+ $("sheet").innerHTML = `<h2>Weight and balance worksheet: Cessna 150M N66589</h2>
+  <p>Name: ______________________ &nbsp; Date: ____________ &nbsp; Route: ______________________</p>
+  <table><thead><tr><th>Item</th><th>Weight (lb)</th><th>Arm (in)</th><th>Moment (lb-in)</th><th>Moment / 1000</th></tr></thead><tbody>
+  ${row("Basic empty weight", f1(s.ew), arm, f1(s.em))}
+  ${row(`Fuel, ${g ? g.gal : "______"} gal × 6 lb`, "", "42.00")}
+  ${s.oil ? row("Oil, 5 qt", "9.4", "−13.50") : ""}
+  ${row(`Pilot and copilot${g ? ` (${g.pilot} + ${g.pass})` : ""}`, "", "39.00")}
+  ${row("Baggage area 1 (max 120)", v(g && g.bag1), "64.00")}
+  ${row("Baggage area 2 (max 40)", v(g && g.bag2), "84.00")}
+  ${row("Total weight and moment", "", "", "", "sum")}
+  ${row(`Less runup fuel, ${g ? g.taxi : "____"} gal`, "", "42.00")}
+  ${row("New total: takeoff", "", "", "", "sum")}
+  ${row(`Less flight fuel, ${g ? g.burn : "____"} gal`, "", "42.00")}
+  ${row("Landing", "", "", "", "sum")}
+  </tbody></table>
+  <p>CG = total moment ÷ total weight. &nbsp; Takeoff CG: ________ in &nbsp; Landing CG: ________ in</p>
+  <p>CG range at takeoff weight: ________ to ________ in. &nbsp; Max weight 1,600 lb. &nbsp; Circle one: &nbsp; GO &nbsp; / &nbsp; NO-GO</p>
+  <p>Why? ________________________________________________________________________</p>
+  <svg viewBox="0 0 600 285">${env}</svg>`;
+}
+const loads = o => ({pilot:o.pilot, pass:o.pass, bag1:o.bag1, bag2:o.bag2, gal:o.gal, taxi:o.taxi, burn:o.burn});
+function printSheet(given) {
+ sheet(given); document.body.classList.add("psheet");
+ try { window.print(); } catch (e) {}
+ setTimeout(() => $("msg").textContent = "If no print window opened, open the copy in your Aviation Apps folder and print from the browser.", 400);
+}
+$("bBlank").onclick = () => printSheet(null);
+/* the browser's own Print in student mode must not show answers either */
+addEventListener("beforeprint", () => { if (q() && !document.body.classList.contains("psheet")) { sheet(loads(s)); document.body.classList.add("psheet"); } });
+addEventListener("afterprint", () => document.body.classList.remove("psheet"));
+
+/* ---------- Practice problems ---------- */
+let prob = null;
+function solve(o) {
+ const keep = s; s = {...keep, ...o, lr:false};
+ const r = calc(), e = checks(r); s = keep;
+ return {r, e};
+}
+function makeProblem() {
+ const rnd = (a, b, step = 5) => a + step * Math.floor(Math.random() * ((b - a) / step + 1));
+ const pick = a => a[Math.floor(Math.random() * a.length)];
+ const wantGo = Math.random() < .5;
+ let o;
+ for (let i = 0; i < 500; i++) {
+  const gal = pick([10, 13, 15, 18, 20, 22.5]);
+  o = {pilot:rnd(120, 220), pass:Math.random() < .4 ? 0 : rnd(110, 210), bag1:Math.random() < .35 ? 0 : rnd(10, 120), bag2:Math.random() < .65 ? 0 : rnd(10, 40), gal, taxi:0.8, burn:rnd(3, Math.max(3, Math.floor(gal - 4)), 1)};
+  if (!solve(o).e.length === wantGo) break;
+ }
+ return o;
+}
+function newProblem() {
+ prob = makeProblem();
+ $("pGiven").innerHTML = [`Pilot ${prob.pilot} lb`, `Passenger ${prob.pass} lb`, `Baggage area 1: ${prob.bag1} lb`, `Baggage area 2: ${prob.bag2} lb`, `Fuel on board: ${prob.gal} gal usable`, `Runup fuel: ${prob.taxi} gal`, `Fuel burned in flight: ${prob.burn} gal`].map(x => `<li>${x}</li>`).join("");
+ ["pW", "pC", "pL", "pG"].forEach(id => $(id).value = "");
+ ["kW", "kC", "kL", "kG"].forEach(id => $(id).textContent = "");
+ $("pSol").innerHTML = "";
+}
+function checkProblem() {
+ const {r, e} = solve(prob);
+ const mark = (id, ok, empty) => { $(id).textContent = empty ? "Enter an answer" : ok ? "Correct" : "Not yet, check your math"; $(id).style.color = ok ? "var(--ok)" : "var(--bad)"; };
+ const near = (id, val, tol) => Math.abs(parseFloat($(id).value) - val) <= tol;
+ mark("kW", near("pW", r.TW, 1), !$("pW").value);
+ mark("kC", near("pC", r.tcg, .05), !$("pC").value);
+ mark("kL", near("pL", r.lcg, .05), !$("pL").value);
+ mark("kG", $("pG").value === (e.length ? "no" : "go"), !$("pG").value);
+}
+function showSolution() {
+ const {r, e} = solve(prob), seats = prob.pilot + prob.pass, line = (n, w, m) => `<p>${n}: ${neg(w)} lb, ${neg(m)} lb-in</p>`;
+ $("pSol").innerHTML = `<div class="work">` +
+  line("Empty", s.ew, s.em) + line(`Fuel ${prob.gal} × 6`, r.fuelLb, r.fuelLb * 42) + (r.oilW ? line("Oil", r.oilW, r.oilM) : "") + line("Seats × 39", seats, seats * 39) +
+  line("Bag 1 × 64", prob.bag1, prob.bag1 * 64) + line("Bag 2 × 84", prob.bag2, prob.bag2 * 84) + line("<b>Total</b>", r.W, r.M) + line("<b>Takeoff</b> (less runup)", r.TW, r.TM) + line("<b>Landing</b> (less flight fuel)", r.LW, r.LM) +
+  `<p>Takeoff CG ${r.tcg.toFixed(2)} in (allowed ${fwdLimit(r.TW).toFixed(2)} to 37.50). Landing CG ${r.lcg.toFixed(2)} in.</p>
+  <p><b>${e.length ? "NO-GO: " + e.map(x => x[1]).join(" ") : "GO: within weight, CG and baggage limits."}</b></p>
+  <p><button type="button" id="pLoad">Load this problem into the calculator</button></p></div>`;
+ $("pLoad").onclick = () => { s = {...s, ...prob, lr:false}; fill(); update(); document.querySelector(".grid").scrollIntoView({behavior:"smooth"}); };
+}
+$("bPrac").onclick = () => { $("prac").hidden = false; if (!prob) newProblem(); go("prac"); };
+$("pNew").onclick = newProblem;
+$("pCheck").onclick = checkProblem;
+$("pShow").onclick = showSolution;
+$("pPrint").onclick = () => printSheet(prob);
+$("pClose").onclick = () => $("prac").hidden = true;
+if (location.hash === "#worksheet") setTimeout(() => { sheet(null); document.body.classList.add("psheet"); }, 0);
 
 const ro = new ResizeObserver(() => last && draw(last)); ro.observe($("env"));
 fill(); update();
