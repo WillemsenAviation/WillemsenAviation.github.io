@@ -258,10 +258,10 @@
       <h2>The airplane</h2>
       <label class="row"><div class="lab">Angle of attack <b id="v_aoa"></b></div><input id="aoa" type="range" min="-6" max="22" step="0.5"></label>
       <label class="row"><div class="lab">Airspeed <b id="v_spd"></b></div><input id="spd" type="range" min="30" max="140" step="1"></label>
-      <label class="row"><div class="lab">Weight <b id="v_wt"></b></div><input id="wt" type="range" min="1600" max="2550" step="10"></label>
+      <label class="row"><div class="lab">Weight <b id="v_wt"></b></div><input id="wt" type="range" min="1200" max="1600" step="10"></label>
       <button class="wide" id="levelBtn" title="set the angle of attack so lift equals weight at this airspeed">Set angle of attack for level flight</button>
       <label class="row"><div class="lab">CG position (% of chord) <b id="v_cg"></b></div><input id="cg" type="range" min="0.10" max="0.45" step="0.01"></label>
-      <div class="small" style="margin-top:6px">Cessna 172-type wing, 174 sq ft. The model ignores airspeed-indicator error, so its stall speeds are really calibrated airspeeds. Indicated stall speeds in the POH are lower. Use the POH numbers in the airplane.</div>
+      <div class="small" style="margin-top:6px"><b>Cessna 150M (N66589)</b>, from its POH: 160 sq ft wing, 1,600 lb maximum weight. Stall speeds are matched to the POH at 1,600 lb, power off (Figure 5-3): 48 KCAS flaps up, 45 KCAS flaps 10°, 42 KCAS flaps 40°. The model works in calibrated airspeed. The POH shows 46, 44 and 42 KIAS for the same stalls. The POH gives stall speeds only at 1,600 lb, so lighter weights here are calculated, not POH numbers. Use the POH in the airplane.</div>
     </div>
   </section>
 
@@ -286,7 +286,7 @@
             <option value="ufo">Flying saucer 👽</option>
           </select></label>
         <label id="nacaWrap">naca <input id="naca" type="text" value="2412" maxlength="5" style="width:64px"></label>
-        <span id="flapWrap" style="display:flex;align-items:center;gap:6px"><span style="font-size:12px;color:#8fa3bb">flaps</span><span class="seg" id="flaps"><button data-f="0" class="on">0°</button><button data-f="10">10°</button><button data-f="20">20°</button><button data-f="30">30°</button></span></span>
+        <span id="flapWrap" style="display:flex;align-items:center;gap:6px"><span style="font-size:12px;color:#8fa3bb">flaps</span><span class="seg" id="flaps"><button data-f="0" class="on">0°</button><button data-f="10">10°</button><button data-f="40">40°</button></span></span>
         <button class="tbtn" id="aoaLines" title="show or hide the chord line, relative wind and angle-of-attack arc">AoA lines</button>
         <button class="tbtn on" id="downBtn" title="show or hide the downwash arrows behind the wing">Downwash</button>
         <button class="tbtn stall" id="stallDemo" title="slowly raise the angle of attack past the critical angle, then recover">&#9654; Stall demo</button>
@@ -381,7 +381,7 @@
         <div>
           <label class="row"><div class="lab">Wing height above the ground <b id="v_ge"></b></div><input id="ge" type="range" min="10" max="150" step="5" value="100"></label>
           <table class="num">
-            <tr><td>Height (36 ft wingspan)</td><td id="o_geh"></td></tr>
+            <tr><td>Height (33 ft 4 in wingspan)</td><td id="o_geh"></td></tr>
             <tr><td>Induced drag reduced by</td><td id="o_gered"></td></tr>
             <tr><td>Induced drag</td><td id="o_geind"></td></tr>
             <tr><td>Total drag</td><td id="o_getot"></td></tr>
@@ -495,8 +495,9 @@
   d.addEventListener("toggle", () => { try { localStorage.setItem("liftlab.about", d.open ? "open" : "closed"); } catch (e) {} });
 })();
 // ======================= state =======================
-const S = { elev:0, alt:29.92, oat:15, dew:-10, aoa:6.5, spd:70, mode:"ias", air:"da", daset:0, sigset:0.80, wt:2300, shape:"naca", naca:"2412", flap:0, view:"speed", ghost:false, cg:0.20, lines:false, bank:30, down:true, ge:100 };
-const AREA = 174, CLA = 0.092, A0 = -2.0, ASTALL = 15;
+const S = { elev:0, alt:29.92, oat:15, dew:-10, aoa:6, spd:70, mode:"ias", air:"da", daset:0, sigset:0.80, wt:1600, shape:"naca", naca:"2412", flap:0, view:"speed", ghost:false, cg:0.20, lines:false, bank:30, down:true, ge:100 };
+const AREA = 160, CLA = 0.0754;   // Cessna 150M: 160 sq ft; lift slope set so CLmax 1.28 gives the POH stall, 48 KCAS at 1,600 lb
+const A0 = -2.0, ASTALL = 15;
 const PRESETS = [
   ["Sea level, standard day", {elev:0, alt:29.92, oat:15, dew:-10}],
   ["Cold winter morning", {elev:0, alt:30.50, oat:-20, dew:-28}],
@@ -531,8 +532,8 @@ function nacaA0() {          // zero-lift angle from the camber digit (2412 abou
   const c = (S.naca || "").replace(/\D/g, "");
   return c.length === 5 ? -1.2 : -(+c[0] || 0);
 }
-// flaps (Cessna 172-type): extra lift, earlier stall angle, more drag. CLmax 1.56 / 1.80 / 2.05 / 2.25 for 0 / 10 / 20 / 30 deg
-const FLAP = { 0: { dcl: 0, stall: 15, dcd: 0 }, 10: { dcl: 0.30, stall: 14.33, dcd: 0.012 }, 20: { dcl: 0.61, stall: 13.67, dcd: 0.035 }, 30: { dcl: 0.87, stall: 13, dcd: 0.075 } };
+// flaps (Cessna 150M): extra lift, earlier stall angle, more drag. CLmax 1.28 / 1.46 / 1.67 for 0 / 10 / 40 deg = POH stall 48 / 45 / 42 KCAS at 1,600 lb
+const FLAP = { 0: { dcl: 0, stall: 15, dcd: 0 }, 10: { dcl: 0.228, stall: 14.33, dcd: 0.012 }, 40: { dcl: 0.543, stall: 13, dcd: 0.10 } };
 const flapNow = () => FLAP[S.shape === "naca" ? S.flap : 0];
 // with flaps down the chord line runs from the leading edge to the lowered flap trailing edge
 function flapTE() { return S.shape === "naca" && S.flap > 0 ? nacaPoly(S.naca)[0] : [1, 0]; }
@@ -994,7 +995,7 @@ function arrow(x0, y0, x1, y1, col, w, dash) {
   tx.restore();
 }
 // whole-airplane drag for the table: parasite (CD0) + induced CL^2/(pi*AR*e) + flaps + stall. The tunnel shows section values.
-const CD0 = 0.052, ARw = 7.4, OSW = 0.75;   // CD0 tuned so L/D max is about 9 near 68 kt at 2,550 lb, like the Cessna 172S POH best glide
+const CD0 = 0.052, ARw = 6.94, OSW = 0.64;   // Cessna 150M: span 33 ft 4 in, 160 sq ft. Drag set so L/D max is about 8.2 at 59 KCAS (60 KIAS) at 1,600 lb, the POH maximum glide
 function airCD(a = S.aoa) {
   const [cl, cdSec] = shapeCoef(a);
   if (S.shape !== "naca") return cdSec + cl * cl / (Math.PI * ARw * OSW);
@@ -1427,7 +1428,7 @@ function liftDragText(sp, M, best) {
   const dNow = sp.kias >= M.vs ? M.at(sp.kias) : null;
   let t = `<p><b>Right now</b> (${wing ? "your wing" : "a " + SHAPE_NAME()}, ${a.toFixed(1)}° angle of attack): C<sub>L</sub> ${cl.toFixed(2)}, C<sub>D</sub> ${cd.toFixed(3)}, so the wing makes <b>${ldNow > 0 ? ldNow.toFixed(1) : "no"} pounds of lift for every pound of drag</b> (L/D). The best this ${wing ? "wing" : "shape"} can do is <b>L/D max ${best.ldBest.toFixed(1)}</b> at about ${best.ab.toFixed(1)}°.</p>`;
   t += `<p><b>Angle of attack chart.</b> Lift (C<sub>L</sub>) rises steadily with angle of attack up to the <b>critical angle</b>, then the wing stalls and lift falls off. Drag (C<sub>D</sub>) climbs slowly at first and then steeply, because induced drag grows with lift. L/D peaks at a fairly low angle of attack: that is <b>L/D max</b>, the most lift for the least drag.</p>`;
-  t += `<p><b>Drag curve.</b> Total drag is two kinds added together. <b>Parasite drag</b> (form, skin friction, interference) grows with the <b>square of the airspeed</b>: twice as fast, four times the parasite drag. <b>Induced drag</b>, the by-product of making lift, is greatest when slow (high angle of attack) and falls with the square of the airspeed. Total drag is lowest where the two are equal: <b>L/D max, about ${fmt(M.vmd)} KIAS</b> at ${fmt(S.wt)} lb${S.shape === "naca" && S.flap ? ` with flaps ${S.flap}°` : ""} (model value; the C172 POH best-glide speed is 68 KIAS at max weight). At L/D max you glide farthest and get the best range: about ${M.ldmax.toFixed(1)} miles forward per mile of height, in still air (model).</p>`;
+  t += `<p><b>Drag curve.</b> Total drag is two kinds added together. <b>Parasite drag</b> (form, skin friction, interference) grows with the <b>square of the airspeed</b>: twice as fast, four times the parasite drag. <b>Induced drag</b>, the by-product of making lift, is greatest when slow (high angle of attack) and falls with the square of the airspeed. Total drag is lowest where the two are equal: <b>L/D max, about ${fmt(M.vmd)} KIAS</b> at ${fmt(S.wt)} lb${S.shape === "naca" && S.flap ? ` with flaps ${S.flap}°` : ""} (model value; the Cessna 150M POH maximum glide speed is 60 KIAS). At L/D max you glide farthest and get the best range: about ${M.ldmax.toFixed(1)} miles forward per mile of height, in still air (model).</p>`;
   if (dNow) {
     const tot = dNow.par + dNow.ind, slow = sp.kias < M.vmd - 2, fast = sp.kias > M.vmd + 2;
     t += `<p><b>At ${fmt(sp.kias)} KIAS</b> in level flight the airplane has about ${fmt(tot)} lb of drag (${fmt(dNow.par)} parasite + ${fmt(dNow.ind)} induced). ` +
@@ -1436,7 +1437,7 @@ function liftDragText(sp, M, best) {
        : `You are right at <b>L/D max</b>: the least total drag this airplane can have at this weight.`) + `</p>`;
   } else t += `<p><b>At ${fmt(sp.kias)} KIAS</b> the wing cannot hold altitude: that is below the stall speed (about ${fmt(M.vs)} KIAS) at ${fmt(S.wt)} lb.</p>`;
   t += `<p><b>What moves the curve.</b> More <b>weight</b> needs more lift, so more induced drag and a <b>higher</b> L/D max speed (best glide speed goes up with weight). <b>Flaps</b> add parasite drag, so L/D gets worse and the minimum-drag speed moves lower. In indicated airspeed the curve is the same at any density altitude, but the true airspeed is higher.</p>`;
-  if (wing) t += `<p><b>Best glide.</b> With the engine out, the glide ratio equals L/D, so the L/D max speed is the best glide speed. The drag in this model is tuned to the Cessna 172S POH: best glide <b>68 KIAS at 2,550 lb, about 9 to 1</b> (roughly 1.5 NM for every 1,000 ft of height). At ${fmt(S.wt)} lb${S.flap ? " with flaps " + S.flap + "°" : ""} the model gives about <b>${M.ldmax.toFixed(1)} to 1 at ${fmt(M.vmd)} kt</b>. Use the best glide speed from your own airplane's POH.</p>`;
+  if (wing) t += `<p><b>Best glide.</b> With the engine out, the glide ratio equals L/D, so the L/D max speed is the best glide speed. The drag in this model is tuned to the <b>Cessna 150M POH (N66589)</b>: maximum glide <b>60 KIAS</b>, flaps up, propeller windmilling. Its glide chart (Figure 3-1) shows about <b>16 NM from 12,000 ft</b>, which works out to about <b>8 to 1</b>. The POH does not print a glide ratio, and it gives one glide speed for all weights. At ${fmt(S.wt)} lb${S.flap ? " with flaps " + S.flap + "°" : ""} the model gives about <b>${M.ldmax.toFixed(1)} to 1 at ${fmt(M.vmd)} kt</b> (calibrated).</p>`;
   if ($("ldText").innerHTML !== t) $("ldText").innerHTML = t;
 }
 
@@ -1449,15 +1450,15 @@ function geRed(h) {
   return 0;
 }
 function drawGE(sp) {
-  const c = $("chGE"), g = c.getContext("2d"), W = +c.dataset.w, H = +c.dataset.h, h = S.ge / 100, red = geRed(h), SPAN = 36;
+  const c = $("chGE"), g = c.getContext("2d"), W = +c.dataset.w, H = +c.dataset.h, h = S.ge / 100, red = geRed(h), SPAN = 33.33;
   const M = dragModel(), v = Math.max(sp.kias, M.vs), d = M.at(v), ind2 = d.ind * (1 - red);
   $("v_ge").textContent = `${S.ge}% of the wingspan`;
   $("o_geh").textContent = `${fmt(h * SPAN)} ft`;
   $("o_gered").textContent = red < 0.005 ? "almost nothing" : `${(red * 100).toFixed(red < 0.1 ? 1 : 0)}%`;
   $("o_geind").textContent = `${fmt(d.ind)} → ${fmt(ind2)} lb`;
   $("o_getot").textContent = `${fmt(d.par + d.ind)} → ${fmt(d.par + ind2)} lb`;
-  const t = `<p><b>At ${fmt(v)} KIAS and ${fmt(S.wt)} lb</b>, ${red < 0.005 ? "the wing is out of ground effect: induced drag is the full " + fmt(d.ind) + " lb." : "ground effect takes away about <b>" + fmt(d.ind - ind2) + " lb</b> of induced drag."} On its wheels a 172's wing is already only about 7 ft up, near 20% of its span.</p>` +
-    `<p><b>Soft-field takeoff.</b> Lift off at the lowest possible airspeed, then lower the nose and <b>stay in ground effect</b> to accelerate to V<sub>X</sub> or V<sub>Y</sub> before climbing. Climb out of ground effect too soon and the induced drag comes back: the airplane may settle back onto the runway.</p>` +
+  const t = `<p><b>At ${fmt(v)} KIAS and ${fmt(S.wt)} lb</b>, ${red < 0.005 ? "the wing is out of ground effect: induced drag is the full " + fmt(d.ind) + " lb." : "ground effect takes away about <b>" + fmt(d.ind - ind2) + " lb</b> of induced drag."}</p>` +
+    `<p><b>Soft-field takeoff.</b> Lift off at the lowest possible airspeed, then lower the nose and <b>stay in ground effect</b> to accelerate to V<sub>X</sub> or V<sub>Y</sub> before climbing. The Cessna 150M POH uses 10° of flaps for soft or rough fields. Climb out of ground effect too soon and the induced drag comes back: the airplane may settle back onto the runway.</p>` +
     `<p><b>Landing.</b> The same drop in drag makes the airplane <b>float</b> if you carry extra speed into the flare.</p>`;
   if ($("geText").innerHTML !== t) $("geText").innerHTML = t;
   // picture: side view, wing above the runway, downwash in free air (dashed) and near the ground (solid)
@@ -1664,7 +1665,7 @@ function update() {
   }
   if (S.shape !== "naca") {
     const clw = clOf(S.aoa), cls = clS(S.aoa);
-    t += ` <br><br><b>Shape matters too.</b> With a ${SHAPE_NAME()} in place of the wing (same 174 sq ft, same air, same speed) C<sub>L</sub> is ${cls.toFixed(2)} instead of ${clw.toFixed(2)}, so lift is ${fmt(L)} lb instead of ${fmt(0.5 * A.rhoSl * (sp.ktas * 1.68781) ** 2 * AREA * clw)} lb.` +
+    t += ` <br><br><b>Shape matters too.</b> With a ${SHAPE_NAME()} in place of the wing (same 160 sq ft, same air, same speed) C<sub>L</sub> is ${cls.toFixed(2)} instead of ${clw.toFixed(2)}, so lift is ${fmt(L)} lb instead of ${fmt(0.5 * A.rhoSl * (sp.ktas * 1.68781) ** 2 * AREA * clw)} lb.` +
          (S.shape === "cow" ? " A cow makes almost no lift and a lot of drag: density is only one part of L = ½ρV²S·C<sub>L</sub>." : "");
   }
   if (S.shape === "naca" || S.shape === "plate") {
@@ -1733,7 +1734,7 @@ function levelAoA() {           // angle of attack where lift = weight at the cu
 function setAoA(a) { S.aoa = Math.max(-6, Math.min(22, Math.round(a * 2) / 2)); $("aoa").value = S.aoa; buildSolid(); cur = update(); }
 $("levelBtn").addEventListener("click", () => { if (demo) stopDemo(); const a = levelAoA(); setAoA(a === null ? shapeMax()[1] : a); });
 const LPRESETS = [
-  ["Cruise, 110 kt", { spd: 110, flap: 0 }], ["Slow flight, 55 kt", { spd: 55, flap: 0 }], ["Approach, flaps 30°", { spd: 65, flap: 30 }],
+  ["Cruise, 95 kt", { spd: 95, flap: 0 }], ["Slow flight, 55 kt", { spd: 55, flap: 0 }], ["Approach, flaps 40°", { spd: 55, flap: 40 }],
   ["At the critical angle", { spd: 50, flap: 0, aoa: 15 }], ["Stalled", { spd: 50, flap: 0, aoa: 18 }],
 ];
 $("lpresets").innerHTML = LPRESETS.map((p, i) => `<button data-i="${i}">${p[0]}</button>`).join("");
