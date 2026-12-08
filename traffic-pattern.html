@@ -71,6 +71,7 @@ ol.steps .t{font-size:14px}
 #stepCard button{min-width:92px;min-height:42px}
 button:disabled{opacity:.4;cursor:default}
 button.opt:disabled{opacity:1}
+#say{margin-top:6px}
 #stepBody b{display:block;font-family:"Barlow Condensed",sans-serif;font-size:21px;margin-top:6px;line-height:1.15}
 .hide{display:none!important}
 footer{max-width:1180px;margin:0 auto;padding:4px 18px 26px;font-size:12.5px;color:var(--mute)}
@@ -477,9 +478,42 @@ function place(){
 function showStep(n){
   const st = route.steps[n];
   $("stepNum").textContent = `Step ${n+1} of ${route.steps.length}`;
-  $("stepBody").innerHTML = `<b>${st.t}</b><div>${st.x}</div>${st.r?`<div class="radio">📻 ${st.r}</div>`:""}`;
+  stopSay();
+  $("stepBody").innerHTML = `<b>${st.t}</b><div>${st.x}</div>${st.r?`<div class="radio">📻 <span id="callText">${st.r}</span>${canSay?'<br><button id="say">🔊 Hear it</button>':""}</div>`:""}`;
   $("back").disabled = n === 0;
   $("nextStep").disabled = n === route.steps.length-1;
+}
+/* ---------- radio voice ---------- */
+const canSay = "speechSynthesis" in window;
+const DIGIT = ["zero","one","two","three","four","five","six","seven","eight","niner"];
+const digits = n => [...n].map(c => DIGIT[+c]).join(" ");
+function altitude(a){
+  const n = +a.replace(/,/g,""), th = Math.floor(n/1000), hu = Math.floor(n%1000/100), rest = n%100;
+  return [th ? digits(String(th))+" thousand" : "", hu ? DIGIT[hu]+" hundred" : "", rest || ""].filter(Boolean).join(" ");
+}
+// say it the way a pilot would: digits one at a time, no leading zero on runways
+function spoken(t){
+  return t.replace(/[“”]/g,"")
+    .replace(/\b123AB\b/g, "one two three alpha bravo")
+    .replace(/\b3AB\b/g, "three alpha bravo")
+    .replace(/runway (\d\d)/gi, (m,r) => "runway " + digits(String(+r).length === 1 ? String(+r) : r))
+    .replace(/([\d,]+) ft/g, (m,a) => altitude(a))
+    .replace(/\b45\b/g, "forty five");
+}
+let saying = null;
+function stopSay(){
+  if(!saying) return;
+  saying = null; speechSynthesis.cancel();
+  const b = $("say"); if(b) b.textContent = "🔊 Hear it";
+}
+function say(){
+  if(saying) return stopSay();
+  setPlay(false);
+  const u = new SpeechSynthesisUtterance(spoken($("callText").textContent));
+  u.lang = "en-US"; u.rate = 0.95;
+  u.onend = u.onerror = () => { if(saying === u) stopSay(); };
+  speechSynthesis.cancel(); saying = u; speechSynthesis.speak(u);
+  $("say").textContent = "■ Stop";
 }
 function goStep(n){
   if(n < 0 || n >= stepAt.length) return;
@@ -615,6 +649,7 @@ for(const [id,key,lo,hi] of [["wdir","wd",0,360],["wspd","ws",0,40],["elev","ele
 // the box shows MSL; the app keeps height above the field (600 to 1,500 ft)
 $("tpa").onchange = e => { const v = parseFloat(e.target.value); if(!isNaN(v)) S.tpa = Math.min(1500, Math.max(600, v - S.elev)); e.target.value = S.elev + S.tpa; reset(); };
 $("apt").onchange = e => { S.apt = e.target.value.trim() || "Twin Oaks"; reset(); };
+$("stepBody").onclick = e => { if(e.target.id === "say") say(); };
 $("back").onclick = () => goStep(curStep-1);
 $("nextStep").onclick = () => goStep(curStep+1);
 $("moreBtn").onclick = () => {
