@@ -216,7 +216,7 @@
     <div class="card o3 p-air">
       <h2>1. Set the density altitude</h2>
       <div class="seg" id="airmode" hidden><button data-a="da" class="on">Density altitude</button><button data-a="wx">Weather</button><button data-a="rho">Air density</button></div>
-      <div id="setDA"><label class="row"><div class="lab">Density altitude <b id="v_daset"></b></div><input id="daset" type="range" min="-4000" max="16000" step="100"></label></div>
+      <div id="setDA"><label class="row"><div class="lab">Density altitude <b id="v_daset"></b></div><input id="daset" type="range" min="-6000" max="16000" step="100"></label></div>
       <div hidden><div id="setRho" style="display:none"><label class="row"><div class="lab">Air density <b id="v_sigset"></b></div><input id="sigset" type="range" min="0.55" max="1.15" step="0.01"></label></div>
       <div id="setWx" style="display:none">
       <label class="row"><div class="lab">Field elevation <b id="v_elev"></b></div><input id="elev" type="range" min="0" max="14000" step="10"></label>
@@ -242,7 +242,7 @@
       <label class="row"><div class="lab">Weight <b id="v_wt"></b></div><input id="wt" type="range" min="1600" max="2550" step="10"></label>
       <button class="wide" id="levelBtn" title="set the angle of attack so lift equals weight at this airspeed">Set angle of attack for level flight</button>
       <label class="row"><div class="lab">CG position (% of chord) <b id="v_cg"></b></div><input id="cg" type="range" min="0.10" max="0.45" step="0.01"></label>
-      <div class="small" style="margin-top:6px">Cessna 172-type wing, 174 sq ft. Stall speeds are model estimates, a few knots high; use the POH numbers in the airplane.</div>
+      <div class="small" style="margin-top:6px">Cessna 172-type wing, 174 sq ft. The model ignores airspeed-indicator error, so its stall speeds are really calibrated airspeeds. Indicated stall speeds in the POH are lower. Use the POH numbers in the airplane.</div>
     </div>
   </section>
 
@@ -1579,7 +1579,7 @@ $("lpresets").addEventListener("click", e => {
 function presetDA(w) {          // density altitude of an example day, to the nearest 100 ft
   const keep = { elev: S.elev, alt: S.alt, oat: S.oat, dew: S.dew, air: S.air };
   Object.assign(S, w, { air: "wx" }); const da = atmos().da; Object.assign(S, keep);
-  return Math.max(-4000, Math.min(16000, Math.round(da / 100) * 100));
+  return Math.max(-6000, Math.min(16000, Math.round(da / 100) * 100));
 }
 $("presets").innerHTML = PRESETS.map((p, i) => `<button data-i="${i}">${p[0]} <span style="color:var(--mut)">${fmt(presetDA(p[1]))} ft</span></button>`).join("");
 $("presets").addEventListener("click", e => {
