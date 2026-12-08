@@ -238,18 +238,31 @@ sch.innerHTML = `<defs>
  <linearGradient id="mnb" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6a727c"/><stop offset=".35" stop-color="#22262b"/><stop offset=".7" stop-color="#08090a"/><stop offset="1" stop-color="#3a3f47"/></linearGradient>
  <linearGradient id="mnn" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#d9dde2"/><stop offset=".5" stop-color="#fff"/><stop offset="1" stop-color="#c3c8cf"/></linearGradient>
  <filter id="mns" x="-40%" y="-40%" width="180%" height="180%"><feDropShadow dx="1" dy="2.2" stdDeviation="1.4" flood-color="#000" flood-opacity=".8"/></filter>
+ <linearGradient id="sky2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1f4675"/><stop offset=".6" stop-color="#5d93c4"/><stop offset="1" stop-color="#a9cbe3"/></linearGradient>
+ <linearGradient id="wingG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8d96a0"/><stop offset=".18" stop-color="#f1f4f6"/><stop offset=".5" stop-color="#c7ced5"/><stop offset="1" stop-color="#747d87"/></linearGradient>
+ <linearGradient id="fusG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b9c1c9"/><stop offset=".25" stop-color="#eef1f4"/><stop offset=".6" stop-color="#bcc4cc"/><stop offset="1" stop-color="#747d87"/></linearGradient>
+ <linearGradient id="chrome" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fbfcfd"/><stop offset=".22" stop-color="#cfd5db"/><stop offset=".5" stop-color="#8a939d"/><stop offset=".72" stop-color="#505863"/><stop offset="1" stop-color="#9aa3ad"/></linearGradient>
+ <linearGradient id="mastG" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#6b7480"/><stop offset=".4" stop-color="#e4e8ec"/><stop offset="1" stop-color="#5b646f"/></linearGradient>
+ <radialGradient id="discG" cx=".4" cy=".35" r=".8"><stop offset="0" stop-color="#f7f9fa"/><stop offset="1" stop-color="#9aa3ad"/></radialGradient>
+ <filter id="soft" x="-30%" y="-60%" width="160%" height="220%"><feGaussianBlur stdDeviation="7"/></filter>
  <pattern id="wallp" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="#646c77"/><line x1="0" y1="0" x2="0" y2="6" stroke="#000" stroke-opacity=".38" stroke-width="1.6"/></pattern>
  <radialGradient id="glow"><stop offset="0" stop-color="#ff7a2a" stop-opacity=".9"/><stop offset="1" stop-color="#ff7a2a" stop-opacity="0"/></radialGradient>
  <filter id="sh" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="3" stdDeviation="3" flood-color="#000" flood-opacity=".45"/></filter>
 </defs><g id="scene">
-<rect width="560" height="560" fill="url(#sky)"/>
-<g id="clouds"></g><g id="wx"></g><g id="streaks" class="anim"></g>
-<path d="M0 62 L520 50 Q548 58 520 92 L0 108 Z" fill="url(#skin)" filter="url(#sh)"/>
-<text x="20" y="40" font-size="20" fill="#fff" opacity=".9">left wing, seen from below the leading edge</text>
-<text x="18" y="276" font-size="19" fill="#e9f3ff">relative wind</text><path d="M20 286 h110 m-12 -7 l12 7 l-12 7" stroke="#e9f3ff" stroke-width="2.5" fill="none"/>
-<rect x="0" y="370" width="560" height="190" fill="url(#skin)"/>
-<g fill="#7c8590">${Array.from({length:14},(_,i)=>`<circle cx="${20+i*40}" cy="388" r="2.5"/><circle cx="${20+i*40}" cy="548" r="2.5"/>`).join("")}</g>
-<text x="20" y="364" font-size="20" fill="#fff">fuselage side</text>
+<rect width="560" height="560" fill="url(#sky2)"/>
+<g id="clouds" filter="url(#soft)"></g><g id="wx"></g><g id="streaks" class="anim"></g>
+<g filter="url(#sh)"><path d="M0 54 L506 44 Q546 50 548 70 Q546 90 512 96 L0 114 Z" fill="url(#wingG)"/></g>
+<path d="M0 57 L506 47 Q540 52 544 68" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="1.5"/>
+<path d="M0 106 L512 90 M0 64 L506 54" stroke="#59626c" stroke-width="2.2" stroke-dasharray="0.1 9" stroke-linecap="round" opacity=".8"/>
+<path d="M140 59 L140 109 M420 51 L420 97" stroke="#4a525c" stroke-width="1.2" opacity=".7"/>
+<path d="M530 52 Q550 70 530 90 Q540 70 530 52 Z" fill="#e23a30"/><circle cx="538" cy="70" r="11" fill="#ff5a4d" opacity=".22"/>
+<text x="20" y="34" font-size="16" fill="#eaf2fb" letter-spacing=".6">LEFT WING · underside, at the leading edge</text>
+<text x="18" y="282" font-size="16" fill="#eaf2fb" letter-spacing=".6">RELATIVE WIND</text><path d="M20 294 h120 m-11 -5 l11 5 l-11 5" stroke="#eaf2fb" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="0" y="370" width="560" height="190" fill="url(#fusG)"/>
+<path d="M0 370.5 H560" stroke="#fff" stroke-opacity=".7" stroke-width="1.5"/>
+<path d="M0 384 H560 M0 550 H560 M124 392 V544" stroke="#5d6670" stroke-width="2.2" stroke-dasharray="0.1 10" stroke-linecap="round"/>
+<path d="M118 370 V560" stroke="#59626c" stroke-width="1" opacity=".8"/>
+<text x="20" y="362" font-size="16" fill="#eaf2fb" letter-spacing=".6">FUSELAGE · left side</text>
 <rect x="560" y="0" width="440" height="560" fill="#101317"/>
 <text x="580" y="28" font-size="18" fill="#a3afbd">behind the instrument panel</text>
 
@@ -259,27 +272,31 @@ sch.innerHTML = `<defs>
 <g id="dots"></g>
 
 <g class="hot" data-k="pitot">
- <rect class="hl" x="150" y="170" width="190" height="32" rx="14" fill="url(#tube)" stroke="#0004"/>
- <rect x="310" y="96" width="18" height="78" fill="url(#tube)"/>
- <rect x="168" y="179" width="150" height="14" rx="7" fill="#2a3038"/>
- <path id="coil" d="M190 186 l8 -6 l8 12 l8 -12 l8 12 l8 -12 l8 12 l8 -12 l8 12 l8 -12 l8 12 l8 -6" fill="none" stroke="#6b7480" stroke-width="2"/>
+ <rect x="296" y="90" width="46" height="9" rx="2" fill="url(#chrome)" stroke="#000" stroke-opacity=".4"/><circle cx="302" cy="94.5" r="1.8" fill="#39414b"/><circle cx="336" cy="94.5" r="1.8" fill="#39414b"/>
+ <path d="M306 99 L332 99 L329 174 L311 174 Z" fill="url(#mastG)" stroke="#000" stroke-opacity=".35"/>
+ <path class="hl" d="M170 170 H326 Q340 170 340 186 Q340 202 326 202 H170 Q152 199 146 186 Q152 173 170 170 Z" fill="url(#chrome)" stroke="#0007" filter="url(#sh)"/>
+ <path d="M172 174.5 H326" stroke="#fff" stroke-opacity=".85" stroke-width="1.4" stroke-linecap="round"/>
+ <rect x="176" y="179" width="138" height="14" rx="7" fill="#101317" stroke="#000" stroke-opacity=".7"/>
+ <path id="coil" d="M190 186 l8 -6 l8 12 l8 -12 l8 12 l8 -12 l8 12 l8 -12 l8 12 l8 -12 l8 12 l8 -6" fill="none" stroke="#6b7480" stroke-width="1.6"/>
  <circle id="heatGlow" cx="240" cy="186" r="70" fill="url(#glow)" opacity="0"/>
- <text x="150" y="160" font-size="20" fill="#fff">pitot tube</text>
+ <text x="182" y="150" font-size="17" fill="#fff">pitot tube</text><path d="M236 154 L248 169" stroke="#fff" stroke-opacity=".85" stroke-width="1.2"/><circle cx="248" cy="169" r="2" fill="#fff"/>
 </g>
-<g class="hot" data-k="ram"><circle class="hl" cx="152" cy="186" r="9" fill="#1b2026" stroke="#fff6"/><text x="70" y="226" font-size="17" fill="#fff">ram air inlet</text></g>
-<g class="hot" data-k="drain"><circle class="hl" cx="290" cy="203" r="5" fill="#1b2026" stroke="#fff6"/><text x="262" y="232" font-size="17" fill="#fff">drain hole</text></g>
+<g class="hot" data-k="ram"><ellipse class="hl" cx="150.5" cy="186" rx="4.5" ry="8" fill="#07080a" stroke="#e6ebf0" stroke-width="1.2"/><text x="40" y="238" font-size="16" fill="#fff">ram air inlet</text><path d="M104 225 L143 193" stroke="#fff" stroke-opacity=".85" stroke-width="1.2"/><circle cx="143" cy="193" r="2" fill="#fff"/></g>
+<g class="hot" data-k="drain"><circle class="hl" cx="290" cy="202" r="3.4" fill="#07080a" stroke="#e6ebf0" stroke-width="1"/><text x="258" y="246" font-size="16" fill="#fff">drain hole</text><path d="M290 231 L290 209" stroke="#fff" stroke-opacity=".85" stroke-width="1.2"/></g>
 <g id="iceG"></g><g id="plugRam"></g><g id="plugDrain"></g>
-<g class="hot" data-k="heat"><rect x="342" y="118" width="112" height="34" rx="8" fill="#0006" class="hl" stroke="#fff3"/><text x="398" y="141" font-size="17" fill="#fff" text-anchor="middle" id="heatTxt">pitot heat off</text></g>
+<g class="hot" data-k="heat"><rect x="346" y="120" width="108" height="30" rx="4" fill="#14171b" class="hl" stroke="#5b646f"/><text x="400" y="140.5" font-size="15" fill="#fff" text-anchor="middle" letter-spacing=".5" id="heatTxt">pitot heat off</text></g>
 
 <g class="hot" data-k="static">
- <circle class="hl" cx="222" cy="430" r="26" fill="#c9cfd6" stroke="#6b7480" stroke-width="2"/>
- ${[[-8,-8],[8,-8],[-8,8],[8,8],[0,0]].map(([x,y])=>`<circle cx="${222+x}" cy="${430+y}" r="3.2" fill="#1b2026"/>`).join("")}
- <text x="256" y="424" font-size="20" fill="#14171b">static port</text><text x="256" y="446" font-size="16" fill="#3b444f">flush, in undisturbed air</text>
+ <circle cx="222" cy="430" r="32" fill="none" stroke="#c0392b" stroke-width="1.6" stroke-dasharray="6 4" opacity=".85"/>
+ <circle class="hl" cx="222" cy="430" r="25" fill="url(#discG)" stroke="#59626c" stroke-width="1.5"/>
+ <circle cx="222" cy="430" r="19" fill="none" stroke="#fff" stroke-opacity=".55"/>
+ ${[[-7,-7],[7,-7],[-7,7],[7,7],[0,0]].map(([x,y])=>`<circle cx="${222+x}" cy="${430+y}" r="2.4" fill="#07080a"/>`).join("")}
+ <text x="264" y="424" font-size="18" fill="#14171b">static port</text><text x="264" y="444" font-size="15" fill="#3b444f">flush, in undisturbed air</text>
 </g>
 <g id="plugSta"></g>
 <g class="hot" data-k="altsrc">
- <rect class="hl" x="470" y="492" width="70" height="34" rx="6" fill="#2b3139" stroke="#556"/>
- <rect id="altLever" x="480" y="500" width="30" height="18" rx="4" fill="#ffd24a"/>
+ <rect class="hl" x="470" y="492" width="70" height="34" rx="4" fill="#1d2126" stroke="#6b7480"/>
+ <rect id="altLever" x="480" y="500" width="30" height="18" rx="3" fill="#ffd24a"/>
  <text x="340" y="514" font-size="17" fill="#14171b">alternate static</text><text x="340" y="534" font-size="15" fill="#3b444f">(cabin air)</text>
 </g>
 
@@ -297,10 +314,10 @@ phoneView(); addEventListener("resize", phoneView);
 $("sch2").addEventListener("click", e => { const r = $("sch2").getBoundingClientRect(), x = 560 + (e.clientX - r.left) / r.width * 440, y = (e.clientY - r.top) / r.height * 560; showInfo(y > 490 && x < 660 ? "leak" : y < 200 ? "asi" : y < 364 ? "alt" : "vsi"); });
 const P = { pit: $("pPit"), sta: $("pSta") };
 // clouds
-const clouds = Array.from({ length: 6 }, (_, i) => ({ x: Math.random() * 600, y: 20 + Math.random() * 330, s: .6 + Math.random() * .8, g: el("g", { opacity: .85 }, $("clouds")) }));
-clouds.forEach(c => { for (const [dx, dy, r] of [[0, 0, 22], [24, -8, 26], [50, 0, 20], [24, 8, 20]]) el("circle", { cx: dx, cy: dy, r, fill: "#fff", opacity: .7 }, c.g); });
+const clouds = Array.from({ length: 6 }, (_, i) => ({ x: Math.random() * 600, y: 20 + Math.random() * 330, s: .6 + Math.random() * .8, g: el("g", { opacity: .6 }, $("clouds")) }));
+clouds.forEach(c => { for (const [dx, dy, r] of [[0, 0, 22], [24, -8, 26], [50, 0, 20], [24, 8, 20]]) el("ellipse", { cx: dx * 1.6, cy: dy, rx: r * 1.9, ry: r * .75, fill: "#fff", opacity: .6 }, c.g); });
 // airflow streaks past the pitot tube and along the skin
-const streaks = Array.from({ length: 26 }, (_, i) => ({ x: Math.random() * 560, y: i < 16 ? 130 + Math.random() * 120 : 395 + Math.random() * 150, e: el("line", { stroke: "#fff", "stroke-width": 2, "stroke-linecap": "round", opacity: .55 }, $("streaks")) }));
+const streaks = Array.from({ length: 26 }, (_, i) => ({ x: Math.random() * 560, y: i < 16 ? 130 + Math.random() * 120 : 395 + Math.random() * 150, e: el("line", { stroke: "#fff", "stroke-width": 1.2, "stroke-linecap": "round", opacity: .4 }, $("streaks")) }));
 const drops = Array.from({ length: 30 }, () => ({ x: Math.random() * 560, y: Math.random() * 360, e: el("line", { stroke: "#cfeaff", "stroke-width": 2, opacity: 0 }, $("wx")) }));
 // dots that travel along the lines when air moves
 const dots = [];
@@ -715,8 +732,9 @@ function asiScene(r) {
   hg.globalAlpha = 1;
   T("relative wind →", 14, 62, 15, "#a3afbd");
   if (!blocked) { const rad = 26 + 8 * pul + qn * 14, g = hg.createRadialGradient(150, 200, 2, 150, 200, rad); g.addColorStop(0, "#ff9a3cdd"); g.addColorStop(1, "#ff9a3c00"); hg.fillStyle = g; hg.beginPath(); hg.arc(150, 200, rad, 0, 7); hg.fill(); }
-  const tg = hg.createLinearGradient(0, 184, 0, 216); tg.addColorStop(0, "#eef1f4"); tg.addColorStop(.5, "#aab2bb"); tg.addColorStop(1, "#6b7480");
-  hg.fillStyle = tg; rrect(146, 182, 270, 36, 12); hg.fill();
+  hg.save(); hg.shadowColor = "#000a"; hg.shadowBlur = 10; hg.shadowOffsetY = 4; hg.fillStyle = metal(0, 182, 0, 218, ["#fbfcfd", "#cfd5db", "#8a939d", "#505863", "#9aa3ad"]);
+  hg.beginPath(); hg.moveTo(168, 182); hg.lineTo(404, 182); hg.quadraticCurveTo(416, 182, 416, 200); hg.quadraticCurveTo(416, 218, 404, 218); hg.lineTo(168, 218); hg.quadraticCurveTo(151, 214, 146, 200); hg.quadraticCurveTo(151, 186, 168, 182); hg.closePath(); hg.fill(); hg.restore();
+  hg.strokeStyle = "#ffffffcc"; hg.lineWidth = 1.4; hg.beginPath(); hg.moveTo(170, 186.5); hg.lineTo(402, 186.5); hg.stroke();
   hg.fillStyle = "#14171b"; hg.fillRect(150, 191, 262, 18);
   cloud("ch", 10, 152, 193, 256, 14, "#3cc8ff"); cloud("chq", qn * 16, 152, 193, 256, 14, "#ff9a3c");
   if (blocked) { hg.fillStyle = "#e8251a"; hg.beginPath(); hg.arc(148, 200, 13, 0, 7); hg.fill(); T("blocked", 148, 238, 15, "#ff8a7a", "center"); }
