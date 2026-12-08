@@ -145,7 +145,7 @@ const DEF=[
 ['pedals','Rudder pedals',['link'],`Each pilot has two pedals mounted on rudder bars under the panel. Pushing a pedal pulls its rudder cable. Pressing the top of a pedal works that side's brake master cylinder for the main wheel.`,{ctx:['brk']}],
 ['rudc','Rudder cables',['link'],`Two cables run from the rudder bars under the floor and through the tailcone to the horn at the base of the rudder, one for each direction.`],
 ['steer','Nosewheel steering',['link'],`Spring-loaded steering rods connect the rudder bars to the nose gear. The pedals steer the nosewheel about 10° each side. Differential braking increases that to about 30°.`],
-['flapsw','Flap lever',['link'],`Lever on the right side of the panel with detents at 0°, 10°, 20° and 30°. Select a position and a follow-up system stops the motor when the flaps get there. An indicator beside the lever shows actual flap position.`],
+['flapsw','Flap lever',['link'],`Lever on the right side of the panel with detents at 0°, 10°, 20° and 30°. Select a position and a follow-up system stops the motor when the flaps get there. An indicator beside the lever shows actual flap position. The handle is shaped like a flap so you can find it by feel.`],
 ['flapm','Flap motor and jackscrew',['link','elec'],`One electric motor and jackscrew actuator in the right wing drives both flaps. Because it is electric, the flaps will not move without electrical power.`],
 ['flapc','Flap pulleys and cables',['link'],`The actuator turns a drive pulley in the right wing. Push-pull rods move the flap, and cables across the cabin roof drive a matching pulley in the left wing so both flaps travel together.`],
 ['trimw','Trim wheel',['link'],`Vertical wheel on the pedestal. Roll it forward for nose-down and back for nose-up. A chain and sprocket move the trim cables, and a pointer beside the wheel shows the setting, including the takeoff mark.`],
@@ -578,7 +578,7 @@ const disc=new THREE.Mesh(new THREE.CircleGeometry(.965,56),new THREE.MeshBasicM
 
 /* lights */
 /* each fixture is a housing, a glass lens, a bulb or flash tube, and a soft glow that fades with the lamp */
-const lin=h=>new THREE.Color(h).convertSRGBToLinear(),CHR={roughness:.18,metalness:1};
+const lin=h=>new THREE.Color(h).convertSRGBToLinear(),LC=h=>lin(h).getHex(),CHR={roughness:.18,metalness:1};
 const lp=(m,par)=>{m.userData.part='lights';(par||P).add(m);PARTS.lights.objs.push(m);PICK.push(m);return m;};
 const glowTex=star=>{const c=cvs(256,256),x=c.getContext('2d'),g=x.createRadialGradient(128,128,0,128,128,128);[[0,1],[.1,.9],[.24,.34],[.5,.09],[1,0]].forEach(q=>g.addColorStop(q[0],`rgba(255,255,255,${q[1]})`));x.fillStyle=g;x.fillRect(0,0,256,256);
  if(star){x.globalCompositeOperation='lighter';[0,PI/2,PI/4,-PI/4].forEach((a,i)=>{x.save();x.translate(128,128);x.rotate(a);const L=i<2?128:70,q=x.createLinearGradient(-L,0,L,0);q.addColorStop(0,'rgba(255,255,255,0)');q.addColorStop(.5,'rgba(255,255,255,.95)');q.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=q;x.beginPath();x.moveTo(-L,0);x.quadraticCurveTo(0,-5,L,0);x.quadraticCurveTo(0,5,-L,0);x.fill();x.restore();});}
@@ -699,10 +699,22 @@ beacon([-4.96,1.56,0]);taillamp([-5.108,.155,0]);
 /* cockpit (shown only in the see-through views) */
 const cock=new THREE.Group();P.add(cock);
 {const im=AN.im=std(0x6b7785,.8,0,{transparent:true,opacity:.2,depthWrite:false}),ib=(sz,pos,rz)=>{const m=new THREE.Mesh(rbox(...sz),im);m.position.set(...pos);if(rz)m.rotation.z=rz;cock.add(m);return m;};
- AN.front=[ib([.03,.44,1],[.86,.1,0])];[-.27,.27].forEach(z=>{ib([.46,.12,.44],[.1,-.3,z]);ib([.1,.56,.42],[-.15,.02,z],.14);ib([.07,.16,.2],[-.2,.36,z],.14);});ib([.46,.12,.98],[-.78,-.3,0]);ib([.1,.56,.96],[-1.04,0,0],.14);AN.front.push(ib([.3,.2,.12],[.72,-.33,0]));
- const kn=(c,z,sq)=>{const g=new THREE.Group(),sh=new THREE.Mesh(new THREE.CylinderGeometry(.006,.006,.14,10),std(0xc9cfd6,.3,.8));sh.rotation.z=PI/2;sh.position.set(.83,-.16,z);g.add(sh);
-  const k=new THREE.Mesh(sq?rbox(.03,.042,.042):new THREE.SphereGeometry(.024,18,14),std(c,.45,.1));k.position.set(.755,-.16,z);if(!sq)k.scale.x=.8;g.add(k);cock.add(g);return g;};
- AN.carb=kn(0x111111,-.05,1);AN.thr=kn(0x111111,.05);AN.mixk=kn(0xc8102e,.14);AN.front.push(AN.carb,AN.thr,AN.mixk);}
+ AN.front=[ib([.03,.44,1],[.86,.1,0])];AN.front.push(ib([.3,.2,.12],[.72,-.33,0]));
+ /* seats: cushion and back with side bolsters, on a base; front seats get a headrest */
+ const seat=(x0,z,w)=>{const e=w/2-.04;ib([.44,.1,w-.12],[x0+.1,-.3,z]);ib([.09,.56,w-.12],[x0-.15,.02,z],.14);ib([.4,.05,w-.04],[x0+.09,-.37,z]);[1,-1].forEach(q=>{ib([.45,.085,.08],[x0+.1,-.272,z+q*e]);ib([.115,.54,.08],[x0-.138,.02,z+q*e],.14);});};
+ [-.27,.27].forEach(z=>{seat(0,z,.46);ib([.075,.15,.23],[-.215,.4,z],.14);});seat(-.88,0,1);
+ /* engine controls: chrome shaft through a panel nut; round black throttle with a friction lock, red fluted mixture with a centre button, square carb heat */
+ const chr=std(0xd9dde2,.2,.95),blk=std(LC(0x0b0c0d),.5,.05),red=std(LC(0xb80f24),.4,.05),cm=(geo,m,pos,g,rz)=>{const x=new THREE.Mesh(geo,m);x.position.set(...pos);if(rz)x.rotation.z=rz;x.castShadow=true;g.add(x);return x;};
+ const lat=pr=>new THREE.LatheGeometry(pr.map(q=>new THREE.Vector2(Math.max(q[0],.0001),q[1])),40);
+ const kn=(kind,z)=>{const g=new THREE.Group(),st=new THREE.Group();cock.add(st);cock.add(g);AN.front.push(st,g);
+  cm(new THREE.CylinderGeometry(.005,.005,.15,16),chr,[.835,-.16,z],g,PI/2);cm(new THREE.CylinderGeometry(.013,.013,.008,6),chr,[.835,-.16,z],st,PI/2);
+  if(kind==='thr'){cm(new THREE.CylinderGeometry(.018,.018,.012,28),blk,[.825,-.16,z],st,PI/2);for(let q=0;q<14;q++){const a=q*PI/7;cm(new THREE.CylinderGeometry(.0022,.0022,.012,6),blk,[.825,-.16+Math.sin(a)*.018,z+Math.cos(a)*.018],st,PI/2);}
+   cm(lat([[0,0],[.008,0],[.011,.007],[.026,.012],[.029,.018],[.029,.027],[.025,.033],[.014,.036],[0,.0365]]),blk,[.762,-.16,z],g,PI/2);}
+  else if(kind==='mix'){cm(lat([[0,0],[.008,0],[.01,.007],[.02,.011],[.0215,.016],[.0215,.03],[.017,.034],[0,.035]]),red,[.762,-.16,z],g,PI/2);for(let q=0;q<12;q++){const a=q*PI/6;cm(new THREE.CylinderGeometry(.0036,.0036,.016,8),red,[.739,-.16+Math.sin(a)*.0215,z+Math.cos(a)*.0215],g,PI/2);}cm(new THREE.CylinderGeometry(.007,.007,.006,16),chr,[.7255,-.16,z],g,PI/2);}
+  else{cm(new THREE.CylinderGeometry(.009,.011,.012,16),blk,[.774,-.16,z],g,PI/2);cm(rbox(.03,.044,.044),blk,[.755,-.16,z],g);}
+  return g;};
+
+ AN.carb=kn('carb',-.05);AN.thr=kn('thr',.05);AN.mixk=kn('mix',.14);}
 /* cabin interior for the cockpit view */
 const cabin=new THREE.Group();cabin.visible=false;P.add(cabin);
 {const c=cvs(2048,926),x=c.getContext('2d');x.scale(2,926/480);
@@ -747,32 +759,71 @@ const cabin=new THREE.Group();cabin.visible=false;P.add(cabin);
  const cm=new THREE.Mesh(rbox(.07,.06,.08),std(0x111315,.5,.2));cm.position.set(.7,.52,0);cabin.add(cm);const cg=new THREE.Mesh(new THREE.CircleGeometry(.022,20),new THREE.MeshBasicMaterial({color:0xcfe8ff}));cg.rotation.y=-PI/2;cg.position.set(.664,.52,0);cabin.add(cg);
  AN.cabL=new THREE.PointLight(0xfff4e6,.9,4);AN.cabL.position.set(.15,.4,0);AN.cabL.visible=false;P.add(AN.cabL);
  const gs=new THREE.Mesh(rbox(.34,.06,1.06),std(0x17191c,.9,0));gs.position.set(.96,.245,0);cabin.add(gs);
- const fl=new THREE.Mesh(new THREE.BoxGeometry(2.7,.02,.98),std(0x4a4e55,.95,0));fl.position.set(-.2,-.51,0);cabin.add(fl);}
+ const fl=new THREE.Mesh(new THREE.BoxGeometry(2.7,.02,.98),std(0x4a4e55,.95,0));fl.position.set(-.2,-.51,0);cabin.add(fl);
+ /* cabin detail: colours set for the lit cabin, then trim that only shows in the cockpit view */
+ gs.material.color.copy(lin(0x15171a));fl.material.color.copy(lin(0x2e3136));cm.material.color.copy(lin(0x111315));
+ const cadd=(geo,c,pos,r,mt,rz)=>{const q=new THREE.Mesh(geo,std(LC(c),r===undefined?.85:r,mt||0));q.position.set(...pos);if(rz)q.rotation.z=rz;cabin.add(q);return q;};
+ const pz=cx=>(cx/1024-.5)*1.04,py=cy=>(.5-cy/480)*.47,pr=r=>r/1024*1.04;
+ cadd(new THREE.CylinderGeometry(.02,.02,1.05,18),0x15171a,[.79,.245,0]).rotation.x=PI/2;
+ /* raised bezels with screws around each round instrument */
+ [[70,105,46],[70,235,46],[290,105,46],[290,235,46],[396,105,36],[396,235,36],[770,190,46],[890,190,40],[975,190,30]].forEach(q=>{cadd(new THREE.TorusGeometry(pr(q[2]+5),.0038,12,56),0x0b0c0d,[.8375,py(q[1]),pz(q[0])],.35,.3).rotation.y=PI/2;
+  [45,135,225,315].forEach(a=>cadd(new THREE.CylinderGeometry(.0028,.0028,.003,10),0x9aa3ad,[.8385,py(q[1])+Math.sin(a*D)*pr(q[2]+14),pz(q[0])+Math.cos(a*D)*pr(q[2]+14)],.3,.9,PI/2));});
+ /* rocker switches that follow the real switch positions, key in the magneto switch, breaker buttons */
+ AN.sws=[['bat',57,368,.03,0xc8102e]].concat(['bcn','nav','strobe','land','taxi','pitot','aux'].map((k,i)=>[k,192+i*36,367,.016,0xe3e6ea])).map(q=>[cadd(rbox(.013,.032,q[3]),q[4],[.834,py(q[2]),pz(q[1])],.4),q[0]]);
+ cadd(new THREE.CylinderGeometry(.0125,.0125,.01,24),0xb9c0c7,[.835,py(372),pz(120)],.25,.9,PI/2);AN.keyg=new THREE.Group();AN.keyg.position.set(.83,py(372),pz(120));cabin.add(AN.keyg);
+ AN.keyg.add(cadd(new THREE.BoxGeometry(.02,.012,.003),0xd9dde2,[-.004,0,0],.25,.9));AN.keyg.add(cadd(rbox(.007,.03,.024),0x0b0c0d,[-.016,0,0],.5));
+ for(let i=0;i<15;i++)cadd(new THREE.CylinderGeometry(.0055,.0055,.012,14),0x0b0c0d,[.836,py(440),pz(48+i*27)],.5,0,PI/2);
+ /* seats: fabric inserts, headrest posts, bases and rails */
+ const ins=(x0,z,w)=>{cadd(rbox(.3,.014,w-.22),0x46536e,[x0+.1,-.2465,z]);cadd(rbox(.014,.36,w-.22),0x46536e,[x0-.103,.03,z],.85,0,.14);};
+ [-.27,.27].forEach(z=>{ins(0,z,.46);[1,-1].forEach(q=>{cadd(new THREE.CylinderGeometry(.005,.005,.09,10),0xd9dde2,[-.2,.325,z+q*.055],.2,.9,.14);cadd(new THREE.CylinderGeometry(.008,.008,.7,10),0xaab1b9,[.1,-.492,z+q*.16],.35,.8,PI/2);});cadd(rbox(.34,.09,.34),0x15171a,[.1,-.44,z],.7,.2);});
+ [-.25,.25].forEach(z=>ins(-.88,z,.5));cadd(rbox(.4,.1,.9),0x15171a,[-.78,-.44,0],.7,.2);
+ /* side panels with armrests and door handles, sun visors */
+ [1,-1].forEach(s=>{cadd(rbox(1.2,.44,.012),0x7c828a,[.2,-.15,s*.497],.9);cadd(rbox(1.2,.05,.014),0x2a2d31,[.2,.06,s*.496],.8);cadd(rbox(.42,.045,.07),0x2a2d31,[.1,-.1,s*.46],.75);cadd(rbox(.3,.12,.01),0x5d636b,[.45,-.28,s*.49],.9);
+  cadd(new THREE.CylinderGeometry(.007,.007,.09,12),0xd9dde2,[.4,-.01,s*.487],.2,.9,PI/2);cadd(rbox(.16,.01,.3),0x26292e,[.52,.585,s*.25],.8,0,-.3);});}
 function setCab(on){if(cab===on)return;cab=on;M.fus.side=on?THREE.FrontSide:THREE.DoubleSide;M.fus.alphaMap=on?AN.fusA:null;M.fus.alphaTest=on?.5:0;M.fus.needsUpdate=true;AN.liner.visible=cabin.visible=AN.cabL.visible=on;
- const im=AN.im;im.transparent=!on;im.opacity=on?1:.2;im.depthWrite=on;im.color.setHex(on?0x2f3b52:0x6b7785);im.needsUpdate=true;
+ const im=AN.im;im.transparent=!on;im.opacity=on?1:.2;im.depthWrite=on;im.color.setHex(on?0x2f3b52:0x6b7785);if(on)im.color.convertSRGBToLinear();im.needsUpdate=true;
  oc.enableZoom=!on;oc.minDistance=on?.01:.7;cam.fov=on?64:view.clientWidth<520?42:32;cam.updateProjectionMatrix();
  if(on){camTo=null;cam.position.set(0,.3,-.27);oc.target.set(.05,.296,-.27);}hooks.look();ctl();}
 hooks.cab=setCab;
 /* yokes, column, elevator */
-const yokes=[-1,1].map(s=>{const g=new THREE.Group();g.position.set(.55,.08,s*.27);P.add(g);rod('yoke',0x4a5058,[0,0,0],[.45,0,0],.014,g);
- box('yoke',0x1c1f23,[.05,.09,.17],[-.01,0,0],g);box('yoke',0x8d96a0,[.01,.03,.07],[-.037,0,0],g);[1,-1].forEach(q=>{tube('yoke',0x1c1f23,[[-.01,-.02,q*.07],[-.01,-.01,q*.13],[-.015,.06,q*.165],[-.02,.13,q*.16]],.02,g);cap('yoke',0x111315,.024,.07,'y',[-.02,.14,q*.16],g);});return g;});
+const GRP={roughness:.75,metalness:0},CH2={roughness:.2,metalness:.95};
+/* yoke: chrome shaft through a panel bushing, padded hub with a clip, two horns with ribbed grips and a push-to-talk button */
+const yokes=[-1,1].map(s=>{const g=new THREE.Group();g.position.set(.55,.08,s*.27);P.add(g);rod('yoke',0xd9dde2,[0,0,0],[.45,0,0],.012,g,CH2);cyl('yoke',LC(0x15171a),.021,.05,'x',[.012,0,0],g,GRP);
+ box('yoke',LC(0x15171a),[.05,.078,.13],[-.012,0,0],g,GRP);box('yoke',LC(0x26292e),[.012,.052,.092],[-.04,0,0],g,GRP);box('yoke',0xd9dde2,[.006,.014,.06],[-.047,.013,0],g,CH2);
+ [1,-1].forEach(q=>{tube('yoke',LC(0x15171a),[[-.012,-.004,q*.05],[-.012,-.022,q*.1],[-.014,-.024,q*.15],[-.019,-.004,q*.173],[-.023,.04,q*.177]],.0145,g,GRP);
+  cap('yoke',LC(0x0b0c0d),.019,.085,'y',[-.024,.082,q*.177],g,GRP);[.05,.072,.094,.116].forEach(y=>tor('yoke',LC(0x1f2226),.0185,.0034,'y',[-.024,y,q*.177],g,GRP));});
+ cyl('yoke',LC(0xc8102e),.0065,.01,'x',[-.044,.122,s*.177],g);cyl('yoke',LC(0x0b0c0d),.009,.004,'x',[-.042,.122,s*.177],g,GRP);
+ cyl('yoke',LC(0x15171a),.032,.006,'x',[.836,.08,s*.27],null,GRP);cyl('yoke',0xd9dde2,.021,.018,'x',[.829,.08,s*.27],null,CH2);return g;});
+
 const col=new THREE.Group();col.position.set(1,-.5,0);P.add(col);
 [-1,1].forEach(s=>{rod('column',C.steel,[0,.2,s*.27],[0,.58,s*.27],.017,col);cyl('column',C.alu,.042,.014,'x',[0,.58,s*.27],col);});
 rod('column',C.steel,[0,.2,-.27],[0,.2,.27],.017,col);tube('column',0x30343a,[[.02,.58,-.27],[.02,.5,-.16],[.02,.47,0],[.02,.5,.16],[.02,.58,.27]],.007,col);[-1,1].forEach(s=>tor('column',0x6b7480,.042,.006,'x',[.02,.58,s*.27],col));sph('column',0x30343a,.03,[0,0,0],col);rod('column',C.steel,[0,0,0],[0,.2,0],.021,col);
+[-1,1].forEach(s=>{for(let q=0;q<18;q++){const a=q*PI/9;box('column',C.alu,[.012,.009,.009],[0,.58+Math.sin(a)*.045,s*.27+Math.cos(a)*.045],col);}cyl('column',0x30343a,.022,.03,'x',[-.005,.58,s*.27],col);box('column',0x6b7480,[.05,.045,.03],[1,-.5,s*.06]);});cyl('column',0x30343a,.012,.16,'z',[1,-.5,0]);
 AN.ep=new THREE.Group();P.add(AN.ep);rod('elevc',C.elev,[1,-.42,0],[.3,-.46,0],.013,AN.ep);
 AN.fb=new THREE.Group();AN.fb.position.set(.3,-.5,0);P.add(AN.fb);plate('elevc',C.alu,[[-.03,-.085],[.03,-.085],[.03,.085],[-.03,.085],[-.065,0]],.012,AN.fb);cyl('elevc',0x30343a,.012,.04,'z',[0,0,0],AN.fb);sph('elevc',C.steel,.016,[1,-.42,0],AN.ep);sph('elevc',C.steel,.016,[.3,-.46,0],AN.ep);
 line('elevc',C.elev,[[.3,-.44,.03],[-1.6,-.4,.03],[-4.35,.11,.02]],P,()=>A.p*.12,{pulleys:1,tb:1});line('elevc',C.elev,[[.3,-.56,-.03],[-1.6,-.45,-.03],[-4.35,.03,-.02]],P,()=>-A.p*.12,{pulleys:1,tb:1});
 AN.rb=new THREE.Group();AN.rb.position.set(-4.35,.07,0);P.add(AN.rb);plate('elevb',C.alu,[[-.025,-.07],[.025,-.07],[.025,.07],[-.025,.07],[-.07,.05]],.012,AN.rb);cyl('elevb',0x30343a,.012,.04,'z',[0,0,0],AN.rb);sph('elevb',C.steel,.015,[-4.35,.12,0]);sph('elevb',C.steel,.015,[-4.6,.13,0]);box('rudc',C.steel,[.03,.014,.2],[-4.76,.07,0]);rod('elevb',C.elev,[-4.35,.12,0],[-4.6,.13,0],.011);
 /* rudder */
-[1.05,1.12].forEach(x=>rod('pedals',C.steel,[x,-.42,-.45],[x,-.42,.45],.014));
-[[-.37,'pedL'],[-.17,'pedR'],[.17,'pedL'],[.37,'pedR']].forEach(([z,k])=>{const g=new THREE.Group();P.add(g);const m=box('pedals',0x30343a,[.02,.13,.09],[.97,-.27,z],g);m.rotation.z=-.3;[-.04,0,.04].forEach(d=>box('pedals',0x8d96a0,[.008,.006,.08],[.955+d*.3,-.27+d,z],g));cyl('pedals',0xc8102e,.012,.07,'y',[1.0,-.2,z],g);rod('pedals',C.steel,[.98,-.3,z],[1.06,-.42,z],.01,g);AN[k].push(g);});
+/* rudder bars in bearing blocks; each pedal is a ribbed plate with side flanges that hinges at the bottom for the toe brake */
+[1.05,1.12].forEach(x=>{rod('pedals',C.steel,[x,-.42,-.45],[x,-.42,.45],.014);[-.46,0,.46].forEach(z=>box('pedals',0x6b7480,[.045,.045,.022],[x,-.42,z]));});
+[[-.37,'pedL'],[-.17,'pedR'],[.17,'pedL'],[.37,'pedR']].forEach(([z,k])=>{const g=new THREE.Group();P.add(g);const pg=new THREE.Group();pg.position.set(.97,-.27,z);pg.rotation.z=-.3;g.add(pg);const PD={roughness:.55,metalness:.6};
+ box('pedals',LC(0x1b1d21),[.014,.135,.092],[0,0,0],pg,PD);[1,-1].forEach(q=>box('pedals',LC(0x1b1d21),[.03,.135,.008],[.008,0,q*.046],pg,PD));box('pedals',0xaab1b9,[.022,.012,.098],[-.003,.066,0],pg,CH2);
+ [-.046,-.026,-.006,.014,.034].forEach(d=>box('pedals',0xaab1b9,[.007,.008,.076],[-.009,d,0],pg,{roughness:.35,metalness:.85}));cyl('pedals',0xd9dde2,.006,.112,'z',[.014,-.062,0],pg,CH2);
+ cyl('pedals',0xc8102e,.012,.07,'y',[1.0,-.2,z],g);[1,-1].forEach(q=>rod('pedals',C.steel,[.988,-.33,z+q*.038],[1.06,-.42,z+q*.038],.008,g));AN[k].push(g);});
 [1,-1].forEach(s=>{line('rudc',C.rud,[[1.05,-.48,s*.12],[-1.5,-.44,s*.1],[-4.6,.04,s*.04],[-4.76,.07,s*.08]],P,()=>-s*A.y*.12,{pulleys:1,tb:1});rod('steer',C.steel,[1.12,-.44,s*.06],[1.32,-.52,s*.03],.01);});
 /* trim */
-AN.tw=new THREE.Group();AN.tw.position.set(.8,-.25,0);P.add(AN.tw);cyl('trimw',0x1c1f23,.075,.026,'z',[0,0,0],AN.tw);box('trimw',0xffffff,[.014,.03,.03],[0,.065,0],AN.tw);for(let q=0;q<24;q++){const a=q*PI/12;box('trimw',0x3a4047,[.01,.01,.03],[Math.cos(a)*.078,Math.sin(a)*.078,0],AN.tw);}tor('trimw',0x6b7480,.03,.006,'z',[.8,-.5,.03]);
+/* trim wheel: knurled rim, dished sides with finger holes, in a housing with a pointer that shows the setting */
+AN.tw=new THREE.Group();AN.tw.position.set(.8,-.25,0);P.add(AN.tw);cyl('trimw',LC(0x121416),.071,.024,'z',[0,0,0],AN.tw,GRP);for(let q=0;q<40;q++){const a=q*PI/20;cyl('trimw',LC(0x1f2226),.0052,.024,'z',[Math.cos(a)*.072,Math.sin(a)*.072,0],AN.tw,GRP);}
+[1,-1].forEach(s=>{cyl('trimw',LC(0x2b2f34),.056,.004,'z',[0,0,s*.0125],AN.tw,GRP);for(let q=0;q<5;q++){const a=q*2*PI/5;cyl('trimw',LC(0x050506),.011,.005,'z',[Math.cos(a)*.036,Math.sin(a)*.036,s*.0125],AN.tw);}box('trimw',LC(0x26292e),[.1,.18,.005],[.848,-.25,s*.021],null,GRP);});
+cyl('trimw',0xd9dde2,.01,.052,'z',[0,0,0],AN.tw,CH2);box('trimw',0xffffff,[.012,.02,.026],[0,.068,0],AN.tw);
+box('trimw',LC(0x15171a),[.005,.13,.024],[.796,-.25,-.037],null,GRP);[-.045,0,.045].forEach(d=>box('trimw',0xffffff,[.003,d?.003:.007,.02],[.7925,-.25+d,-.037]));AN.ti=box('trimw',0xff6a13,[.007,.007,.028],[.791,-.25,-.037]);
+tor('trimw',0x6b7480,.03,.006,'z',[.8,-.5,.03]);
 rod('trimw',C.steel,[.8,-.25,.03],[.8,-.5,.03],.006);
 line('trimc',C.trim,[[.8,-.5,.04],[-1.6,-.4,.14],[-4.25,.12,.05],[-4.42,.17,.5]],P,()=>A.t*.12,{pulleys:1,tb:1});line('trimc',C.trim,[[.8,-.5,.08],[-1.6,-.4,.18],[-4.25,.08,.06],[-4.42,.17,.56]],P,()=>-A.t*.12,{pulleys:1});
 cyl('trima',C.steel,.022,.14,'x',[-4.47,.17,.53]);for(let q=0;q<6;q++)tor('trima',0x30343a,.024,.004,'x',[-4.52+q*.02,.17,.53]);sph('trima',C.steel,.014,[-4.87,.15,.53]);rod('trima',C.trim,[-4.52,.17,.53],[-4.87,.15,.53],.008);
-box('flapsw',0x30343a,[.02,.11,.035],[.845,-.1,.33]);AN.fsw=new THREE.Group();AN.fsw.position.set(.83,-.06,.33);P.add(AN.fsw);rod('flapsw',0xffffff,[0,0,0],[-.07,0,0],.009,AN.fsw);
+/* flap lever: slotted gate with a mark at each setting, chrome arm, flat flap-shaped handle */
+box('flapsw',LC(0x15171a),[.012,.15,.05],[.842,-.1,.33],null,GRP);box('flapsw',LC(0x050506),[.006,.12,.012],[.837,-.1,.33]);[0,10,20,30,40].forEach(d=>box('flapsw',0xffffff,[.003,.003,.012],[.8355,-.06-.07*Math.sin(d/30*.7),.347]));
+AN.fsw=new THREE.Group();AN.fsw.position.set(.83,-.06,.33);P.add(AN.fsw);rod('flapsw',0xd9dde2,[0,0,0],[-.052,0,0],.004,AN.fsw,CH2);sph('flapsw',0xffffff,.012,[-.064,0,0],AN.fsw,{roughness:.35,metalness:0}).scale.set(1.6,.45,2.3);
 
 /* fuel under the floor */
 const fl={flow:1,r:.011,smooth:.05};
@@ -1189,7 +1240,7 @@ function frame(){
  AN.pedL.forEach(g=>g.position.x=-A.y*.06);AN.pedR.forEach(g=>g.position.x=A.y*.06);
  AN.tw.rotation.z=A.t*2.2;AN.nut.position.z=1.1+f*.3;AN.fp.forEach(g=>g.rotation.y=f*.9);AN.fpr.forEach(g=>g.position.x=-f*.12);
  AN.abR.rotation.y=r*.4;AN.abL.rotation.y=-r*.4;AN.apR.position.x=r*.03;AN.apL.position.x=-r*.03;
- AN.fsw.rotation.z=f*.7;AN.thr.position.x=-(1-S.thr)*.07;AN.mixk.position.x=-(1-S.mix)*.07;AN.carb.position.x=-A.ch*.06;AN.selh.rotation.y=({left:1,both:0,right:-1})[S.sel]*1.05;AN.shk.position.y=S.shut?0:.045;AN.mb.rotation.z=S.bat?.3:-.3;AN.ma.rotation.z=S.alt?.3:-.3;AN.av.rotation.z=S.avi?.3:-.3;
+ AN.fsw.rotation.z=f*.7;AN.ti.position.y=-.25-A.t*.045;AN.sws.forEach(q=>q[0].rotation.z=S[q[1]]?-.32:.32);AN.keyg.rotation.x=({off:-.9,r:-.45,l:0,both:.45})[S.key]||0;AN.thr.position.x=-(1-S.thr)*.07;AN.mixk.position.x=-(1-S.mix)*.07;AN.carb.position.x=-A.ch*.06;AN.selh.rotation.y=({left:1,both:0,right:-1})[S.sel]*1.05;AN.shk.position.y=S.shut?0:.045;AN.mb.rotation.z=S.bat?.3:-.3;AN.ma.rotation.z=S.alt?.3:-.3;AN.av.rotation.z=S.avi?.3:-.3;
  A.ch+=((S.carb?1:0)-A.ch)*(reduce?1:Math.min(1,dt*5));{const th=(1-2*A.ch)*.7086,hot=A.ch>.5,run=A.rpm>80;AN.chv.rotation.x=th;AN.chw.position.set(1.309,-.465-.05*Math.sin(th),.05*Math.cos(th));
   AN.chC.beads.forEach(b=>b.scale.setScalar(run&&!hot?2:1e-4));AN.chH.beads.forEach(b=>b.scale.setScalar(run&&hot?1.7:1e-4));}
  if(S.park)S.pkv=Math.max(S.pkv,S.bl,S.br);const bL=Math.max(S.bl,S.park?S.pkv:0),bR=Math.max(S.br,S.park?S.pkv:0);A.bl+=(bL-A.bl)*Math.min(1,dt*8);A.br+=(bR-A.br)*Math.min(1,dt*8);
