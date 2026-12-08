@@ -263,6 +263,21 @@ td.sym svg { display: block; }
 figure.live { margin: 8px 0 0; }
 figure.live img { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: 10px; background: #fff; min-height: 120px; }
 figure.live figcaption { font-size: 0.88rem; margin-top: 6px; }
+
+/* density altitude page */
+.daGrid { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 8px 24px; align-items: start; }
+@media (max-width: 700px) { .daGrid { grid-template-columns: 1fr; } }
+.daRow { display: block; margin: 10px 0 2px; }
+.daRow span { display: flex; justify-content: space-between; font-size: 0.95rem; }
+.daRow b { font-variant-numeric: tabular-nums; }
+.daRow input[type="range"] { width: 100%; height: 30px; accent-color: var(--accent); touch-action: pan-y; }
+.daBig { background: var(--accent-soft); border-radius: 10px; padding: 10px 14px; display: flex; justify-content: space-between; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.daBig span { font-weight: 600; }
+.daBig b { font-size: 1.7rem; font-variant-numeric: tabular-nums; }
+.daSteps li { margin: 8px 0; }
+.daSteps code { display: inline-block; background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 2px 8px; margin-top: 3px; white-space: normal; }
+#daLadder svg { max-width: 430px; }
+#daLadder text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
 </style>
 </head>
 <body>
@@ -273,6 +288,7 @@ figure.live figcaption { font-size: 0.88rem; margin-top: 6px; }
     <nav class="tabs" role="tablist">
       <button role="tab" data-tab="theory" aria-selected="true">Weather theory</button>
       <button role="tab" data-tab="winds" aria-selected="false">Winds</button>
+      <button role="tab" data-tab="density" aria-selected="false">Density altitude</button>
       <button role="tab" data-tab="symbols" aria-selected="false">Charts &amp; symbols</button>
       <button role="tab" data-tab="live" aria-selected="false">Live charts</button>
       <button role="tab" data-tab="reports" aria-selected="false">METAR, TAF, PIREP</button>
@@ -710,6 +726,106 @@ figure.live figcaption { font-size: 0.88rem; margin-top: 6px; }
   </div>
 </section>
 
+<!-- ======================= DENSITY ALTITUDE ======================= -->
+<section class="panel" id="density">
+  <h2>Density and density altitude</h2>
+  <p class="lead">How thick the air is today, and the one number pilots use for it. From the Pilot's Handbook of Aeronautical Knowledge (FAA-H-8083-25) and the Aviation Weather Handbook (FAA-H-8083-28).</p>
+
+  <div class="key"><strong>The idea in one line.</strong> Density altitude is the altitude the airplane <em>feels</em>. On a hot day at a high airport the air is as thin as it would be thousands of feet higher on a standard day, and the airplane performs as if it were up there.</div>
+
+  <div class="card">
+    <h3 style="margin-top:0">Work it out</h3>
+    <p class="muted" style="margin:0 0 6px">Set the airport and the weather, or pull the numbers from a METAR.</p>
+    <div class="daGrid">
+      <div>
+        <label class="daRow"><span>Field elevation <b id="daV_elev"></b></span><input type="range" id="da_elev" min="0" max="14000" step="10" value="5434"></label>
+        <label class="daRow"><span>Altimeter setting <b id="daV_alt"></b></span><input type="range" id="da_alt" min="28.50" max="31.00" step="0.01" value="30.10"></label>
+        <label class="daRow"><span>Temperature <b id="daV_oat"></b></span><input type="range" id="da_oat" min="-30" max="50" step="1" value="33"></label>
+        <label class="daRow"><span>Dewpoint <b id="daV_dew"></b></span><input type="range" id="da_dew" min="-40" max="35" step="1" value="5"></label>
+        <div class="row" id="daDays" aria-label="Example days"></div>
+      </div>
+      <div>
+        <div class="daBig"><span>Density altitude</span><b id="daOut"></b></div>
+        <div class="diagram narrow" id="daLadder" style="margin:8px 0 0"></div>
+      </div>
+    </div>
+    <h3>From a METAR</h3>
+    <p class="muted" style="margin:0 0 6px">Paste a METAR to take its temperature, dewpoint and altimeter setting. A METAR does not give the field elevation, so set that above (it is on the chart and in the Chart Supplement).</p>
+    <div class="row">
+      <input type="text" id="daMetar" value="KDEN 152053Z 20012KT 10SM FEW120 33/05 A3010" aria-label="METAR text" style="flex:1 1 260px">
+      <button class="btn" id="daUse">Use this METAR</button>
+    </div>
+    <div class="muted" id="daMetarMsg" style="font-size:.9rem"></div>
+  </div>
+
+  <div class="card">
+    <h3 style="margin-top:0">The steps, with your numbers</h3>
+    <ol id="daSteps" class="daSteps"></ol>
+    <p class="muted" style="font-size:.9rem;margin-bottom:0">The rule of thumb is close enough to see the trend. For a real flight use the density altitude chart or a flight computer, then the takeoff and climb charts in the POH.</p>
+  </div>
+
+  <details class="lesson" open>
+    <summary>What makes air thin: high, hot and humid</summary>
+    <div class="body">
+      <p>Air density is how much air is packed into each cubic foot. Three things lower it:</p>
+      <table>
+        <tr><th>Cause</th><th>Why</th><th>How much</th></tr>
+        <tr><td><strong>High</strong> (low pressure)</td><td>Less air above to squeeze the air below. Pressure falls about 1 inHg per 1,000 ft near the surface.</td><td>Large</td></tr>
+        <tr><td><strong>Hot</strong></td><td>Warm air expands, so the same air takes up more room.</td><td>Large: about 120 ft of density altitude for each 1°C above standard</td></tr>
+        <tr><td><strong>Humid</strong></td><td>Water vapor is lighter than dry air, so moist air is less dense.</td><td>Small, but it adds to the other two</td></tr>
+      </table>
+      <div class="key">Worst case: a <strong>high</strong> airport on a <strong>hot</strong>, <strong>humid</strong> afternoon. Best case: a low airport on a cold, dry morning.</div>
+    </div>
+  </details>
+
+  <details class="lesson">
+    <summary>The standard day (ISA)</summary>
+    <div class="body">
+      <p>Performance charts need a common yardstick, the International Standard Atmosphere:</p>
+      <ul>
+        <li>At sea level: <strong>29.92 inHg</strong> (1013.2 hPa) and <strong>15°C</strong> (59°F).</li>
+        <li>Temperature drops about <strong>2°C per 1,000 ft</strong>.</li>
+        <li>Pressure drops about <strong>1 inHg per 1,000 ft</strong> in the lower atmosphere.</li>
+      </ul>
+      <p>Standard temperature at any altitude: <code>15 − 2 × (altitude ÷ 1,000)</code>. At 5,000 ft that is 5°C. If the real temperature is warmer than that, the density altitude is higher than the pressure altitude.</p>
+    </div>
+  </details>
+
+  <details class="lesson">
+    <summary>The five altitudes</summary>
+    <div class="body">
+      <div class="scroll"><table>
+        <tr><th>Altitude</th><th>What it is</th><th>Used for</th></tr>
+        <tr><td><strong>Indicated</strong></td><td>What the altimeter reads with the local altimeter setting.</td><td>Flying assigned and charted altitudes below 18,000 ft</td></tr>
+        <tr><td><strong>True</strong></td><td>Height above mean sea level (MSL).</td><td>Airport, terrain and obstacle heights on charts</td></tr>
+        <tr><td><strong>Absolute</strong></td><td>Height above the ground below (AGL).</td><td>Terrain clearance, cloud bases in METARs and TAFs</td></tr>
+        <tr><td><strong>Pressure</strong></td><td>What the altimeter reads set to 29.92: height above the standard datum plane.</td><td>Performance charts, flight levels</td></tr>
+        <tr><td><strong>Density</strong></td><td>Pressure altitude corrected for non-standard temperature.</td><td>Aircraft performance</td></tr>
+      </table></div>
+    </div>
+  </details>
+
+  <details class="lesson" open>
+    <summary>What high density altitude does to the airplane</summary>
+    <div class="body">
+      <p>Thin air hurts three things at once:</p>
+      <ul>
+        <li><strong>The engine</strong> takes in less air, so it makes less power (unless it is turbocharged).</li>
+        <li><strong>The propeller</strong> has less air to grip, so it makes less thrust.</li>
+        <li><strong>The wing</strong> needs a higher true airspeed to make the same lift.</li>
+      </ul>
+      <p>What the pilot sees:</p>
+      <ul>
+        <li>A <strong>longer takeoff roll</strong> and a <strong>lower rate of climb</strong>.</li>
+        <li>A <strong>longer landing roll</strong>, because the groundspeed at touchdown is higher.</li>
+        <li>The <strong>same indicated airspeeds</strong>. Rotate, climb and approach at the usual indicated speeds; the true airspeed and groundspeed are higher.</li>
+      </ul>
+      <div class="warn" style="margin:12px 0 0">Density altitude takeoff accidents happen on hot days at high or short fields. Use the POH charts, lean for best power where the POH calls for it, reduce weight, and plan to fly early in the cool morning.</div>
+      <p style="margin-bottom:0">To see what thin air does to a wing's lift, open page 2 of the <a href="https://willemsenaviation.github.io/cfi-apps/lift-lab.html#density">Thin Air Lift Lab</a>.</p>
+    </div>
+  </details>
+</section>
+
 <!-- ======================= SYMBOLS ======================= -->
 <section class="panel" id="symbols">
   <h2>Charts and symbols</h2>
@@ -1048,11 +1164,16 @@ figure.live figcaption { font-size: 0.88rem; margin-top: 6px; }
 <!-- ======================= SOURCES ======================= -->
 <section class="panel" id="sources">
   <h2>Sources</h2>
-  <p class="lead">Everything here is drawn from these two FAA and National Weather Service references.</p>
+  <p class="lead">Everything here is drawn from these FAA and National Weather Service references.</p>
   <div class="card">
     <h3 style="margin-top:0">FAA Aviation Weather Handbook (FAA-H-8083-28)</h3>
     <p>The FAA's single reference for weather theory and aviation weather products. It replaced the older Aviation Weather and Aviation Weather Services advisory circulars.</p>
     <p><a href="https://www.faa.gov/regulationspolicies/handbooksmanuals/aviation/faa-h-8083-28-aviation-weather-handbook" target="_blank" rel="noopener">Open the handbook on faa.gov</a></p>
+  </div>
+  <div class="card">
+    <h3 style="margin-top:0">Pilot's Handbook of Aeronautical Knowledge (FAA-H-8083-25)</h3>
+    <p>Chapter 4 (pressure, density and the standard atmosphere) and chapter 11 (density altitude and aircraft performance) are the source for the Density altitude page.</p>
+    <p><a href="https://www.faa.gov/regulations_policies/handbooks_manuals/aviation/phak" target="_blank" rel="noopener">Open the handbook on faa.gov</a></p>
   </div>
   <div class="card">
     <h3 style="margin-top:0">Aviation Weather Center (aviationweather.gov)</h3>
@@ -2225,8 +2346,8 @@ function decodeMetar(raw) {
       st.dew = m[2] ? signed(m[2]) : null;
       add(t, `Temperature ${st.temp}°C${st.dew !== null ? `, dewpoint ${st.dew}°C (spread ${st.temp - st.dew}°C)` : ", dewpoint missing"}.`);
     }
-    else if ((m = t.match(/^A(\d{2})(\d{2})$/))) add(t, `Altimeter ${m[1]}.${m[2]} inHg.`);
-    else if ((m = t.match(/^Q(\d{4})$/))) add(t, `Altimeter (QNH) ${+m[1]} hPa.`);
+    else if ((m = t.match(/^A(\d{2})(\d{2})$/))) { st.altim = +(m[1] + "." + m[2]); add(t, `Altimeter ${m[1]}.${m[2]} inHg.`); }
+    else if ((m = t.match(/^Q(\d{4})$/))) { st.altim = Math.round(+m[1] * 0.02953 * 100) / 100; add(t, `Altimeter (QNH) ${+m[1]} hPa.`); }
     else if (decodeWx(t)) add(t, decodeWx(t) + ".");
     else add(t, "Not recognized.");
     i++;
@@ -2300,6 +2421,10 @@ renderDecode();
 
 /* ---------- quiz ---------- */
 const QUIZ = [
+  { q: "Density altitude is:", o: ["Height above the ground", "Pressure altitude corrected for non-standard temperature", "What the altimeter reads with the local setting", "True altitude corrected for wind"], a: 1, why: "It is the altitude in the standard atmosphere that has the same air density. It is the altitude the airplane feels." },
+  { q: "Which day gives the highest density altitude at the same airport?", o: ["Cold and dry", "Cold and humid", "Hot and dry", "Hot and humid"], a: 3, why: "Heat thins the air the most, and water vapor is lighter than dry air, so humidity thins it a little more." },
+  { q: "Field elevation 5,000 ft, altimeter 29.92, temperature 25°C. About what is the density altitude?", o: ["5,000 ft", "6,200 ft", "7,400 ft", "9,000 ft"], a: 2, why: "Pressure altitude is 5,000 ft. Standard there is 5°C, so it is 20°C warm: 20 × 120 = 2,400 ft. 5,000 + 2,400 = 7,400 ft." },
+  { q: "At a high density altitude, the indicated airspeed for liftoff is:", o: ["Higher than normal", "Lower than normal", "The same, but the true airspeed and takeoff roll are greater", "The same, and the takeoff roll is the same"], a: 2, why: "The wing needs the same dynamic pressure, so the same indicated airspeed. Reaching it takes a higher true airspeed with less power, so the roll is longer." },
   { q: "In a METAR, what is the ceiling?", o: ["The lowest cloud layer of any amount", "The lowest broken or overcast layer, or the vertical visibility", "The highest overcast layer", "Any scattered layer below 3,000 ft"], a: 1, why: "Only BKN, OVC and VV count. FEW and SCT layers are not ceilings." },
   { q: "METAR wind direction is given relative to:", o: ["Magnetic north", "True north", "The runway heading", "Grid north"], a: 1, why: "Written reports use true north. Wind read to you by a tower or on ATIS is magnetic." },
   { q: "Decode: 1 1/2SM -RA BR", o: ["1.5 SM, light rain, mist", "11/2 SM, heavy rain, haze", "1.5 SM, rain ended, blowing rain", "1.5 NM, light rain, fog"], a: 0, why: "The minus sign means light, RA is rain, BR is mist. Visibility is in statute miles." },
@@ -2385,6 +2510,64 @@ function renderQuiz() {
 document.getElementById("quizReset").addEventListener("click", () => { renderQuiz(); window.scrollTo(0, 0); });
 renderQuiz();
 if (location.hash === "#live") window.openLive();
+
+/* ---------- density altitude page ---------- */
+(() => {
+  const $ = id => document.getElementById(id), fmt = v => Math.round(v).toLocaleString("en-US").replace("-", "−");
+  const D = { elev: 5434, alt: 30.10, oat: 33, dew: 5 };
+  const DAYS = [
+    ["Sea level, standard day", { elev: 0, alt: 29.92, oat: 15, dew: -10 }], ["Cold winter morning", { elev: 0, alt: 30.50, oat: -20, dew: -28 }],
+    ["Phoenix, hot afternoon", { elev: 1135, alt: 29.85, oat: 46, dew: 5 }], ["Denver, summer", { elev: 5434, alt: 30.10, oat: 33, dew: 5 }],
+    ["Leadville, summer", { elev: 9927, alt: 30.15, oat: 24, dew: 2 }], ["Humid Florida day", { elev: 30, alt: 29.95, oat: 34, dew: 26 }],
+  ];
+  function calc() {
+    const pa = D.elev + (29.92 - D.alt) * 1000, isa = Math.round(15 - 2 * pa / 1000), rot = pa + 120 * (D.oat - isa);   // rule of thumb, with the rounded numbers a student would use
+    const P = 101325 * Math.pow(1 - 6.8756e-6 * pa, 5.2559), T = D.oat + 273.15, dew = Math.min(D.dew, D.oat);
+    const e = 100 * 6.1078 * Math.pow(10, 7.5 * dew / (dew + 237.3));          // vapor pressure, Pa
+    const rhoDry = P / (287.058 * T), rho = (P - e) / (287.058 * T) + e / (461.495 * T);
+    const toDA = r => 145442.16 * (1 - Math.pow(r / 1.225, 0.234969));
+    return { pa, isa, rot, da: toDA(rho), daDry: toDA(rhoDry), sigma: rho / 1.225 };
+  }
+  function ladder(r) {            // three altitudes side by side on one scale
+    const W = 430, H = 210, top = 26, base = H - 30, vals = [["Field elevation", D.elev, "#7a8799"], ["Pressure altitude", r.pa, "#0b6fb8"], ["Density altitude", r.da, r.da > 8000 ? "#c62828" : "#1a7f37"]];
+    const lo = Math.min(0, ...vals.map(v => v[1])), hi = Math.max(2000, ...vals.map(v => v[1])) * 1.12, Y = v => base - (v - lo) / (hi - lo) * (base - top);
+    let h = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Field elevation ${fmt(D.elev)} feet, pressure altitude ${fmt(r.pa)} feet, density altitude ${fmt(r.da)} feet"><rect width="${W}" height="${H}" rx="10" fill="var(--bg)"/>`;
+    h += `<line x1="16" x2="${W - 16}" y1="${Y(0)}" y2="${Y(0)}" stroke="var(--muted)" stroke-dasharray="4 4"/><text x="14" y="${Y(0) - 5}" font-size="11" fill="var(--muted)">sea level</text>`;
+    vals.forEach(([name, v, col], i) => {
+      const x = 84 + i * 116, y0 = Y(Math.max(v, 0)), y1 = Y(Math.min(v, 0));
+      h += `<rect x="${x}" y="${y0}" width="84" height="${Math.max(2, y1 - y0)}" rx="4" fill="${col}"/>`;
+      h += `<text x="${x + 42}" y="${Math.min(y0, Y(0)) - 6}" font-size="14" font-weight="700" fill="var(--ink)" text-anchor="middle">${fmt(Math.round(v / 10) * 10)} ft</text>`;
+      h += `<text x="${x + 42}" y="${H - 10}" font-size="12" fill="var(--muted)" text-anchor="middle">${name}</text>`;
+    });
+    return h + "</svg>";
+  }
+  function render() {
+    const r = calc(), dT = D.oat - r.isa, hum = r.da - r.daDry;
+    $("daV_elev").textContent = fmt(D.elev) + " ft"; $("daV_alt").textContent = D.alt.toFixed(2) + " inHg";
+    $("daV_oat").textContent = `${fmt(D.oat)}°C / ${fmt(D.oat * 9 / 5 + 32)}°F`; $("daV_dew").textContent = fmt(Math.min(D.dew, D.oat)) + "°C";
+    $("daOut").textContent = fmt(Math.round(r.da / 10) * 10) + " ft";
+    $("daLadder").innerHTML = ladder(r);
+    const sign = v => (v < 0 ? "− " : "+ ") + fmt(Math.abs(v));
+    $("daSteps").innerHTML =
+      `<li><strong>Pressure altitude.</strong> Start at the field elevation and correct for the altimeter setting: 1,000 ft for each inch away from 29.92.<br><code>${fmt(D.elev)} + (29.92 − ${D.alt.toFixed(2)}) × 1,000 = ${fmt(r.pa)} ft</code>${D.alt > 29.925 ? " High pressure: pressure altitude is below the field." : D.alt < 29.915 ? " Low pressure: pressure altitude is above the field." : ""}</li>` +
+      `<li><strong>Standard temperature there.</strong> 15°C at sea level, minus 2°C per 1,000 ft.<br><code>15 − 2 × ${(r.pa / 1000).toFixed(1)} = ${r.isa.toFixed(0)}°C</code> Today is ${D.oat}°C, which is <strong>${Math.abs(dT).toFixed(0)}°C ${dT >= 0 ? "warmer" : "colder"}</strong> than standard.</li>` +
+      `<li><strong>Density altitude, rule of thumb.</strong> Add 120 ft for each 1°C above standard (subtract if colder).<br><code>${fmt(r.pa)} ${sign(120 * dT)} = ${fmt(Math.round(r.rot / 10) * 10)} ft</code></li>` +
+      `<li><strong>The exact answer.</strong> The full calculation, which a flight computer does for you, gives <strong>${fmt(Math.round(r.da / 10) * 10)} ft</strong>. About ${fmt(Math.max(0, Math.round(hum / 10) * 10))} ft of that comes from humidity (dewpoint ${Math.min(D.dew, D.oat)}°C). The air is ${(r.sigma * 100).toFixed(0)}% as dense as a standard day at sea level.</li>`;
+  }
+  ["elev", "alt", "oat", "dew"].forEach(k => { const el = $("da_" + k); el.value = D[k]; el.addEventListener("input", () => { D[k] = parseFloat(el.value); render(); }); });
+  const setAll = () => ["elev", "alt", "oat", "dew"].forEach(k => { $("da_" + k).value = D[k]; });
+  $("daDays").innerHTML = DAYS.map((d, i) => `<button class="btn ghost" data-i="${i}">${d[0]}</button>`).join("");
+  $("daDays").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; Object.assign(D, DAYS[b.dataset.i][1]); setAll(); render(); });
+  $("daUse").addEventListener("click", () => {
+    const st = decodeMetar($("daMetar").value).st, got = [];
+    if (st.temp !== null && st.temp !== undefined) { D.oat = Math.max(-30, Math.min(50, st.temp)); got.push(`temperature ${st.temp}°C`); }
+    if (st.dew !== null && st.dew !== undefined) { D.dew = Math.max(-40, Math.min(35, st.dew)); got.push(`dewpoint ${st.dew}°C`); }
+    if (st.altim) { D.alt = Math.max(28.5, Math.min(31, st.altim)); got.push(`altimeter ${st.altim.toFixed(2)}`); }
+    $("daMetarMsg").textContent = got.length ? "Took " + got.join(", ") + ". Now set the field elevation for that airport." : "Could not find a temperature or altimeter group in that text.";
+    setAll(); render();
+  });
+  render();
+})();
 </script>
 <style>wa-mark{display:block;position:absolute;top:calc(env(safe-area-inset-top,0px) + 3px);right:calc(env(safe-area-inset-right,0px) + 8px);z-index:2147483647;pointer-events:none;-webkit-user-select:none;user-select:none;font:600 10px/1 system-ui,-apple-system,sans-serif;letter-spacing:.4px;text-transform:none;color:#8a8f99;opacity:.75;white-space:nowrap}@media (max-width:600px){wa-mark{top:calc(env(safe-area-inset-top,0px) + 1px);font-size:8.5px}}@media screen and (min-width:601px){wa-mark{position:fixed;top:4px;font-size:12px;padding:3px 7px;border-radius:5px;background:rgba(22,35,58,.6);color:#fff;opacity:.9}}@media print{wa-mark{display:none}}</style>
 <wa-mark>WillemsenAviation&#8482;</wa-mark>
