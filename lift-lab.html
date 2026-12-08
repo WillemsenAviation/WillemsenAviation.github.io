@@ -76,6 +76,25 @@
   .turngrid { display:grid; grid-template-columns:minmax(0,1.1fr) minmax(0,1fr); gap:14px; align-items:start; }
   @media (max-width:760px) { .terms, .turngrid { grid-template-columns:1fr; } }
   @media (max-width:1250px) { .aero { order:7; } }
+  .how2 { display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:10px; }
+  .how2 > div { border:1px solid var(--line); border-radius:7px; padding:9px 11px; font-size:13.5px; line-height:1.5; background:#fbfcfe; }
+  .how2 h3 { font-size:14.5px; margin:0 0 4px; } .how2 h3 small { font-weight:500; color:var(--mut); }
+  .how2 .wide { margin-top:8px; }
+  .howtie, .myth { font-size:13.5px; line-height:1.5; border-radius:7px; padding:9px 11px; margin-top:10px; }
+  .howtie { background:#eaf3ff; border:1px solid #bcd4f5; } .myth { background:#fff4f2; border:1px solid #f0c4bd; }
+  .howcard .sub { font-size:13px; color:var(--mut); margin:0 0 8px; line-height:1.45; }
+  .quiz .qq { border-top:1px solid #edf0f4; padding:10px 0 8px; } .quiz .qq:first-child { border-top:0; padding-top:2px; }
+  .quiz .qq p { margin:0 0 6px; font-size:14px; font-weight:600; line-height:1.4; }
+  .quiz .opts { display:grid; gap:6px; }
+  .quiz .opts button { text-align:left; border:1px solid var(--line); background:#fff; color:var(--ink); border-radius:6px; padding:8px 10px; font:inherit; font-size:13.5px; line-height:1.35; cursor:pointer; min-height:38px; }
+  .quiz .opts button:hover { border-color:var(--acc); }
+  .quiz .opts button.right { background:#e6f5ea; border-color:#1f8a3b; font-weight:600; }
+  .quiz .opts button.wrong { background:#fdecea; border-color:#c0392b; }
+  .quiz .opts button:disabled { cursor:default; color:var(--ink); opacity:1; }
+  .quiz .why { font-size:13px; line-height:1.45; margin-top:6px; color:#33404f; }
+  .quiz .score { display:flex; align-items:center; gap:10px; flex-wrap:wrap; font-size:14px; font-weight:600; border-top:1px solid #edf0f4; padding-top:10px; }
+  .quiz .score button { border:1px solid var(--acc); background:#fff; color:var(--acc); border-radius:6px; padding:6px 12px; font:inherit; font-weight:600; cursor:pointer; min-height:36px; }
+  @media (max-width:760px) { .how2 { grid-template-columns:1fr; } }
   .ldkey { display:inline-block; width:14px; height:3px; border-radius:2px; vertical-align:middle; margin:0 4px 0 2px; }
   table.num { width:100%; border-collapse:collapse; font-variant-numeric:tabular-nums; }
   table.num td { padding:3px 0; border-bottom:1px solid #eef1f5; }
@@ -148,10 +167,10 @@
     .eq { font-size:13px; padding:6px; }
     .tcard .cap { font-size:11px; }
     main { display:flex; flex-direction:column; } main > section { display:contents; }
-    .o1{order:1}.o2{order:2}.o3{order:3}.o4{order:4}.o5{order:5}.o6{order:6}.o7{order:7}.o8{order:8}.o9{order:9}.o10{order:10} .defs{order:11}
+    .o1{order:1}.o2{order:2}.o3{order:3}.o4{order:4}.o5{order:5}.o6{order:6}.o7{order:7}.o8{order:8}.o9{order:9}.o10{order:10} .defs{order:11} .qcard{order:12}
   }
   @media (max-width:1250px) { main { grid-template-columns:minmax(0,1fr) minmax(0,1fr); } main > section:nth-child(2) { display:contents; }
-    main > section:nth-child(2) > * { grid-column:1 / -1; } .tcard, .airintro { order:-2; } .o5 { order:-1; } .spincard { order:8; } .charts, .ldcard { order:9; } .defs { order:10; }
+    main > section:nth-child(2) > * { grid-column:1 / -1; } .tcard, .airintro { order:-2; } .o5 { order:-1; } .spincard { order:8; } .charts, .ldcard, .aero.gcard { order:9; } .defs, .aero.tcard2 { order:10; } .qcard { order:12; }
     main > section:first-child { display:flex; flex-direction:column; } main > section:first-child > .o2 { order:-1; } }
   @media (max-width:760px) { main { grid-template-columns:1fr; } .charts, .ldgrid { grid-template-columns:1fr; } }
   /* reference: altitudes and airspeeds */
@@ -269,6 +288,7 @@
         <label id="nacaWrap">naca <input id="naca" type="text" value="2412" maxlength="5" style="width:64px"></label>
         <span id="flapWrap" style="display:flex;align-items:center;gap:6px"><span style="font-size:12px;color:#8fa3bb">flaps</span><span class="seg" id="flaps"><button data-f="0" class="on">0°</button><button data-f="10">10°</button><button data-f="20">20°</button><button data-f="30">30°</button></span></span>
         <button class="tbtn" id="aoaLines" title="show or hide the chord line, relative wind and angle-of-attack arc">AoA lines</button>
+        <button class="tbtn on" id="downBtn" title="show or hide the downwash arrows behind the wing">Downwash</button>
         <button class="tbtn stall" id="stallDemo" title="slowly raise the angle of attack past the critical angle, then recover">&#9654; Stall demo</button>
         <div class="seg" id="view"><button data-v="speed" class="on">Speed</button><button data-v="press">Pressure</button><button data-v="plain">Molecules</button></div>
       </div>
@@ -278,11 +298,25 @@
       <div id="pitch"></div>
       <div id="hudPanel"></div>
       <div class="cap"><b style="color:#7fdcff">Drag the wing</b> (nose or tail) to change the angle of attack. <b style="color:#fff">Drag the CG marker</b> to move the CG.
-        <div class="legend" style="margin-top:4px"><span><i style="background:#3ddc84"></i>lift</span><span><i style="background:#ffb13b"></i>weight (at the CG)</span><span><i style="background:#ff5a4a"></i>drag</span><span>Speed view: red = fast air, blue = slow</span><span>Pressure view: blue = low pressure (suction), red = high</span><span>Molecules view: the air itself</span></div>
+        <div class="legend" style="margin-top:4px"><span><i style="background:#3ddc84"></i>lift</span><span><i style="background:#ffb13b"></i>weight (at the CG)</span><span><i style="background:#ff5a4a"></i>drag</span><span>Speed view: red = fast air, blue = slow</span><span>Pressure view: blue = low pressure (suction), red = high</span><span>Molecules view: the air itself</span><span><i style="background:#7fdcff"></i>downwash: the air the wing turned downward</span></div>
         <div style="margin-top:4px">Simplified 2D flow model: the shapes and trends are right, the numbers are not certified.</div></div>
     </div>
     <div class="card o5">
       <div class="eq" id="eq"></div>
+    </div>
+    <div class="card howcard p-lift o5" id="how">
+      <h2>How a wing makes lift</h2>
+      <p class="sub">The PHAK (chapter 4) explains lift two ways. Both are right: they are two views of the same thing. Use the buttons to see each one in the wind tunnel.</p>
+      <div class="how2">
+        <div><h3>1. Pressure <small>(Bernoulli's principle)</small></h3>
+          Air speeds up as it flows over the curved top of the wing. <b>Faster air has lower pressure.</b> The pressure under the wing stays higher, so the wing is pushed up, toward the low pressure.
+          <button class="wide" id="howPress">Show the pressure in the tunnel</button></div>
+        <div><h3>2. Turning the air <small>(Newton's third law)</small></h3>
+          The wing turns the air downward. That is the <b>downwash</b>. The wing pushes the air down (action), so the air pushes the wing up (equal and opposite reaction).
+          <button class="wide" id="howDown">Show the downwash in the tunnel</button></div>
+      </div>
+      <div class="howtie"><b>One lift, two views.</b> The pressure difference is <i>how</i> the wing pushes on the air, and the air turned downward is the <i>result</i>. Raise the angle of attack: the low pressure on top gets stronger and the downwash gets bigger, together, up to the critical angle. <span id="howLive"></span></div>
+      <div class="myth"><b>Myth: "equal transit time".</b> You may hear that the air over the top must speed up so it can meet the air from the bottom at the trailing edge. It does not have to, and it does not: the air over the top gets to the trailing edge <b>first</b>. A flat plate or a symmetrical wing has no longer top path and still makes lift at an angle of attack. Try the <b>Flat plate</b> shape in the tunnel.</div>
     </div>
     <div class="card aero p-lift o6" id="parts">
       <h2>Parts of an airfoil</h2>
@@ -339,6 +373,58 @@
       </div>
       <div class="ldtext" id="ldText"></div>
     </div>
+    <div class="card aero gcard o10 p-lift" id="ground">
+      <h2>Ground effect</h2>
+      <p class="sub">Within about <b>one wingspan</b> of the surface, the ground gets in the way of the downwash and the wingtip vortices. The air is turned down less, so <b>induced drag drops</b>. Lower the wing and watch.</p>
+      <div class="turngrid">
+        <canvas id="chGE" width="420" height="250"></canvas>
+        <div>
+          <label class="row"><div class="lab">Wing height above the ground <b id="v_ge"></b></div><input id="ge" type="range" min="10" max="150" step="5" value="100"></label>
+          <table class="num">
+            <tr><td>Height (36 ft wingspan)</td><td id="o_geh"></td></tr>
+            <tr><td>Induced drag reduced by</td><td id="o_gered"></td></tr>
+            <tr><td>Induced drag</td><td id="o_geind"></td></tr>
+            <tr><td>Total drag</td><td id="o_getot"></td></tr>
+          </table>
+          <div class="ldtext" id="geText" style="margin-top:8px"></div>
+        </div>
+      </div>
+    </div>
+    <div class="card aero gcard o10 p-lift" id="vortex">
+      <h2>Wingtip vortices: induced drag and wake turbulence</h2>
+      <p class="sub">The high pressure under the wing spills around the tip toward the low pressure on top. That makes a spinning <b>vortex</b> behind each wingtip. The vortices are part of the downwash, and they are where <b>induced drag</b> comes from. Behind a big airplane they are <b>wake turbulence</b>.</p>
+      <div class="turngrid">
+        <canvas id="chVx" width="420" height="250"></canvas>
+        <div>
+          <div class="ldtext" id="vxText" style="margin-top:0"></div>
+          <ul class="terms" style="grid-template-columns:1fr">
+            <li><b>Strongest:</b> heavy, clean (flaps up) and slow. That is a high angle of attack.</li>
+            <li><b>They sink and drift:</b> the vortices sink below the flight path and move with the wind.</li>
+            <li><b>Landing behind a larger airplane:</b> stay above its flight path and land beyond its touchdown point.</li>
+            <li><b>Taking off behind a larger airplane:</b> lift off before its rotation point and climb above its flight path.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="card aero tcard2 o10 p-lift" id="terms1">
+      <h2>Lift terms on this page</h2>
+      <ul class="terms">
+        <li><b>Bernoulli's principle:</b> when a fluid speeds up, its pressure drops. Faster air over the top of the wing means lower pressure there.</li>
+        <li><b>Newton's third law:</b> for every action there is an equal and opposite reaction. The wing pushes air down; the air pushes the wing up.</li>
+        <li><b>Downwash:</b> the air the wing has turned downward behind it.</li>
+        <li><b>Critical angle of attack:</b> the angle of attack where the wing stalls. It is the same at any airspeed or weight.</li>
+        <li><b>Center of pressure (CP):</b> the point on the chord where the lift acts.</li>
+        <li><b>Load factor:</b> lift divided by weight, in G. It is 2 G in a level 60° banked turn.</li>
+        <li><b>Induced drag:</b> the drag that comes with making lift. Greatest when slow, at a high angle of attack.</li>
+        <li><b>Parasite drag:</b> form, skin friction and interference drag. It grows with the square of the airspeed.</li>
+        <li><b>L/D max:</b> the most lift for the least drag. It gives the best glide speed.</li>
+        <li><b>Glide ratio:</b> distance forward for each foot of height lost. With no power it equals L/D.</li>
+        <li><b>Ground effect:</b> less induced drag when the wing is within about one wingspan of the surface.</li>
+        <li><b>Wingtip vortices:</b> spinning air behind each wingtip, made when the wing makes lift.</li>
+        <li><b>Wake turbulence:</b> the wingtip vortices left behind an airplane, a hazard to the airplane that follows.</li>
+      </ul>
+    </div>
+    <div class="card quiz qcard p-lift" id="quizLift"><h2>Check yourself: lift</h2><div class="qbody"></div></div>
     <div class="card defs p-air" id="defs">
       <h2>Terms on this page</h2>
       <p class="sub">From the PHAK (FAA-H-8083-25). Tap a dotted term anywhere in the lab to jump here.</p>
@@ -353,6 +439,7 @@
           <dt id="def-tas">TAS <small>true airspeed</small></dt><dd>The actual speed through the air mass: <code>TAS = CAS ÷ √σ</code>. It rises about 2% per 1,000 ft. Get it from the E6B (pressure altitude + OAT) or the POH cruise chart.</dd>
         </dl></div></details>
     </div>
+    <div class="card quiz qcard p-air" id="quizAir"><h2>Check yourself: density and lift</h2><div class="qbody"></div></div>
   </section>
 
   <!-- ============ right: numbers ============ -->
@@ -408,7 +495,7 @@
   d.addEventListener("toggle", () => { try { localStorage.setItem("liftlab.about", d.open ? "open" : "closed"); } catch (e) {} });
 })();
 // ======================= state =======================
-const S = { elev:0, alt:29.92, oat:15, dew:-10, aoa:6.5, spd:70, mode:"ias", air:"da", daset:0, sigset:0.80, wt:2300, shape:"naca", naca:"2412", flap:0, view:"speed", ghost:false, cg:0.20, lines:false, bank:30 };
+const S = { elev:0, alt:29.92, oat:15, dew:-10, aoa:6.5, spd:70, mode:"ias", air:"da", daset:0, sigset:0.80, wt:2300, shape:"naca", naca:"2412", flap:0, view:"speed", ghost:false, cg:0.20, lines:false, bank:30, down:true, ge:100 };
 const AREA = 174, CLA = 0.092, A0 = -2.0, ASTALL = 15;
 const PRESETS = [
   ["Sea level, standard day", {elev:0, alt:29.92, oat:15, dew:-10}],
@@ -673,7 +760,7 @@ function configure() {        // phone: squarer tunnel cropped around the wing, 
 const F = (n, b) => `${b ? "bold " : ""}${Math.round(n * FZ)}px ui-monospace, Menlo, Consolas, monospace`;
 configure();
 window.addEventListener("resize", configure);
-["chDA", "chDrag", "chLD", "chTurn", "boxes"].forEach(id => hidpi(document.getElementById(id)));
+["chDA", "chDrag", "chLD", "chTurn", "boxes", "chGE", "chVx"].forEach(id => hidpi(document.getElementById(id)));
 const field = document.createElement("canvas"); field.width = NX; field.height = NY;
 const fctx = field.getContext("2d"), img = fctx.createImageData(NX, NY);
 function lerp(a, b, t) { return a + (b - a) * t; }
@@ -907,7 +994,7 @@ function arrow(x0, y0, x1, y1, col, w, dash) {
   tx.restore();
 }
 // whole-airplane drag for the table: parasite (CD0) + induced CL^2/(pi*AR*e) + flaps + stall. The tunnel shows section values.
-const CD0 = 0.03, ARw = 7.4, OSW = 0.75;
+const CD0 = 0.052, ARw = 7.4, OSW = 0.75;   // CD0 tuned so L/D max is about 9 near 68 kt at 2,550 lb, like the Cessna 172S POH best glide
 function airCD(a = S.aoa) {
   const [cl, cdSec] = shapeCoef(a);
   if (S.shape !== "naca") return cdSec + cl * cl / (Math.PI * ARw * OSW);
@@ -1047,6 +1134,18 @@ function drawTunnel(A, sp) {
   const ar = aEff * Math.PI / 180, R0 = cl_ + 45;    // angle between chord line and relative wind, vertex at the trailing edge
   tx.save(); tx.strokeStyle = "#e58cff"; tx.lineWidth = 3; tx.shadowColor = "#e58cff"; tx.shadowBlur = 6; tx.beginPath(); tx.arc(txe, tye, R0, Math.PI, Math.PI + ar, ar < 0); tx.stroke(); tx.restore();
   tx.font = F(11, true); tx.fillStyle = "rgba(235,242,250,.8)"; tagFit(tilt ? "chord (flaps down)" : "chord line", txe + 8, tye - (aEff >= 0 ? 6 : -16) - Math.max(0, aEff) * 1.6);
+  }
+  if (S.down) {       // downwash: the air leaves the trailing edge turned downward, more with more lift (drawn larger than life)
+    const clD = shapeCoef()[0], eps = Math.max(-12, Math.min(26, clD * 15)) * Math.PI / 180, len = 38 * U;
+    if (Math.abs(clD) > 0.05) {
+      let lastX = 0, lastY = 0, n = 0;
+      for (let i = 0; i < 3; i++) {
+        const x0 = txe + (12 + i * 34) * U, y0 = tye + (6 + i * 34 * Math.tan(eps) * 0.8) * U, x1 = x0 + len * Math.cos(eps), y1 = y0 + len * Math.sin(eps);
+        if (x1 > TW - 6 || y1 > TH - 6 || y1 < 6) break;
+        arrow(x0, y0, x1, y1, "#7fdcff", 3); lastX = x0; lastY = Math.max(y0, y1); n++;
+      }
+      if (n) { tx.font = F(11, true); tx.fillStyle = "#7fdcff"; tagFit(clD > 0 ? "downwash" : "upwash", lastX - (n - 1) * 22 * U, Math.min(TH - 8, lastY + 16 * FZ)); }
+    }
   }
   tx.font = F(20, true); tx.fillStyle = "#f0b3ff"; tagText(`AoA ${aEff.toFixed(1)}°`, 12, 12 + 20 * FZ);
   if (tilt) { tx.font = F(11, false); tx.fillStyle = "#e9c6f5"; tagText(`flaps ${S.flap}°: chord +${tilt.toFixed(1)}°`, 12, 12 + 38 * FZ); tagText(`flaps-up chord ${S.aoa.toFixed(1)}°`, 12, 12 + 54 * FZ); }
@@ -1337,7 +1436,78 @@ function liftDragText(sp, M, best) {
        : `You are right at <b>L/D max</b>: the least total drag this airplane can have at this weight.`) + `</p>`;
   } else t += `<p><b>At ${fmt(sp.kias)} KIAS</b> the wing cannot hold altitude: that is below the stall speed (about ${fmt(M.vs)} KIAS) at ${fmt(S.wt)} lb.</p>`;
   t += `<p><b>What moves the curve.</b> More <b>weight</b> needs more lift, so more induced drag and a <b>higher</b> L/D max speed (best glide speed goes up with weight). <b>Flaps</b> add parasite drag, so L/D gets worse and the minimum-drag speed moves lower. In indicated airspeed the curve is the same at any density altitude, but the true airspeed is higher.</p>`;
+  if (wing) t += `<p><b>Best glide.</b> With the engine out, the glide ratio equals L/D, so the L/D max speed is the best glide speed. The drag in this model is tuned to the Cessna 172S POH: best glide <b>68 KIAS at 2,550 lb, about 9 to 1</b> (roughly 1.5 NM for every 1,000 ft of height). At ${fmt(S.wt)} lb${S.flap ? " with flaps " + S.flap + "°" : ""} the model gives about <b>${M.ldmax.toFixed(1)} to 1 at ${fmt(M.vmd)} kt</b>. Use the best glide speed from your own airplane's POH.</p>`;
   if ($("ldText").innerHTML !== t) $("ldText").innerHTML = t;
+}
+
+// ======================= ground effect =======================
+// reduction of induced drag with wing height, through the PHAK figures: 1.4% at one span, 23.5% at 1/4 span, 47.6% at 1/10 span
+function geRed(h) {
+  const P = [[0.1, 47.6], [0.25, 23.5], [1, 1.4], [1.5, 0]];
+  if (h <= P[0][0]) return P[0][1] / 100; if (h >= 1.5) return 0;
+  for (let i = 0; i < 3; i++) if (h <= P[i + 1][0]) { const u = Math.log(h / P[i][0]) / Math.log(P[i + 1][0] / P[i][0]); return (P[i][1] + (P[i + 1][1] - P[i][1]) * u) / 100; }
+  return 0;
+}
+function drawGE(sp) {
+  const c = $("chGE"), g = c.getContext("2d"), W = +c.dataset.w, H = +c.dataset.h, h = S.ge / 100, red = geRed(h), SPAN = 36;
+  const M = dragModel(), v = Math.max(sp.kias, M.vs), d = M.at(v), ind2 = d.ind * (1 - red);
+  $("v_ge").textContent = `${S.ge}% of the wingspan`;
+  $("o_geh").textContent = `${fmt(h * SPAN)} ft`;
+  $("o_gered").textContent = red < 0.005 ? "almost nothing" : `${(red * 100).toFixed(red < 0.1 ? 1 : 0)}%`;
+  $("o_geind").textContent = `${fmt(d.ind)} → ${fmt(ind2)} lb`;
+  $("o_getot").textContent = `${fmt(d.par + d.ind)} → ${fmt(d.par + ind2)} lb`;
+  const t = `<p><b>At ${fmt(v)} KIAS and ${fmt(S.wt)} lb</b>, ${red < 0.005 ? "the wing is out of ground effect: induced drag is the full " + fmt(d.ind) + " lb." : "ground effect takes away about <b>" + fmt(d.ind - ind2) + " lb</b> of induced drag."} On its wheels a 172's wing is already only about 7 ft up, near 20% of its span.</p>` +
+    `<p><b>Soft-field takeoff.</b> Lift off at the lowest possible airspeed, then lower the nose and <b>stay in ground effect</b> to accelerate to V<sub>X</sub> or V<sub>Y</sub> before climbing. Climb out of ground effect too soon and the induced drag comes back: the airplane may settle back onto the runway.</p>` +
+    `<p><b>Landing.</b> The same drop in drag makes the airplane <b>float</b> if you carry extra speed into the flare.</p>`;
+  if ($("geText").innerHTML !== t) $("geText").innerHTML = t;
+  // picture: side view, wing above the runway, downwash in free air (dashed) and near the ground (solid)
+  g.clearRect(0, 0, W, H);
+  const gy = H - 30, top = 44, wy = gy - 12 - h / 1.5 * (gy - 12 - top), wx = W * 0.30, ch = 84;
+  g.fillStyle = "#eef5fc"; g.fillRect(0, 0, W, gy); g.fillStyle = "#cfd8c6"; g.fillRect(0, gy, W, H - gy);
+  g.strokeStyle = "#7d8a70"; g.lineWidth = 2; g.beginPath(); g.moveTo(0, gy); g.lineTo(W, gy); g.stroke();
+  g.strokeStyle = "#a9b59c"; g.lineWidth = 1; g.beginPath(); for (let x = 6; x < W; x += 16) { g.moveTo(x, gy + 3); g.lineTo(x - 8, gy + 13); } g.stroke();
+  const cl = Math.max(0, clS(S.aoa)), aD = Math.max(0, Math.min(14, S.aoa)), e0 = Math.max(4, Math.min(24, cl * 14)) * Math.PI / 180;
+  // one span above the ground: where ground effect starts
+  const y1s = gy - 12 - 1 / 1.5 * (gy - 12 - top);
+  g.strokeStyle = "#9db3cc"; g.setLineDash([3, 4]); g.beginPath(); g.moveTo(0, y1s); g.lineTo(W, y1s); g.stroke(); g.setLineDash([]);
+  g.font = "11px system-ui, sans-serif"; g.fillStyle = "#5b6675"; g.textAlign = "right"; g.fillText("one wingspan up", W - 6, y1s - 4);
+  // wing
+  g.save(); g.translate(wx, wy); g.rotate(-aD * Math.PI / 180);
+  g.fillStyle = "#34404f"; g.beginPath(); g.moveTo(-ch * 0.3, 0); g.bezierCurveTo(-ch * 0.3, -13, ch * 0.2, -12, ch * 0.7, 0); g.bezierCurveTo(ch * 0.2, 4, -ch * 0.3, 6, -ch * 0.3, 0); g.fill(); g.restore();
+  const tex = wx + ch * 0.7 * Math.cos(aD * Math.PI / 180), tey = wy + ch * 0.7 * Math.sin(aD * Math.PI / 180);
+  const xe = W - 14;
+  // free-air downwash for comparison
+  if (red >= 0.005) { g.strokeStyle = "#8a97a8"; g.lineWidth = 1.5; g.setLineDash([5, 4]); g.beginPath(); g.moveTo(tex + 6, tey + 4); const xf = Math.min(xe, tex + 6 + (H - tey) / Math.tan(e0)); g.lineTo(xf, tey + 4 + (xf - tex - 6) * Math.tan(e0)); g.stroke(); g.setLineDash([]); }
+  // downwash near the ground: it cannot go through the runway, so it flattens out
+  g.strokeStyle = "#1f8fc9"; g.fillStyle = "#1f8fc9"; g.lineWidth = 2.5;
+  for (const off of [-8, 4, 16]) {
+    const y0 = tey + off, room = Math.max(4, gy - 5 - y0), yAt = x => y0 + room * (1 - Math.exp(-Math.tan(e0) * (x - tex - 6) / room));
+    g.beginPath(); for (let x = tex + 6; x <= xe; x += 4) x === tex + 6 ? g.moveTo(x, yAt(x)) : g.lineTo(x, yAt(x)); g.stroke();
+    const ya = yAt(xe), sl = Math.atan2(yAt(xe) - yAt(xe - 6), 6);
+    g.save(); g.translate(xe + 6, ya + Math.tan(sl) * 6); g.rotate(sl); g.beginPath(); g.moveTo(0, 0); g.lineTo(-11, -5); g.lineTo(-11, 5); g.closePath(); g.fill(); g.restore();
+  }
+  // incoming air
+  g.strokeStyle = "#1f8fc9"; g.lineWidth = 2; g.beginPath(); g.moveTo(10, wy + 2); g.lineTo(wx - ch * 0.3 - 10, wy + 2); g.stroke();
+  // height bracket
+  g.strokeStyle = "#34404f"; g.lineWidth = 1.2; const bx = wx - ch * 0.3 - 22;
+  g.beginPath(); g.moveTo(bx, wy + 4); g.lineTo(bx, gy); g.moveTo(bx - 4, wy + 4); g.lineTo(bx + 4, wy + 4); g.moveTo(bx - 4, gy); g.lineTo(bx + 4, gy); g.stroke();
+  g.fillStyle = "#1b2330"; g.textAlign = "left"; g.font = "600 12px system-ui, sans-serif"; g.fillText(`${fmt(h * SPAN)} ft`, Math.max(4, bx - 16), Math.max(top - 8, wy - 14));
+  g.font = "700 15px system-ui, sans-serif"; g.fillStyle = red >= 0.005 ? "#1f8a3b" : "#5b6675"; g.textAlign = "left";
+  g.fillText(red >= 0.005 ? `induced drag −${(red * 100).toFixed(red < 0.1 ? 1 : 0)}%` : "out of ground effect", 8, 20);
+  g.font = "11px system-ui, sans-serif"; g.fillStyle = "#1f6f9c"; g.textAlign = "left"; g.fillText("downwash", tex + 30, tey - 14);
+  if (red >= 0.005) { g.fillStyle = "#6d7a8b"; g.textAlign = "right"; g.fillText("dashed: free air", W - 8, 20); }
+  g.fillStyle = "#56634a"; g.textAlign = "left"; g.fillText("runway", 8, H - 8);
+}
+function vxStrength() { return Math.max(0, Math.min(1, clS(S.aoa) / 1.4)); }
+function liftViews(sp) {
+  const cl = clS(S.aoa), st = S.shape === "naca" && stallMargin() > 0;
+  const hl = st ? `Right now the wing is <b>stalled</b>: the flow has separated from the top, so both the low pressure and the downwash fall off.`
+    : `Right now at ${S.aoa.toFixed(1)}° the lift coefficient is <b>${cl.toFixed(2)}</b>.`;
+  if ($("howLive").innerHTML !== hl) $("howLive").innerHTML = hl;
+  const s = vxStrength(), M = dragModel(), word = s < 0.3 ? "weak" : s < 0.65 ? "moderate" : "strong";
+  let t = `<p><b>Right now</b> (${S.aoa.toFixed(1)}° angle of attack, C<sub>L</sub> ${cl.toFixed(2)}): <b>${word} vortices</b>. More lift coefficient means a bigger pressure difference at the tip, so a stronger vortex.</p>`;
+  if (sp.kias >= M.vs) { const d = M.at(sp.kias); t += `<p>In level flight at ${fmt(sp.kias)} KIAS, induced drag is about <b>${fmt(d.ind)} lb of the ${fmt(d.par + d.ind)} lb</b> total. Slow down and both the vortices and the induced drag grow.</p>`; }
+  if ($("vxText").innerHTML !== t) $("vxText").innerHTML = t;
 }
 
 // ======================= parts of an airfoil =======================
@@ -1518,7 +1688,7 @@ function update() {
   }
   chart("chDA", das, Ls, [A.da, L], "density altitude (ft)", "lift (lb)", v => fmt(v / 1000) + "k", v => fmt(v), { y: S.wt, label: "weight" });
   { const M = dragModel(); drawDragChart(sp, M); liftDragText(sp, M, drawLDChart()); }
-  drawParts(); drawTurn();
+  drawParts(); drawTurn(); drawGE(sp); liftViews(sp);
   boxes(A.sigma);
   syncMols(A.sigma);
   return { A, sp };
@@ -1613,6 +1783,15 @@ document.addEventListener("click", e => {
   for (const el of [t, t.nextElementSibling]) if (el) { el.classList.remove("flash"); void el.offsetWidth; el.classList.add("flash"); }
 });
 $("aoaLines").addEventListener("click", () => { S.lines = !S.lines; $("aoaLines").classList.toggle("on", S.lines); });
+$("downBtn").addEventListener("click", () => { S.down = !S.down; $("downBtn").classList.toggle("on", S.down); });
+$("ge").addEventListener("input", e => { S.ge = +e.target.value; if (cur) drawGE(cur.sp); });
+function showInTunnel(view, down) {
+  const b = $("view").querySelector(`[data-v="${view}"]`); if (b) b.click();
+  if (down) { S.down = true; $("downBtn").classList.add("on"); }
+  document.querySelector(".tcard").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+$("howPress").addEventListener("click", () => showInTunnel("press", false));
+$("howDown").addEventListener("click", () => showInTunnel("speed", true));
 $("stallDemo").addEventListener("click", () => demo ? stopDemo() : startDemo());
 $("naca").addEventListener("input", e => { S.naca = e.target.value; if (/^\d{4,5}$/.test(S.naca)) { buildSolid(); cur = update(); } });
 
@@ -1678,6 +1857,89 @@ function frame() {
   requestAnimationFrame(frame);
 }
 frame();
+
+// ======================= wingtip vortices (rear view, animated) =======================
+(() => {
+  const c = $("chVx"), g = c.getContext("2d");
+  let seen = true, ang = 0, last = 0;
+  if ("IntersectionObserver" in window) new IntersectionObserver(es => { seen = es[0].isIntersecting; }).observe(c);
+  function tipArrow(x, y, a, col) { g.save(); g.translate(x, y); g.rotate(a); g.fillStyle = col; g.beginPath(); g.moveTo(0, 0); g.lineTo(-9, -4.5); g.lineTo(-9, 4.5); g.closePath(); g.fill(); g.restore(); }
+  function draw(now) {
+    requestAnimationFrame(draw);
+    if (PAGE !== "lift" || !seen || !c.dataset.w) { last = now; return; }
+    const W = +c.dataset.w, H = +c.dataset.h, s = vxStrength(), dt = Math.min(0.05, (now - last) / 1000 || 0); last = now;
+    ang += dt * (0.6 + 3.4 * s);
+    g.clearRect(0, 0, W, H); g.fillStyle = "#eef5fc"; g.fillRect(0, 0, W, H);
+    const cx = W / 2, wy = H * 0.40, half = W * 0.30, R = Math.min(52, W * 0.125);
+    // pressure labels
+    g.font = "11px system-ui, sans-serif"; g.textAlign = "center";
+    g.fillStyle = "#1f5fbf"; g.fillText("low pressure on top", cx, wy - 34);
+    g.fillStyle = "#c0392b"; g.fillText("high pressure below", cx, wy + 62);
+    // vortices: seen from behind, clockwise at the left tip and counter-clockwise at the right tip
+    for (const dir of [1, -1]) {
+      const vx = cx - dir * half, col = `rgba(31,143,201,${0.25 + 0.75 * s})`;
+      g.strokeStyle = col; g.lineWidth = 1.2 + 2.3 * s; g.lineCap = "round";
+      for (let k = 0; k < 3; k++) {
+        const r = R * (0.38 + 0.31 * k), a0 = dir * (ang / (0.6 + 0.5 * k) + k * 2.1), a1 = a0 + dir * 4.4;
+        g.beginPath(); g.arc(vx, wy, r, a0, a1, dir < 0); g.stroke();
+        tipArrow(vx + r * Math.cos(a1), wy + r * Math.sin(a1), a1 + dir * Math.PI / 2, col);
+      }
+    }
+    // downwash between the tips, upwash outside them
+    g.strokeStyle = g.fillStyle = `rgba(31,143,201,${0.3 + 0.7 * s})`; g.lineWidth = 2;
+    const dl = 14 + 26 * s;
+    for (const fx of [-0.5, 0, 0.5]) { const x = cx + fx * half, y0 = wy + 74; g.beginPath(); g.moveTo(x, y0); g.lineTo(x, y0 + dl - 6); g.stroke(); tipArrow(x, y0 + dl, Math.PI / 2, g.fillStyle); }
+    g.fillStyle = "#1f6f9c"; g.fillText("downwash", cx, Math.min(H - 6, wy + 74 + dl + 16));
+    // airplane from behind (high wing)
+    g.strokeStyle = "#34404f"; g.fillStyle = "#34404f"; g.lineCap = "round";
+    g.lineWidth = 6; g.beginPath(); g.moveTo(cx - half, wy); g.lineTo(cx + half, wy); g.stroke();
+    g.beginPath(); g.ellipse(cx, wy + 17, 15, 19, 0, 0, 6.2832); g.fill();
+    g.lineWidth = 2; g.beginPath(); g.moveTo(cx - half * 0.5, wy + 1); g.lineTo(cx - 11, wy + 30); g.moveTo(cx + half * 0.5, wy + 1); g.lineTo(cx + 11, wy + 30);
+    g.moveTo(cx - 8, wy + 32); g.lineTo(cx - 24, wy + 46); g.moveTo(cx + 8, wy + 32); g.lineTo(cx + 24, wy + 46); g.stroke();
+    g.beginPath(); g.arc(cx - 24, wy + 47, 4.5, 0, 6.2832); g.arc(cx + 24, wy + 47, 4.5, 0, 6.2832); g.fill();
+    g.lineWidth = 3; g.beginPath(); g.moveTo(cx - 30, wy + 8); g.lineTo(cx + 30, wy + 8); g.moveTo(cx, wy + 8); g.lineTo(cx, wy - 22); g.stroke();
+    g.font = "600 12px system-ui, sans-serif"; g.fillStyle = "#1b2330"; g.textAlign = "left"; g.fillText("seen from behind", 8, 18);
+    g.font = "11px system-ui, sans-serif"; g.fillStyle = "#5b6675"; g.textAlign = "center";
+    g.fillText("left tip: clockwise", cx - half, H - 8 > wy + R + 16 ? wy + R + 16 : H - 8); g.fillText("right tip: counter-clockwise", Math.min(W - 78, cx + half), wy - R - 8);
+  }
+  requestAnimationFrame(draw);
+})();
+
+// ======================= quizzes =======================
+const QUIZ = {
+  quizLift: [
+    { q: "Which statement about how a wing makes lift is correct?", o: ["The air over the top must catch up with the air from the bottom at the trailing edge", "Only the bottom of the wing makes lift", "Lower pressure on top and air turned downward are two views of the same lift", "Lift comes from the engine's thrust"], a: 2, why: "Bernoulli (pressure) and Newton (downwash) describe the same lift. The equal transit time idea is a myth: the air over the top arrives first." },
+    { q: "A wing always stalls at the same:", o: ["Critical angle of attack", "Indicated airspeed", "Pitch attitude", "Weight"], a: 0, why: "The stall happens when the critical angle of attack is exceeded. That can be at any airspeed, attitude or power setting." },
+    { q: "In a level 60° banked turn the load factor is 2 G. What happens to the stall speed?", o: ["It stays the same", "It doubles", "It goes down", "It goes up by about 41%"], a: 3, why: "Stall speed rises with the square root of the load factor. The square root of 2 is about 1.41." },
+    { q: "At the L/D max speed (best glide):", o: ["Parasite drag is zero", "Total drag is at its lowest: induced drag equals parasite drag", "Lift is at its greatest", "Induced drag is at its greatest"], a: 1, why: "Induced drag falls and parasite drag rises with airspeed. Total drag is lowest where they are equal, which gives the best glide." },
+    { q: "Within about one wingspan of the runway, ground effect:", o: ["Reduces induced drag, so the airplane can lift off before it is ready to climb", "Increases induced drag", "Raises the stall speed", "Only affects low-wing airplanes"], a: 0, why: "The ground limits the downwash and the tip vortices, so induced drag drops. On a soft-field takeoff you stay in ground effect to accelerate to VX or VY." },
+    { q: "Wingtip vortices (wake turbulence) are strongest behind an airplane that is:", o: ["Light, fast, flaps down", "Heavy, fast, flaps up", "Light, slow, flaps down", "Heavy, clean and slow"], a: 3, why: "Heavy, clean and slow means a high angle of attack and the most lift per foot of wing, so the strongest vortices." }
+  ],
+  quizAir: [
+    { q: "Density altitude is:", o: ["The height above the ground", "Pressure altitude corrected for nonstandard temperature", "The altitude shown with the local altimeter setting", "True altitude corrected for wind"], a: 1, why: "It is the altitude in the standard atmosphere that has the same air density. It is what the airplane performs as if it were at." },
+    { q: "At a high density altitude, the same indicated airspeed and angle of attack give:", o: ["The same lift", "Less lift", "More lift", "No lift"], a: 0, why: "The airspeed indicator measures the same ½ρV² the wing feels. Same indicated airspeed, same lift. The true airspeed is higher." },
+    { q: "On a hot day at a high airport you rotate at the normal indicated airspeed. The takeoff roll is:", o: ["Shorter", "The same", "Longer: the true airspeed and groundspeed are higher and the engine makes less power", "Longer only with a tailwind"], a: 2, why: "Thin air means a higher true airspeed for the same indicated airspeed, and less power and propeller thrust to get there." },
+    { q: "Which combination gives the highest density altitude?", o: ["Low elevation, cold, dry", "High elevation, cold, high pressure", "Low elevation, hot, high pressure", "High elevation, hot, humid"], a: 3, why: "High, hot and humid: each one makes the air less dense." },
+    { q: "At a higher density altitude the indicated stall speed:", o: ["Goes up", "Stays the same, but the true stall speed is higher", "Goes down", "Doubles"], a: 1, why: "The wing stalls at the same indicated airspeed. In thin air that indicated airspeed is a higher true airspeed." }
+  ]
+};
+function buildQuiz(id) {
+  const box = $(id).querySelector(".qbody"), qs = QUIZ[id]; let right = 0, done = 0;
+  box.innerHTML = qs.map((q, i) => `<div class="qq"><p>${i + 1}. ${q.q}</p><div class="opts">${q.o.map((o, k) => `<button data-i="${i}" data-k="${k}">${o}</button>`).join("")}</div><div class="why" hidden></div></div>`).join("") +
+    `<div class="score"><span>Answer all ${qs.length} questions.</span></div>`;
+  box.onclick = e => {
+    const b = e.target.closest("button"); if (!b) return;
+    if (b.dataset.again) { buildQuiz(id); return; }
+    if (b.dataset.i === undefined || b.disabled) return;
+    const q = qs[+b.dataset.i], k = +b.dataset.k, wrap = b.closest(".qq"), ok = k === q.a;
+    [...wrap.querySelectorAll(".opts button")].forEach((x, n) => { x.disabled = true; if (n === q.a) x.classList.add("right"); });
+    if (!ok) b.classList.add("wrong");
+    const w = wrap.querySelector(".why"); w.hidden = false; w.innerHTML = `<b>${ok ? "Correct." : "Not quite."}</b> ${q.why}`;
+    done++; if (ok) right++;
+    box.querySelector(".score").innerHTML = done < qs.length ? `<span>${right} right so far, ${qs.length - done} to go.</span>` : `<span>You got ${right} of ${qs.length}.</span><button data-again="1">Try again</button>`;
+  };
+}
+buildQuiz("quizLift"); buildQuiz("quizAir");
 
 // ======================= stall -> spin -> recovery (rear view) =======================
 (() => {
