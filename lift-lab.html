@@ -734,6 +734,224 @@
 
 <script>
 "use strict";
+// ======================= airplane art: Cessna 150M (N66589), drawn to the POH three-view =======================
+// Span 33 ft 4 in, length 23 ft 11 in, height 8 ft 6 in. Side, front, rear and top views share the same dimensions.
+const C150 = (() => {
+  const OUT = "#2d323a", STRIPE = "#1e50aa", RED = "#c8102e", TIRE = "#232326", STRUT = "#c9cfd8", LEG = "#8f98a5", D = Math.PI / 180;
+  const lg = (g, x0, y0, x1, y1, ...s) => { const q = g.createLinearGradient(x0, y0, x1, y1); for (let i = 0; i < s.length; i += 2) q.addColorStop(s[i], s[i + 1]); return q; };
+  const P = (g, pts) => { g.beginPath(); pts.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.closePath(); };
+  const glass = (g, x0, y0, x1, y1) => lg(g, x0, y0, x1, y1, 0, "#1b2836", 1, "#52718f");
+  const rrect = (g, x, y, w, h, r) => { g.beginPath(); g.roundRect ? g.roundRect(x, y, w, h, r) : g.rect(x, y, w, h); };
+
+  // ---------- side view: nose to the right, 5.43 units per foot, wheels touch the ground at y = 27 ----------
+  function sideBody(g) {
+    g.beginPath(); g.moveTo(51, -3.6); g.bezierCurveTo(47, -5.2, 41, -5.6, 36.5, -5.8); g.lineTo(29.5, -11); g.lineTo(2, -11);
+    g.bezierCurveTo(-3, -10.6, -8, -7.5, -12, -5.2); g.lineTo(-58, -2.6); g.lineTo(-73, -1.2); g.lineTo(-73.5, 2.2); g.lineTo(-60, 3.6);
+    g.bezierCurveTo(-35, 7.5, -14, 12.5, -4, 13.6); g.lineTo(22, 14); g.bezierCurveTo(30, 13.6, 34, 12.2, 37, 11.2); g.bezierCurveTo(43, 10.8, 48.5, 9.6, 51, 6.2); g.closePath();
+  }
+  function side(g, x, y, k, ang = 0, o = {}) {
+    const prop = o.prop === undefined ? 15.6 : o.prop;
+    g.save(); g.translate(x, y); g.rotate(-ang); g.scale(k, k); g.lineJoin = "round"; g.lineCap = "round";
+    const lw = Math.max(0.45, 0.9 / k);
+    // far main wheel, a little behind the near one
+    g.fillStyle = "#3a3d44"; g.beginPath(); g.arc(18.3, 23.2, 3.6, 0, 7); g.fill();
+    // fin and rudder (swept, as on the 150M)
+    const fin = [[-40, -3.3], [-50, -5.2], [-63.5, -20.5], [-71.5, -20.5], [-75.5, -2.5], [-75, 2.8], [-71, 2.5], [-58, -2.4]];
+    P(g, fin); g.fillStyle = lg(g, -76, 0, -40, 0, 0, "#c3cad4", 0.5, "#ffffff", 1, "#e4e8ed"); g.fill();
+    g.save(); P(g, fin); g.clip(); g.fillStyle = STRIPE; P(g, [[-57.5, -13.5], [-76, -13.5], [-76, -9.5], [-54, -9.5]]); g.fill(); g.fillStyle = RED; P(g, [[-53.3, -8.6], [-76, -8.6], [-76, -7.6], [-52.5, -7.6]]); g.fill(); g.restore();
+    P(g, fin); g.strokeStyle = OUT; g.lineWidth = lw; g.stroke();
+    g.strokeStyle = "rgba(45,50,58,.45)"; g.lineWidth = lw * 0.7; g.beginPath(); g.moveTo(-66.5, -20.5); g.lineTo(-70.6, 2.4); g.stroke();
+    g.fillStyle = RED; g.beginPath(); g.arc(-66, -21.2, 0.9, 0, 7); g.fill();
+    // fuselage
+    sideBody(g); g.fillStyle = lg(g, 0, -11, 0, 14, 0, "#ffffff", 0.5, "#eef1f4", 1, "#a3adba"); g.fill();
+    g.save(); sideBody(g); g.clip();
+    g.fillStyle = STRIPE; P(g, [[52, 0.6], [30, 1.0], [0, 1.5], [-40, 0.3], [-74, -0.5], [-74, 0.9], [-40, 2.5], [0, 4.6], [30, 4.4], [52, 3.6]]); g.fill();
+    g.fillStyle = RED; P(g, [[52, 4.4], [30, 5.2], [0, 5.4], [-40, 3.2], [-74, 1.5], [-74, 2.1], [-40, 4.0], [0, 6.3], [30, 6.1], [52, 5.3]]); g.fill();
+    g.strokeStyle = "rgba(45,50,58,.32)"; g.lineWidth = lw * 0.6; g.beginPath();
+    for (const px of [36.5, 27.2, 10.4, -12, -27, -43, -58]) { g.moveTo(px, -12); g.lineTo(px, 15); }
+    g.moveTo(27.2, 12.3); g.lineTo(10.4, 12.6); g.moveTo(36.5, -1); g.lineTo(51, -0.6); g.stroke();
+    g.restore();
+    // windows: windshield, door, rear side, rear "Omni-Vision"
+    const win = [[[36, -5.5], [30, -10.3], [27.8, -10.3], [27.8, -2.2], [33.6, -2.6]], [[26.4, -10.2], [11, -10.2], [11, -1.8], [26.4, -2.2]],
+      [[9.8, -10.2], [3, -10.2], [0.2, -8.8], [1.5, -1.7], [9.8, -1.8]], [[1.2, -10.3], [-10.8, -4.9], [-8.2, -3.4], [-0.6, -7.4]]];
+    for (const w of win) { P(g, w); g.fillStyle = glass(g, 0, -10.5, 0, -1.5); g.fill(); g.strokeStyle = "#8c96a3"; g.lineWidth = lw * 0.7; g.stroke(); }
+    g.fillStyle = "rgba(255,255,255,.26)"; P(g, [[25, -9.6], [21, -9.6], [16.5, -2.6], [20.5, -2.7]]); g.fill(); P(g, [[34.6, -6], [32.6, -7.6], [30, -3], [32.2, -3.1]]); g.fill();
+    sideBody(g); g.strokeStyle = OUT; g.lineWidth = lw; g.stroke();
+    if (k >= 1.7 && !o.noReg) { g.font = "700 3.5px system-ui, -apple-system, sans-serif"; g.textAlign = "center"; g.fillStyle = STRIPE; g.fillText("N66589", -31, -0.9); }
+    // exhaust stack
+    g.strokeStyle = "#7d8794"; g.lineWidth = 1; g.beginPath(); g.moveTo(40.5, 10.6); g.lineTo(39.6, 13.4); g.stroke();
+    // horizontal stabilizer and elevator
+    g.beginPath(); g.moveTo(-52, -1.5); g.quadraticCurveTo(-60, -3.0, -72.5, -1.2); g.quadraticCurveTo(-60, -0.3, -52, -1.5); g.closePath();
+    g.fillStyle = lg(g, 0, -3, 0, 0, 0, "#ffffff", 1, "#b9c1cc"); g.fill(); g.strokeStyle = OUT; g.lineWidth = lw; g.stroke();
+    // landing gear: spring-steel main leg, nose strut with oleo
+    g.strokeStyle = LEG; g.lineWidth = 1.7; g.beginPath(); g.moveTo(19, 13.4); g.lineTo(16.6, 22.6); g.stroke();
+    g.strokeStyle = "rgba(255,255,255,.55)"; g.lineWidth = 0.5; g.beginPath(); g.moveTo(19.3, 13.4); g.lineTo(16.9, 22.4); g.stroke();
+    g.strokeStyle = "#aeb6c1"; g.lineWidth = 1.5; g.beginPath(); g.moveTo(42, 10.4); g.lineTo(42.5, 18); g.stroke();
+    g.strokeStyle = LEG; g.lineWidth = 1.1; g.beginPath(); g.moveTo(42.5, 18); g.lineTo(43, 23.6); g.moveTo(40.3, 13); g.lineTo(42.4, 17); g.stroke();
+    for (const [wx, wy, r] of [[16.5, 23.2, 3.8], [43, 23.8, 3.2]]) {
+      g.fillStyle = TIRE; g.beginPath(); g.arc(wx, wy, r, 0, 7); g.fill();
+      g.fillStyle = "#c5cbd3"; g.beginPath(); g.arc(wx, wy, r * 0.45, 0, 7); g.fill(); g.fillStyle = "#7d8794"; g.beginPath(); g.arc(wx, wy, r * 0.16, 0, 7); g.fill();
+    }
+    // wing, seen end-on, and the lift strut
+    if (!o.noWing) {
+      g.strokeStyle = OUT; g.lineWidth = 1.7; g.beginPath(); g.moveTo(19, -10.4); g.lineTo(23, 12.4); g.stroke();
+      g.strokeStyle = STRUT; g.lineWidth = 1.1; g.beginPath(); g.moveTo(19, -10.4); g.lineTo(23, 12.4); g.stroke();
+      g.beginPath(); g.moveTo(31, -11.3); g.bezierCurveTo(31, -14.9, 20, -15.4, 3, -11.7); g.bezierCurveTo(12, -10.5, 27, -9.9, 31, -11.3); g.closePath();
+      g.fillStyle = lg(g, 0, -15, 0, -10, 0, "#ffffff", 0.6, "#e3e7ec", 1, "#9da7b4"); g.fill(); g.strokeStyle = OUT; g.lineWidth = lw; g.stroke();
+      g.strokeStyle = "rgba(45,50,58,.4)"; g.lineWidth = lw * 0.6; g.beginPath(); g.moveTo(11.5, -13.7); g.lineTo(11.2, -10.8); g.stroke();
+      g.fillStyle = STRIPE; g.beginPath(); g.ellipse(24, -12.4, 5.2, 0.55, -0.03, 0, 7); g.fill();
+    }
+    // spinner and propeller disc (seen edge-on, turning)
+    if (prop > 0) { g.fillStyle = "rgba(70,82,98,.22)"; g.beginPath(); g.ellipse(53.4, 1, 1.1, prop, 0, 0, 7); g.fill(); g.strokeStyle = "rgba(70,82,98,.5)"; g.lineWidth = 0.5; g.beginPath(); g.moveTo(53.4, 1 - prop); g.lineTo(53.4, 1 + prop); g.stroke(); }
+    g.beginPath(); g.moveTo(51, -2.7); g.quadraticCurveTo(56.6, -1.6, 57.2, 1); g.quadraticCurveTo(56.6, 3.6, 51, 4.7); g.closePath();
+    g.fillStyle = lg(g, 0, -3, 0, 5, 0, "#ffffff", 1, "#8f9aa8"); g.fill(); g.strokeStyle = OUT; g.lineWidth = lw; g.stroke();
+    g.restore();
+  }
+
+  // ---------- front and rear views: feet times s, origin on the centerline at the wing root, y down ----------
+  // o: rear (seen from behind), dih (radians), low (generic low-wing airplane), bi (generic biplane), propA (blade angle)
+  function frontCore(g, s, o = {}) {
+    const f = v => v * s, rear = !!o.rear, dih = o.dih === undefined ? 1 * D : o.dih, lw = Math.max(0.7, Math.min(1.2, s * 0.14));
+    const th = Math.max(0.36, 2.3 / s), thin = Math.max(0.16, 1.1 / s);
+    g.save(); g.lineJoin = "round"; g.lineCap = "round";
+    const wing = (y0, span, d, top) => { for (const sg of [-1, 1]) { g.save(); g.translate(0, f(y0)); g.rotate(-sg * d);
+      P(g, [[0, -f(th)], [sg * f(span - 0.4), -f(th * 0.7)], [sg * f(span), -f(th * 0.25)], [sg * f(span), f(th * 0.3)], [sg * f(span - 0.4), f(th * 0.6)], [0, f(th)]]);
+      g.fillStyle = lg(g, 0, -f(th), 0, f(th), 0, "#ffffff", 0.55, "#e6eaef", 1, "#96a1af"); g.fill(); g.strokeStyle = OUT; g.lineWidth = lw; g.stroke();
+      if (top) { g.fillStyle = (sg < 0) === rear ? "#e5302f" : "#2fbf55"; g.beginPath(); g.arc(sg * f(span), 0, Math.max(1.3, f(0.16)), 0, 7); g.fill(); }
+      g.restore(); } };
+    const onWing = (xf, d, yf = 0) => [Math.cos(d) * f(Math.abs(xf)) * Math.sign(xf) + Math.sin(d) * f(yf) * Math.sign(xf), -Math.sin(d) * f(Math.abs(xf)) + Math.cos(d) * f(yf)];
+    const tire = (cx, cy, w, h) => { rrect(g, f(cx - w / 2), f(cy - h / 2), f(w), f(h), f(w * 0.45)); g.fillStyle = lg(g, f(cx - w / 2), 0, f(cx + w / 2), 0, 0, "#3a3a3f", 0.45, "#56565d", 1, TIRE); g.fill(); };
+    const line = (x0, y0, x1, y1, col, w) => { g.strokeStyle = col; g.lineWidth = w; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke(); };
+    const tail = (ys, hs, ft, fb) => {           // stabilizer at height ys (half span hs), fin from fb up to ft
+      const st = () => { P(g, [[-f(hs), f(ys - thin)], [f(hs), f(ys - thin)], [f(hs), f(ys + thin)], [-f(hs), f(ys + thin)]]); g.fillStyle = lg(g, 0, f(ys - thin), 0, f(ys + thin), 0, "#ffffff", 1, "#aeb7c3"); g.fill(); g.strokeStyle = OUT; g.lineWidth = lw; g.stroke(); };
+      const fn = () => { const w0 = Math.max(0.3, 1.6 / s), w1 = Math.max(0.13, 0.9 / s); P(g, [[-f(w0), f(fb)], [f(w0), f(fb)], [f(w1), f(ft)], [-f(w1), f(ft)]]); g.fillStyle = lg(g, -f(w0), 0, f(w0), 0, 0, "#ffffff", 1, "#b5bdc8"); g.fill(); g.strokeStyle = OUT; g.lineWidth = lw; g.stroke();
+        if (rear) { line(0, f(ft + (fb - ft) * 0.3), 0, f(ft + (fb - ft) * 0.5), STRIPE, Math.max(1.2, f(0.2))); } g.fillStyle = RED; g.beginPath(); g.arc(0, f(ft) - 1, Math.max(1.1, f(0.12)), 0, 7); g.fill(); };
+      return [st, fn];
+    };
+    const prop = (cy, r) => { if (rear) return; const a = o.propA === undefined ? 0.5 : o.propA;
+      g.fillStyle = "rgba(90,105,125,.10)"; g.beginPath(); g.arc(0, f(cy), f(r), 0, 7); g.fill(); g.strokeStyle = "rgba(90,105,125,.30)"; g.lineWidth = 0.8; g.stroke();
+      g.save(); g.translate(0, f(cy)); g.rotate(a); g.fillStyle = "#39424f"; for (const sg of [-1, 1]) { g.beginPath(); g.moveTo(0, -f(0.16)); g.quadraticCurveTo(sg * f(r * 0.55), -f(0.34), sg * f(r), -f(0.08)); g.quadraticCurveTo(sg * f(r * 0.6), f(0.22), 0, f(0.16)); g.fill(); } g.restore();
+      const sp = Math.max(2, f(0.42)); g.fillStyle = g.createRadialGradient(-sp * 0.3, f(cy) - sp * 0.3, 0.5, 0, f(cy), sp); g.fillStyle.addColorStop(0, "#ffffff"); g.fillStyle.addColorStop(1, "#8f9aa8"); g.beginPath(); g.arc(0, f(cy), sp, 0, 7); g.fill(); g.strokeStyle = OUT; g.lineWidth = lw * 0.8; g.stroke(); };
+    const shade = (path, x0, x1) => { path(); g.fillStyle = lg(g, f(x0), 0, f(x1), 0, 0, "#ffffff", 0.45, "#eef1f4", 1, "#a3adba"); g.fill(); };
+
+    if (o.bi) {                                  // generic biplane
+      const [st, fn] = tail(2.7, 4.4, 0.4, 2.7); if (!rear) { fn(); st(); }
+      wing(4.35, 14.3, 2 * D, false);
+      for (const sg of [-1, 1]) { for (const xs of [8.6, 10.4]) line(sg * f(xs), f(0.3), sg * f(xs), f(4.1), "#7d8794", Math.max(1.2, f(0.14)));
+        line(sg * f(8.6), f(0.3), sg * f(1.3), f(4.0), "rgba(90,100,115,.55)", 0.8); line(sg * f(1.3), f(1.5), sg * f(8.6), f(4.0), "rgba(90,100,115,.55)", 0.8);
+        line(sg * f(0.9), f(1.35), sg * f(1.7), f(0.3), "#7d8794", Math.max(1.2, f(0.14)));
+        line(sg * f(1.0), f(4.6), sg * f(2.8), f(6.2), LEG, Math.max(1.6, f(0.2))); tire(sg * 2.9, 6.3, 0.55, 1.3); }
+      const body = () => { g.beginPath(); g.ellipse(0, f(3.0), f(1.45), f(1.85), 0, 0, 7); };
+      shade(body, -1.45, 1.45); g.save(); body(); g.clip(); g.fillStyle = STRIPE; g.fillRect(-f(2), f(3.2), f(4), f(0.32)); g.restore();
+      if (!rear) { g.fillStyle = "#2b323c"; g.beginPath(); g.arc(0, f(3.0), f(1.0), 0, 7); g.fill(); g.strokeStyle = "#59626f"; g.lineWidth = Math.max(1, f(0.12)); for (let i = 0; i < 7; i++) { const a = i * 0.898; g.beginPath(); g.moveTo(Math.cos(a) * f(0.35), f(3.0) + Math.sin(a) * f(0.35)); g.lineTo(Math.cos(a) * f(0.92), f(3.0) + Math.sin(a) * f(0.92)); g.stroke(); } }
+      body(); g.strokeStyle = OUT; g.lineWidth = lw; g.stroke();
+      wing(0, 16.67, 0, true); if (rear) { st(); fn(); } prop(3.0, 3.0);
+      g.restore(); return;
+    }
+    if (o.low) {                                 // generic low-wing airplane: full cantilever wing, bubble canopy
+      const [st, fn] = tail(-1.5, 5.2, -5.4, -1.2); if (!rear) { fn(); st(); }
+      for (const sg of [-1, 1]) { const [ax, ay] = onWing(sg * 4.2, dih, 0.3); line(ax, ay, ax, ay + f(1.6), "#aeb6c1", Math.max(1.6, f(0.2))); tire(ax / s, ay / s + 2.0, 0.5, 1.2); }
+      line(0, f(0.4), 0, f(1.9), "#aeb6c1", Math.max(1.4, f(0.18))); tire(0, 2.15, 0.42, 1.05);
+      wing(0, 16.67, dih, true);
+      const body = () => { g.beginPath(); g.moveTo(-f(1.3), f(0.3)); g.quadraticCurveTo(0, f(0.8), f(1.3), f(0.3)); g.bezierCurveTo(f(1.9), -f(0.8), f(1.7), -f(2.1), f(1.15), -f(2.4)); g.bezierCurveTo(f(0.9), -f(3.85), -f(0.9), -f(3.85), -f(1.15), -f(2.4)); g.bezierCurveTo(-f(1.7), -f(2.1), -f(1.9), -f(0.8), -f(1.3), f(0.3)); g.closePath(); };
+      shade(body, -1.8, 1.8);
+      g.save(); body(); g.clip(); g.fillStyle = STRIPE; g.fillRect(-f(2), -f(1.15), f(4), f(0.3)); g.fillStyle = RED; g.fillRect(-f(2), -f(0.72), f(4), f(0.12)); g.restore();
+      g.beginPath(); g.moveTo(-f(1.12), -f(2.35)); g.bezierCurveTo(-f(0.9), -f(3.7), f(0.9), -f(3.7), f(1.12), -f(2.35)); g.closePath(); g.fillStyle = glass(g, 0, -f(3.7), 0, -f(2.3)); g.fill(); g.strokeStyle = "#8c96a3"; g.lineWidth = lw * 0.8; g.stroke();
+      if (!rear) { g.fillStyle = "#2b323c"; for (const sg of [-1, 1]) { rrect(g, sg * f(0.85) - f(0.36), -f(1.95), f(0.72), f(0.34), f(0.15)); g.fill(); } }
+      body(); g.strokeStyle = OUT; g.lineWidth = lw; g.stroke();
+      if (rear) { st(); fn(); } prop(-0.95, 2.9);
+      g.restore(); return;
+    }
+    // ---- Cessna 150M ----
+    const [st, fn] = tail(2.3, 5.0, -1.9, 2.2); if (!rear) { fn(); st(); }
+    // nose wheel, main gear
+    line(0, f(4.3), 0, f(5.4), "#aeb6c1", Math.max(1.3, f(0.16))); tire(0, 6.02, 0.42, 1.12);
+    for (const sg of [-1, 1]) { g.strokeStyle = LEG; g.lineWidth = Math.max(1.8, f(0.24)); g.beginPath(); g.moveTo(sg * f(1.3), f(4.0)); g.quadraticCurveTo(sg * f(2.5), f(4.5), sg * f(3.25), f(5.7)); g.stroke(); tire(sg * 3.3, 5.95, 0.52, 1.3); }
+    wing(0, 16.67, dih, true);
+    // lift struts
+    for (const sg of [-1, 1]) { const [ax, ay] = onWing(sg * 7.0, dih, th * 0.8); line(ax, ay, sg * f(1.55), f(3.75), OUT, Math.max(2, f(0.26))); line(ax, ay, sg * f(1.55), f(3.75), STRUT, Math.max(1.1, f(0.15))); }
+    // cabin
+    const cab = () => { g.beginPath(); g.moveTo(-f(1.5), f(0.1)); g.lineTo(f(1.5), f(0.1)); g.bezierCurveTo(f(1.85), f(1.2), f(1.85), f(3.2), f(1.3), f(4.1)); g.quadraticCurveTo(0, f(4.7), -f(1.3), f(4.1)); g.bezierCurveTo(-f(1.85), f(3.2), -f(1.85), f(1.2), -f(1.5), f(0.1)); g.closePath(); };
+    shade(cab, -1.8, 1.8);
+    g.save(); cab(); g.clip();
+    g.fillStyle = lg(g, 0, f(3), 0, f(4.6), 0, "rgba(60,70,85,0)", 1, "rgba(60,70,85,.32)"); g.fillRect(-f(2), f(3), f(4), f(1.8));
+    g.fillStyle = STRIPE; g.fillRect(-f(2), f(2.55), f(4), f(0.36)); g.fillStyle = RED; g.fillRect(-f(2), f(3.02), f(4), f(0.13));
+    g.restore();
+    if (rear) {
+      P(g, [[-f(1.25), f(0.35)], [f(1.25), f(0.35)], [f(1.02), f(1.45)], [-f(1.02), f(1.45)]]); g.fillStyle = glass(g, 0, f(0.35), 0, f(1.45)); g.fill(); g.strokeStyle = "#8c96a3"; g.lineWidth = lw * 0.8; g.stroke();
+      cab(); g.strokeStyle = OUT; g.lineWidth = lw; g.stroke();
+      g.beginPath(); g.ellipse(0, f(2.5), f(0.85), f(0.95), 0, 0, 7); const rg = g.createRadialGradient(-f(0.3), f(2.2), 0.5, 0, f(2.5), f(1)); rg.addColorStop(0, "#ffffff"); rg.addColorStop(0.7, "#dde2e8"); rg.addColorStop(1, "#9ea8b5"); g.fillStyle = rg; g.fill(); g.strokeStyle = OUT; g.lineWidth = lw * 0.8; g.stroke();
+      st(); fn();
+    } else {
+      P(g, [[-f(1.38), f(0.3)], [f(1.38), f(0.3)], [f(1.6), f(1.5)], [-f(1.6), f(1.5)]]); g.fillStyle = glass(g, 0, f(0.3), 0, f(1.5)); g.fill(); g.strokeStyle = "#8c96a3"; g.lineWidth = lw * 0.8; g.stroke();
+      line(0, f(0.3), 0, f(1.5), "#8c96a3", lw * 0.8);
+      g.fillStyle = "#2b323c"; for (const sg of [-1, 1]) { rrect(g, sg * f(0.85) - f(0.4), f(1.85), f(0.8), f(0.4), f(0.16)); g.fill(); }
+      g.fillStyle = "#59626f"; rrect(g, -f(0.3), f(3.55), f(0.6), f(0.3), f(0.12)); g.fill();
+      cab(); g.strokeStyle = OUT; g.lineWidth = lw; g.stroke();
+      prop(2.6, 2.88);
+    }
+    g.restore();
+  }
+  function rear(g, cx, wy, half, bank = 0, dih) { g.save(); g.translate(cx, wy); g.rotate(bank); frontCore(g, half / 16.67, { rear: true, dih: dih || undefined }); g.restore(); }
+
+  // ---------- top view: nose up the canvas, 5.04 units per foot, wingtips at x = +/-84 ----------
+  function top(g, x, y, k, rot = 0, o = {}) {
+    g.save(); g.translate(x, y); g.rotate(rot); g.scale(k, k); g.lineJoin = "round"; g.lineCap = "round";
+    const lw = Math.max(0.45, 0.9 / k), pl = "rgba(45,50,58,.35)";
+    // horizontal stabilizer and elevator
+    const stb = [[-3, 36.5], [3, 36.5], [24.5, 40.6], [25.4, 42.5], [25.4, 50.6], [-25.4, 50.6], [-25.4, 42.5], [-24.5, 40.6]];
+    P(g, stb); g.fillStyle = lg(g, 0, 36, 0, 51, 0, "#ffffff", 1, "#cfd5dd"); g.fill();
+    g.save(); P(g, stb); g.clip(); g.fillStyle = STRIPE; g.fillRect(-26, 36, 4, 16); g.fillRect(22, 36, 4, 16); g.restore();
+    P(g, stb); g.strokeStyle = OUT; g.lineWidth = lw; g.stroke(); g.strokeStyle = pl; g.lineWidth = lw * 0.7; g.beginPath(); g.moveTo(-25.4, 46); g.lineTo(25.4, 46); g.stroke();
+    // fuselage
+    const body = () => { g.beginPath(); g.moveTo(-4.5, -55); g.quadraticCurveTo(0, -57.5, 4.5, -55); g.bezierCurveTo(8.5, -52, 9.2, -44, 9.4, -36); g.lineTo(9.4, -8); g.bezierCurveTo(8.5, 8, 4, 34, 1.6, 58); g.lineTo(-1.6, 58); g.bezierCurveTo(-4, 34, -8.5, 8, -9.4, -8); g.lineTo(-9.4, -36); g.bezierCurveTo(-9.2, -44, -8.5, -52, -4.5, -55); g.closePath(); };
+    body(); g.fillStyle = lg(g, -9.4, 0, 9.4, 0, 0, "#aab3bf", 0.3, "#f4f6f8", 0.5, "#ffffff", 0.7, "#f4f6f8", 1, "#aab3bf"); g.fill();
+    g.save(); body(); g.clip(); g.fillStyle = "#3a4350"; P(g, [[-3.2, -56], [3.2, -56], [4.8, -41], [-4.8, -41]]); g.fill();
+    g.strokeStyle = STRIPE; g.lineWidth = 1.6; g.beginPath(); g.moveTo(-7.9, -6); g.quadraticCurveTo(-4.5, 28, -1.2, 58); g.moveTo(7.9, -6); g.quadraticCurveTo(4.5, 28, 1.2, 58); g.stroke(); g.restore();
+    body(); g.strokeStyle = OUT; g.lineWidth = lw; g.stroke();
+    // windshield and rear window
+    g.beginPath(); g.moveTo(-8.8, -34.6); g.lineTo(-7.6, -40.4); g.quadraticCurveTo(0, -42.6, 7.6, -40.4); g.lineTo(8.8, -34.6); g.closePath(); g.fillStyle = glass(g, 0, -42, 0, -34); g.fill(); g.strokeStyle = "#8c96a3"; g.lineWidth = lw * 0.7; g.stroke();
+    g.beginPath(); g.moveTo(-8.6, -8.6); g.lineTo(8.6, -8.6); g.lineTo(6.4, 0.4); g.quadraticCurveTo(0, 2, -6.4, 0.4); g.closePath(); g.fillStyle = glass(g, 0, 1.5, 0, -8.5); g.fill(); g.stroke();
+    // wing: constant chord inboard, tapered outer panels
+    const wing = () => { g.beginPath(); g.moveTo(-42, -35); g.lineTo(42, -35); g.lineTo(81, -31.6); g.quadraticCurveTo(84.6, -31, 84.4, -22); g.quadraticCurveTo(84.4, -13, 81.5, -12.4); g.lineTo(42, -8); g.lineTo(-42, -8); g.lineTo(-81.5, -12.4); g.quadraticCurveTo(-84.4, -13, -84.4, -22); g.quadraticCurveTo(-84.6, -31, -81, -31.6); g.closePath(); };
+    wing(); g.fillStyle = lg(g, 0, -35, 0, -8, 0, "#ffffff", 0.35, "#f1f3f6", 1, "#c9d0d9"); g.fill();
+    g.save(); wing(); g.clip(); g.fillStyle = STRIPE; g.fillRect(-86, -36, 7.5, 30); g.fillRect(78.5, -36, 7.5, 30); g.restore();
+    for (const [sg, st] of [[-1, o.ailL], [1, o.ailR]]) {
+      const ail = [[sg * 43, -13.6], [sg * 78, -16.8], [sg * 78, -12.1], [sg * 43, -8.1]];
+      if (st) { P(g, ail); g.fillStyle = st === "down" ? "#ff8a3c" : "#39a0e6"; g.fill(); }
+      g.strokeStyle = pl; g.lineWidth = lw * 0.7; P(g, ail); g.stroke();
+      g.beginPath(); g.moveTo(sg * 9.6, -14.4); g.lineTo(sg * 42, -14.4); g.lineTo(sg * 42, -8); g.moveTo(sg * 9.6, -35); g.lineTo(sg * 9.6, -8); g.moveTo(sg * 26, -35); g.lineTo(sg * 26, -14.4); g.moveTo(sg * 42, -35); g.lineTo(sg * 42, -14.4); g.moveTo(sg * 61, -33.3); g.lineTo(sg * 61, -15.2); g.stroke();
+      g.fillStyle = "#59626f"; g.beginPath(); g.arc(sg * 15, -26, 1, 0, 7); g.fill();
+      g.fillStyle = sg < 0 ? "#e5302f" : "#2fbf55"; g.beginPath(); g.arc(sg * 83.6, -27, 1.1, 0, 7); g.fill();
+    }
+    wing(); g.strokeStyle = OUT; g.lineWidth = lw; g.stroke();
+    // fin (edge-on) and rudder
+    g.strokeStyle = "#7d8794"; g.lineWidth = 1.8; g.beginPath(); g.moveTo(0, 33); g.lineTo(0, 48); g.stroke();
+    g.save(); g.translate(0, 48); g.rotate((o.rud || 0) * 0.5); g.strokeStyle = o.rud ? "#1f8a3b" : "#7d8794"; g.lineWidth = o.rud ? 3.4 : 2; g.beginPath(); g.moveTo(0, 0); g.lineTo(0, 13); g.stroke(); g.restore();
+    // propeller disc (edge-on) and spinner
+    if (!o.noProp) { g.fillStyle = "rgba(70,82,98,.45)"; g.fillRect(-14.5, -58.1, 29, 1.5); }
+    g.beginPath(); g.moveTo(-2.6, -56); g.quadraticCurveTo(-1.4, -60.6, 0, -61); g.quadraticCurveTo(1.4, -60.6, 2.6, -56); g.closePath(); g.fillStyle = lg(g, -2.6, 0, 2.6, 0, 0, "#8f9aa8", 0.5, "#ffffff", 1, "#8f9aa8"); g.fill(); g.strokeStyle = OUT; g.lineWidth = lw * 0.8; g.stroke();
+    g.restore();
+  }
+
+  // ---------- generic pieces for the wing-shape cards ----------
+  // painted wing surface: call with a function that builds the outline path
+  function skin(g, path, y0, y1) { path(); g.fillStyle = lg(g, 0, y0, 0, y1, 0, "#ffffff", 0.4, "#eef1f4", 1, "#c3cad4"); g.fill(); g.strokeStyle = OUT; g.lineWidth = 1; g.stroke(); }
+  // fuselage seen from above, nose up: centered on (cx, cy), half length l, with a tailplane
+  function topBody(g, cx, cy, l, o = {}) {
+    const w = o.w || Math.max(6, l * 0.15); g.save(); g.translate(cx, cy);
+    if (!o.noTail) { const ts = o.tail || w * 2.6; P(g, [[-w * 0.3, l * 0.72], [w * 0.3, l * 0.72], [ts, l * 0.84], [ts, l * 0.98], [-ts, l * 0.98], [-ts, l * 0.84]]); g.fillStyle = lg(g, 0, l * 0.72, 0, l, 0, "#ffffff", 1, "#c3cad4"); g.fill(); g.strokeStyle = OUT; g.lineWidth = 1; g.stroke(); }
+    const body = () => { g.beginPath(); g.moveTo(0, -l); g.bezierCurveTo(w * 1.1, -l * 0.92, w, -l * 0.6, w, -l * 0.3); g.bezierCurveTo(w, l * 0.2, w * 0.35, l * 0.7, w * 0.18, l); g.lineTo(-w * 0.18, l); g.bezierCurveTo(-w * 0.35, l * 0.7, -w, l * 0.2, -w, -l * 0.3); g.bezierCurveTo(-w, -l * 0.6, -w * 1.1, -l * 0.92, 0, -l); g.closePath(); };
+    body(); g.fillStyle = lg(g, -w, 0, w, 0, 0, "#a3adba", 0.35, "#f4f6f8", 0.5, "#ffffff", 0.65, "#f4f6f8", 1, "#a3adba"); g.fill(); g.strokeStyle = OUT; g.lineWidth = 1; g.stroke();
+    g.beginPath(); g.moveTo(-w * 0.72, -l * 0.36); g.quadraticCurveTo(0, -l * 0.62, w * 0.72, -l * 0.36); g.lineTo(w * 0.62, -l * 0.12); g.quadraticCurveTo(0, -l * 0.04, -w * 0.62, -l * 0.12); g.closePath(); g.fillStyle = glass(g, 0, -l * 0.6, 0, -l * 0.05); g.fill();
+    g.restore();
+  }
+  // wing section (leading edge at 0,0, trailing edge at c,0) with paint shading
+  function section(g, c) { g.beginPath(); g.moveTo(0, 0); g.bezierCurveTo(0, -0.14 * c, 0.4 * c, -0.14 * c, c, 0); g.bezierCurveTo(0.5 * c, 0.05 * c, 0, 0.055 * c, 0, 0); g.closePath();
+    g.fillStyle = lg(g, 0, -0.11 * c, 0, 0.05 * c, 0, "#ffffff", 0.6, "#e3e7ec", 1, "#9da7b4"); g.fill(); g.strokeStyle = OUT; g.lineWidth = 1; g.stroke(); }
+  return { side, frontCore, rear, top, skin, topBody, section, STRIPE };
+})();
+
 (() => {             // "What this lab shows": open on wide screens, folded on phones; remember the reader's choice
   const d = document.getElementById("about"); let v = null;
   try { v = localStorage.getItem("liftlab.about"); } catch (e) {}
@@ -1720,7 +1938,8 @@ function drawGE(sp) {
   g.font = "11px system-ui, sans-serif"; g.fillStyle = "#5b6675"; g.textAlign = "right"; g.fillText("one wingspan up", W - 6, y1s - 4);
   // wing
   g.save(); g.translate(wx, wy); g.rotate(-aD * Math.PI / 180);
-  g.fillStyle = "#34404f"; g.beginPath(); g.moveTo(-ch * 0.3, 0); g.bezierCurveTo(-ch * 0.3, -13, ch * 0.2, -12, ch * 0.7, 0); g.bezierCurveTo(ch * 0.2, 4, -ch * 0.3, 6, -ch * 0.3, 0); g.fill(); g.restore();
+  g.beginPath(); g.moveTo(-ch * 0.3, 0); g.bezierCurveTo(-ch * 0.3, -13, ch * 0.2, -12, ch * 0.7, 0); g.bezierCurveTo(ch * 0.2, 4, -ch * 0.3, 6, -ch * 0.3, 0); g.closePath();
+  { const q = g.createLinearGradient(0, -11, 0, 5); q.addColorStop(0, "#ffffff"); q.addColorStop(0.6, "#e3e7ec"); q.addColorStop(1, "#9da7b4"); g.fillStyle = q; g.fill(); g.strokeStyle = "#2d323a"; g.lineWidth = 1; g.stroke(); g.fillStyle = C150.STRIPE; g.beginPath(); g.ellipse(ch * 0.12, -4, ch * 0.2, 1.3, 0.02, 0, 7); g.fill(); } g.restore();
   const tex = wx + ch * 0.7 * Math.cos(aD * Math.PI / 180), tey = wy + ch * 0.7 * Math.sin(aD * Math.PI / 180);
   const xe = W - 14;
   // free-air downwash for comparison
@@ -1819,12 +2038,7 @@ function drawTurn() {
   const c = $("chTurn"), g = c.getContext("2d"), W = +c.dataset.w, H = +c.dataset.h, b = S.bank * Math.PI / 180, n = 1 / Math.cos(b);
   g.clearRect(0, 0, W, H);
   const cx = W / 2, cy = H * 0.6, U = 62;               // U = pixels for one airplane weight
-  g.save(); g.translate(cx, cy); g.rotate(b);           // airplane seen from behind, banked to the right
-  g.fillStyle = "#b7c3d3"; g.strokeStyle = "#1b2330"; g.lineWidth = 1.5;
-  g.beginPath(); g.roundRect ? g.roundRect(-120, -10, 240, 7, 3) : g.rect(-120, -10, 240, 7); g.fill(); g.stroke();      // wing
-  g.beginPath(); g.ellipse(0, 4, 17, 21, 0, 0, 7); g.fillStyle = "#dfe6ee"; g.fill(); g.stroke();                       // fuselage
-  g.beginPath(); g.rect(-34, -34, 68, 4); g.fillStyle = "#b7c3d3"; g.fill(); g.stroke(); g.beginPath(); g.rect(-2, -50, 4, 30); g.fill(); g.stroke();   // tail
-  g.restore();
+  g.save(); g.translate(cx, cy); g.rotate(b); g.translate(0, -12); C150.frontCore(g, 120 / 16.67, { rear: true }); g.restore();   // Cessna 150M seen from behind, banked to the right
   const arrow = (x1, y1, x2, y2, col, w, dash) => { const an = Math.atan2(y2 - y1, x2 - x1); g.strokeStyle = col; g.fillStyle = col; g.lineWidth = w; g.setLineDash(dash || []);
     g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2 - 8 * Math.cos(an), y2 - 8 * Math.sin(an)); g.stroke(); g.setLineDash([]);
     if (Math.hypot(x2 - x1, y2 - y1) > 6) { g.beginPath(); g.moveTo(x2, y2); g.lineTo(x2 - 12 * Math.cos(an - 0.4), y2 - 12 * Math.sin(an - 0.4)); g.lineTo(x2 - 12 * Math.cos(an + 0.4), y2 - 12 * Math.sin(an + 0.4)); g.closePath(); g.fill(); } };
@@ -2150,14 +2364,8 @@ frame();
     const dl = 14 + 26 * s;
     for (const fx of [-0.5, 0, 0.5]) { const x = cx + fx * half, y0 = wy + 74; g.beginPath(); g.moveTo(x, y0); g.lineTo(x, y0 + dl - 6); g.stroke(); tipArrow(x, y0 + dl, Math.PI / 2, g.fillStyle); }
     g.fillStyle = "#1f6f9c"; g.fillText("downwash", cx, Math.min(H - 6, wy + 74 + dl + 16));
-    // airplane from behind (high wing)
-    g.strokeStyle = "#34404f"; g.fillStyle = "#34404f"; g.lineCap = "round";
-    g.lineWidth = 6; g.beginPath(); g.moveTo(cx - half, wy); g.lineTo(cx + half, wy); g.stroke();
-    g.beginPath(); g.ellipse(cx, wy + 17, 15, 19, 0, 0, 6.2832); g.fill();
-    g.lineWidth = 2; g.beginPath(); g.moveTo(cx - half * 0.5, wy + 1); g.lineTo(cx - 11, wy + 30); g.moveTo(cx + half * 0.5, wy + 1); g.lineTo(cx + 11, wy + 30);
-    g.moveTo(cx - 8, wy + 32); g.lineTo(cx - 24, wy + 46); g.moveTo(cx + 8, wy + 32); g.lineTo(cx + 24, wy + 46); g.stroke();
-    g.beginPath(); g.arc(cx - 24, wy + 47, 4.5, 0, 6.2832); g.arc(cx + 24, wy + 47, 4.5, 0, 6.2832); g.fill();
-    g.lineWidth = 3; g.beginPath(); g.moveTo(cx - 30, wy + 8); g.lineTo(cx + 30, wy + 8); g.moveTo(cx, wy + 8); g.lineTo(cx, wy - 22); g.stroke();
+    // Cessna 150M from behind
+    C150.rear(g, cx, wy, half, 0);
     g.font = "600 12px system-ui, sans-serif"; g.fillStyle = "#1b2330"; g.textAlign = "left"; g.fillText("seen from behind", 8, 18);
     g.font = "11px system-ui, sans-serif"; g.fillStyle = "#5b6675"; g.textAlign = "center";
     g.fillText("left tip: clockwise", cx - half, H - 8 > wy + R + 16 ? wy + R + 16 : H - 8); g.fillText("right tip: counter-clockwise", Math.min(W - 78, cx + half), wy - R - 8);
@@ -2230,40 +2438,9 @@ const P3 = (() => {
     g.translate(x, y); g.rotate(t); g.beginPath(); g.moveTo(7, 0); g.lineTo(-5, -6); g.lineTo(-5, 6); g.closePath(); g.fill(); g.restore();
   }
   function bg(g, W, H) { g.clearRect(0, 0, W, H); g.fillStyle = SKY; g.fillRect(0, 0, W, H); }
-  function planeSide(g, x, y, k, ang, prop = 17) {            // nose to the right, ang = nose-up radians
-    g.save(); g.translate(x, y); g.rotate(-ang); g.scale(k, k); g.fillStyle = BODY;
-    g.beginPath(); g.moveTo(52, 2); g.quadraticCurveTo(50, -12, 24, -14); g.lineTo(-10, -12); g.lineTo(-62, -4); g.lineTo(-62, 2); g.lineTo(-10, 10); g.lineTo(30, 12); g.quadraticCurveTo(50, 12, 52, 2); g.fill();
-    g.beginPath(); g.moveTo(-62, -4); g.lineTo(-72, -32); g.lineTo(-59, -32); g.lineTo(-42, -7); g.fill();
-    g.fillRect(-74, -5, 24, 3.5);
-    g.fillStyle = INK; g.beginPath(); g.ellipse(8, -17, 24, 3.6, 0, 0, 7); g.fill();
-    g.strokeStyle = BODY; g.lineWidth = 2.5; g.beginPath(); g.moveTo(4, 10); g.lineTo(0, 22); g.moveTo(40, 10); g.lineTo(42, 22); g.stroke();
-    g.fillStyle = BODY; g.beginPath(); g.arc(0, 24, 4.5, 0, 7); g.fill(); g.beginPath(); g.arc(42, 24, 4, 0, 7); g.fill();
-    g.fillStyle = "#8a97a8"; g.fillRect(52, -prop, 2.5, prop * 2);
-    g.restore();
-  }
-  function planeTop(g, x, y, k, rot, o = {}) {                // nose up the canvas, rot = clockwise radians
-    g.save(); g.translate(x, y); g.rotate(rot); g.scale(k, k);
-    g.fillStyle = BODY; g.beginPath(); g.moveTo(0, -58); g.quadraticCurveTo(9, -50, 9, -30); g.lineTo(5, 46); g.lineTo(-5, 46); g.lineTo(-9, -30); g.quadraticCurveTo(-9, -50, 0, -58); g.fill();
-    g.fillStyle = INK; g.beginPath(); g.moveTo(-84, -26); g.lineTo(84, -26); g.lineTo(84, -8); g.lineTo(-84, -8); g.closePath(); g.fill();
-    g.fillStyle = BODY; g.fillRect(-26, 38, 52, 11);
-    g.fillStyle = "#8a97a8"; g.fillRect(-16, -61, 32, 2.5);
-    // ailerons: o.ailL / o.ailR = "up" | "down"
-    for (const [sgn, st] of [[-1, o.ailL], [1, o.ailR]]) if (st) { g.fillStyle = st === "down" ? "#ff8a3c" : "#39a0e6"; g.fillRect(sgn > 0 ? 50 : -84, -11, 34, 5); }
-    if (o.rud) { g.save(); g.translate(0, 46); g.rotate(o.rud * 0.5); g.fillStyle = LIFT; g.fillRect(-2, 0, 4, 16); g.restore(); }
-    else { g.fillStyle = "#8a97a8"; g.fillRect(-1.5, 46, 3, 14); }
-    g.restore();
-  }
-  function planeRear(g, cx, wy, half, bank = 0, dihed = 0) {  // seen from behind
-    g.save(); g.translate(cx, wy); g.rotate(bank);
-    g.strokeStyle = BODY; g.fillStyle = BODY; g.lineCap = "round"; g.lineWidth = 6;
-    g.beginPath(); g.moveTo(-half, -half * Math.tan(dihed)); g.lineTo(0, 0); g.lineTo(half, -half * Math.tan(dihed)); g.stroke();
-    g.beginPath(); g.ellipse(0, 17, 14, 18, 0, 0, 7); g.fill();
-    g.lineWidth = 2; g.beginPath(); g.moveTo(-half * 0.5, 1 - half * 0.5 * Math.tan(dihed)); g.lineTo(-10, 30); g.moveTo(half * 0.5, 1 - half * 0.5 * Math.tan(dihed)); g.lineTo(10, 30);
-    g.moveTo(-8, 32); g.lineTo(-23, 45); g.moveTo(8, 32); g.lineTo(23, 45); g.stroke();
-    g.beginPath(); g.arc(-23, 46, 4.5, 0, 7); g.fill(); g.beginPath(); g.arc(23, 46, 4.5, 0, 7); g.fill();
-    g.lineWidth = 3; g.beginPath(); g.moveTo(-28, 8); g.lineTo(28, 8); g.moveTo(0, 8); g.lineTo(0, -22); g.stroke();
-    g.restore();
-  }
+  const planeSide = (g, x, y, k, ang) => C150.side(g, x, y, k, ang);             // nose to the right, ang = nose-up radians
+  const planeTop = (g, x, y, k, rot, o = {}) => C150.top(g, x, y, k, rot, o);     // nose up the canvas, rot = clockwise radians
+  const planeRear = (g, cx, wy, half, bank = 0, dihed = 0) => C150.rear(g, cx, wy, half, bank, dihed);   // seen from behind
   const li = a => a.map(x => `<li>${x}</li>`).join("");
   const put = (id, h) => { if ($(id).innerHTML !== h) $(id).innerHTML = h; };
   const segOn = (id, v) => [...$(id).children].forEach(b => b.classList.toggle("on", b.dataset.v === v));
@@ -2347,10 +2524,10 @@ const P3 = (() => {
     const f = (st.scg - 32.9) / (37.5 - 32.9), cx = W * 0.50, cy = H * 0.60, k = 2.25;
     planeSide(g, cx, cy, k, 0);
     const xcp = cx + 14 * k, xcg = xcp - (40 - 30 * f), xt = cx - 62 * k, arm = xcp - xcg, tail = 14 + arm * 1.2, Wl = 56, Ll = Wl + tail * 0.5;
-    arr(g, xcp, cy - 17 * k, xcp, cy - 17 * k - Ll, LIFT, 6); arr(g, xcg, cy + 6, xcg, cy + 6 + Wl, WT, 6); arr(g, xt, cy - 2, xt, cy - 2 + tail, THR, 6);
+    arr(g, xcp, cy - 14 * k, xcp, cy - 14 * k - Ll, LIFT, 6); arr(g, xcg, cy + 6, xcg, cy + 6 + Wl, WT, 6); arr(g, xt, cy - 2, xt, cy - 2 + tail, THR, 6);
     g.fillStyle = "#fff"; g.strokeStyle = "#111"; g.lineWidth = 2; g.beginPath(); g.arc(xcg, cy, 9, 0, 7); g.fill(); g.stroke();
     g.fillStyle = "#111"; g.beginPath(); g.moveTo(xcg, cy); g.arc(xcg, cy, 9, -Math.PI / 2, 0); g.lineTo(xcg, cy); g.arc(xcg, cy, 9, Math.PI / 2, Math.PI); g.fill();
-    txt(g, "LIFT (wing)", xcp + 9, cy - 17 * k - Ll + 12, LIFT, "left", 13, true); txt(g, "WEIGHT", xcg - 10, cy + 6 + Wl - 12, WT, "right", 13, true);
+    txt(g, "LIFT (wing)", xcp + 9, cy - 14 * k - Ll + 12, LIFT, "left", 13, true); txt(g, "WEIGHT", xcg - 10, cy + 6 + Wl - 12, WT, "right", 13, true);
     txt(g, "TAIL DOWN FORCE", 6, H - 8, THR, "left", 13, true);
     curve(g, cx + 52 * k - 8, cy - 2, 26, -0.9, 0.9, DRG, 2.5); txt(g, "nose wants", W - 6, cy - 52, DRG, "right", 12); txt(g, "to drop", W - 6, cy - 37, DRG, "right", 12);
     txt(g, f < 0.34 ? "FORWARD CG" : f > 0.66 ? "AFT CG" : "MID-RANGE CG", 8, 20, INK, "left", 14, true);
@@ -2388,8 +2565,8 @@ const P3 = (() => {
   function drawPlan() {
     const [g, W, H] = C("chPlan"); bg(g, W, H);
     const AR0 = 33.33 * 33.33 / 160, S0 = 160, sc = (W - 30) / Math.sqrt(25 * S0), wing = (ar, y, col, name) => {
-      const b = Math.sqrt(ar * S0), c = S0 / b, w = b * sc, h = c * sc; g.fillStyle = col; g.fillRect(W / 2 - w / 2, y - h / 2, w, h);
-      g.fillStyle = BODY; g.beginPath(); g.ellipse(W / 2, y + 4, 5, Math.max(14, h * 0.9), 0, 0, 7); g.fill();
+      const b = Math.sqrt(ar * S0), c = S0 / b, w = b * sc, h = c * sc; void col; C150.skin(g, () => { g.beginPath(); g.rect(W / 2 - w / 2, y - h / 2, w, h); }, y - h / 2, y + h / 2);
+      C150.topBody(g, W / 2, y + 4, Math.max(14, h * 0.9), { noTail: true, w: 5 });
       txt(g, `${name}: span ${fmt(b)} ft, chord ${c.toFixed(1)} ft, aspect ratio ${ar.toFixed(1)}`, W / 2, y - h / 2 - 9, INK, "center", 12, true);
       // tip vortices sized by induced drag
       const r = Math.min(20, 9 * Math.sqrt(AR0 / ar) + 2); for (const sg of [-1, 1]) curve(g, W / 2 + sg * (w / 2), y + h / 2 + 2, r, sg > 0 ? Math.PI * 0.1 : Math.PI * 0.9, sg > 0 ? Math.PI * 1.4 : -Math.PI * 0.4, "#1f8fc9", 2.2);
@@ -2408,7 +2585,7 @@ const P3 = (() => {
     g.fillStyle = "#2f7d4a"; g.fillRect(x0, y0, x1 - x0, h);
     if (fr > 0) { g.fillStyle = "#c0392b"; g.fillRect(mid - half * fr, y0, half * fr * 2, h); }
     g.fillStyle = "rgba(255,255,255,.9)"; for (const sg of [-1, 1]) g.fillRect(sg > 0 ? mid + half * ailIn : x0, y0 + h - 14, half * (1 - ailIn), 11);
-    g.fillStyle = BODY; g.beginPath(); g.ellipse(mid, y0 + h * 0.6, 12, h * 0.95, 0, 0, 7); g.fill();
+    C150.topBody(g, mid, y0 + h * 0.6, h * 0.95, { noTail: true, w: 12 });
     txt(g, "Wing from above", 8, 20, INK, "left", 14, true);
     txt(g, "aileron", x0 + 4, y0 + h + 16, MUT, "left", 12); txt(g, "aileron", x1 - 4, y0 + h + 16, MUT, "right", 12);
     txt(g, `root ${st.wa.toFixed(1)}°`, mid - 12, y0 - 8, INK, "right", 12, true); txt(g, `tip ${(st.wa - 3).toFixed(1)}°`, x0, y0 - 8, INK, "left", 12, true); txt(g, `tip ${(st.wa - 3).toFixed(1)}°`, x1, y0 - 8, INK, "right", 12, true);
@@ -2477,8 +2654,8 @@ const P3 = (() => {
       curve(g, cx, cy + 14, 58, -Math.PI * 0.75, -Math.PI * 0.25, THR, 3.5); txt(g, "prop turns right", cx, cy - 54, THR, "center", 13, true);
       curve(g, cx, cy, 128, 0.12, -0.28, DRG, 3.5); curve(g, cx, cy, 128, Math.PI + 0.28, Math.PI - 0.12, DRG, 3.5);
       txt(g, "airplane rolls LEFT", cx, H - 40, DRG, "center", 13, true);
-      g.strokeStyle = "#7d8a70"; g.lineWidth = 2; g.beginPath(); g.moveTo(cx - 90, cy + 67); g.lineTo(cx + 90, cy + 67); g.stroke();
-      arr(g, cx - 32, cy + 34, cx - 30, cy + 58, WT, 4); txt(g, "more load", cx - 44, cy + 52, WT, "right", 12);
+      g.strokeStyle = "#7d8a70"; g.lineWidth = 2; g.beginPath(); g.moveTo(cx - 90, cy + 47); g.lineTo(cx + 90, cy + 47); g.stroke();
+      arr(g, cx - 40, cy + 16, cx - 40, cy + 44, WT, 4); txt(g, "more load", cx - 50, cy + 38, WT, "right", 12);
       txt(g, "Seen from behind", 8, 20, INK, "left", 14, true);
     } else if (m === "pfac") {
       planeTop(g, cx, cy + 20, 1.15, 0);
@@ -2577,7 +2754,7 @@ const P4 = (() => {
     T(g, { slot: "fixed: always open", slat: u < 0.5 ? "low angle of attack: flush" : "high angle of attack: open", leflap: `leading-edge flap ${Math.round(u * 32)}°`, cuff: "fixed: drooped leading edge", spoiler: u < 0.4 ? "stowed" : "raised: less lift, more drag" }[kind], 8, 18, MUT, "left", 12, true);
   }; }
   // ---- top views ----
-  function fus(g, cx, y, l) { g.fillStyle = BODY; g.beginPath(); g.ellipse(cx, y, 7, l, 0, 0, 7); g.fill(); g.fillRect(cx - 16, y + l - 10, 32, 6); }
+  function fus(g, cx, y, l) { C150.topBody(g, cx, y, l); }
   function planDraw(kind) { return (g, W, H) => {
     const cx = W / 2, y = H * 0.50, hs = W * 0.40, stall = "rgba(192,57,43,.85)";
     const half = sg => { g.beginPath();
@@ -2586,28 +2763,22 @@ const P4 = (() => {
       else if (kind === "taper") { g.moveTo(cx, y - 22); g.lineTo(cx + sg * hs, y - 9); g.lineTo(cx + sg * hs, y + 7); g.lineTo(cx, y + 20); }
       else { g.moveTo(cx, y - 34); g.lineTo(cx + sg * hs, y + 14); g.lineTo(cx + sg * hs, y + 32); g.lineTo(cx, y - 2); }
       g.closePath(); };
-    for (const sg of [-1, 1]) { g.fillStyle = INK; half(sg); g.fill();
+    for (const sg of [-1, 1]) { C150.skin(g, () => half(sg), y - 34, y + 32);
       if (kind === "rect" || kind === "swept") { g.save(); half(sg); g.clip(); g.fillStyle = stall; if (kind === "rect") g.fillRect(sg > 0 ? cx : cx - hs * 0.32, y - 40, hs * 0.32, 80); else g.fillRect(sg > 0 ? cx + hs * 0.7 : cx - hs, y - 40, hs * 0.3, 90); g.restore(); } }
     fus(g, cx, y + 6, 44);
     if (kind === "rect") T(g, "stalls first at the root", cx, H - 8, DRG, "center", 12, true);
     if (kind === "swept") T(g, "tends to stall at the tips", cx, H - 8, DRG, "center", 12, true);
   }; }
   // ---- front views ----
-  function front(g, cx, y, half, o = {}) { const dih = (o.dih || 0) * D, wy = o.low ? y + 16 : y - 16;
-    g.save(); g.translate(cx, y); g.rotate(o.bank || 0); g.translate(-cx, -y);
-    g.strokeStyle = INK; g.lineWidth = 6; g.lineCap = "round"; g.beginPath(); g.moveTo(cx - half, wy - half * Math.tan(dih)); g.lineTo(cx, wy); g.lineTo(cx + half, wy - half * Math.tan(dih)); g.stroke();
-    if (o.bi) { g.beginPath(); g.moveTo(cx - half * 0.86, y + 18); g.lineTo(cx + half * 0.86, y + 18); g.stroke(); g.lineWidth = 2; for (const sg of [-1, 1]) for (const f of [0.45, 0.75]) { g.beginPath(); g.moveTo(cx + sg * half * f, wy); g.lineTo(cx + sg * half * f, y + 18); g.stroke(); } }
-    g.fillStyle = BODY; g.beginPath(); g.ellipse(cx, y, 14, 19, 0, 0, 7); g.fill();
-    if (o.strut) { g.strokeStyle = BODY; g.lineWidth = 2.2; g.beginPath(); g.moveTo(cx - half * 0.5, wy - half * 0.5 * Math.tan(dih)); g.lineTo(cx - 10, y + 14); g.moveTo(cx + half * 0.5, wy - half * 0.5 * Math.tan(dih)); g.lineTo(cx + 10, y + 14); g.stroke(); }
-    g.strokeStyle = BODY; g.lineWidth = 2.2; g.beginPath(); g.moveTo(cx - 8, y + 16); g.lineTo(cx - 22, y + 30); g.moveTo(cx + 8, y + 16); g.lineTo(cx + 22, y + 30); g.stroke();
-    g.fillStyle = BODY; g.beginPath(); g.arc(cx - 22, y + 31, 4.5, 0, 7); g.fill(); g.beginPath(); g.arc(cx + 22, y + 31, 4.5, 0, 7); g.fill();
-    g.restore(); }
+  function front(g, cx, y, half, o = {}) {            // Cessna 150M (or a generic low-wing airplane / biplane) seen from the front
+    g.save(); g.translate(cx, y); g.rotate(o.bank || 0); g.translate(0, o.low ? 16 : -16);
+    C150.frontCore(g, half / 16.67, { dih: o.dih === undefined ? undefined : o.dih * D, low: o.low, bi: o.bi }); g.restore(); }
   const V = { dih: 4, inc: 2, aoa: 6 };
   const DRAW = {
-    high: (g, W, H) => { front(g, W / 2, H * 0.50, W * 0.36, { strut: 1 }); T(g, "struts: semi-cantilever", W / 2, H - 8, MUT, "center", 12); },
-    low: (g, W, H) => { front(g, W / 2, H * 0.42, W * 0.36, { low: 1, dih: 5 }); T(g, "no struts: full cantilever", W / 2, H - 8, MUT, "center", 12); },
-    mono: (g, W, H) => { front(g, W * 0.27, H * 0.48, W * 0.2, { strut: 1 }); front(g, W * 0.74, H * 0.46, W * 0.2, { bi: 1 }); T(g, "monoplane", W * 0.27, H - 8, MUT, "center", 12); T(g, "biplane", W * 0.74, H - 8, MUT, "center", 12); },
-    dihedral: (g, W, H, t) => { const cx = W / 2, y = H * 0.50, half = W * 0.36, d = V.dih;
+    high: (g, W, H) => { front(g, W / 2, H * 0.50, W * 0.44, { strut: 1 }); T(g, "struts: semi-cantilever", W / 2, H - 8, MUT, "center", 12); },
+    low: (g, W, H) => { front(g, W / 2, H * 0.44, W * 0.44, { low: 1, dih: 5 }); T(g, "no struts: full cantilever", W / 2, H - 8, MUT, "center", 12); },
+    mono: (g, W, H) => { front(g, W * 0.255, H * 0.48, W * 0.225, { strut: 1 }); front(g, W * 0.745, H * 0.46, W * 0.225, { bi: 1 }); T(g, "monoplane", W * 0.255, H - 8, MUT, "center", 12); T(g, "biplane", W * 0.745, H - 8, MUT, "center", 12); },
+    dihedral: (g, W, H, t) => { const cx = W / 2, y = H * 0.50, half = W * 0.42, d = V.dih;
       g.strokeStyle = "#9db3cc"; g.setLineDash([4, 4]); g.lineWidth = 1.2; g.beginPath(); g.moveTo(cx - half - 10, y - 16); g.lineTo(cx + half + 10, y - 16); g.stroke(); g.setLineDash([]);
       front(g, cx, y, half, { dih: d });
       T(g, d > 0.2 ? `dihedral ${d}°` : d < -0.2 ? `anhedral ${-d}°` : "flat wing", 8, 18, INK, "left", 13, true);
@@ -2618,24 +2789,23 @@ const P4 = (() => {
       else if (d < -0.2) T(g, "The FAA only defines anhedral.", cx, H - 12, MUT, "center", 12); },
     incid: (g, W, H) => { const cx = W * 0.5, y = H * 0.56, a = V.aoa, inc = V.inc, pitch = (a - inc) * D;
       g.save(); g.translate(cx, y); g.rotate(-pitch);
-      g.fillStyle = "#c9d3de"; g.beginPath(); g.moveTo(96, 2); g.quadraticCurveTo(92, -16, 50, -18); g.lineTo(-30, -15); g.lineTo(-116, -5); g.lineTo(-116, 3); g.lineTo(-30, 14); g.lineTo(60, 16); g.quadraticCurveTo(92, 16, 96, 2); g.fill();
-      g.beginPath(); g.moveTo(-116, -5); g.lineTo(-130, -40); g.lineTo(-112, -40); g.lineTo(-90, -8); g.fill();
+      C150.side(g, 0, 0, 1.75, 0, { noWing: true, noReg: true });
       g.strokeStyle = INK; g.setLineDash([6, 4]); g.lineWidth = 1.6; g.beginPath(); g.moveTo(-140, 0); g.lineTo(138, 0); g.stroke(); g.setLineDash([]);
-      g.save(); g.rotate(-inc * D); g.translate(-28, -4); foilFull(g, 86, INK); g.strokeStyle = HOT; g.lineWidth = 2; g.beginPath(); g.moveTo(-26, 0); g.lineTo(150, 0); g.stroke(); g.restore();
+      g.save(); g.translate(29.5, -19.8); g.rotate(-inc * D); g.translate(24.5, 0); g.scale(-1, 1); C150.section(g, 49); g.strokeStyle = HOT; g.lineWidth = 2; g.beginPath(); g.moveTo(-40, 0); g.lineTo(125, 0); g.stroke(); g.restore();
       g.restore();
       arr(g, W - 6, y - 4, W - 66, y - 4, AIR, 3); T(g, "relative wind", W - 8, y + 14, AIR, "right", 12);
       T(g, `incidence ${inc}° (built in)`, 8, 18, HOT, "left", 12, true); T(g, `angle of attack ${a}° (flown)`, 8, 34, AIR, "left", 12, true); T(g, "dashed: longitudinal axis   orange: chord line", W / 2, H - 8, MUT, "center", 11.5); },
     measure: (g, W, H) => { const cx = W / 2, y = H * 0.52, hs = W * 0.40;
-      g.fillStyle = INK; g.beginPath(); g.moveTo(cx - hs, y - 8); g.lineTo(cx, y - 20); g.lineTo(cx + hs, y - 8); g.lineTo(cx + hs, y + 10); g.lineTo(cx, y + 20); g.lineTo(cx - hs, y + 10); g.closePath(); g.fill(); fus(g, cx, y + 6, 40);
+      C150.skin(g, () => { g.beginPath(); g.moveTo(cx - hs, y - 8); g.lineTo(cx, y - 20); g.lineTo(cx + hs, y - 8); g.lineTo(cx + hs, y + 10); g.lineTo(cx, y + 20); g.lineTo(cx - hs, y + 10); g.closePath(); }, y - 20, y + 20); fus(g, cx, y + 6, 40);
       g.strokeStyle = THR; g.lineWidth = 1.5; g.beginPath(); g.moveTo(cx - hs, y - 34); g.lineTo(cx + hs, y - 34); g.moveTo(cx - hs, y - 40); g.lineTo(cx - hs, y - 28); g.moveTo(cx + hs, y - 40); g.lineTo(cx + hs, y - 28); g.stroke(); T(g, "span", cx, y - 40, THR, "center", 12, true);
       g.strokeStyle = HOT; g.lineWidth = 2; g.beginPath(); g.moveTo(cx + 24, y - 19); g.lineTo(cx + 24, y + 19); g.moveTo(cx + hs - 6, y - 8); g.lineTo(cx + hs - 6, y + 10); g.stroke();
       T(g, "root chord", cx + 30, y + 36, HOT, "left", 12, true); T(g, "tip chord", cx + hs, y + 52, HOT, "right", 12, true); T(g, "taper: chord shrinks toward the tip", cx, H - 8, MUT, "center", 12); },
     keel: (g, W, H, t) => { const cx = W / 2, y = H * 0.46, b = Math.sin(t * Math.PI * 2) * 12 * D;
-      front(g, cx, y, W * 0.34, { strut: 1, bank: b }); const px = cx - Math.sin(b) * 34, py = y + Math.cos(b) * 34;
+      front(g, cx, y, W * 0.42, { strut: 1, bank: b }); const px = cx - Math.sin(b) * 34, py = y + Math.cos(b) * 34;
       arr(g, px, py, px, py + 30, HOT, 4); T(g, "weight hangs below the wing, like a pendulum", cx, H - 8, MUT, "center", 12); },
     sweepstab: (g, W, H, t) => { const cx = W / 2, y = H * 0.52, yaw = Math.sin(t * Math.PI * 2) * 14 * D;
-      g.save(); g.translate(cx, y); g.rotate(yaw); g.fillStyle = INK; for (const sg of [-1, 1]) { g.beginPath(); g.moveTo(0, -30); g.lineTo(sg * W * 0.34, 14); g.lineTo(sg * W * 0.34, 30); g.lineTo(0, 0); g.closePath(); g.fill(); }
-      g.fillStyle = BODY; g.beginPath(); g.ellipse(0, 4, 7, 46, 0, 0, 7); g.fill(); g.restore();
+      g.save(); g.translate(cx, y); g.rotate(yaw); for (const sg of [-1, 1]) C150.skin(g, () => { g.beginPath(); g.moveTo(0, -30); g.lineTo(sg * W * 0.34, 14); g.lineTo(sg * W * 0.34, 30); g.lineTo(0, 0); g.closePath(); }, -30, 30);
+      C150.topBody(g, 0, 4, 46); g.restore();
       const fwd = yaw > 0 ? -1 : 1; if (Math.abs(yaw) > 4 * D) { arr(g, cx + fwd * W * 0.26, y + 30, cx + fwd * W * 0.26, y + 58, DRG, 4); T(g, "forward wing: more drag", cx + fwd * W * 0.26, H - 6, DRG, "center", 12, true); }
       for (const dx of [-90, 0, 90]) arr(g, cx + dx, 6, cx + dx, 24, AIR, 2); },
     rect: planDraw("rect"), ellipse: planDraw("ellipse"), taper: planDraw("taper"), swept: planDraw("swept"),
