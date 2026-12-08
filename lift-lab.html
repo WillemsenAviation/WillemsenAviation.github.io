@@ -7,6 +7,7 @@
 <style>
   :root { --ink:#1b2330; --mut:#5b6675; --line:#d5dbe3; --bg:#f4f6f9; --card:#fff; --acc:#1f5fbf; --lift:#1f8a3b; --drag:#c0392b; --warn:#b3261e; }
   * { box-sizing:border-box; }
+  [hidden] { display:none !important; }
   body { margin:0; font:14px/1.4 -apple-system, system-ui, "Segoe UI", Helvetica, Arial, sans-serif; color:var(--ink); background:var(--bg); }
   header { display:flex; align-items:baseline; gap:14px; padding:10px 18px; background:#fff; border-bottom:1px solid var(--line); }
   header h1 { font-size:20px; margin:0; }
@@ -213,19 +214,19 @@
       <div class="presets" id="lpresets"></div>
     </div>
     <div class="card o3 p-air">
-      <h2>1. Set the air</h2>
-      <div class="small">Set it by:</div>
-      <div class="seg" id="airmode"><button data-a="da" class="on">Density altitude</button><button data-a="wx">Weather</button><button data-a="rho">Air density</button></div>
-      <div id="setDA"><label class="row"><div class="lab">Density altitude <b id="v_daset"></b></div><input id="daset" type="range" min="-3000" max="16000" step="100"></label></div>
-      <div id="setRho" style="display:none"><label class="row"><div class="lab">Air density <b id="v_sigset"></b></div><input id="sigset" type="range" min="0.55" max="1.15" step="0.01"></label></div>
+      <h2>1. Set the density altitude</h2>
+      <div class="seg" id="airmode" hidden><button data-a="da" class="on">Density altitude</button><button data-a="wx">Weather</button><button data-a="rho">Air density</button></div>
+      <div id="setDA"><label class="row"><div class="lab">Density altitude <b id="v_daset"></b></div><input id="daset" type="range" min="-4000" max="16000" step="100"></label></div>
+      <div hidden><div id="setRho" style="display:none"><label class="row"><div class="lab">Air density <b id="v_sigset"></b></div><input id="sigset" type="range" min="0.55" max="1.15" step="0.01"></label></div>
       <div id="setWx" style="display:none">
       <label class="row"><div class="lab">Field elevation <b id="v_elev"></b></div><input id="elev" type="range" min="0" max="14000" step="10"></label>
       <label class="row"><div class="lab">Altimeter setting <b id="v_alt"></b></div><input id="alt" type="range" min="28.50" max="31.00" step="0.01"></label>
       <label class="row"><div class="lab">Temperature (OAT) <b id="v_oat"></b></div><input id="oat" type="range" min="-30" max="50" step="1"></label>
       <label class="row"><div class="lab">Dewpoint <b id="v_dew"></b></div><input id="dew" type="range" min="-40" max="35" step="1"></label>
-      </div>
-      <div class="small" style="margin-top:8px">Or pick a real day:</div>
+      </div></div>
+      <div class="small" style="margin-top:8px">Or pick a day:</div>
       <div class="presets" id="presets" style="margin-top:4px"></div>
+      <div class="small" style="margin-top:8px">How density altitude is worked out from elevation, pressure and temperature is in the <a href="https://willemsenaviation.github.io/cfi-apps/weather.html" style="color:var(--acc);font-weight:600">Aviation Weather app</a>.</div>
     </div>
     <div class="card o4 p-air">
       <h2>2. Fly the same airplane</h2>
@@ -248,8 +249,12 @@
   <!-- ============ middle: tunnel ============ -->
   <section>
     <div class="card airintro p-air">
-      <h3>Page 2: what air density does to lift</h3>
-      <p>Lift depends on how much air the wing meets: <b>L = ½ ρ V² S C<sub>L</sub></b>, where ρ (rho) is air density. Air gets thinner with <b>altitude</b>, <b>heat</b> and, a little, <b>humidity</b>. <b>Density altitude</b> rolls all three into one number: the altitude the airplane "feels".</p>
+      <h3>Page 2: what density altitude does to lift</h3>
+      <p>Lift depends on how much air the wing meets: <b>L = ½ ρ V² S C<sub>L</sub></b>, where ρ (rho) is the air density. A higher <b>density altitude</b> means thinner air, so less ρ. Two things follow:</p>
+      <ul style="margin:0 0 8px;padding-left:20px">
+        <li><b>At the same true airspeed, the wing makes less lift.</b> To get it back you need more angle of attack or more speed.</li>
+        <li><b>At the same indicated airspeed, lift is the same</b>, and the wing stalls at the same indicated speed. But you are moving faster through the air and over the ground.</li>
+      </ul>
       <div id="explainAir"></div>
     </div>
     <div class="card tcard o1 p-lift">
@@ -339,8 +344,7 @@
       <p class="sub">From the PHAK (FAA-H-8083-25). Tap a dotted term anywhere in the lab to jump here.</p>
       <div class="tie"><b>The short version:</b> at a higher density altitude the <b>same indicated airspeed gives the same lift</b> (the wing feels ½ρV²), but the airplane is moving at a <b>higher true airspeed and groundspeed</b>, so takeoff and landing rolls get longer. The engine and propeller also have less air to work with, so you get <b>less power and less climb</b>.</div>
       <details open id="d-alt"><summary>Altitude and density</summary><div class="body"><dl>
-        <dt id="def-pa">Pressure altitude</dt><dd>What the altimeter reads with <b>29.92 inHg</b> set: height above the standard datum plane. Used for performance charts and for flight levels at 18,000 ft and above.<br><code>PA = field elevation + (29.92 − altimeter setting) × 1,000</code></dd>
-        <dt id="def-da">Density altitude</dt><dd>Pressure altitude corrected for non-standard temperature: the altitude in the standard atmosphere with the same air density. It is the altitude the airplane <b>"feels"</b>. Higher density altitude means less lift per knot of true airspeed, less engine power and less propeller thrust. Humidity raises it a little more.<br><code>DA ≈ PA + 120 × (OAT − ISA temp)</code> with <code>ISA = 15°C − 2°C per 1,000 ft</code></dd>
+        <dt id="def-da">Density altitude</dt><dd>Pressure altitude (what the altimeter reads set to 29.92) corrected for non-standard temperature: the altitude in the standard atmosphere with the same air density. It is the altitude the airplane <b>"feels"</b>. Higher density altitude means less lift per knot of true airspeed, less engine power and less propeller thrust. Humidity raises it a little more.<br><code>DA ≈ PA + 120 × (OAT − ISA temp)</code> with <code>ISA = 15°C − 2°C per 1,000 ft</code></dd>
         <dt id="def-rho">Air density ρ <small>and σ</small></dt><dd>ρ (rho) is the mass of air per unit volume (slugs/ft³; 0.002377 at sea level standard). σ (sigma) is the density ratio: ρ here ÷ ρ at sea level standard. σ = 77% means 23% fewer air molecules in every cubic foot.</dd>
       </dl></div></details>
       <details open id="d-spd"><summary>Indicated and true airspeed</summary><div class="body">
@@ -357,11 +361,9 @@
       <h2><a class="dl" href="#def-da">Density altitude</a></h2>
       <div class="big" id="o_da"></div>
       <table class="num">
-        <tr><td><a class="dl" href="#def-pa">Pressure altitude</a></td><td id="o_pa"></td></tr>
-        <tr><td>Standard (ISA) temp here</td><td id="o_isa"></td></tr>
         <tr><td><a class="dl" href="#def-rho">Air density ρ</a></td><td id="o_rho"></td></tr>
         <tr><td><a class="dl" href="#def-rho">Density vs sea level (σ)</a></td><td id="o_sig"></td></tr>
-        <tr><td>Rule of thumb DA</td><td id="o_rot"></td></tr>
+        <tr hidden><td></td><td id="o_pa"></td></tr><tr hidden><td></td><td id="o_isa"></td></tr><tr hidden><td></td><td id="o_rot"></td></tr>
       </table>
     </div>
     <div class="card o7 p-air">
@@ -371,6 +373,7 @@
         <tr><td><a class="dl" href="#def-tas">True airspeed</a></td><td id="o_tas"></td></tr>
         <tr><td>Lift here</td><td id="o_lift2"></td></tr>
         <tr><td>Lift at sea level, same speed</td><td id="o_lift0"></td></tr>
+        <tr><td>Angle of attack to hold altitude</td><td id="o_aoareq2"></td></tr>
         <tr><td>Stall speed</td><td id="o_vs2"></td></tr>
         <tr><td>Engine power available</td><td id="o_pwr"></td></tr>
       </table>
@@ -1455,7 +1458,7 @@ function update() {
   const [CLM, aM] = shapeMax();
   let aReq = null;
   for (let a = -6; a <= aM; a += 0.1) if (clS(a) >= clReq) { aReq = a; break; }
-  $("o_aoareq").innerHTML = aReq === null ? (S.shape === "cow" ? '<span class="warn">none: cows don\'t fly</span>' : '<span class="warn">too slow: stall</span>') : aReq.toFixed(1) + "°";
+  $("o_aoareq2").innerHTML = $("o_aoareq").innerHTML = aReq === null ? (S.shape === "cow" ? '<span class="warn">none: cows don\'t fly</span>' : '<span class="warn">too slow: stall</span>') : aReq.toFixed(1) + "°";
   const vsI = CLM > 0.05 ? Math.sqrt(2 * S.wt / (RHO0 * AREA * CLM)) / 1.68781 : Infinity;
   $("vsLab").textContent = S.shape === "naca" ? `Stall speed (flaps ${S.flap ? S.flap + "°" : "up"}, model)` : "Stall speed";
   $("o_vs").textContent = isFinite(vsI) && vsI < 999 ? `${fmt(vsI)} KIAS` : "never flies";
@@ -1477,7 +1480,7 @@ function update() {
   else t = `<b>Thin air.</b> Density altitude ${fmt(Math.round(A.da / 100) * 100)} ft: ${pct}% fewer air molecules than sea level standard.`;
   if (S.mode === "ias") t += ` You are holding <b>${S.spd} KIAS</b>. The airspeed indicator reads dynamic pressure (½ρV²), so the same indicated airspeed makes the <b>same lift</b> and the airplane stalls at the same indicated speed. But to get that you must move faster through the air: <b>${fmt(sp.ktas)} KTAS</b>. Faster true speed means a longer takeoff roll and landing roll, and with ${(pwr * 100).toFixed(0)}% engine power it takes longer to get there.`;
   else t += ` You are holding <b>${S.spd} KTAS</b> (true). With fewer molecules hitting the wing, lift drops to <b>${fmt(L)} lb</b> vs ${fmt(L0)} lb at sea level (${Math.round(A.sigma * 100)}%). Your airspeed indicator only shows ${fmt(sp.kias)} KIAS. To get the lift back: more angle of attack or more speed.`;
-  let tAir = std ? `<b>Standard sea-level air.</b> This is the baseline: density altitude 0 ft, 100% density. Raise the density altitude, switch to Weather, or pick a real day, and watch what happens to the lift, the true airspeed and the engine power.` : t;
+  let tAir = std ? `<b>Standard sea-level air.</b> This is the baseline: density altitude 0 ft, 100% density. Raise the density altitude or pick a day, then switch between Indicated and True airspeed, and watch what happens to the lift, the true airspeed and the engine power.` : t;
   if (A.da > 8000) tAir += ` <span class="warn">High density altitude: check POH takeoff and climb charts, lean for best power, and consider waiting for cooler air.</span>`;
   { const r = L / S.wt, stalledNow = S.shape === "naca" && stallMargin() > 0;
     t = `<b>Lift and weight.</b> At ${fmt(sp.kias)} KIAS and ${S.aoa.toFixed(1)}° angle of attack the ${S.shape === "naca" ? "wing" : SHAPE_NAME()} makes <b>${fmt(L)} lb</b> of lift; the airplane weighs ${fmt(S.wt)} lb. ` +
@@ -1573,11 +1576,15 @@ $("lpresets").addEventListener("click", e => {
   S.spd = p.spd; $("spd").value = S.spd;
   if (p.aoa !== undefined) setAoA(p.aoa); else { const a = levelAoA(); setAoA(a === null ? shapeMax()[1] : a); }
 });
-$("presets").innerHTML = PRESETS.map((p, i) => `<button data-i="${i}">${p[0]}</button>`).join("");
+function presetDA(w) {          // density altitude of an example day, to the nearest 100 ft
+  const keep = { elev: S.elev, alt: S.alt, oat: S.oat, dew: S.dew, air: S.air };
+  Object.assign(S, w, { air: "wx" }); const da = atmos().da; Object.assign(S, keep);
+  return Math.max(-4000, Math.min(16000, Math.round(da / 100) * 100));
+}
+$("presets").innerHTML = PRESETS.map((p, i) => `<button data-i="${i}">${p[0]} <span style="color:var(--mut)">${fmt(presetDA(p[1]))} ft</span></button>`).join("");
 $("presets").addEventListener("click", e => {
-  const i = e.target.dataset.i; if (i === undefined) return;
-  if (S.air !== "wx") $("airmode").querySelector('[data-a="wx"]').click();
-  Object.assign(S, PRESETS[i][1]); ["elev", "alt", "oat", "dew"].forEach(k => $(k).value = S[k]); cur = update();
+  const b = e.target.closest("button"); if (!b) return;
+  S.air = "da"; S.daset = presetDA(PRESETS[b.dataset.i][1]); $("daset").value = S.daset; cur = update();
 });
 $("mode").addEventListener("click", e => {
   const m = e.target.dataset.m; if (!m || m === S.mode) return;
@@ -1651,6 +1658,7 @@ const endDrag = () => { drag = null; tc.style.cursor = "default"; };
 tc.addEventListener("pointerup", endDrag); tc.addEventListener("pointercancel", endDrag);
 
 setPage(location.hash === "#density" ? "air" : "lift", true);
+window.addEventListener("hashchange", () => { if (location.hash === "#density") setPage("air"); else if (location.hash === "#lift") setPage("lift"); });
 initFlow(); buildSolid(); cur = update();
 for (let i = 0; i < 400 * G; i++) step();         // let the flow settle before the first frame
 let stepMs = 1.5, nSteps = 5;
