@@ -257,10 +257,10 @@ a.lnk{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;bord
     <thead><tr>
       <th class="cpH" rowspan="2" data-c="cp" style="width:150px">Check points<small>(fixes)</small></th><th data-c="vor">VOR</th>
       <th rowspan="2" data-c="route">Course<small>(route)</small></th><th rowspan="2" data-c="alt">Altitude</th><th colspan="2" data-c="wd">Wind</th>
-      <th rowspan="2" data-c="cas">CAS</th><th rowspan="2" data-c="tc">TC</th><th rowspan="2" data-c="th">TH</th><th rowspan="2" data-c="mh">MH</th><th rowspan="2" data-c="ch">CH</th>
+      <th data-c="cas">CAS</th><th rowspan="2" data-c="tc">TC</th><th rowspan="2" data-c="th">TH</th><th rowspan="2" data-c="mh">MH</th><th rowspan="2" data-c="ch">CH</th>
       <th data-c="dist">Dist.</th><th data-c="gs">GS</th><th colspan="2">Time off<b id="tOff"></b></th><th rowspan="2" data-c="gph">GPH</th><th rowspan="2" data-c="fu">Fuel</th><th rowspan="2" class="noprint"></th>
     </tr><tr>
-      <th data-c="vor">Ident</th><th data-c="wd">Dir.</th><th data-c="ws">Vel.</th><th data-c="dist">Leg</th><th data-c="gs">Est.</th><th data-c="ete">ETE</th><th data-c="eta">ETA</th>
+      <th data-c="vor">Ident</th><th data-c="wd">Dir.</th><th data-c="ws">Vel.</th><td data-c="cas"><input data-h="cas" id="hCas" inputmode="decimal" aria-label="Calibrated airspeed at cruise"></td><th data-c="dist">Leg</th><th data-c="gs">Est.</th><th data-c="ete">ETE</th><th data-c="eta">ETA</th>
     </tr></thead>
     <tbody id="rows"></tbody>
   </table>
@@ -281,7 +281,7 @@ a.lnk{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;bord
     <div><b>Deviation</b>: compass card in the airplane.</div>
     <div><b>CH</b>, compass heading: MH ± deviation. This is what you steer.</div>
     <div><b>MC</b>, magnetic course: TC ± variation. Use it for the 91.159 cruising altitude.</div>
-    <div><b>KCAS / KTAS</b>: fill both on every leg. IAS → <b>KCAS</b> (POH airspeed calibration) → <b>KTAS</b> on the E6B with pressure altitude and OAT. Pressure altitude = altitude + (29.92 − altimeter setting) × 1,000; the altimeter setting comes from ATIS, AWOS or the METAR. Cruise: check the KTAS against the POH cruise chart. Grey italic numbers are repeated from the row above.</div>
+    <div><b>CAS / TAS</b>: CAS goes once in the box under its heading; each leg has one TAS box. IAS → <b>KCAS</b> (POH airspeed calibration) → <b>KTAS</b> on the E6B with pressure altitude and OAT. Pressure altitude = altitude + (29.92 − altimeter setting) × 1,000; the altimeter setting comes from ATIS, AWOS or the METAR. Cruise: check the KTAS against the POH cruise chart. Grey italic numbers are repeated from the row above.</div>
     <div><b>GS</b>: TAS corrected for the wind (E6B). ETE = distance ÷ GS.</div>
     <div><b>Fuel</b>: ETE × GPH. Reserve: day 30 min, night 45 min (91.151).</div>
     <div><b>ETA</b>: time off + ETE, in local time. The flight plan (box 13) still needs UTC (Zulu): the app converts your local time off for you, using this device’s time zone and the date above.</div>
@@ -332,22 +332,22 @@ const FP=[['f7','7 Aircraft identification',2],['f8','8 Flight rules / type',2],
   ['f13','13 Departure aerodrome, time (Z)',2],['f15a','15 Cruising speed',1],['f15b','15 Level',1],['f15c','15 Route',6],['f16a','16 Destination aerodrome',2],
   ['f16b','16 Total EET (hhmm)',1],['f16c','16 Alternate aerodrome',3],['f18','18 Other information',6],['f19a','19 Endurance (hhmm)',1],['f19b','19 Persons on board',1],
   ['f19c','19 Emergency radio (UHF/VHF/ELT)',2],['f19d','19 Survival equipment',2],['f19e','19 Aircraft color and markings',3],['f19g','19 Pilot in command and contact',3],['f19f','19 Remarks',6]];
-const COLS=['cp','vid','vfq','route','alt','wd','ws','temp','cas','tas','gph','tc','var','dev','dist','gsa','ate','ata'];
-const INH=['alt','wd','ws','temp','cas','tas','gph','tc','var','dev'];
+const COLS=['cp','vid','vfq','route','alt','wd','ws','temp','tas','gph','tc','var','dev','dist','gsa','ate','ata'];
+const INH=['alt','wd','ws','temp','tas','gph','tc','var','dev'];
 const blank=()=>({tz:'local',h:{rule:'day'},rows:Array.from({length:9},()=>({})),fq:{},fp:{},wx:'',alts:''});
-const SAMPLE={tz:'local',h:{ident:'N66589',type:'C150',date:'2026-12-04',pilot:'',dep:'Hillsboro (KHIO)',dest:'Eugene (KEUG)',off:'2000',usable:'22.5',taxi:'0.8',rule:'night'},
+const SAMPLE={tz:'local',h:{ident:'N66589',type:'C150',date:'2026-12-04',pilot:'',dep:'Hillsboro (KHIO)',dest:'Eugene (KEUG)',off:'2000',usable:'22.5',taxi:'0.8',rule:'night',cas:'91'},
   rows:[{cp:'Hillsboro (KHIO)',alt:'208'},
-        {cp:'TOC 3,500 (climb)',vid:'UBG',vfq:'117.4',alt:'3500',wd:'182',ws:'24',temp:'5°C',cas:'65',tas:'66',gph:'8',tc:'186',var:'15E',dev:'0',dist:'4.2'},
-        {cp:'UBG Newberg VOR',alt:'3500',wd:'182',ws:'24',temp:'1°C',cas:'91',tas:'95',gph:'4.7',tc:'186',var:'15E',dev:'0',dist:'7.2'},
-        {cp:'Salem (KSLE)',alt:'3500',wd:'186',ws:'24',temp:'1°C',cas:'91',tas:'95',gph:'4.7',tc:'182',var:'15E',dev:'0',dist:'26.7'},
-        {cp:'Albany (S12)',alt:'3500',wd:'191',ws:'25',temp:'1°C',cas:'91',tas:'95',gph:'4.7',tc:'189',var:'15E',dev:'0',dist:'16.5'},
-        {cp:'Harrisburg (town)',vid:'EUG',vfq:'112.9',alt:'3500',wd:'198',ws:'26',temp:'1°C',cas:'91',tas:'95',gph:'4.7',tc:'192',var:'15E',dev:'0',dist:'22.4'},
-        {cp:'TOD',alt:'3500',wd:'203',ws:'26',temp:'1°C',cas:'91',tas:'95',gph:'4.7',tc:'193',var:'15E',dev:'0',dist:'4.2'},
-        {cp:'Eugene (KEUG)',alt:'1200',wd:'203',ws:'26',temp:'4°C',cas:'87',tas:'89',gph:'4.7',tc:'193',var:'15E',dev:'0',dist:'4.9'}],
+        {cp:'TOC 3,500 (climb)',vid:'UBG',vfq:'117.4',alt:'3500',wd:'182',ws:'24',temp:'5°C',tas:'66',gph:'8',tc:'186',var:'15E',dev:'0',dist:'4.2'},
+        {cp:'UBG Newberg VOR',alt:'3500',wd:'182',ws:'24',temp:'1°C',tas:'95',gph:'4.7',tc:'186',var:'15E',dev:'0',dist:'7.2'},
+        {cp:'Salem (KSLE)',alt:'3500',wd:'186',ws:'24',temp:'1°C',tas:'95',gph:'4.7',tc:'182',var:'15E',dev:'0',dist:'26.7'},
+        {cp:'Albany (S12)',alt:'3500',wd:'191',ws:'25',temp:'1°C',tas:'95',gph:'4.7',tc:'189',var:'15E',dev:'0',dist:'16.5'},
+        {cp:'Harrisburg (town)',vid:'EUG',vfq:'112.9',alt:'3500',wd:'198',ws:'26',temp:'1°C',tas:'95',gph:'4.7',tc:'192',var:'15E',dev:'0',dist:'22.4'},
+        {cp:'TOD',alt:'3500',wd:'203',ws:'26',temp:'1°C',tas:'95',gph:'4.7',tc:'193',var:'15E',dev:'0',dist:'4.2'},
+        {cp:'Eugene (KEUG)',alt:'1200',wd:'203',ws:'26',temp:'4°C',tas:'89',gph:'4.7',tc:'193',var:'15E',dev:'0',dist:'4.9'}],
   fq:{d0:'127.65',d1:'121.7',d2:'119.3',d3:'Portland App 126.0',d4:'1-800-WX-BRIEF',d5:'208',d7:'29.93',d8:'100/04',d9:'1208',d10:'119.3',d11:'122.95',d13:'OVC041 10SM',
       a0:'125.225',a1:'121.7',a2:'118.9 / 124.15',a3:'Cascade App 119.6',a4:'McMinnville Radio 122.3',a5:'374',a7:'29.91',a8:'140/08',a9:'1174',a10:'118.9',a11:'122.95',a13:'OVC047 10SM -RA'},
   fp:{f19c:'ELT'},
-  wx:"Sample weather, Dec 4, 2026.\nCeilings: overcast about 4,100 ft above the ground at Hillsboro and Salem, 4,700 ft with light rain at Eugene. Visibility 10 miles.\nWinds aloft at 3,000 ft: from 182–203° at 24–26 kt, a headwind.\nTemperature (actual, not ISA): 9°C on the ground at Hillsboro, about 1°C at 3,500 ft.\nHazard: icing in the clouds above about 4,000 ft. Stay below them at 3,500.",
+  wx:"Sample weather, Dec 4, 2026.\nCeilings: overcast about 4,100 ft above the ground at Hillsboro and Salem, 4,700 ft with light rain at Eugene. Visibility 10 miles.\nWinds aloft at 3,000 ft: from 182–203° at 24–26 kt, a headwind.\nCruise (POH Fig. 5-7, 2,500 RPM at 3,500 ft, standard temperature column): 95 KTAS, 4.7 GPH.\nTemperature (actual, not ISA): 9°C on the ground at Hillsboro, about 1°C at 3,500 ft.\nHazard: icing in the clouds above about 4,000 ft. Stay below them at 3,500.",
   alts:'Salem (KSLE), Albany (S12), Corvallis (KCVO)'};
 let S; try{S=location.hash==='#blank'?blank():(JSON.parse(localStorage.getItem(KEY))||SAMPLE)}catch(e){S=SAMPLE}
 S=JSON.parse(JSON.stringify(S));
@@ -359,6 +359,9 @@ if(String(S.wx||'').startsWith('Sample weather snapshot, Dec 4, 2026.\nMETARs 03
 if(S.h&&S.h.dep==='Hillsboro (KHIO)'&&S.rows[7]&&S.rows[7].cp==='Eugene (KEUG)'&&S.rows[7].alt==='374'){S.rows[7].alt='1200';['d10','d11','d13','a10','a11','a13'].forEach(k=>{if(!S.fq[k])S.fq[k]=SAMPLE.fq[k]});[1,2,5].forEach(i=>['vid','vfq','temp'].forEach(k=>{if(SAMPLE.rows[i][k]&&S.rows[i]&&!S.rows[i][k])S.rows[i][k]=SAMPLE.rows[i][k]}))}
 if(S.h&&S.h.dep==='Hillsboro (KHIO)'&&S.rows[1]&&S.rows[1].cp==='TOC 3,500 (climb)'&&S.rows[7]&&S.rows[7].cp==='Eugene (KEUG)'){['5°C','1°C','1°C','1°C','1°C','1°C','4°C'].forEach((t,i)=>{const r=S.rows[i+1];if(!r.temp||/^\+\d+$/.test(r.temp))r.temp=t});
   if(String(S.wx||'').startsWith('Sample weather, Dec 4, 2026.')&&(!S.wx.includes('Temperature:')||S.wx.includes('about +1°C')))S.wx=SAMPLE.wx}
+{const cs=S.rows.map(r=>parseFloat(r&&r.cas)).filter(v=>!isNaN(v));if(cs.length){if(!S.h.cas)S.h.cas=String(Math.max(...cs));S.rows.forEach(r=>{if(r)delete r.cas})}}
+if(S.h&&S.h.ident==='N66589'&&S.h.dep==='Hillsboro (KHIO)'&&S.rows[7]&&S.rows[7].cp==='Eugene (KEUG)'&&S.rows[2]){
+  if(String(S.wx||'').startsWith('Sample weather, Dec 4, 2026.')&&!S.wx.includes('Cruise (POH'))S.wx=SAMPLE.wx}
 const pad=()=>{while(S.rows.length<9)S.rows.push({})};pad();
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const $=id=>document.getElementById(id);
@@ -378,14 +381,14 @@ function drawHdr(){
 const inp=(i,k,lab,mode)=>`<input data-r="${i}" data-k="${k}" ${mode?`inputmode="${mode}"`:''} aria-label="${lab} leg ${i}">`;
 const legHTML=i=>`<tr class="a" data-leg="${i}">
     <td data-c="vor">${inp(i,'vid','VOR ident')}</td><td rowspan="2" data-c="route">${inp(i,'tc','course (true course)','decimal')}</td><td rowspan="2" data-c="alt">${inp(i,'alt','altitude','decimal')}</td>
-    <td data-c="wd">${inp(i,'wd','wind direction','decimal')}</td><td data-c="ws">${inp(i,'ws','wind velocity','decimal')}</td><td data-c="cas">${inp(i,'cas','calibrated airspeed','decimal')}</td>
+    <td data-c="wd">${inp(i,'wd','wind direction','decimal')}</td><td data-c="ws">${inp(i,'ws','wind velocity','decimal')}</td><td rowspan="2" data-c="tas">${inp(i,'tas','true airspeed','decimal')}</td>
     <td data-c="tc">${inp(i,'tc','true course','decimal')}</td><td class="c" id="th${i}" data-c="th"></td><td class="c" id="mh${i}" data-c="mh"></td><td class="c" rowspan="2" id="ch${i}" data-c="ch"></td>
     <td data-c="dist">${inp(i,'dist','leg distance','decimal')}</td><td class="c" id="gs${i}" data-c="gs"></td><td class="c" id="ete${i}" data-c="ete"></td><td class="c" id="eta${i}" data-c="eta"></td>
     <td rowspan="2" data-c="gph">${inp(i,'gph','gallons per hour','decimal')}</td><td class="c" id="fu${i}" data-c="fu"></td>
     <td rowspan="2" class="noprint"><button class="x" data-del="${i}" aria-label="Remove leg ${i}">×</button></td></tr>
   <tr class="b" data-leg="${i}">
     <td class="cp" rowspan="2" data-c="cp">${inp(i,'cp','check point')}</td><td data-c="vor">${inp(i,'vfq','VOR frequency','decimal')}</td><td colspan="2" data-c="temp">${inp(i,'temp','temperature')}</td>
-    <td data-c="tas">${inp(i,'tas','true airspeed','decimal')}</td><td class="c" id="wca${i}" data-c="wca"></td><td data-c="var">${inp(i,'var','variation')}</td><td data-c="dev">${inp(i,'dev','deviation')}</td>
+    <td class="c" id="wca${i}" data-c="wca"></td><td data-c="var">${inp(i,'var','variation')}</td><td data-c="dev">${inp(i,'dev','deviation')}</td>
     <td class="c" id="drem${i}" data-c="drem"></td><td data-c="gsa">${inp(i,'gsa','actual groundspeed','decimal')}</td><td data-c="ate">${inp(i,'ate','actual time en route','decimal')}</td>
     <td data-c="ata">${inp(i,'ata','actual time of arrival','numeric')}</td><td class="c" id="rem${i}" data-c="rem"></td></tr>`;
 let PRINT=false;
@@ -398,7 +401,7 @@ function drawRows(){
     <th data-c="wca">−L / +R<small>WCA</small></th><th data-c="var">−E / +W<small>Var.</small></th><th data-c="dev">± Dev.</th><th data-c="ch"></th>
     <th data-c="drem">Rem.<b id="tRem0"></b></th><th data-c="gsa">Act.</th><th data-c="ate">ATE</th><th data-c="ata">ATA</th><th data-c="gph"></th><th data-c="rem">Rem.</th><th class="noprint"></th></tr>
   <tr class="totals"><td colspan="10" style="text-align:right">Totals »</td><td class="tot" id="tDist"></td><td></td><td class="tot" colspan="2" id="tEte" style="text-align:center"></td><td></td><td class="tot" id="tFuel"></td><td class="noprint"></td></tr>`;
-  $('rows').querySelector('[data-r="0"]').value=S.rows[0].cp||'';
+  $('rows').querySelector('[data-r="0"]').value=S.rows[0].cp||'';$('hCas').value=S.h.cas||'';
   ensureRows();
 }
 const fqRows=a=>a.map(([i,l])=>`<span class="lab">${l}</span><input data-q="d${i}" aria-label="Departure ${l}"><input data-q="a${i}" aria-label="Destination ${l}">`).join('');
@@ -427,7 +430,7 @@ function calc(){
   const off=String(h.off||'').match(/^(\d{1,2})(\d{2})$/);const offMin=off?(+off[1])*60+(+off[2]):null;
   S.rows.forEach((r,i)=>{
     if(i===0){ph(0,'cp',h.dep||'Departure');R[0]={cp:r.cp||h.dep||'Start',alt:num(S.fq.d5)??num(r.alt)};return}
-    if(!r.cp&&!r.dist&&!r.ata&&!r.cas&&INH.every(k=>!r[k])){INH.forEach(k=>ph(i,k,''));ph(i,'gsa','');CC.forEach(id=>setT(id+i,''));R[i]=null;return}
+    if(!r.cp&&!r.dist&&!r.ata&&INH.every(k=>!r[k])){INH.forEach(k=>ph(i,k,''));ph(i,'gsa','');CC.forEach(id=>setT(id+i,''));R[i]=null;return}
     const v={};INH.forEach(k=>{v[k]=(r[k]!==undefined&&r[k]!=='')?r[k]:prev[k]});
     INH.forEach(k=>ph(i,k,(r[k]===undefined||r[k]==='')&&v[k]!=null?v[k]:''));
     prev=v;
@@ -446,7 +449,7 @@ function calc(){
     set('eta',ete!=null&&offMin!=null?hhmm((offMin+tmin)%1440):'');
     set('fu',fu==null?'':fu.toFixed(1));set('rem',fu!=null&&usable!=null?(usable-taxi-tfuel).toFixed(1):'');
     const ate=num(r.ate);ph(i,'gsa',dist>0&&ate>0?Math.round(dist/ate*60):'');
-    R[i]={cp:r.cp||'',alt:num(v.alt),wd,ws,cas:num(v.cas),tas,gph,tc,va,dv,dist,wca,th,mh,ch,mc,gs,ete,fu,cum,tmin,eta:ete!=null&&offMin!=null?(offMin+tmin)%1440:null,ata:r.ata||'',rem:fu!=null&&usable!=null?usable-taxi-tfuel:null};
+    R[i]={cp:r.cp||'',alt:num(v.alt),wd,ws,cas:num(h.cas),tas,gph,tc,va,dv,dist,wca,th,mh,ch,mc,gs,ete,fu,cum,tmin,eta:ete!=null&&offMin!=null?(offMin+tmin)%1440:null,ata:r.ata||'',rem:fu!=null&&usable!=null?usable-taxi-tfuel:null};
   });
   R.forEach((x,i)=>{if(i&&x){x.drem=x.dist?cum-x.cum:null;setT('drem'+i,x.dist?+Math.max(cum-x.cum,0).toFixed(1):'')}});
   setT('tRem0',cum?+cum.toFixed(1):'');setT('tOff',h.off||'');
@@ -524,16 +527,16 @@ const STEPS=[
        (fit?`<span class="ok">${L.alt.toLocaleString()} ft fits 91.159.</span>`:`<span class="bad">${L.alt.toLocaleString()} ft does not fit</span> (fine only while climbing or descending, or at or below 3,000 ft AGL).`)+'</p>'}
    else o+='<p>Fill TC and variation to check the 91.159 altitude.</p>';return o}},
 {t:'Airspeed and fuel flow from the POH',g:'spd',cols:['cas','tas','gph'],leg:true,goto:[['#fqbox','Show the altimeter setting'],['#interp','How to interpolate']],
- get:['POH airspeed calibration: indicated airspeed → calibrated (KCAS).','Altimeter setting: from ATIS, AWOS or the METAR (A2993 means 29.93 inHg), or your briefing. Write it in the airport advisories box.','Pressure altitude = your altitude + (29.92 − altimeter setting) × 1,000. In the airplane: set 29.92 in the altimeter window and read it.','E6B: KCAS with pressure altitude and temperature → true airspeed (KTAS). The POH charts use pressure altitude too.','POH cruise chart: fuel flow (GPH) for your power setting. The climb leg uses the climb chart.'],
- fill:'CAS, TAS and GPH on every leg. GPH repeats down the page until you change it.',
+ get:['POH airspeed calibration: cruise indicated airspeed → calibrated (KCAS). It goes once in the box under CAS.','Altimeter setting: from ATIS, AWOS or the METAR (A2993 means 29.93 inHg), or your briefing. Write it in the airport advisories box.','Pressure altitude = your altitude + (29.92 − altimeter setting) × 1,000. In the airplane: set 29.92 in the altimeter window and read it.','E6B: KCAS with pressure altitude and temperature → true airspeed (KTAS), one box per leg. The POH charts use pressure altitude too.','POH cruise chart: TAS and fuel flow (GPH) for your power setting. The sample uses the standard temperature column to keep it simple. The climb leg uses the climb chart.'],
+ fill:'CAS once, in the box under the CAS heading. Then one TAS box on each leg: cruise TAS repeats down the page, so only the climb and descent legs need their own. GPH repeats the same way.',
  work:(L,i)=>{if(!need(L,['cas','tas','alt']))return NOLEG;const e=L.cas*(1+.02*L.alt/1000);
    const st=i===lastUsed()?num(S.fq.a7)??num(S.fq.d7):num(S.fq.d7)??num(S.fq.a7),pa=st!=null&&st>25&&st<33?Math.round(L.alt+(29.92-st)*1000):null;
-   return `<p>${esc(legName(i))}: ${L.cas} KCAS at ${L.alt.toLocaleString()} ft.</p>${pa!=null?`<p>Pressure altitude: ${L.alt.toLocaleString()} + (29.92 − ${st.toFixed(2)}) × 1,000 = ${L.alt.toLocaleString()} ${pa<L.alt?'−':'+'} ${Math.abs(pa-L.alt)} = <b>${pa.toLocaleString()} ft</b>. Use it with the temperature on the E6B.</p>`:'<p>Pressure altitude: enter the altimeter setting in the airport advisories box to see it worked out.</p>'}<p>Quick check (TAS about 2% more per 1,000 ft): ${L.cas} × (1 + 0.02 × ${(L.alt/1000).toFixed(1)}) ≈ <b>${r0(e)} KTAS</b>. Logged from the E6B and POH: <b>${L.tas} KTAS</b>${Math.abs(e-L.tas)>6?' (big gap: recheck the E6B)':''}. Fuel flow ${L.gph??'–'} GPH.</p>`}},
+   return `<p>${esc(legName(i))}: cruise ${L.cas} KCAS, ${L.alt.toLocaleString()} ft.</p>${pa!=null?`<p>Pressure altitude: ${L.alt.toLocaleString()} + (29.92 − ${st.toFixed(2)}) × 1,000 = ${L.alt.toLocaleString()} ${pa<L.alt?'−':'+'} ${Math.abs(pa-L.alt)} = <b>${pa.toLocaleString()} ft</b>. Use it with the temperature on the E6B.</p>`:'<p>Pressure altitude: enter the altimeter setting in the airport advisories box to see it worked out.</p>'}<p>Quick check (TAS about 2% more per 1,000 ft): ${L.cas} × (1 + 0.02 × ${(L.alt/1000).toFixed(1)}) ≈ <b>${r0(e)} KTAS</b>. Logged from the E6B and POH: <b>${L.tas} KTAS</b>${Math.abs(e-L.tas)>6?' (far from the cruise check: normal on a climb or descent leg flown at another speed, otherwise recheck the E6B)':''}. Fuel flow ${L.gph??'–'} GPH.</p>`}},
 {t:'Top of climb (TOC) and top of descent (TOD)',g:'tod',cols:['cp','dist','alt'],
  get:['TOC: the POH time, fuel and distance to climb chart. The distance is your TOC leg.','TOD: cruise altitude minus pattern altitude, divided by your descent rate, gives the minutes. Minutes × groundspeed ÷ 60 gives the distance.','Pattern altitude is the TPA in the Chart Supplement, or 1,000 ft above the field if none is listed. 500 fpm is a common descent rate (a technique, not an FAA figure).'],
  fill:'A TOC box after the departure airport and a TOD box before the destination, each with its leg distance. The last leg’s altitude is the destination’s pattern altitude, rounded to the nearest hundred. The published TPA goes in the airport frequencies.',
  work:()=>{let o='';const ti=R.findIndex((x,i)=>i>0&&x&&/^TOC/i.test(x.cp));
-   if(ti>0){const L=R[ti];o+=`<p><b>TOC:</b> ${L.dist??'–'} NM from ${esc(prevName(ti))}, climbing at ${L.cas??'–'} KCAS, ${L.gph??'–'} GPH${L.ete!=null?`: ${r0(L.ete)} min and ${f1(L.fu??0)} gal with this wind`:''}.</p>`}else o+='<p>No TOC line yet: add one after the start airport.</p>';
+   if(ti>0){const L=R[ti];o+=`<p><b>TOC:</b> ${L.dist??'–'} NM from ${esc(prevName(ti))}, climbing at ${L.tas??'–'} KTAS, ${L.gph??'–'} GPH${L.ete!=null?`: ${r0(L.ete)} min and ${f1(L.fu??0)} gal with this wind`:''}.</p>`}else o+='<p>No TOC line yet: add one after the start airport.</p>';
    const di=R.findIndex((x,i)=>i>0&&x&&/^TOD/i.test(x.cp));let de=-1;for(let j=R.length-1;j>di;j--)if(R[j]){de=j;break}
    if(di>0&&de>di&&R[di].alt!=null&&(num(S.fq.a5)??R[de].alt)!=null){const fe=num(S.fq.a5)??R[de].alt,tpa=num(S.fq.a9),la=R[de].alt,useLeg=la!=null&&fe!=null&&la>fe,pat=useLeg?la:tpa??fe+1000,ft=R[di].alt-pat,mn=ft/500,gs=R[de].gs;
      o+=`<p><b>TOD:</b> ${R[di].alt.toLocaleString()} − ${pat.toLocaleString()} (${useLeg?'the last leg’s altitude'+(tpa!=null&&tpa!==la?': the '+tpa.toLocaleString()+' ft pattern altitude, rounded':''):tpa!=null?'pattern altitude from the Chart Supplement':'pattern: '+fe.toLocaleString()+' + 1,000; no TPA entered'}) = ${ft.toLocaleString()} ft ÷ 500 fpm = <b>${f1(mn)} min</b>.`+
@@ -694,11 +697,11 @@ function gAlt(L){const w0=W(),r=Math.min(w0*.3,100),ht=Math.round(2*r+150),[x,w]
     [fits?C.ok:C.bad,`This leg: MC ${d3(m)}° at ${L.alt.toLocaleString()} ft ${fits?'fits':'does not fit'}`]]);
   txt(x,'Above 3,000 ft AGL in level cruise (91.159)',12,ht-12,{c:C.mut,f:F(11,500)})}
 
-function gSpd(L){const w0=W(),ht=200,[x,w]=cv(ht);if(!L||!need(L,['cas','tas','alt']))return empty(x,w,ht,'Fill KCAS, KTAS and altitude for this leg');
-  const est=L.cas*(1+.02*L.alt/1000),rows=[['KCAS (POH airspeed calibration)',L.cas,C.ink],[`Rule of thumb: +2% per 1,000 ft`,est,C.mut],['KTAS logged (E6B with PA and OAT)',L.tas,C.mag]],mx=Math.max(...rows.map(r=>r[1]))*1.12;
+function gSpd(L){const w0=W(),ht=200,[x,w]=cv(ht);if(!L||!need(L,['cas','tas','alt']))return empty(x,w,ht,'Fill the CAS box, and the TAS and altitude for this leg');
+  const est=L.cas*(1+.02*L.alt/1000),rows=[['Cruise KCAS (POH airspeed calibration)',L.cas,C.ink],[`Rule of thumb: +2% per 1,000 ft`,est,C.mut],['KTAS logged (E6B with PA and OAT)',L.tas,C.mag]],mx=Math.max(...rows.map(r=>r[1]))*1.12;
   rows.forEach(([l,v,col],k)=>{const y=14+k*60;txt(x,fit(x,l,w-24),12,y,{f:F(13),c:col});rrect(x,12,y+12,(w-80)*v/mx,22,5);x.fillStyle=col;x.fill();
     txt(x,`${r0(v)} kt`,18+(w-80)*v/mx,y+23,{f:FC(19),c:col})});
-  x.font=F(11,500);txt(x,fit(x,`Thinner air at ${L.alt.toLocaleString()} ft: ${r0(L.tas-L.cas)} kt faster than the indicator shows`,w-24),12,ht-10,{c:C.mut,f:F(11,500)})}
+  x.font=F(11,500);txt(x,fit(x,L.tas>=L.cas?`Thinner air at ${L.alt.toLocaleString()} ft: ${r0(L.tas-L.cas)} kt faster than the indicator shows`:'This leg is flown slower than cruise (a climb or descent leg)',w-24),12,ht-10,{c:C.mut,f:F(11,500)})}
 
 function gWind(L){const w0=W(),wide=w0>=600,triH=wide?400:Math.round(Math.min(420,Math.max(340,w0*.9))),compH=wide?0:270,ht=triH+compH,[x,w]=cv(ht);
   if(!L||!need(L,['tc','tas','wd','th','gs']))return empty(x,w,ht,T.wi&&L&&L.tc!=null?'Wind too strong for this airspeed':'Enter TC, KTAS and wind to draw the wind triangle');
