@@ -282,7 +282,8 @@ a.lnk{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;bord
     <div><b>CH</b>, compass heading: MH ± deviation. This is what you steer.</div>
     <div><b>MC</b>, magnetic course: TC ± variation. Use it for the 91.159 cruising altitude.</div>
     <div><b>CAS / TAS</b>: CAS goes once in the box under its heading; each leg has one TAS box. IAS → <b>KCAS</b> (POH airspeed calibration) → <b>KTAS</b> on the E6B with pressure altitude and OAT. Pressure altitude = altitude + (29.92 − altimeter setting) × 1,000; the altimeter setting comes from ATIS, AWOS or the METAR. Cruise: check the KTAS against the POH cruise chart. Grey italic numbers are repeated from the row above.</div>
-    <div><b>GS</b>: TAS corrected for the wind (E6B). ETE = distance ÷ GS.</div>
+    <div><b>GS</b>: TAS corrected for the wind (E6B).</div>
+    <div><b>ETE</b>, leg time: leg distance ÷ GS × 60 = minutes. 26.7 NM at 71 kt is 23 min.</div>
     <div><b>Fuel</b>: ETE × GPH. Reserve: day 30 min, night 45 min (91.151).</div>
     <div><b>ETA</b>: time off + ETE, in local time. The flight plan (box 13) still needs UTC (Zulu): the app converts your local time off for you, using this device’s time zone and the date above.</div>
   </div>
@@ -310,7 +311,7 @@ a.lnk{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;bord
     <li><b>Flight plan:</b> FAA Form 7233-4 and AIM chapter 5, section 1.</li>
     <li><b>Weather:</b> a Flight Service briefing (1-800-WX-BRIEF), the FAA’s briefing service, and the weather products described in AIM chapter 7, section 1, such as the Graphical Forecasts for Aviation. The winds aloft link opens that forecast on aviationweather.gov, the National Weather Service site the AIM points to; the FAA has no winds aloft page of its own, and the old text tables have been retired.</li>
     <li><b>Airplane numbers:</b> speeds, fuel flow, usable fuel and climb figures come from the airplane’s own POH. No FAA publication carries them.</li>
-    <li><b>Technique, not an FAA figure:</b> the 500 fpm planning descent. Pattern altitude comes from the Chart Supplement; where none is listed, AC 90-66 recommends 1,000 ft above the field.</li>
+    <li><b>Technique, not an FAA figure:</b> the 1,000 fpm planning descent. Pattern altitude comes from the Chart Supplement; where none is listed, AC 90-66 recommends 1,000 ft above the field.</li>
   </ul>
 
 </main>
@@ -342,8 +343,8 @@ const SAMPLE={tz:'local',h:{ident:'N66589',type:'C150',date:'2026-12-04',pilot:'
         {cp:'Salem (KSLE)',alt:'3500',wd:'186',ws:'24',temp:'1°C',tas:'95',gph:'4.7',tc:'182',var:'15E',dev:'0',dist:'26.7'},
         {cp:'Albany (S12)',alt:'3500',wd:'191',ws:'25',temp:'1°C',tas:'95',gph:'4.7',tc:'189',var:'15E',dev:'0',dist:'16.5'},
         {cp:'Harrisburg (town)',vid:'EUG',vfq:'112.9',alt:'3500',wd:'198',ws:'26',temp:'1°C',tas:'95',gph:'4.7',tc:'192',var:'15E',dev:'0',dist:'22.4'},
-        {cp:'TOD',alt:'3500',wd:'203',ws:'26',temp:'1°C',tas:'95',gph:'4.7',tc:'193',var:'15E',dev:'0',dist:'4.2'},
-        {cp:'Eugene (KEUG)',alt:'1200',wd:'203',ws:'26',temp:'4°C',tas:'89',gph:'4.7',tc:'193',var:'15E',dev:'0',dist:'4.9'}],
+        {cp:'TOD',alt:'3500',wd:'203',ws:'26',temp:'1°C',tas:'95',gph:'4.7',tc:'193',var:'15E',dev:'0',dist:'6.7'},
+        {cp:'Eugene (KEUG)',alt:'1200',wd:'203',ws:'26',temp:'4°C',tas:'89',gph:'4.7',tc:'193',var:'15E',dev:'0',dist:'2.4'}],
   fq:{d0:'127.65',d1:'121.7',d2:'119.3',d3:'Portland App 126.0',d4:'1-800-WX-BRIEF',d5:'208',d7:'29.93',d8:'100/04',d9:'1208',d10:'119.3',d11:'122.95',d13:'OVC041 10SM',
       a0:'125.225',a1:'121.7',a2:'118.9 / 124.15',a3:'Cascade App 119.6',a4:'McMinnville Radio 122.3',a5:'374',a7:'29.91',a8:'140/08',a9:'1174',a10:'118.9',a11:'122.95',a13:'OVC047 10SM -RA'},
   fp:{f19c:'ELT'},
@@ -362,6 +363,7 @@ if(S.h&&S.h.dep==='Hillsboro (KHIO)'&&S.rows[1]&&S.rows[1].cp==='TOC 3,500 (clim
 {const cs=S.rows.map(r=>parseFloat(r&&r.cas)).filter(v=>!isNaN(v));if(cs.length){if(!S.h.cas)S.h.cas=String(Math.max(...cs));S.rows.forEach(r=>{if(r)delete r.cas})}}
 if(S.h&&S.h.ident==='N66589'&&S.h.dep==='Hillsboro (KHIO)'&&S.rows[7]&&S.rows[7].cp==='Eugene (KEUG)'&&S.rows[2]){
   if(String(S.wx||'').startsWith('Sample weather, Dec 4, 2026.')&&!S.wx.includes('Cruise (POH'))S.wx=SAMPLE.wx}
+if(S.h&&S.h.ident==='N66589'&&S.rows[6]&&S.rows[6].cp==='TOD'&&S.rows[6].dist==='4.2'&&S.rows[7]&&S.rows[7].cp==='Eugene (KEUG)'&&S.rows[7].dist==='4.9'){S.rows[6].dist='6.7';S.rows[7].dist='2.4'}
 const pad=()=>{while(S.rows.length<9)S.rows.push({})};pad();
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const $=id=>document.getElementById(id);
@@ -538,13 +540,13 @@ const STEPS=[
    const st=i===lastUsed()?num(S.fq.a7)??num(S.fq.d7):num(S.fq.d7)??num(S.fq.a7),pa=st!=null&&st>25&&st<33?Math.round(L.alt+(29.92-st)*1000):null;
    return `<p>${esc(legName(i))}: cruise ${L.cas} KCAS, ${L.alt.toLocaleString()} ft.</p>${pa!=null?`<p>Pressure altitude: ${L.alt.toLocaleString()} + (29.92 − ${st.toFixed(2)}) × 1,000 = ${L.alt.toLocaleString()} ${pa<L.alt?'−':'+'} ${Math.abs(pa-L.alt)} = <b>${pa.toLocaleString()} ft</b>. Use it with the temperature on the E6B.</p>`:'<p>Pressure altitude: enter the altimeter setting in the airport advisories box to see it worked out.</p>'}<p>Quick check (TAS about 2% more per 1,000 ft): ${L.cas} × (1 + 0.02 × ${(L.alt/1000).toFixed(1)}) ≈ <b>${r0(e)} KTAS</b>. Logged from the E6B and POH: <b>${L.tas} KTAS</b>${Math.abs(e-L.tas)>6?' (far from the cruise check: normal on a climb or descent leg flown at another speed, otherwise recheck the E6B)':''}.</p>`}},
 {t:'Top of climb (TOC) and top of descent (TOD)',g:'tod',cols:['cp','dist','alt'],
- get:['TOC: the POH time, fuel and distance to climb chart. The distance is your TOC leg.','TOD: cruise altitude minus pattern altitude, divided by your descent rate, gives the minutes. Minutes × groundspeed ÷ 60 gives the distance.','Pattern altitude is the TPA in the Chart Supplement, or 1,000 ft above the field if none is listed. 500 fpm is a common descent rate (a technique, not an FAA figure).'],
+ get:['TOC: the POH time, fuel and distance to climb chart. The distance is your TOC leg.','TOD: cruise altitude minus pattern altitude, divided by your descent rate, gives the minutes. Minutes × groundspeed ÷ 60 gives the distance.','Pattern altitude is the TPA in the Chart Supplement, or 1,000 ft above the field if none is listed. This app plans the descent at 1,000 fpm (a technique, not an FAA figure).'],
  fill:'A TOC box after the departure airport and a TOD box before the destination, each with its leg distance. The last leg’s altitude is the destination’s pattern altitude, rounded to the nearest hundred. The published TPA goes in the airport frequencies.',
  work:()=>{let o='';const ti=R.findIndex((x,i)=>i>0&&x&&/^TOC/i.test(x.cp));
    if(ti>0){const L=R[ti];o+=`<p><b>TOC:</b> ${L.dist??'–'} NM from ${esc(prevName(ti))}, climbing at ${L.tas??'–'} KTAS${L.ete!=null?`: ${r0(L.ete)} min with this wind`:''}.</p>`}else o+='<p>No TOC line yet: add one after the start airport.</p>';
    const di=R.findIndex((x,i)=>i>0&&x&&/^TOD/i.test(x.cp));let de=-1;for(let j=R.length-1;j>di;j--)if(R[j]){de=j;break}
-   if(di>0&&de>di&&R[di].alt!=null&&(num(S.fq.a5)??R[de].alt)!=null){const fe=num(S.fq.a5)??R[de].alt,tpa=num(S.fq.a9),la=R[de].alt,useLeg=la!=null&&fe!=null&&la>fe,pat=useLeg?la:tpa??fe+1000,ft=R[di].alt-pat,mn=ft/500,gs=R[de].gs;
-     o+=`<p><b>TOD:</b> ${R[di].alt.toLocaleString()} − ${pat.toLocaleString()} (${useLeg?'the last leg’s altitude'+(tpa!=null&&tpa!==la?': the '+tpa.toLocaleString()+' ft pattern altitude, rounded':''):tpa!=null?'pattern altitude from the Chart Supplement':'pattern: '+fe.toLocaleString()+' + 1,000; no TPA entered'}) = ${ft.toLocaleString()} ft ÷ 500 fpm = <b>${f1(mn)} min</b>.`+
+   if(di>0&&de>di&&R[di].alt!=null&&(num(S.fq.a5)??R[de].alt)!=null){const fe=num(S.fq.a5)??R[de].alt,tpa=num(S.fq.a9),la=R[de].alt,useLeg=la!=null&&fe!=null&&la>fe,pat=useLeg?la:tpa??fe+1000,ft=R[di].alt-pat,mn=ft/1000,gs=R[de].gs;
+     o+=`<p><b>TOD:</b> ${R[di].alt.toLocaleString()} − ${pat.toLocaleString()} (${useLeg?'the last leg’s altitude'+(tpa!=null&&tpa!==la?': the '+tpa.toLocaleString()+' ft pattern altitude, rounded':''):tpa!=null?'pattern altitude from the Chart Supplement':'pattern: '+fe.toLocaleString()+' + 1,000; no TPA entered'}) = ${ft.toLocaleString()} ft ÷ 1,000 fpm = <b>${f1(mn)} min</b>.`+
        (gs?` At ${r0(gs)} kt groundspeed: ${r0(gs)} × ${f1(mn)} ÷ 60 = <b>${f1(gs*mn/60)} NM</b> before ${esc(R[de].cp||'the destination')} (the log has ${R[de].dist??'–'} NM).`:'')+'</p>'}
    else o+='<p>For TOD: add a TOD line before the destination, and the destination’s field elevation in its Alt cell.</p>';return o}},
 {t:'Wind triangle: WCA, true heading and groundspeed',cols:['wca','th','gs'],leg:true,wt:true,g:'wind',
@@ -561,9 +563,9 @@ const STEPS=[
  work:(L,i)=>{if(!need(L,['th','va','mh']))return NOLEG;const vs=L.va<0?'− '+Math.abs(L.va)+'° (E)':'+ '+L.va+'° (W)';
    return `<p>${esc(legName(i))}: TH ${deg(L.th)} ${vs} = MH <b>${deg(L.mh)}</b>${L.ch!=null?`; MH ${L.dv<0?'−':'+'} ${Math.abs(L.dv)}° deviation = CH <b>${deg(L.ch)}</b> (what you steer)`:''}.</p>
    <p>MC = TC ${deg(L.tc)} ${vs} = <b>${deg(L.mc)}</b> (for the 91.159 altitude).</p>`}},
-{t:'Time: ETE, ETA and ATA',g:'time',cols:['ete','eta','ate','ata','gsa'],leg:true,
- get:['Distance and groundspeed give the time for each leg.','In flight: note the clock as you pass each checkpoint.'],
- fill:'ETE and ETA fill themselves in. In flight, write the actual time en route (ATE) and arrival time (ATA) underneath and compare.',
+{t:'Leg time (ETE), ETA and ATA',g:'time',cols:['ete','eta','ate','ata','gsa'],leg:true,
+ get:['Leg time (ETE) = leg distance ÷ groundspeed × 60. The answer is in minutes.','On the E6B: set the speed arrow on the groundspeed, find the distance on the outer scale and read the minutes under it.','ETA = time off + every leg time so far. The total time is all the leg times added up.','In flight: note the clock as you pass each checkpoint.'],
+ fill:'The leg time (ETE) and ETA fill themselves in from the leg distance and groundspeed. In flight, write the actual time en route (ATE) and arrival time (ATA) underneath and compare.',
  work:(L,i)=>{if(!need(L,['dist','gs','ete']))return NOLEG;let o=`<p>${esc(legName(i))}: ETE = ${L.dist} NM ÷ ${r0(L.gs)} kt × 60 = <b>${f1(L.ete)} min</b>.</p>`;
    if(L.eta!=null){o+=`<p>ETA = time off ${esc(S.h.off)} + ${r0(L.tmin)} min en route = <b>${hhmm(L.eta)}</b> local.</p>`;const a=tMin(L.ata);
      if(a!=null){const d=((a-r0(L.eta))%1440+2160)%1440-720;o+=`<p>ATA ${esc(L.ata)}: <span class="${d>0?'bad':'ok'}">${d===0?'right on time':Math.abs(d)+' min '+(d>0?'behind':'ahead')}</span>. Later ETAs move by the same amount; check the fuel.</p>`}
