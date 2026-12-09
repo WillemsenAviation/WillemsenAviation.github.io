@@ -268,7 +268,7 @@ a.lnk{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;bord
   <aside class="box" id="fqbox"><div class="fq" id="freq"></div><p class="note noprint" style="margin:10px 0 0">Take frequencies, field elevation and pattern altitude from the current FAA Chart Supplement. The sample uses the Northwest edition effective 29 Oct to 24 Dec 2026.</p></aside>
   </div>
   <div class="bar noprint" style="margin:10px 0 0"><button id="bAdd">Add checkpoint</button></div>
-  <p class="note noprint">Each leg is two lines: the top line is planned, and the bottom line holds the corrections and what really happened. Variation: type 7E or 10W. Deviation: type +2 or −2 from the card. GPH repeats down the page, so type the climb rate on the climb leg and the cruise rate on the next. Winds aloft come from your Flight Service briefing or the winds in the Graphical Forecasts for Aviation (GFA). They are from true north, so the wind correction is worked on the true course first.</p>
+  <p class="note noprint">Each leg is two lines: the top line is planned, and the bottom line holds the corrections and what really happened. Variation: type 7E or 10W. Deviation: type 2E or 2W, or +2 or −2 from the card. East is subtracted, west is added. GPH repeats down the page, so type the climb rate on the climb leg and the cruise rate on the next. Winds aloft come from your Flight Service briefing or the winds in the Graphical Forecasts for Aviation (GFA). They are from true north, so the wind correction is worked on the true course first.</p>
 
   <details class="fold noprint" id="key">
   <summary>Where each number comes from</summary>
@@ -368,7 +368,7 @@ const $=id=>document.getElementById(id);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const num=v=>{const n=parseFloat(String(v).replace('−','-'));return isFinite(n)?n:null};
 const d3=a=>String(Math.round(((a%360)+360)%360)||360).padStart(3,'0');
-const parseVar=v=>{if(v==null||v==='')return null;const m=String(v).trim().toUpperCase().match(/^([+-]?\d+(\.\d+)?)\s*([EW])?$/);if(!m)return null;const n=Math.abs(+m[1]);return m[3]==='E'?-n:m[3]==='W'?n:+m[1]};
+const parseVar=v=>{if(v==null||v==='')return null;const m=String(v).trim().toUpperCase().replace(/[−–]/g,'-').replace(/°/g,'').match(/^([+-]?\d+(\.\d+)?)\s*([EW])?$/);if(!m)return null;const n=Math.abs(+m[1]);return m[3]==='E'?-n:m[3]==='W'?n:+m[1]};
 const hhmm=min=>{if(min==null||!isFinite(min))return '';const t=Math.round(min);return String(Math.floor(t/60)).padStart(2,'0')+String(t%60).padStart(2,'0')};
 const hm=min=>{if(min==null||!isFinite(min))return '–';const t=Math.round(min);return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
 
@@ -434,7 +434,7 @@ function calc(){
     const v={};INH.forEach(k=>{v[k]=(r[k]!==undefined&&r[k]!=='')?r[k]:prev[k]});
     INH.forEach(k=>ph(i,k,(r[k]===undefined||r[k]==='')&&v[k]!=null?v[k]:''));
     prev=v;
-    const tc=num(v.tc),wd=num(v.wd),ws=num(v.ws)||0,tas=num(v.tas),gph=num(v.gph),va=parseVar(v.var),dv=num(v.dev),dist=num(r.dist);
+    const tc=num(v.tc),wd=num(v.wd),ws=num(v.ws)||0,tas=num(v.tas),gph=num(v.gph),va=parseVar(v.var),dv=parseVar(v.dev),dist=num(r.dist);
     let wca=null,th=null,gs=null,mh=null,ch=null,mc=null,ete=null,fu=null;
     if(tc!=null&&tas){const d=((wd??0)-tc)*Math.PI/180,x=ws*Math.sin(d)/tas;
       if(Math.abs(x)<1){wca=Math.asin(x)*180/Math.PI;th=tc+wca;gs=tas*Math.cos(wca*Math.PI/180)-ws*Math.cos(d)}}
@@ -557,7 +557,7 @@ const STEPS=[
    <p>GS = ${L.tas} × cos ${r0(w)}° ${hw>=0?'−':'+'} ${f1(Math.abs(hw))} = <b>${r0(L.gs)} kt</b>.</p>${T.wi?'<p><b>What-if wind</b>: the log itself is unchanged.</p>':''}`}},
 {t:'Magnetic and compass heading',g:'hdg',cols:['var','mh','dev','ch'],leg:true,goto:[['#basics','The basics: variation and deviation']],
  get:['Variation: the dashed magenta line on the sectional nearest the leg.','Deviation: the compass card in the airplane.','East is least (subtract), west is best (add).'],
- fill:'Var. (like 15E or 10W) and Dev. (like +2 or −2) on the bottom line of every leg.',
+ fill:'Var. (like 15E or 10W) and Dev. (like 2E, 2W, +2 or −2) on the bottom line of every leg. East is subtracted and west is added for both. A number with no letter is added, so type −2 to subtract.',
  work:(L,i)=>{if(!need(L,['th','va','mh']))return NOLEG;const vs=L.va<0?'− '+Math.abs(L.va)+'° (E)':'+ '+L.va+'° (W)';
    return `<p>${esc(legName(i))}: TH ${deg(L.th)} ${vs} = MH <b>${deg(L.mh)}</b>${L.ch!=null?`; MH ${L.dv<0?'−':'+'} ${Math.abs(L.dv)}° deviation = CH <b>${deg(L.ch)}</b> (what you steer)`:''}.</p>
    <p>MC = TC ${deg(L.tc)} ${vs} = <b>${deg(L.mc)}</b> (for the 91.159 altitude).</p>`}},
