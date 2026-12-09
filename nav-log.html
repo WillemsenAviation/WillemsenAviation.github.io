@@ -336,17 +336,17 @@ const INH=['alt','wd','ws','temp','cas','tas','gph','tc','var','dev'];
 const blank=()=>({tz:'local',h:{rule:'day'},rows:Array.from({length:9},()=>({})),fq:{},fp:{},wx:'',alts:''});
 const SAMPLE={tz:'local',h:{ident:'N66589',type:'C150',date:'2026-12-04',pilot:'',dep:'Hillsboro (KHIO)',dest:'Eugene (KEUG)',off:'2000',usable:'22.5',taxi:'0.8',rule:'night'},
   rows:[{cp:'Hillsboro (KHIO)',alt:'208'},
-        {cp:'TOC 3,500 (climb)',vid:'UBG',vfq:'117.4',route:'Direct',alt:'3500',wd:'182',ws:'24',cas:'65',tas:'66',gph:'8',tc:'186',var:'15E',dev:'0',dist:'4.2'},
+        {cp:'TOC 3,500 (climb)',vid:'UBG',vfq:'117.4',alt:'3500',wd:'182',ws:'24',temp:'+5',cas:'65',tas:'66',gph:'8',tc:'186',var:'15E',dev:'0',dist:'4.2'},
         {cp:'UBG Newberg VOR',alt:'3500',wd:'182',ws:'24',temp:'+1',cas:'91',tas:'95',gph:'4.7',tc:'186',var:'15E',dev:'0',dist:'7.2'},
-        {cp:'Salem (KSLE)',alt:'3500',wd:'186',ws:'24',cas:'91',tas:'95',gph:'4.7',tc:'182',var:'15E',dev:'0',dist:'26.7'},
-        {cp:'Albany (S12)',alt:'3500',wd:'191',ws:'25',cas:'91',tas:'95',gph:'4.7',tc:'189',var:'15E',dev:'0',dist:'16.5'},
-        {cp:'Harrisburg (town)',vid:'EUG',vfq:'112.9',alt:'3500',wd:'198',ws:'26',cas:'91',tas:'95',gph:'4.7',tc:'192',var:'15E',dev:'0',dist:'22.4'},
-        {cp:'TOD',alt:'3500',wd:'203',ws:'26',cas:'91',tas:'95',gph:'4.7',tc:'193',var:'15E',dev:'0',dist:'4.2'},
-        {cp:'Eugene (KEUG)',alt:'1200',wd:'203',ws:'26',cas:'87',tas:'89',gph:'4.7',tc:'193',var:'15E',dev:'0',dist:'4.9'}],
+        {cp:'Salem (KSLE)',alt:'3500',wd:'186',ws:'24',temp:'+1',cas:'91',tas:'95',gph:'4.7',tc:'182',var:'15E',dev:'0',dist:'26.7'},
+        {cp:'Albany (S12)',alt:'3500',wd:'191',ws:'25',temp:'+1',cas:'91',tas:'95',gph:'4.7',tc:'189',var:'15E',dev:'0',dist:'16.5'},
+        {cp:'Harrisburg (town)',vid:'EUG',vfq:'112.9',alt:'3500',wd:'198',ws:'26',temp:'+1',cas:'91',tas:'95',gph:'4.7',tc:'192',var:'15E',dev:'0',dist:'22.4'},
+        {cp:'TOD',alt:'3500',wd:'203',ws:'26',temp:'+1',cas:'91',tas:'95',gph:'4.7',tc:'193',var:'15E',dev:'0',dist:'4.2'},
+        {cp:'Eugene (KEUG)',alt:'1200',wd:'203',ws:'26',temp:'+4',cas:'87',tas:'89',gph:'4.7',tc:'193',var:'15E',dev:'0',dist:'4.9'}],
   fq:{d0:'127.65',d1:'121.7',d2:'119.3',d3:'Portland App 126.0',d4:'1-800-WX-BRIEF',d5:'208',d7:'29.93',d8:'100/04',d9:'1208',d10:'119.3',d11:'122.95',d13:'OVC041 10SM',
       a0:'125.225',a1:'121.7',a2:'118.9 / 124.15',a3:'Cascade App 119.6',a4:'McMinnville Radio 122.3',a5:'374',a7:'29.91',a8:'140/08',a9:'1174',a10:'118.9',a11:'122.95',a13:'OVC047 10SM -RA'},
   fp:{f19c:'ELT'},
-  wx:"Sample weather, Dec 4, 2026.\nCeilings: overcast about 4,100 ft above the ground at Hillsboro and Salem, 4,700 ft with light rain at Eugene. Visibility 10 miles.\nWinds aloft at 3,000 ft: from 182–203° at 24–26 kt, a headwind.\nHazard: icing in the clouds above about 4,000 ft. Stay below them at 3,500.",
+  wx:"Sample weather, Dec 4, 2026.\nCeilings: overcast about 4,100 ft above the ground at Hillsboro and Salem, 4,700 ft with light rain at Eugene. Visibility 10 miles.\nWinds aloft at 3,000 ft: from 182–203° at 24–26 kt, a headwind.\nTemperature: 9°C on the ground at Hillsboro, about +1°C at 3,500 ft.\nHazard: icing in the clouds above about 4,000 ft. Stay below them at 3,500.",
   alts:'Salem (KSLE), Albany (S12), Corvallis (KCVO)'};
 let S; try{S=location.hash==='#blank'?blank():(JSON.parse(localStorage.getItem(KEY))||SAMPLE)}catch(e){S=SAMPLE}
 S=JSON.parse(JSON.stringify(S));
@@ -355,7 +355,9 @@ if(S.tz!=='local'){if(S.h&&S.h.off==='0400'&&S.h.dep==='Hillsboro (KHIO)'){S.h.o
 if(S.fq&&S.fq.d3==='Portland App 118.1'&&S.fq.a2==='118.9'&&S.h&&S.h.dep==='Hillsboro (KHIO)'){Object.assign(S.fq,SAMPLE.fq);if(String(S.wx||'').startsWith('Snapshot Dec 4, 2026 (aviationweather.gov)'))S.wx=SAMPLE.wx;
   if(S.rows[6]&&S.rows[6].cp==='TOD'&&S.rows[6].dist==='4.7'&&S.rows[7]&&S.rows[7].dist==='4.4'){S.rows[6].dist='4.2';S.rows[7].dist='4.9'}}
 if(String(S.wx||'').startsWith('Sample weather snapshot, Dec 4, 2026.\nMETARs 0353'))S.wx=SAMPLE.wx;
-if(S.h&&S.h.dep==='Hillsboro (KHIO)'&&S.rows[7]&&S.rows[7].cp==='Eugene (KEUG)'&&S.rows[7].alt==='374'){S.rows[7].alt='1200';['d10','d11','d13','a10','a11','a13'].forEach(k=>{if(!S.fq[k])S.fq[k]=SAMPLE.fq[k]});[1,2,5].forEach(i=>['vid','vfq','route','temp'].forEach(k=>{if(SAMPLE.rows[i][k]&&S.rows[i]&&!S.rows[i][k])S.rows[i][k]=SAMPLE.rows[i][k]}))}
+if(S.h&&S.h.dep==='Hillsboro (KHIO)'&&S.rows[7]&&S.rows[7].cp==='Eugene (KEUG)'&&S.rows[7].alt==='374'){S.rows[7].alt='1200';['d10','d11','d13','a10','a11','a13'].forEach(k=>{if(!S.fq[k])S.fq[k]=SAMPLE.fq[k]});[1,2,5].forEach(i=>['vid','vfq','temp'].forEach(k=>{if(SAMPLE.rows[i][k]&&S.rows[i]&&!S.rows[i][k])S.rows[i][k]=SAMPLE.rows[i][k]}))}
+if(S.h&&S.h.dep==='Hillsboro (KHIO)'&&S.rows[1]&&S.rows[1].cp==='TOC 3,500 (climb)'&&S.rows[7]&&S.rows[7].cp==='Eugene (KEUG)'){['+5','+1','+1','+1','+1','+1','+4'].forEach((t,i)=>{if(!S.rows[i+1].temp)S.rows[i+1].temp=t});
+  if(String(S.wx||'').startsWith('Sample weather, Dec 4, 2026.')&&!S.wx.includes('Temperature:'))S.wx=SAMPLE.wx}
 const pad=()=>{while(S.rows.length<9)S.rows.push({})};pad();
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const $=id=>document.getElementById(id);
@@ -374,7 +376,7 @@ function drawHdr(){
 }
 const inp=(i,k,lab,mode)=>`<input data-r="${i}" data-k="${k}" ${mode?`inputmode="${mode}"`:''} aria-label="${lab} leg ${i}">`;
 const legHTML=i=>`<tr class="a" data-leg="${i}">
-    <td data-c="vor">${inp(i,'vid','VOR ident')}</td><td rowspan="2" data-c="route">${inp(i,'route','course or route')}</td><td rowspan="2" data-c="alt">${inp(i,'alt','altitude','decimal')}</td>
+    <td data-c="vor">${inp(i,'vid','VOR ident')}</td><td rowspan="2" data-c="route">${inp(i,'tc','course (true course)','decimal')}</td><td rowspan="2" data-c="alt">${inp(i,'alt','altitude','decimal')}</td>
     <td data-c="wd">${inp(i,'wd','wind direction','decimal')}</td><td data-c="ws">${inp(i,'ws','wind velocity','decimal')}</td><td data-c="cas">${inp(i,'cas','calibrated airspeed','decimal')}</td>
     <td data-c="tc">${inp(i,'tc','true course','decimal')}</td><td class="c" id="th${i}" data-c="th"></td><td class="c" id="mh${i}" data-c="mh"></td><td class="c" rowspan="2" id="ch${i}" data-c="ch"></td>
     <td data-c="dist">${inp(i,'dist','leg distance','decimal')}</td><td class="c" id="gs${i}" data-c="gs"></td><td class="c" id="ete${i}" data-c="ete"></td><td class="c" id="eta${i}" data-c="eta"></td>
@@ -416,7 +418,7 @@ function toZ(off,date){const m=String(off||'').match(/^(\d{1,2})(\d{2})$/);if(!m
   return String(d.getUTCHours()).padStart(2,'0')+String(d.getUTCMinutes()).padStart(2,'0')+'Z'}
 const lastUsed=()=>{let u=0;S.rows.forEach((r,i)=>{if(COLS.some(k=>r[k]))u=i});return u};
 const setT=(id,t)=>{const e=$(id);if(e)e.textContent=t};
-const ph=(i,k,t)=>{const e=document.querySelector(`[data-r="${i}"][data-k="${k}"]`);if(e)e.placeholder=t};
+const ph=(i,k,t)=>{document.querySelectorAll(`[data-r="${i}"][data-k="${k}"]`).forEach(e=>{e.placeholder=t})};
 const CC=['wca','th','mh','ch','drem','gs','ete','eta','fu','rem'];
 function calc(){
   ensureRows();
@@ -467,7 +469,7 @@ function all(){drawHdr();drawRows();drawFreq();drawFp();calc()}
 function msg(t){$('msg').textContent=t;clearTimeout(msg.t);msg.t=setTimeout(()=>$('msg').textContent='',4000)}
 
 document.addEventListener('input',e=>{const t=e.target,d=t.dataset;
-  if(d.h)S.h[d.h]=t.value;else if(d.r!=null)S.rows[d.r][d.k]=t.value;else if(d.q)S.fq[d.q]=t.value;else if(d.p)S.fp[d.p]=t.value;
+  if(d.h)S.h[d.h]=t.value;else if(d.r!=null){S.rows[d.r][d.k]=t.value;document.querySelectorAll(`[data-r="${d.r}"][data-k="${d.k}"]`).forEach(e=>{if(e!==t)e.value=t.value})}else if(d.q)S.fq[d.q]=t.value;else if(d.p)S.fp[d.p]=t.value;
   else if(t.id==='wx')S.wx=t.value;else if(t.id==='alts')S.alts=t.value;else return;
   save();calc()});
 document.addEventListener('change',e=>{if(e.target.dataset.h){S.h[e.target.dataset.h]=e.target.value;save();calc()}});
@@ -504,13 +506,13 @@ const STEPS=[
  fill:'The boxes at the top, except fuel. Fuel comes last because it needs the flight time.',
  work:()=>{const h=S.h;
    return `<p>${esc(h.ident||'–')} ${esc(h.type||'')}, ${esc(h.dep||'–')} to ${esc(h.dest||'–')}. Off at ${esc(h.off||'–')} local${toZ(h.off,h.date)?' = '+toZ(h.off,h.date)+' (Zulu, for the flight plan)':''}.</p>`}},
-{t:'Route and checkpoints',g:'profile',cols:['cp','route','vor'],
+{t:'Route and checkpoints',g:'profile',cols:['cp','vor'],
  get:['Draw the course line on the sectional, from start to destination.','Pick checkpoints you can see from the air: towns, highways, rivers, lakes, airports.','Each stretch between two checkpoints is a leg. The next step measures it.'],
  fill:'The Check points column, in flying order: the top box is the departure airport, then TOC, checkpoints, TOD and the destination. Each box sits between two legs, just like on the paper log.',
  work:()=>{const c=R.filter(Boolean).map(x=>x.cp).filter(Boolean);return c.length?`<p>${c.map(esc).join(' → ')}</p><p>${c.length-1} legs. Diversions noted: ${esc(S.alts||'none yet')}.</p>`:'<p>No checkpoints yet.</p>'}},
-{t:'True course and distance',g:'tc',cols:['tc','dist','drem'],leg:true,goto:[['#basics','The basics: meridians and true north']],
+{t:'True course and distance',g:'tc',cols:['route','tc','dist','drem'],leg:true,goto:[['#basics','The basics: meridians and true north']],
  get:['Lay the plotter along the course line with its centre hole on a meridian near the middle of the leg. Read the true course.','Sanity check: which way are you really going? A plotter read backwards is 180° off.','Measure the leg with the plotter’s sectional scale (nautical miles).'],
- fill:'TC and the leg distance on every leg. The remaining distance counts down by itself.',
+ fill:'The true course in the Course box (it copies itself to the TC box) and the leg distance, on every leg. The remaining distance counts down by itself.',
  work:(L,i)=>need(L,['tc','dist'])?`<p>${esc(legName(i))}: TC <b>${deg(L.tc)}</b>, <b>${L.dist} NM</b>. Still to go after this leg: ${f1(L.drem??0)} NM.</p>`:NOLEG},
 {t:'Weather, cruising altitude and winds aloft',g:'alt',cols:['alt','wd','ws','temp'],leg:true,box:['#wxbox'],links:[['https://aviationweather.gov/gfa/#winds','Open the winds aloft forecast']],goto:[['#wxbox','Show the weather notes box'],['#interp','How to interpolate']],
  get:['Get a briefing from Flight Service (1-800-WX-BRIEF). Note ceilings, visibility and any hazards in the weather notes box.','Winds aloft at your altitude: direction (true) and speed, from the briefing or the winds forecast linked here. Between two levels? Interpolate.','Pick an altitude clear of clouds and terrain. Above 3,000 ft AGL (91.159): magnetic course 0–179° odd thousands + 500, 180–359° even thousands + 500.'],
