@@ -68,7 +68,7 @@ table.log{border-collapse:collapse;width:100%;min-width:1280px;font-variant-nume
 .log tr.grp th{font-size:13px;letter-spacing:.07em;text-transform:uppercase;color:var(--mut);background:var(--paper);padding:5px 4px}
 .log tr.grp th.cpH{font-size:15px;letter-spacing:0;text-transform:none;color:var(--ink)}
 .log tr.grp th+th,.log thead tr:nth-child(2) th:nth-child(1),.log thead tr:nth-child(2) th:nth-child(4),.log thead tr:nth-child(2) th:nth-child(7),.log thead tr:nth-child(2) th:nth-child(15),.log thead tr:nth-child(2) th:nth-child(17),.log thead tr:nth-child(2) th:nth-child(21),.log tbody td:nth-child(2),.log tbody td:nth-child(5),.log tbody td:nth-child(8),.log tbody td:nth-child(16),.log tbody td:nth-child(18),.log tbody td:nth-child(22){border-left:2px solid var(--mut)}
-@media screen{.log tr.spare{display:none}textarea{field-sizing:content;min-height:150px;max-height:460px}}
+@media screen{.log tr.spare{display:none}textarea{field-sizing:content;min-height:110px;max-height:460px}}
 .teach{margin:16px 0;border:2px solid var(--ink);border-radius:12px;padding:14px;background:var(--paper)}
 .teach[hidden]{display:none}
 .trow{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between}
@@ -175,18 +175,43 @@ details.fold>summary::-webkit-details-marker{display:none}details.fold>summary::
             <text x="95" y="238" text-anchor="middle" fill="var(--mut)" font-weight="500">you are here</text>
           </g>
         </svg>
-        <figcaption>The same course line has two numbers. Measured from the meridian it is 060° true; measured from where the compass points it is 045° magnetic. The airplane does not turn: only the reference changes.</figcaption>
+        <figcaption>One course line, two numbers: 060° measured from true north, 045° measured from magnetic north.</figcaption>
       </figure>
       <dl>
-        <div><dt>True north</dt><dd>The geographic North Pole, the top of the axis the earth spins on. Charts are drawn to it, so anything called “true” (true course, true heading, winds aloft) is measured from it.</dd></div>
-        <div><dt>Meridians</dt><dd>The lines of longitude. They run from pole to pole, so every one points to true north. On the sectional they are the up-and-down lines with tick marks. You lay the plotter on one to read true course. They close in toward the pole, so use the meridian nearest the middle of the leg.</dd></div>
-        <div><dt>Parallels</dt><dd>The lines of latitude, running east and west. One minute of latitude is one nautical mile, which is why the tick marks up the side of a meridian can measure distance.</dd></div>
-        <div><dt>Magnetic north</dt><dd>Where the compass points: the earth’s magnetic pole. It is not at the geographic pole, and it drifts slowly over the years.</dd></div>
-        <div><dt>Variation</dt><dd>The angle between true north and magnetic north where you are. It changes with location. The sectional shows it with dashed magenta isogonic lines; the agonic line is where it is zero. East is least (subtract), west is best (add). Because it drifts, use a current chart.</dd></div>
-        <div><dt>Why convert</dt><dd>Chart courses and forecast winds are true. Your compass, runway numbers and VOR radials are magnetic. A wind you read (METAR, TAF, winds aloft) is true; a wind you hear (tower, ATIS) is magnetic.</dd></div>
-        <div><dt>Deviation (magnetic interference)</dt><dd>The airplane’s own magnetic fields, from the engine, metal parts, radios and electrical equipment, pull the compass off magnetic north. The error is different on each heading. The compass correction card by the compass lists it (“For N steer 358”). Keep headsets, phones, flashlights and other metal away from the compass.</dd></div>
-        <div><dt>The compass in flight</dt><dd>It reads right only in straight, level, steady flight. In a turn from a northerly heading it lags and from a southerly heading it leads; on east and west headings it swings north when you speed up and south when you slow down. Read it once the airplane is settled.</dd></div>
-        <div><dt>Putting it together</dt><dd>True course ± wind correction = true heading. True heading ± variation = magnetic heading. Magnetic heading ± deviation = compass heading, the number you steer.</dd></div>
+        <div><dt>True north</dt><dd>The geographic North Pole. Charts are drawn to it, so anything called “true” is measured from it.</dd></div>
+        <div><dt>Meridians</dt><dd>The up-and-down lines on the sectional. Every one points to true north, so you lay the plotter on one to read true course.</dd></div>
+        <div><dt>Magnetic north</dt><dd>Where the compass points. It is not at the North Pole, and it drifts slowly over the years.</dd></div>
+        <div><dt>Variation</dt><dd>The angle between true north and magnetic north where you are. Read it off the dashed magenta lines on the sectional. East is least (subtract), west is best (add).</dd></div>
+        <div><dt>Deviation (magnetic interference)</dt><dd>The airplane’s own metal and electrical equipment pull the compass off a little. The compass card in the airplane tells you how much on each heading.</dd></div>
+        <div><dt>Putting it together</dt><dd>True course ± wind = true heading. ± variation = magnetic heading. ± deviation = compass heading, the number you steer.</dd></div>
+      </dl>
+    </div>
+  </details>
+  <details class="fold noprint" id="interp">
+    <summary>Interpolation: finding a number between two chart lines</summary>
+    <div class="basics">
+      <figure>
+        <svg viewBox="0 0 340 150" role="img" aria-label="Number line: 20 knots at 3,000 feet, 26 knots at 6,000 feet, so 23 knots halfway at 4,500 feet">
+          <g font-family="Inter,system-ui,sans-serif" font-size="12" font-weight="600" text-anchor="middle">
+            <line x1="40" y1="78" x2="300" y2="78" stroke="var(--ink)" stroke-width="3"/>
+            <line x1="40" y1="66" x2="40" y2="90" stroke="var(--ink)" stroke-width="3"/>
+            <line x1="300" y1="66" x2="300" y2="90" stroke="var(--ink)" stroke-width="3"/>
+            <line x1="170" y1="60" x2="170" y2="96" stroke="var(--mag)" stroke-width="4"/>
+            <text x="40" y="52" fill="var(--ink)">3,000 ft</text><text x="300" y="52" fill="var(--ink)">6,000 ft</text><text x="170" y="46" fill="var(--mag)">4,500 ft</text>
+            <text x="40" y="112" fill="var(--ink)">20 kt</text><text x="300" y="112" fill="var(--ink)">26 kt</text><text x="170" y="118" fill="var(--mag)" font-size="16">23 kt</text>
+            <text x="170" y="22" fill="var(--mut)" font-weight="500">on the chart · yours · on the chart</text>
+            <text x="170" y="140" fill="var(--mut)" font-weight="500">halfway up, so halfway between</text>
+          </g>
+        </svg>
+        <figcaption>Winds aloft example: you cruise at 4,500 ft, but the chart only gives 3,000 and 6,000.</figcaption>
+      </figure>
+      <dl>
+        <div><dt>What it is</dt><dd>Charts only list some altitudes, temperatures and weights. When yours falls between two lines, you work out the in-between number.</dd></div>
+        <div><dt>1. Find your two lines</dt><dd>The one just below yours and the one just above. Here: 3,000 ft (20 kt) and 6,000 ft (26 kt).</dd></div>
+        <div><dt>2. How far along are you?</dt><dd>4,500 ft is 1,500 ft up a 3,000 ft gap: halfway.</dd></div>
+        <div><dt>3. Go the same share of the way</dt><dd>The answers differ by 6 kt. Half of 6 is 3. Add it to the lower one: 20 + 3 = 23 kt.</dd></div>
+        <div><dt>Not halfway?</dt><dd>At 4,000 ft you are 1,000 ft up the 3,000 ft gap: one third. A third of 6 is 2, so 20 + 2 = 22 kt.</dd></div>
+        <div><dt>Check yourself</dt><dd>The answer must land between the two chart numbers. If the chart number gets smaller as you go up, subtract instead of adding.</dd></div>
       </dl>
     </div>
   </details>
@@ -260,7 +285,7 @@ details.fold>summary::-webkit-details-marker{display:none}details.fold>summary::
   <h2>Airports and frequencies</h2>
   <div class="grid2">
     <div class="box" id="fqbox"><div class="fq" id="freq"></div><p class="note noprint" style="margin:10px 0 0">Take these from the current FAA Chart Supplement. The sample uses the Northwest edition effective 29 Oct to 24 Dec 2026.</p></div>
-    <div class="box" id="wxbox"><div class="f"><span class="lab">Weather and NOTAM notes (briefing, PIREPs, TFRs)</span><textarea id="wx"></textarea></div>
+    <div class="box" id="wxbox"><div class="f"><span class="lab">Weather notes: ceilings, winds aloft, hazards</span><textarea id="wx"></textarea></div>
       <div class="f" style="margin-top:10px"><span class="lab">Diversion airports along the route</span><input id="alts"></div></div>
   </div>
 
@@ -273,7 +298,8 @@ details.fold>summary::-webkit-details-marker{display:none}details.fold>summary::
   <h2 class="noprint">Sources</h2>
   <ul class="src noprint">
     <li><b>How the log is built:</b> Pilot’s Handbook of Aeronautical Knowledge (FAA-H-8083-25C), chapter 16, Figure 16-26: the pilot’s planning sheet and visual flight log.</li>
-    <li><b>The basics section:</b> PHAK chapter 16 (meridians, parallels, variation and deviation) and chapter 8 (the magnetic compass and its errors).</li>
+    <li><b>The basics section:</b> PHAK chapter 16 (meridians, variation and deviation) and chapter 8 (the magnetic compass).</li>
+    <li><b>Interpolation:</b> PHAK chapter 11 (aircraft performance charts). The numbers in the example are made up to keep the arithmetic easy.</li>
     <li><b>Rules:</b> 14 CFR 91.103 (preflight action), 91.151 (VFR fuel reserves), 91.153 (VFR flight plan), 91.155 (cloud clearance) and 91.159 (VFR cruising altitudes).</li>
     <li><b>Charts and airport data:</b> the FAA sectional chart (course, distance, variation, checkpoints) and the FAA Chart Supplement (frequencies, field elevation, pattern altitude).</li>
     <li><b>Flight plan:</b> FAA Form 7233-4 and AIM chapter 5, section 1.</li>
@@ -315,7 +341,7 @@ const SAMPLE={tz:'local',h:{ident:'N66589',type:'C150',date:'2026-12-04',pilot:'
   fq:{d0:'127.65',d1:'121.7',d2:'119.3',d3:'Portland App 126.0',d4:'1-800-WX-BRIEF',d5:'208',d7:'29.93',d8:'100/04',d9:'1208',
       a0:'125.225',a1:'121.7',a2:'118.9 / 124.15',a3:'Cascade App 119.6',a4:'McMinnville Radio 122.3',a5:'374',a7:'29.91',a8:'140/08',a9:'1174'},
   fp:{f19c:'ELT'},
-  wx:"Sample weather snapshot, Dec 4, 2026.\nMETARs 0353–0356Z: KHIO 10004KT 10SM OVC041 09/06 A2993. KSLE 13004KT 10SM BKN041 BKN110. KCVO 17010KT 10SM BKN065 OVC080. KEUG 14008KT 10SM -RA OVC047.\nCeilings: lowest on the route about 4,300 MSL (Hillsboro, Salem); 3,500 keeps 500 ft below (91.155). McMinnville, west of the route, is BKN031: watch it.\nWinds aloft (GFA, 3,000 ft): 182–203° at 24–26 kt, a headwind.\nIcing: G-AIRMET Zulu from the freezing level (about 4,000 ft) to FL130; OAT about +1°C at 3,500. Stay out of the clouds and rain.\nAltitude: MC 167–178°, so odd thousands + 500 above 3,000 AGL (91.159): 3,500.\nFuel: night flight, 45 min reserve (91.151).\nClimb (POH 5-6): 67 KIAS = 65 KCAS (POH 5-1) = 66 KTAS; 6 min, 0.8 gal, 7 NM in still air (8 GPH in the climb row).\nCruise (POH 5-7): 3,500 ft, 2500 RPM, about 62%, 95 KTAS, 4.7 GPH.\nDescent: 3,500 to the 1,174 pattern altitude (Chart Supplement) = 2,326 ft at 500 fpm = 4.7 min; 90 KIAS = 87 KCAS = 89 KTAS.\nDeviation 0 used: take it from the compass card in N66589.",
+  wx:"Sample weather, Dec 4, 2026.\nCeilings: overcast about 4,100 ft above the ground at Hillsboro and Salem, 4,700 ft with light rain at Eugene. Visibility 10 miles.\nWinds aloft at 3,000 ft: from 182–203° at 24–26 kt, a headwind.\nHazard: icing in the clouds above about 4,000 ft. Stay below them at 3,500.",
   alts:'Salem (KSLE), Albany (S12), Corvallis (KCVO)'};
 let S; try{S=location.hash==='#blank'?blank():(JSON.parse(localStorage.getItem(KEY))||SAMPLE)}catch(e){S=SAMPLE}
 S=JSON.parse(JSON.stringify(S));
@@ -323,6 +349,7 @@ if(S.rows&&S.rows[2]&&S.rows[2].cp==='UBG Newberg VOR'&&!S.rows[2].alt){S.rows=J
 if(S.tz!=='local'){if(S.h&&S.h.off==='0400'&&S.h.dep==='Hillsboro (KHIO)'){S.h.off='2000';if(!S.h.date)S.h.date='2026-12-04'}S.tz='local'}
 if(S.fq&&S.fq.d3==='Portland App 118.1'&&S.fq.a2==='118.9'&&S.h&&S.h.dep==='Hillsboro (KHIO)'){Object.assign(S.fq,SAMPLE.fq);if(String(S.wx||'').startsWith('Snapshot Dec 4, 2026 (aviationweather.gov)'))S.wx=SAMPLE.wx;
   if(S.rows[6]&&S.rows[6].cp==='TOD'&&S.rows[6].dist==='4.7'&&S.rows[7]&&S.rows[7].dist==='4.4'){S.rows[6].dist='4.2';S.rows[7].dist='4.9'}}
+if(String(S.wx||'').startsWith('Sample weather snapshot, Dec 4, 2026.\nMETARs 0353'))S.wx=SAMPLE.wx;
 const pad=()=>{while(S.rows.length<11)S.rows.push({})};pad();
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const $=id=>document.getElementById(id);
@@ -451,34 +478,34 @@ const sgn=(v,s)=>v<0?'− '+Math.abs(v)+(s?s[0]:''):'+ '+Math.abs(v)+(s?s[1]:'')
 
 const STEPS=[
 {t:'Trip header: airplane and time',box:['#hdr'],
- get:['Aircraft ident and type: the registration and the POH.','Departure and destination: the airport identifiers from the sectional or Chart Supplement.','Planned time off, in local time.'],
- fill:'The boxes at the top: aircraft, date, pilot, departure, destination and planned time off in local time (like 1400). Leave the fuel boxes for the last step: fuel needs the flight time first.',
+ get:['Airplane ident and type.','Departure, destination and planned time off (local).'],
+ fill:'The boxes at the top, except fuel. Fuel comes last because it needs the flight time.',
  work:()=>{const h=S.h;
    return `<p>${esc(h.ident||'–')} ${esc(h.type||'')}, ${esc(h.dep||'–')} to ${esc(h.dest||'–')}. Off at ${esc(h.off||'–')} local${toZ(h.off,h.date)?' = '+toZ(h.off,h.date)+' (Zulu, for the flight plan)':''}.</p>`}},
 {t:'Route and checkpoints',g:'profile',cols:[0],
- get:['Sectional chart: draw the course line from the start airport to the destination (straight, or via a VOR or an airport).','Pick checkpoints you can see from the air at your altitude: towns, highways, rivers, lakes, airports, VORs.','Along the line, note airspace, terrain, obstacles and good diversion airports.','Each stretch of the line between two checkpoints is a leg. The next step measures every leg’s true course and distance straight off this line with the plotter, so draw it carefully.'],
- fill:'The Checkpoint column, one line each, in flying order: start airport, TOC, checkpoints, TOD, destination. The start line only holds the field elevation in Alt.',
+ get:['Draw the course line on the sectional, from start to destination.','Pick checkpoints you can see from the air: towns, highways, rivers, lakes, airports.','Each stretch between two checkpoints is a leg. The next step measures it.'],
+ fill:'The Checkpoint column, in flying order: start airport, TOC, checkpoints, TOD, destination. On the start line, type only the field elevation in Alt.',
  work:()=>{const c=R.filter(Boolean).map(x=>x.cp).filter(Boolean);return c.length?`<p>${c.map(esc).join(' → ')}</p><p>${c.length-1} legs. Diversions noted: ${esc(S.alts||'none yet')}.</p>`:'<p>No checkpoints yet.</p>'}},
 {t:'True course and distance',g:'tc',cols:[7,15,16],leg:true,goto:[['#basics','The basics: meridians and true north']],
- get:['Plotter: edge along the course line, centre hole on a meridian (north-south line) near the middle of the leg; read the true course on the outer scale.','Check it makes sense: roughly which way are you flying? (A plotter read backwards gives a course 180° off.)','Distance: the sectional (1:500,000) nautical-mile scale on the plotter.'],
- fill:'TC (°true) and the leg distance (NM) on every leg. The cumulative distance adds itself up.',
+ get:['Lay the plotter along the course line with its centre hole on a meridian near the middle of the leg. Read the true course.','Sanity check: which way are you really going? A plotter read backwards is 180° off.','Measure the leg with the plotter’s sectional scale (nautical miles).'],
+ fill:'TC and the leg distance on every leg.',
  work:(L,i)=>need(L,['tc','dist'])?`<p>${esc(legName(i))}: TC <b>${deg(L.tc)}</b>, <b>${L.dist} NM</b>. Distance so far: ${f1(L.cum)} NM.</p>`:NOLEG},
-{t:'Weather, cruising altitude and winds aloft',g:'alt',cols:[1,2,3],leg:true,box:['#wxbox'],goto:[['#wxbox','Show the weather notes box']],
- get:['Briefing: Flight Service (1-800-WX-BRIEF), the FAA’s briefing service (AIM chapter 7, section 1): METARs, TAFs, the Graphical Forecasts for Aviation (GFA: clouds, weather and winds), AIRMETs, PIREPs, NOTAMs and TFRs. Write the key points in the weather notes box.','Winds aloft: GFA winds or the briefing, for your altitude. They are from true north. Interpolate between levels.','Altitude: VFR cloud clearance (91.155), above terrain and obstacles, and above 3,000 ft AGL the 91.159 rule by magnetic course: 0–179° odd thousands + 500, 180–359° even thousands + 500.'],
- fill:'Alt (ft MSL), Wind direction (°true) and Wind speed (kt) on each leg. A blank cell repeats the line above.',
+{t:'Weather, cruising altitude and winds aloft',g:'alt',cols:[1,2,3],leg:true,box:['#wxbox'],goto:[['#wxbox','Show the weather notes box'],['#interp','How to interpolate']],
+ get:['Get a briefing from Flight Service (1-800-WX-BRIEF). Note ceilings, visibility and any hazards in the weather notes box.','Winds aloft at your altitude: direction (true) and speed. Between two levels? Interpolate.','Pick an altitude clear of clouds and terrain. Above 3,000 ft AGL (91.159): magnetic course 0–179° odd thousands + 500, 180–359° even thousands + 500.'],
+ fill:'Alt, wind direction and wind speed on each leg. A blank cell repeats the line above.',
  work:(L,i)=>{if(!need(L,['alt']))return NOLEG;let o=`<p>${esc(legName(i))}: ${L.alt.toLocaleString()} ft, wind ${L.wd!=null?deg(L.wd)+' true at '+L.ws+' kt':'not entered'}.</p>`;
    if(L.mc!=null){const m=((L.mc%360)+360)%360,odd=m<180,th=Math.floor(L.alt/1000),fit=L.alt%1000===500&&th%2===(odd?1:0);
      o+=`<p>MC ${deg(L.mc)} is ${odd?'0–179°: odd thousands + 500 (3,500, 5,500, 7,500)':'180–359°: even thousands + 500 (4,500, 6,500, 8,500)'}. `+
        (fit?`<span class="ok">${L.alt.toLocaleString()} ft fits 91.159.</span>`:`<span class="bad">${L.alt.toLocaleString()} ft does not fit</span> (fine only while climbing or descending, or at or below 3,000 ft AGL).`)+'</p>'}
    else o+='<p>Fill TC and variation to check the 91.159 altitude.</p>';return o}},
-{t:'Airspeed and fuel flow from the POH',g:'spd',cols:[4,5,6],leg:true,
- get:['POH section 5, airspeed calibration (figure 5-1): indicated → calibrated airspeed (KCAS).','E6B: KCAS with pressure altitude and OAT → true airspeed (KTAS). Compare with the cruise performance chart (figure 5-7).','Fuel flow (GPH): the cruise chart for your RPM; the climb leg uses the time, fuel and distance to climb chart (figure 5-6).'],
- fill:'KCAS, KTAS and GPH on every leg (climb, cruise and descent are different).',
+{t:'Airspeed and fuel flow from the POH',g:'spd',cols:[4,5,6],leg:true,goto:[['#interp','How to interpolate']],
+ get:['POH airspeed calibration: indicated airspeed → calibrated (KCAS).','E6B: KCAS with pressure altitude and temperature → true airspeed (KTAS).','POH cruise chart: fuel flow (GPH) for your power setting. The climb leg uses the climb chart.'],
+ fill:'KCAS, KTAS and GPH on every leg.',
  work:(L,i)=>{if(!need(L,['cas','tas','alt']))return NOLEG;const e=L.cas*(1+.02*L.alt/1000);
    return `<p>${esc(legName(i))}: ${L.cas} KCAS at ${L.alt.toLocaleString()} ft.</p><p>Quick check (TAS about 2% more per 1,000 ft): ${L.cas} × (1 + 0.02 × ${(L.alt/1000).toFixed(1)}) ≈ <b>${r0(e)} KTAS</b>. Logged from the E6B and POH: <b>${L.tas} KTAS</b>${Math.abs(e-L.tas)>6?' (big gap: recheck the E6B)':''}. Fuel flow ${L.gph??'–'} GPH.</p>`}},
 {t:'Top of climb (TOC) and top of descent (TOD)',g:'tod',cols:[0,15],
- get:['TOC: POH time, fuel and distance to climb (figure 5-6). Read the line for cruise altitude and subtract the line for the airport elevation. The distance is the TOC leg; use climb speed and climb GPH on that line.','TOD: descend from cruise to pattern altitude: the TPA in the Chart Supplement, or 1,000 ft above the field if none is listed (AC 90-66). Choose a descent rate; 500 fpm is a common technique, not an FAA figure. Time = feet ÷ fpm. Distance = groundspeed × time.'],
- fill:'The TOC line goes right after the start airport and the TOD line right before the destination. Type their leg distances. Put the destination’s pattern altitude (TPA) in the airports table.',
+ get:['TOC: the POH time, fuel and distance to climb chart. The distance is your TOC leg.','TOD: cruise altitude minus pattern altitude, divided by your descent rate, gives the minutes. Minutes × groundspeed ÷ 60 gives the distance.','Pattern altitude is the TPA in the Chart Supplement, or 1,000 ft above the field if none is listed. 500 fpm is a common descent rate (a technique, not an FAA figure).'],
+ fill:'A TOC line after the start airport and a TOD line before the destination, each with its leg distance. Put the destination’s TPA in the airports table.',
  work:()=>{let o='';const ti=R.findIndex((x,i)=>i>0&&x&&/^TOC/i.test(x.cp));
    if(ti>0){const L=R[ti];o+=`<p><b>TOC:</b> ${L.dist??'–'} NM from ${esc(prevName(ti))}, climbing at ${L.cas??'–'} KCAS, ${L.gph??'–'} GPH${L.ete!=null?`: ${r0(L.ete)} min and ${f1(L.fu??0)} gal with this wind`:''}.</p>`}else o+='<p>No TOC line yet: add one after the start airport.</p>';
    const di=R.findIndex((x,i)=>i>0&&x&&/^TOD/i.test(x.cp));let de=-1;for(let j=R.length-1;j>di;j--)if(R[j]){de=j;break}
@@ -487,34 +514,34 @@ const STEPS=[
        (gs?` At ${r0(gs)} kt groundspeed: ${r0(gs)} × ${f1(mn)} ÷ 60 = <b>${f1(gs*mn/60)} NM</b> before ${esc(R[de].cp||'the destination')} (the log has ${R[de].dist??'–'} NM).`:'')+'</p>'}
    else o+='<p>For TOD: add a TOD line before the destination, and the destination’s field elevation in its Alt cell.</p>';return o}},
 {t:'Wind triangle: WCA, true heading and groundspeed',cols:[8,9,17],leg:true,wt:true,g:'wind',
- get:['E6B wind side, using TC, KTAS, wind direction and speed (all true).','Wind from the right of the course: add the WCA. From the left: subtract.'],
- fill:'Nothing to type: WCA, TH and GS (magenta) work themselves out. Have the student do one leg on the E6B and check it here.',
+ get:['E6B wind side: true course, KTAS, wind direction and wind speed.','Wind from the right: add the WCA. Wind from the left: subtract it.'],
+ fill:'Nothing to type. Have the student work one leg on the E6B and check it against the magenta numbers.',
  work:(L,i)=>{L=whatIf(L);if(!need(L,['tc','tas','wd','wca','gs']))return NOLEG;const a=a180(L.wd-L.tc),xw=L.ws*Math.sin(a*Math.PI/180),hw=L.ws*Math.cos(a*Math.PI/180),w=Math.abs(L.wca);
    return `<p>${esc(legName(i))}. Wind angle: ${deg(L.wd)} − ${deg(L.tc)} = ${String(r0(a)).replace('-','−')}° (wind from the ${a>=0?'right':'left'}).</p>
    <p>Crosswind = ${L.ws} × sin ${Math.abs(r0(a))}° = ${f1(Math.abs(xw))} kt. ${hw>=0?'Headwind':'Tailwind'} = ${L.ws} × cos ${Math.abs(r0(a))}° = ${f1(Math.abs(hw))} kt.</p>
    <p>WCA = arcsin(${f1(Math.abs(xw))} ÷ ${L.tas}) = <b>${r0(w)}° ${L.wca>=0?'right':'left'}</b>. TH = ${deg(L.tc)} ${L.wca>=0?'+':'−'} ${r0(w)}° = <b>${deg(L.th)}</b>.</p>
    <p>GS = ${L.tas} × cos ${r0(w)}° ${hw>=0?'−':'+'} ${f1(Math.abs(hw))} = <b>${r0(L.gs)} kt</b>.</p>${T.wi?'<p><b>What-if wind</b>: the log itself is unchanged.</p>':''}`}},
 {t:'Magnetic and compass heading',g:'hdg',cols:[10,11,12,13,14],leg:true,goto:[['#basics','The basics: variation and deviation']],
- get:['Variation: the magenta dashed isogonic line on the sectional nearest the leg (Willamette Valley: about 15°E).','Deviation: the compass correction card in the airplane (“For N steer …”).','Memory aid: east is least (subtract), west is best (add).'],
- fill:'Var (type 15E or 10W) and Dev (+2 or −2 from the card) on every leg.',
+ get:['Variation: the dashed magenta line on the sectional nearest the leg.','Deviation: the compass card in the airplane.','East is least (subtract), west is best (add).'],
+ fill:'Var (like 15E or 10W) and Dev (like +2 or −2) on every leg.',
  work:(L,i)=>{if(!need(L,['th','va','mh']))return NOLEG;const vs=L.va<0?'− '+Math.abs(L.va)+'° (E)':'+ '+L.va+'° (W)';
    return `<p>${esc(legName(i))}: TH ${deg(L.th)} ${vs} = MH <b>${deg(L.mh)}</b>${L.ch!=null?`; MH ${L.dv<0?'−':'+'} ${Math.abs(L.dv)}° deviation = CH <b>${deg(L.ch)}</b> (what you steer)`:''}.</p>
    <p>MC = TC ${deg(L.tc)} ${vs} = <b>${deg(L.mc)}</b> (for the 91.159 altitude).</p>`}},
 {t:'Time: ETE, ETA and ATA',g:'time',cols:[18,19,20],leg:true,
- get:['Groundspeed from the wind triangle, distance from the chart.','Time off from the header. In flight: the clock as you pass each checkpoint.'],
- fill:'ETE and ETA work themselves out. In flight, write the ATA (like 2014) at each checkpoint and compare it with the ETA.',
+ get:['Distance and groundspeed give the time for each leg.','In flight: note the clock as you pass each checkpoint.'],
+ fill:'ETE and ETA fill themselves in. In flight, write the actual time (ATA) at each checkpoint and compare it with the ETA.',
  work:(L,i)=>{if(!need(L,['dist','gs','ete']))return NOLEG;let o=`<p>${esc(legName(i))}: ETE = ${L.dist} NM ÷ ${r0(L.gs)} kt × 60 = <b>${f1(L.ete)} min</b>.</p>`;
    if(L.eta!=null){o+=`<p>ETA = time off ${esc(S.h.off)} + ${r0(L.tmin)} min en route = <b>${hhmm(L.eta)}</b> local.</p>`;const a=tMin(L.ata);
      if(a!=null){const d=((a-r0(L.eta))%1440+2160)%1440-720;o+=`<p>ATA ${esc(L.ata)}: <span class="${d>0?'bad':'ok'}">${d===0?'right on time':Math.abs(d)+' min '+(d>0?'behind':'ahead')}</span>. Later ETAs move by the same amount; check the fuel.</p>`}
      else o+='<p>In flight, type the time in the ATA cell to see if you are ahead or behind.</p>'}
    else o+='<p>Type the time off in the header to get ETAs.</p>';return o}},
 {t:'Frequencies and the flight plan',box:['#fqbox','#fp'],goto:[['#fqbox','Show the frequencies'],['#fp','Show the flight plan']],
- get:['FAA Chart Supplement (and the sectional): ATIS, ground, tower or CTAF, approach, field elevation, pattern altitude (TPA) and runways for both airports. Check the edition dates.','Just before departure: ATIS or AWOS for wind, altimeter and runway.','Flight plan (FAA Form 7233-4): every box comes from this log. File with Flight Service (1-800-WX-BRIEF) or an EFB, open it after takeoff, close it on landing.'],
- fill:'The frequencies table and the flight plan below. Grey flight plan text is filled from the log; type over it to change it. Box 19 (endurance) fills in once the fuel is entered in the last step.',
+ get:['FAA Chart Supplement: frequencies, field elevation, pattern altitude and runways for both airports.','Just before departure: ATIS for the wind, altimeter and runway.','File the flight plan with Flight Service. Open it after takeoff and close it on landing.'],
+ fill:'The airports table and the flight plan. Grey flight plan text comes from the log; type over it to change it. Box 19 (endurance) fills in after the fuel step.',
  work:()=>`<p>Cruising speed ${esc(AUTO.f15a||'–')}, level ${esc(AUTO.f15b||'–')}, total EET ${esc(AUTO.f16b||'–')}, endurance ${esc(AUTO.f19a||'–')} (usable fuel after taxi ÷ cruise GPH).</p><p>Route: ${esc(AUTO.f15c||'–')}.</p>`},
 {t:'Fuel: each leg and the reserve',g:'fuel',cols:[6,21,22],leg:true,box:['#hdr'],
- get:['Usable fuel: POH section 1 (N66589, standard tanks: 22.5 gal usable of 26).','Taxi and runup fuel: POH climb chart note (0.8 gal for start, taxi and takeoff in the C150M).','Day or night: sunset in the briefing. Reserve at normal cruise: 30 min by day, 45 min at night (91.151).','GPH from the POH and ETE from the time step: this is why fuel comes last.'],
- fill:'Usable fuel, taxi fuel and the reserve rule in the boxes at the top. Leg fuel and fuel remaining then work themselves out. Check the reserve box above the log.',
+ get:['Usable fuel and taxi fuel: the POH.','Reserve: 30 min by day, 45 min at night (91.151).','Leg fuel = leg time × GPH. That is why fuel comes last.'],
+ fill:'Usable fuel, taxi fuel and the reserve rule in the boxes at the top. Leg fuel and fuel left fill themselves in. Check the reserve box above the log.',
  work:(L,i)=>{const h=S.h,u=num(h.usable),tx=num(h.taxi)||0,top=u!=null?`<p>Fuel at takeoff: ${u} usable − ${tx} taxi = <b>${f1(u-tx)} gal</b>. ${h.rule==='night'?'Night: keep 45 min in reserve.':'Day: keep 30 min in reserve.'}</p>`:'<p>Type the usable fuel in the header to see the fuel at takeoff.</p>';if(!need(L,['ete','gph','fu']))return top+NOLEG;const s=SUMM;
    let o=top+`<p>${esc(legName(i))}: ${f1(L.ete)} min ÷ 60 × ${L.gph} GPH = <b>${f1(L.fu)} gal</b>.${L.rem!=null?` Left after this leg: ${f1(L.rem)} gal.`:''}</p>`;
    if(s.left!=null)o+=`<p>At the destination: ${f1(s.usable-s.taxi-s.tfuel)} gal ÷ ${s.lastGph} GPH = <b>${hm(Math.max(s.left,0))}</b> of fuel. Needed: ${s.need} min (${s.night?'night':'day'}). <span class="${s.left>=s.need?'ok':'bad'}">${s.left>=s.need?'Legal.':'Not legal: plan a fuel stop.'}</span></p>`;return o}}
