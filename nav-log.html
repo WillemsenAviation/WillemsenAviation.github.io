@@ -116,7 +116,7 @@ button[aria-pressed=true]{background:var(--mag);color:#fff;border-color:var(--ma
   <p class="sub">Type the plain cells. The magenta cells work themselves out: TC ± WCA = TH ± variation = MH ± deviation = CH, then groundspeed, time and fuel. A blank cell repeats the value above it (shown in grey). Your entries stay in this browser.</p>
   <div class="howto noprint">
     <div><span class="lab">Teach it in two parts</span></div>
-    <div><b>1. Show it: “Run through the nav log.”</b> Eleven steps in the order a pilot plans. Each one says where the data comes from (sectional, plotter, POH, briefing), lights up the cells it goes in, works the math on a leg you pick, and draws it.</div>
+    <div><b>1. Show it: “Run through the nav log.”</b> Eleven steps in the order a pilot plans, with fuel last because it needs the flight time. Each one says where the data comes from (sectional, plotter, POH, briefing), lights up the cells it goes in, works the math on a leg you pick, and draws it.</div>
     <div><b>2. Let them do it: “Student mode.”</b> The student’s own data stays in view; every magenta answer is hidden. They work each one with the E6B and plotter, tap the cell, type the answer and press Check. Wrong answers get a hint, not the answer.</div>
   </div>
   <div class="bar">
@@ -365,12 +365,11 @@ const NOLEG='<p>Pick a leg above that has its numbers filled in, or load the sam
 const sgn=(v,s)=>v<0?'− '+Math.abs(v)+(s?s[0]:''):'+ '+Math.abs(v)+(s?s[1]:'');
 
 const STEPS=[
-{t:'Trip header: airplane, fuel and time',g:'tank',box:['#hdr'],
- get:['Aircraft ident and type: the registration and the POH.','Usable fuel: POH section 1 (N66589, standard tanks: 22.5 gal usable of 26).','Taxi and runup fuel: POH climb chart note (0.8 gal for start, taxi and takeoff in the C150M).','Day or night: sunset in the briefing. Night VFR needs a 45 min reserve, day 30 min (91.151).'],
- fill:'The boxes at the top: aircraft, date, pilot, departure, destination, planned time off in local time (like 1400), usable fuel, taxi fuel and the reserve rule.',
- work:()=>{const h=S.h,u=num(h.usable),tx=num(h.taxi)||0;
-   return `<p>${esc(h.ident||'–')} ${esc(h.type||'')}, ${esc(h.dep||'–')} to ${esc(h.dest||'–')}. Off at ${esc(h.off||'–')} local${toZ(h.off,h.date)?' = '+toZ(h.off,h.date)+' (Zulu, for the flight plan)':''}.</p>`+
-   (u!=null?`<p>Fuel at takeoff: ${u} usable − ${tx} taxi = <b>${f1(u-tx)} gal</b>. ${h.rule==='night'?'Night: keep 45 min in reserve.':'Day: keep 30 min in reserve.'}</p>`:'<p>Type the usable fuel to see the fuel at takeoff.</p>')}},
+{t:'Trip header: airplane and time',box:['#hdr'],
+ get:['Aircraft ident and type: the registration and the POH.','Departure and destination: the airport identifiers from the sectional or Chart Supplement.','Planned time off, in local time.'],
+ fill:'The boxes at the top: aircraft, date, pilot, departure, destination and planned time off in local time (like 1400). Leave the fuel boxes for the last step: fuel needs the flight time first.',
+ work:()=>{const h=S.h;
+   return `<p>${esc(h.ident||'–')} ${esc(h.type||'')}, ${esc(h.dep||'–')} to ${esc(h.dest||'–')}. Off at ${esc(h.off||'–')} local${toZ(h.off,h.date)?' = '+toZ(h.off,h.date)+' (Zulu, for the flight plan)':''}.</p>`}},
 {t:'Route and checkpoints',g:'profile',cols:[0],
  get:['Sectional chart: draw the course line from the start airport to the destination (straight, or via a VOR or an airport).','Pick checkpoints you can see from the air at your altitude: towns, highways, rivers, lakes, airports, VORs.','Along the line, note airspace, terrain, obstacles and good diversion airports.'],
  fill:'The Checkpoint column, one line each, in flying order: start airport, TOC, checkpoints, TOD, destination. The start line only holds the field elevation in Alt.',
@@ -424,16 +423,16 @@ const STEPS=[
      if(a!=null){const d=((a-r0(L.eta))%1440+2160)%1440-720;o+=`<p>ATA ${esc(L.ata)}: <span class="${d>0?'bad':'ok'}">${d===0?'right on time':Math.abs(d)+' min '+(d>0?'behind':'ahead')}</span>. Later ETAs move by the same amount; check the fuel.</p>`}
      else o+='<p>In flight, type the time in the ATA cell to see if you are ahead or behind.</p>'}
    else o+='<p>Type the time off in the header to get ETAs.</p>';return o}},
-{t:'Fuel: each leg and the reserve',g:'fuel',cols:[6,21,22],leg:true,
- get:['GPH from the POH, ETE from the time step, usable and taxi fuel from the header.','Reserve at normal cruise: 30 min by day, 45 min at night (91.151).'],
- fill:'Nothing to type: leg fuel and fuel remaining work themselves out. Check the reserve box above the log.',
- work:(L,i)=>{if(!need(L,['ete','gph','fu']))return NOLEG;const s=SUMM;
-   let o=`<p>${esc(legName(i))}: ${f1(L.ete)} min ÷ 60 × ${L.gph} GPH = <b>${f1(L.fu)} gal</b>.${L.rem!=null?` Left after this leg: ${f1(L.rem)} gal.`:''}</p>`;
-   if(s.left!=null)o+=`<p>At the destination: ${f1(s.usable-s.taxi-s.tfuel)} gal ÷ ${s.lastGph} GPH = <b>${hm(Math.max(s.left,0))}</b> of fuel. Needed: ${s.need} min (${s.night?'night':'day'}). <span class="${s.left>=s.need?'ok':'bad'}">${s.left>=s.need?'Legal.':'Not legal: plan a fuel stop.'}</span></p>`;return o}},
 {t:'Frequencies and the flight plan',box:['#fqbox','#fp'],goto:[['#fqbox','Show the frequencies'],['#fp','Show the flight plan']],
  get:['Chart Supplement (and the sectional): ATIS, ground, tower or CTAF, approach, field elevation and runways for both airports.','Just before departure: ATIS or AWOS for wind, altimeter and runway.','Flight plan (FAA Form 7233-4): every box comes from this log. File with Flight Service (1-800-WX-BRIEF) or an EFB, open it after takeoff, close it on landing.'],
- fill:'The frequencies table and the flight plan below. Grey flight plan text is filled from the log; type over it to change it.',
- work:()=>`<p>Cruising speed ${esc(AUTO.f15a||'–')}, level ${esc(AUTO.f15b||'–')}, total EET ${esc(AUTO.f16b||'–')}, endurance ${esc(AUTO.f19a||'–')} (usable fuel after taxi ÷ cruise GPH).</p><p>Route: ${esc(AUTO.f15c||'–')}.</p>`}
+ fill:'The frequencies table and the flight plan below. Grey flight plan text is filled from the log; type over it to change it. Box 19 (endurance) fills in once the fuel is entered in the last step.',
+ work:()=>`<p>Cruising speed ${esc(AUTO.f15a||'–')}, level ${esc(AUTO.f15b||'–')}, total EET ${esc(AUTO.f16b||'–')}, endurance ${esc(AUTO.f19a||'–')} (usable fuel after taxi ÷ cruise GPH).</p><p>Route: ${esc(AUTO.f15c||'–')}.</p>`},
+{t:'Fuel: each leg and the reserve',g:'fuel',cols:[6,21,22],leg:true,box:['#hdr'],
+ get:['Usable fuel: POH section 1 (N66589, standard tanks: 22.5 gal usable of 26).','Taxi and runup fuel: POH climb chart note (0.8 gal for start, taxi and takeoff in the C150M).','Day or night: sunset in the briefing. Reserve at normal cruise: 30 min by day, 45 min at night (91.151).','GPH from the POH and ETE from the time step: this is why fuel comes last.'],
+ fill:'Usable fuel, taxi fuel and the reserve rule in the boxes at the top. Leg fuel and fuel remaining then work themselves out. Check the reserve box above the log.',
+ work:(L,i)=>{const h=S.h,u=num(h.usable),tx=num(h.taxi)||0,top=u!=null?`<p>Fuel at takeoff: ${u} usable − ${tx} taxi = <b>${f1(u-tx)} gal</b>. ${h.rule==='night'?'Night: keep 45 min in reserve.':'Day: keep 30 min in reserve.'}</p>`:'<p>Type the usable fuel in the header to see the fuel at takeoff.</p>';if(!need(L,['ete','gph','fu']))return top+NOLEG;const s=SUMM;
+   let o=top+`<p>${esc(legName(i))}: ${f1(L.ete)} min ÷ 60 × ${L.gph} GPH = <b>${f1(L.fu)} gal</b>.${L.rem!=null?` Left after this leg: ${f1(L.rem)} gal.`:''}</p>`;
+   if(s.left!=null)o+=`<p>At the destination: ${f1(s.usable-s.taxi-s.tfuel)} gal ÷ ${s.lastGph} GPH = <b>${hm(Math.max(s.left,0))}</b> of fuel. Needed: ${s.need} min (${s.night?'night':'day'}). <span class="${s.left>=s.need?'ok':'bad'}">${s.left>=s.need?'Legal.':'Not legal: plan a fuel stop.'}</span></p>`;return o}}
 ];
 
 function renderTeach(){
@@ -687,8 +686,8 @@ const QC={wca:{n:'Wind correction angle',u:'degrees, with R or L (like 3 R)',tol
   gs:{n:'Groundspeed',u:'knots',tol:2,k:'num',st:6,h:'E6B wind side, or GS = TAS × cos WCA − headwind.'},
   ete:{n:'Time en route for the leg',u:'minutes',tol:1,k:'num',st:8,h:'ETE = distance ÷ GS × 60.'},
   eta:{n:'ETA',u:'local time, like 2012',tol:1,k:'time',st:8,h:'ETA = time off + all the ETEs so far.'},
-  fu:{n:'Fuel for the leg',u:'gallons',tol:.2,k:'num',st:9,h:'Leg fuel = ETE ÷ 60 × GPH.'},
-  rem:{n:'Fuel remaining',u:'gallons',tol:.3,k:'num',st:9,h:'Remaining = usable − taxi − all the fuel used so far.'}};
+  fu:{n:'Fuel for the leg',u:'gallons',tol:.2,k:'num',st:10,h:'Leg fuel = ETE ÷ 60 × GPH.'},
+  rem:{n:'Fuel remaining',u:'gallons',tol:.3,k:'num',st:10,h:'Remaining = usable − taxi − all the fuel used so far.'}};
 const Q={};let qCell=null;
 const quizOn=()=>document.body.classList.contains('quiz');
 const qKey=id=>id.replace(/\d+$/,'');
