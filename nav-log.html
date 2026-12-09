@@ -99,6 +99,10 @@ details.fold>summary{cursor:pointer;min-height:44px;display:flex;align-items:cen
 details.fold>summary::-webkit-details-marker{display:none}details.fold>summary::before{content:"+";color:var(--mag);font-size:20px;width:14px}details.fold[open]>summary::before{content:"−"}
 .howin{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:8px 22px;padding:0 0 14px}details.fold>.key{padding:0 0 14px}
 .bar.tools{margin:-6px 0 0}.bar.tools button{min-height:40px;padding:0 12px;font-weight:500;font-size:14px;background:transparent;color:var(--mut)}
+.basics{display:grid;grid-template-columns:minmax(240px,340px) 1fr;gap:10px 26px;padding:0 0 14px;align-items:start}
+.basics svg{width:100%;height:auto;border:1px solid var(--line);border-radius:10px;background:var(--bg)}.basics figure{margin:0}.basics figcaption{font-size:14px;color:var(--mut);margin-top:6px}
+.basics dl{margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:10px 24px}.basics dt{font:600 18px "Barlow Condensed",Arial Narrow,sans-serif;color:var(--mag)}.basics dd{margin:0;font-size:15px}
+@media(max-width:760px){.basics{grid-template-columns:1fr}}
 .src{margin:0;padding-left:20px;max-width:95ch;font-size:15px}.src li{margin:5px 0}
 .quizinfo{margin:16px 0;border:2px solid var(--mag);border-radius:12px;padding:14px;background:var(--paper)}.quizinfo[hidden]{display:none}.quizinfo .lab{font-size:20px;color:var(--mag)}
 .quizinfo ol{margin:8px 0 6px;padding-left:22px;max-width:90ch}.quizinfo li{margin:4px 0}.qscore{font-variant-numeric:tabular-nums}
@@ -141,6 +145,49 @@ details.fold>summary::-webkit-details-marker{display:none}details.fold>summary::
       <div><b>Fill it in.</b> TC ± WCA = TH ± variation = MH ± deviation = CH, then groundspeed, time and fuel. A blank cell repeats the value above it (shown in grey).</div>
       <div><b>Show it: “Run through the nav log.”</b> Eleven steps in the order a pilot plans, with fuel last because it needs the flight time. Each one says where the data comes from (sectional, plotter, POH, briefing), lights up the cells it goes in, works the math on a leg you pick, and draws it.</div>
       <div><b>Let them do it: “Student mode.”</b> The student’s own data stays in view; every magenta answer is hidden. They work each one with the E6B and plotter, tap the cell, type the answer and press Check. Wrong answers get a hint, not the answer.</div>
+    </div>
+  </details>
+  <details class="fold noprint" id="basics">
+    <summary>The basics: true north, meridians, variation and deviation</summary>
+    <div class="basics">
+      <figure>
+        <svg viewBox="0 0 340 250" role="img" aria-label="True north, magnetic north, variation and a course line measured from each">
+          <defs>
+            <marker id="ahI" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="var(--ink)"/></marker>
+            <marker id="ahW" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="var(--wind)"/></marker>
+            <marker id="ahM" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="var(--mag)"/></marker>
+          </defs>
+          <g font-family="Inter,system-ui,sans-serif" font-size="12" font-weight="600">
+            <line x1="95" y1="215" x2="95" y2="34" stroke="var(--ink)" stroke-width="2.5" stroke-dasharray="7 5" marker-end="url(#ahI)"/>
+            <line x1="95" y1="215" x2="140.3" y2="46" stroke="var(--wind)" stroke-width="2.5" marker-end="url(#ahW)"/>
+            <line x1="95" y1="215" x2="233.6" y2="135" stroke="var(--mag)" stroke-width="4" marker-end="url(#ahM)"/>
+            <path d="M95,95 A120,120 0 0 1 126.1,99.1" fill="none" stroke="var(--wind)" stroke-width="3"/>
+            <path d="M95,160 A55,55 0 0 1 142.6,187.5" fill="none" stroke="var(--ink)" stroke-width="2"/>
+            <path d="M115.7,137.7 A80,80 0 0 1 164.3,175" fill="none" stroke="var(--wind)" stroke-width="2"/>
+            <circle cx="95" cy="215" r="5" fill="var(--ink)"/>
+            <text x="95" y="22" text-anchor="middle" fill="var(--ink)">True north</text>
+            <text x="150" y="38" fill="var(--wind)">Magnetic north</text>
+            <text x="142" y="84" fill="var(--wind)">Variation 15°E</text>
+            <text x="240" y="139" fill="var(--mag)">Course line</text>
+            <text x="150" y="206" fill="var(--ink)">060° true</text>
+            <text x="138" y="127" fill="var(--wind)">045° magnetic</text>
+            <text x="88" y="130" text-anchor="end" fill="var(--mut)" font-weight="500">meridian</text>
+            <text x="95" y="238" text-anchor="middle" fill="var(--mut)" font-weight="500">you are here</text>
+          </g>
+        </svg>
+        <figcaption>The same course line has two numbers. Measured from the meridian it is 060° true; measured from where the compass points it is 045° magnetic. The airplane does not turn: only the reference changes.</figcaption>
+      </figure>
+      <dl>
+        <div><dt>True north</dt><dd>The geographic North Pole, the top of the axis the earth spins on. Charts are drawn to it, so anything called “true” (true course, true heading, winds aloft) is measured from it.</dd></div>
+        <div><dt>Meridians</dt><dd>The lines of longitude. They run from pole to pole, so every one points to true north. On the sectional they are the up-and-down lines with tick marks. You lay the plotter on one to read true course. They close in toward the pole, so use the meridian nearest the middle of the leg.</dd></div>
+        <div><dt>Parallels</dt><dd>The lines of latitude, running east and west. One minute of latitude is one nautical mile, which is why the tick marks up the side of a meridian can measure distance.</dd></div>
+        <div><dt>Magnetic north</dt><dd>Where the compass points: the earth’s magnetic pole. It is not at the geographic pole, and it drifts slowly over the years.</dd></div>
+        <div><dt>Variation</dt><dd>The angle between true north and magnetic north where you are. It changes with location. The sectional shows it with dashed magenta isogonic lines; the agonic line is where it is zero. East is least (subtract), west is best (add). Because it drifts, use a current chart.</dd></div>
+        <div><dt>Why convert</dt><dd>Chart courses and forecast winds are true. Your compass, runway numbers and VOR radials are magnetic. A wind you read (METAR, TAF, winds aloft) is true; a wind you hear (tower, ATIS) is magnetic.</dd></div>
+        <div><dt>Deviation (magnetic interference)</dt><dd>The airplane’s own magnetic fields, from the engine, metal parts, radios and electrical equipment, pull the compass off magnetic north. The error is different on each heading. The compass correction card by the compass lists it (“For N steer 358”). Keep headsets, phones, flashlights and other metal away from the compass.</dd></div>
+        <div><dt>The compass in flight</dt><dd>It reads right only in straight, level, steady flight. In a turn from a northerly heading it lags and from a southerly heading it leads; on east and west headings it swings north when you speed up and south when you slow down. Read it once the airplane is settled.</dd></div>
+        <div><dt>Putting it together</dt><dd>True course ± wind correction = true heading. True heading ± variation = magnetic heading. Magnetic heading ± deviation = compass heading, the number you steer.</dd></div>
+      </dl>
     </div>
   </details>
   <div id="msg" class="noprint" role="status"></div>
@@ -226,6 +273,7 @@ details.fold>summary::-webkit-details-marker{display:none}details.fold>summary::
   <h2 class="noprint">Sources</h2>
   <ul class="src noprint">
     <li><b>How the log is built:</b> Pilot’s Handbook of Aeronautical Knowledge (FAA-H-8083-25C), chapter 16, Figure 16-26: the pilot’s planning sheet and visual flight log.</li>
+    <li><b>The basics section:</b> PHAK chapter 16 (meridians, parallels, variation and deviation) and chapter 8 (the magnetic compass and its errors).</li>
     <li><b>Rules:</b> 14 CFR 91.103 (preflight action), 91.151 (VFR fuel reserves), 91.153 (VFR flight plan), 91.155 (cloud clearance) and 91.159 (VFR cruising altitudes).</li>
     <li><b>Charts and airport data:</b> the FAA sectional chart (course, distance, variation, checkpoints) and the FAA Chart Supplement (frequencies, field elevation, pattern altitude).</li>
     <li><b>Flight plan:</b> FAA Form 7233-4 and AIM chapter 5, section 1.</li>
@@ -408,10 +456,10 @@ const STEPS=[
  work:()=>{const h=S.h;
    return `<p>${esc(h.ident||'–')} ${esc(h.type||'')}, ${esc(h.dep||'–')} to ${esc(h.dest||'–')}. Off at ${esc(h.off||'–')} local${toZ(h.off,h.date)?' = '+toZ(h.off,h.date)+' (Zulu, for the flight plan)':''}.</p>`}},
 {t:'Route and checkpoints',g:'profile',cols:[0],
- get:['Sectional chart: draw the course line from the start airport to the destination (straight, or via a VOR or an airport).','Pick checkpoints you can see from the air at your altitude: towns, highways, rivers, lakes, airports, VORs.','Along the line, note airspace, terrain, obstacles and good diversion airports.'],
+ get:['Sectional chart: draw the course line from the start airport to the destination (straight, or via a VOR or an airport).','Pick checkpoints you can see from the air at your altitude: towns, highways, rivers, lakes, airports, VORs.','Along the line, note airspace, terrain, obstacles and good diversion airports.','Each stretch of the line between two checkpoints is a leg. The next step measures every leg’s true course and distance straight off this line with the plotter, so draw it carefully.'],
  fill:'The Checkpoint column, one line each, in flying order: start airport, TOC, checkpoints, TOD, destination. The start line only holds the field elevation in Alt.',
  work:()=>{const c=R.filter(Boolean).map(x=>x.cp).filter(Boolean);return c.length?`<p>${c.map(esc).join(' → ')}</p><p>${c.length-1} legs. Diversions noted: ${esc(S.alts||'none yet')}.</p>`:'<p>No checkpoints yet.</p>'}},
-{t:'True course and distance',g:'tc',cols:[7,15,16],leg:true,
+{t:'True course and distance',g:'tc',cols:[7,15,16],leg:true,goto:[['#basics','The basics: meridians and true north']],
  get:['Plotter: edge along the course line, centre hole on a meridian (north-south line) near the middle of the leg; read the true course on the outer scale.','Check it makes sense: roughly which way are you flying? (A plotter read backwards gives a course 180° off.)','Distance: the sectional (1:500,000) nautical-mile scale on the plotter.'],
  fill:'TC (°true) and the leg distance (NM) on every leg. The cumulative distance adds itself up.',
  work:(L,i)=>need(L,['tc','dist'])?`<p>${esc(legName(i))}: TC <b>${deg(L.tc)}</b>, <b>${L.dist} NM</b>. Distance so far: ${f1(L.cum)} NM.</p>`:NOLEG},
@@ -446,7 +494,7 @@ const STEPS=[
    <p>Crosswind = ${L.ws} × sin ${Math.abs(r0(a))}° = ${f1(Math.abs(xw))} kt. ${hw>=0?'Headwind':'Tailwind'} = ${L.ws} × cos ${Math.abs(r0(a))}° = ${f1(Math.abs(hw))} kt.</p>
    <p>WCA = arcsin(${f1(Math.abs(xw))} ÷ ${L.tas}) = <b>${r0(w)}° ${L.wca>=0?'right':'left'}</b>. TH = ${deg(L.tc)} ${L.wca>=0?'+':'−'} ${r0(w)}° = <b>${deg(L.th)}</b>.</p>
    <p>GS = ${L.tas} × cos ${r0(w)}° ${hw>=0?'−':'+'} ${f1(Math.abs(hw))} = <b>${r0(L.gs)} kt</b>.</p>${T.wi?'<p><b>What-if wind</b>: the log itself is unchanged.</p>':''}`}},
-{t:'Magnetic and compass heading',g:'hdg',cols:[10,11,12,13,14],leg:true,
+{t:'Magnetic and compass heading',g:'hdg',cols:[10,11,12,13,14],leg:true,goto:[['#basics','The basics: variation and deviation']],
  get:['Variation: the magenta dashed isogonic line on the sectional nearest the leg (Willamette Valley: about 15°E).','Deviation: the compass correction card in the airplane (“For N steer …”).','Memory aid: east is least (subtract), west is best (add).'],
  fill:'Var (type 15E or 10W) and Dev (+2 or −2 from the card) on every leg.',
  work:(L,i)=>{if(!need(L,['th','va','mh']))return NOLEG;const vs=L.va<0?'− '+Math.abs(L.va)+'° (E)':'+ '+L.va+'° (W)';
@@ -699,7 +747,7 @@ $('tSteps').addEventListener('click',e=>{const b=e.target.closest('[data-step]')
 $('tLeg').addEventListener('change',e=>{T.leg=+e.target.value;T.wi=null;renderTeach()});
 $('teach').addEventListener('input',e=>{if(e.target.id==='wiD'||e.target.id==='wiS')wiInput()});
 $('teach').addEventListener('click',e=>{if(e.target.id==='wiR'){T.wi=null;renderTeach()}});
-$('teach').addEventListener('click',e=>{const b=e.target.closest('[data-goto]');if(b)document.querySelector(b.dataset.goto).scrollIntoView({behavior:'smooth',block:'center'})});
+$('teach').addEventListener('click',e=>{const b=e.target.closest('[data-goto]');if(b){const el=document.querySelector(b.dataset.goto);if(el.tagName==='DETAILS'){el.open=true;el.scrollIntoView({behavior:'smooth',block:'start'})}else el.scrollIntoView({behavior:'smooth',block:'center'})}});
 addEventListener('beforeprint',()=>{const k=$('key');k.dataset.was=k.open?'1':'';k.open=true});addEventListener('afterprint',()=>{const k=$('key');k.open=!!k.dataset.was});
 document.fonts?.ready.then(()=>drawG());
 let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(drawG,150)});
