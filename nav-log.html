@@ -150,7 +150,7 @@ a.lnk{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;bord
     <summary>How to use and teach this log</summary>
     <div class="howin">
       <div><b>Fill it in.</b> TC ± WCA = TH ± variation = MH ± deviation = CH, then groundspeed, time and fuel. A blank cell repeats the value above it (shown in grey).</div>
-      <div><b>Show it: “Run through the nav log.”</b> Twelve steps in the order a pilot plans: frequencies first, fuel after the flight time is known, and the flight plan last. Each one says where the data comes from (sectional, plotter, POH, briefing), lights up the cells it goes in, works the math on a leg you pick, and draws it.</div>
+      <div><b>Show it: “Run through the nav log.”</b> Thirteen steps in the order a pilot plans: frequencies first, top of descent once the groundspeed is known, fuel after the flight time, and the flight plan last. Each one says where the data comes from (sectional, plotter, POH, briefing), lights up the cells it goes in, works the math on a leg you pick, and draws it.</div>
       <div><b>Let them do it: “Student mode.”</b> The student’s own data stays in view; every magenta answer is hidden. They work each one with the E6B and plotter, tap the cell, type the answer and press Check. Wrong answers get a hint, not the answer.</div>
     </div>
   </details>
@@ -523,9 +523,9 @@ const STEPS=[
  fill:'The Check points column, in flying order: the top box is the departure airport, then TOC, checkpoints, TOD and the destination. Each box sits between two legs, just like on the paper log.',
  work:()=>{const c=R.filter(Boolean).map(x=>x.cp).filter(Boolean);return c.length?`<p>${c.map(esc).join(' → ')}</p><p>${c.length-1} legs. Diversions noted: ${esc(S.alts||'none yet')}.</p>`:'<p>No checkpoints yet.</p>'}},
 {t:'True course and distance',g:'tc',cols:['route','tc','dist','drem'],leg:true,goto:[['#basics','The basics: meridians and true north']],
- get:['Lay the plotter along the course line with its centre hole on a meridian near the middle of the leg. Read the true course.','Sanity check: which way are you really going? A plotter read backwards is 180° off.','Leg distance is measured, not calculated: lay the plotter’s sectional scale (nautical miles) from one checkpoint to the next and read it.','Check: measure the whole route in one go. The legs should add up to it.','The TOC and TOD legs are the exception: their distances are worked out in the TOC and TOD step, and split a measured leg in two.','Distance remaining = total distance − every leg so far.'],
+ get:['Lay the plotter along the course line with its centre hole on a meridian near the middle of the leg. Read the true course.','Sanity check: which way are you really going? A plotter read backwards is 180° off.','Leg distance is measured, not calculated: lay the plotter’s sectional scale (nautical miles) from one checkpoint to the next and read it.','Check: measure the whole route in one go. The legs should add up to it.','The TOC and TOD legs are the exception: their distances are worked out in the top of climb and top of descent steps, and split a measured leg in two.','Distance remaining = total distance − every leg so far.'],
  fill:'The true course in the Course box (it copies itself to the TC box) and the leg distance, on every leg. The remaining distance counts down by itself.',
- work:(L,i)=>need(L,['tc','dist'])?`<p>${esc(legName(i))}: TC <b>${deg(L.tc)}</b>, <b>${L.dist} NM</b>${/\bTO[CD]\b/.test(legName(i))?' (a TOC or TOD leg: part measured, part worked out in the TOC and TOD step)':' measured on the sectional'}.</p><p>Distance remaining: ${f1(L.cum+(L.drem??0))} NM total − ${f1(L.cum)} NM flown through this leg = <b>${f1(L.drem??0)} NM</b>.</p>`:NOLEG},
+ work:(L,i)=>need(L,['tc','dist'])?`<p>${esc(legName(i))}: TC <b>${deg(L.tc)}</b>, <b>${L.dist} NM</b>${/\bTO[CD]\b/.test(legName(i))?' (a TOC or TOD leg: part measured, part worked out in the top of climb or top of descent step)':' measured on the sectional'}.</p><p>Distance remaining: ${f1(L.cum+(L.drem??0))} NM total − ${f1(L.cum)} NM flown through this leg = <b>${f1(L.drem??0)} NM</b>.</p>`:NOLEG},
 {t:'Weather, cruising altitude and winds aloft',g:'alt',cols:['alt','wd','ws','temp'],leg:true,box:['#wxbox'],links:[['https://aviationweather.gov/gfa/#winds','Open the winds aloft forecast']],goto:[['#wxbox','Show the weather notes box'],['#interp','How to interpolate']],
  get:['Get a briefing from Flight Service (1-800-WX-BRIEF). Note ceilings, visibility and any hazards in the weather notes box.','Winds aloft at your altitude: direction (true) and speed, from the briefing or the winds forecast linked here. Between two levels? Interpolate.','Pick an altitude clear of clouds and terrain. Above 3,000 ft AGL (91.159): magnetic course 0–179° odd thousands + 500, 180–359° even thousands + 500.'],
  fill:'Altitude, wind direction and velocity, and the actual outside air temperature in °C (not the ISA difference) on each leg. A blank cell repeats the leg above.',
@@ -540,16 +540,11 @@ const STEPS=[
  work:(L,i)=>{if(!need(L,['cas','tas','alt']))return NOLEG;const e=L.cas*(1+.02*L.alt/1000);
    const st=i===lastUsed()?num(S.fq.a7)??num(S.fq.d7):num(S.fq.d7)??num(S.fq.a7),pa=st!=null&&st>25&&st<33?Math.round(L.alt+(29.92-st)*1000):null;
    return `<p>${esc(legName(i))}: cruise ${L.cas} KCAS, ${L.alt.toLocaleString()} ft.</p>${pa!=null?`<p>Pressure altitude: ${L.alt.toLocaleString()} + (29.92 − ${st.toFixed(2)}) × 1,000 = ${L.alt.toLocaleString()} ${pa<L.alt?'−':'+'} ${Math.abs(pa-L.alt)} = <b>${pa.toLocaleString()} ft</b>. Use it with the temperature on the E6B.</p>`:'<p>Pressure altitude: enter the altimeter setting in the airport advisories box to see it worked out.</p>'}<p>Quick check (TAS about 2% more per 1,000 ft): ${L.cas} × (1 + 0.02 × ${(L.alt/1000).toFixed(1)}) ≈ <b>${r0(e)} KTAS</b>. Logged from the E6B and POH: <b>${L.tas} KTAS</b>${Math.abs(e-L.tas)>6?' (far from the cruise check: normal on a climb or descent leg flown at another speed, otherwise recheck the E6B)':''}.</p>`}},
-{t:'Top of climb (TOC) and top of descent (TOD)',g:'tod',cols:['cp','dist','alt'],
- get:['TOC: the POH time, fuel and distance to climb chart. The distance is your TOC leg.','TOD: cruise altitude minus pattern altitude, divided by your descent rate, gives the minutes. Minutes × groundspeed ÷ 60 gives the distance.','Pattern altitude is the TPA in the Chart Supplement, or 1,000 ft above the field if none is listed. This app plans the descent at 1,000 fpm (a technique, not an FAA figure).'],
- fill:'A TOC box after the departure airport and a TOD box before the destination, each with its leg distance. The last leg’s altitude is the destination’s pattern altitude, rounded to the nearest hundred. The published TPA goes in the airport frequencies.',
+{t:'Top of climb (TOC)',g:'profile',cols:['cp','dist','alt'],
+ get:['TOC: the POH time, fuel and distance to climb chart. The distance is your TOC leg.','The chart is for no wind. A headwind shortens the distance over the ground; a tailwind stretches it.'],
+ fill:'A TOC box after the departure airport, with its leg distance. Top of descent comes later, once you know the groundspeed.',
  work:()=>{let o='';const ti=R.findIndex((x,i)=>i>0&&x&&/^TOC/i.test(x.cp));
-   if(ti>0){const L=R[ti];o+=`<p><b>TOC:</b> ${L.dist??'–'} NM from ${esc(prevName(ti))}, climbing at ${L.tas??'–'} KTAS${L.ete!=null?`: ${r0(L.ete)} min with this wind`:''}.</p>`}else o+='<p>No TOC line yet: add one after the start airport.</p>';
-   const di=R.findIndex((x,i)=>i>0&&x&&/^TOD/i.test(x.cp));let de=-1;for(let j=R.length-1;j>di;j--)if(R[j]){de=j;break}
-   if(di>0&&de>di&&R[di].alt!=null&&(num(S.fq.a5)??R[de].alt)!=null){const fe=num(S.fq.a5)??R[de].alt,tpa=num(S.fq.a9),la=R[de].alt,useLeg=la!=null&&fe!=null&&la>fe,pat=useLeg?la:tpa??fe+1000,ft=R[di].alt-pat,mn=ft/1000,gs=R[de].gs;
-     o+=`<p><b>TOD:</b> ${R[di].alt.toLocaleString()} − ${pat.toLocaleString()} (${useLeg?'the last leg’s altitude'+(tpa!=null&&tpa!==la?': the '+tpa.toLocaleString()+' ft pattern altitude, rounded':''):tpa!=null?'pattern altitude from the Chart Supplement':'pattern: '+fe.toLocaleString()+' + 1,000; no TPA entered'}) = ${ft.toLocaleString()} ft ÷ 1,000 fpm = <b>${f1(mn)} min</b>.`+
-       (gs?` At ${r0(gs)} kt groundspeed: ${r0(gs)} × ${f1(mn)} ÷ 60 = <b>${f1(gs*mn/60)} NM</b> before ${esc(R[de].cp||'the destination')} (the log has ${R[de].dist??'–'} NM).`:'')+'</p>'}
-   else o+='<p>For TOD: add a TOD line before the destination, and the destination’s field elevation in its Alt cell.</p>';return o}},
+   if(ti>0){const L=R[ti];o+=`<p><b>TOC:</b> ${L.dist??'–'} NM from ${esc(prevName(ti))}, climbing at ${L.tas??'–'} KTAS${L.ete!=null?`: ${r0(L.ete)} min with this wind`:''}.</p>`}else o+='<p>No TOC line yet: add one after the start airport.</p>';return o}},
 {t:'Wind triangle: WCA, true heading and groundspeed',cols:['wca','th','gs'],leg:true,wt:true,g:'wind',
  get:['E6B wind side: true course, KTAS, wind direction and wind speed.','Wind from the right: add the WCA. Wind from the left: subtract it.'],
  fill:'Nothing to type. Have the student work one leg on the E6B and check it against the magenta numbers.',
@@ -564,6 +559,15 @@ const STEPS=[
  work:(L,i)=>{if(!need(L,['th','va','mh']))return NOLEG;const vs=L.va<0?'− '+Math.abs(L.va)+'° (E)':'+ '+L.va+'° (W)';
    return `<p>${esc(legName(i))}: TH ${deg(L.th)} ${vs} = MH <b>${deg(L.mh)}</b>${L.ch!=null?`; MH ${L.dv<0?'−':'+'} ${Math.abs(L.dv)}° deviation = CH <b>${deg(L.ch)}</b> (what you steer)`:''}.</p>
    <p>MC = TC ${deg(L.tc)} ${vs} = <b>${deg(L.mc)}</b> (for the 91.159 altitude).</p>`}},
+{t:'Top of descent (TOD)',g:'tod',cols:['cp','dist','alt','gs'],
+ get:['Height to lose = cruise altitude − pattern altitude.','Minutes = height to lose ÷ descent rate. This app plans the descent at 1,000 fpm (a technique, not an FAA figure).','Distance = groundspeed × minutes ÷ 60. That is why TOD waits until the groundspeed is known.','Pattern altitude is the TPA in the Chart Supplement, or 1,000 ft above the field if none is listed.'],
+ fill:'A TOD box before the destination. The descent distance goes on the last leg, and the leg into TOD gets what is left of the measured distance. The last leg’s altitude is the destination’s pattern altitude, rounded to the nearest hundred.',
+ work:()=>{let o='';
+   const di=R.findIndex((x,i)=>i>0&&x&&/^TOD/i.test(x.cp));let de=-1;for(let j=R.length-1;j>di;j--)if(R[j]){de=j;break}
+   if(di>0&&de>di&&R[di].alt!=null&&(num(S.fq.a5)??R[de].alt)!=null){const fe=num(S.fq.a5)??R[de].alt,tpa=num(S.fq.a9),la=R[de].alt,useLeg=la!=null&&fe!=null&&la>fe,pat=useLeg?la:tpa??fe+1000,ft=R[di].alt-pat,mn=ft/1000,gs=R[de].gs;
+     o+=`<p><b>TOD:</b> ${R[di].alt.toLocaleString()} − ${pat.toLocaleString()} (${useLeg?'the last leg’s altitude'+(tpa!=null&&tpa!==la?': the '+tpa.toLocaleString()+' ft pattern altitude, rounded':''):tpa!=null?'pattern altitude from the Chart Supplement':'pattern: '+fe.toLocaleString()+' + 1,000; no TPA entered'}) = ${ft.toLocaleString()} ft ÷ 1,000 fpm = <b>${f1(mn)} min</b>.`+
+       (gs?` At ${r0(gs)} kt groundspeed: ${r0(gs)} × ${f1(mn)} ÷ 60 = <b>${f1(gs*mn/60)} NM</b> before ${esc(R[de].cp||'the destination')} (the log has ${R[de].dist??'–'} NM).`:'')+'</p>'}
+   else o+='<p>For TOD: add a TOD line before the destination, and put the pattern altitude in the last leg’s Altitude box.</p>';return o}},
 {t:'Leg time (ETE), ETA and ATA',g:'time',cols:['ete','eta','ate','ata','gsa'],leg:true,
  get:['Leg time (ETE) = leg distance ÷ groundspeed × 60. The answer is in minutes.','On the E6B: set the speed arrow on the groundspeed, find the distance on the outer scale and read the minutes under it.','ETA = time off + every leg time so far. The total time is all the leg times added up.','In flight: note the clock as you pass each checkpoint.'],
  fill:'The leg time (ETE) and ETA fill themselves in from the leg distance and groundspeed. In flight, write the actual time en route (ATE) and arrival time (ATA) underneath and compare.',
@@ -825,10 +829,10 @@ const QC={wca:{n:'Wind correction angle',u:'degrees, with R or L (like 3 R)',tol
   ch:{n:'Compass heading',u:'degrees',tol:2,k:'deg',st:8,h:'CH = MH ± deviation from the compass card.'},
   drem:{n:'Distance remaining',u:'NM',tol:.3,k:'num',st:3,h:'Total distance minus every leg flown so far, this one included.'},
   gs:{n:'Groundspeed',u:'knots',tol:2,k:'num',st:7,h:'E6B wind side, or GS = TAS × cos WCA − headwind.'},
-  ete:{n:'Time en route for the leg',u:'minutes',tol:1,k:'num',st:9,h:'ETE = distance ÷ GS × 60.'},
-  eta:{n:'ETA',u:'local time, like 2012',tol:1,k:'time',st:9,h:'ETA = time off + all the ETEs so far.'},
-  fu:{n:'Fuel for the leg',u:'gallons',tol:.2,k:'num',st:10,h:'Leg fuel = ETE ÷ 60 × GPH.'},
-  rem:{n:'Fuel remaining',u:'gallons',tol:.3,k:'num',st:10,h:'Remaining = usable − taxi − all the fuel used so far.'}};
+  ete:{n:'Time en route for the leg',u:'minutes',tol:1,k:'num',st:10,h:'ETE = distance ÷ GS × 60.'},
+  eta:{n:'ETA',u:'local time, like 2012',tol:1,k:'time',st:10,h:'ETA = time off + all the ETEs so far.'},
+  fu:{n:'Fuel for the leg',u:'gallons',tol:.2,k:'num',st:11,h:'Leg fuel = ETE ÷ 60 × GPH.'},
+  rem:{n:'Fuel remaining',u:'gallons',tol:.3,k:'num',st:11,h:'Remaining = usable − taxi − all the fuel used so far.'}};
 const Q={};let qCell=null;
 const quizOn=()=>document.body.classList.contains('quiz');
 const qKey=id=>id.replace(/\d+$/,'');
