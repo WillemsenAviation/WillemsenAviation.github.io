@@ -281,7 +281,7 @@ a.lnk{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;bord
     <div><b>Deviation</b>: compass card in the airplane.</div>
     <div><b>CH</b>, compass heading: MH ± deviation. This is what you steer.</div>
     <div><b>MC</b>, magnetic course: TC ± variation. Use it for the 91.159 cruising altitude.</div>
-    <div><b>KCAS / KTAS</b>: fill both on every leg. IAS → <b>KCAS</b> (POH airspeed calibration) → <b>KTAS</b> on the E6B with pressure altitude and OAT. Cruise: check the KTAS against the POH cruise chart. Grey italic numbers are repeated from the row above.</div>
+    <div><b>KCAS / KTAS</b>: fill both on every leg. IAS → <b>KCAS</b> (POH airspeed calibration) → <b>KTAS</b> on the E6B with pressure altitude and OAT. Pressure altitude = altitude + (29.92 − altimeter setting) × 1,000; the altimeter setting comes from ATIS, AWOS or the METAR. Cruise: check the KTAS against the POH cruise chart. Grey italic numbers are repeated from the row above.</div>
     <div><b>GS</b>: TAS corrected for the wind (E6B). ETE = distance ÷ GS.</div>
     <div><b>Fuel</b>: ETE × GPH. Reserve: day 30 min, night 45 min (91.151).</div>
     <div><b>ETA</b>: time off + ETE, in local time. The flight plan (box 13) still needs UTC (Zulu): the app converts your local time off for you, using this device’s time zone and the date above.</div>
@@ -304,6 +304,7 @@ a.lnk{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;bord
     <li><b>How the log is built:</b> Pilot’s Handbook of Aeronautical Knowledge (FAA-H-8083-25C), chapter 16, Figure 16-26: the pilot’s planning sheet and visual flight log.</li>
     <li><b>The basics section:</b> PHAK chapter 16 (meridians, variation and deviation) and chapter 8 (the magnetic compass).</li>
     <li><b>Interpolation:</b> PHAK chapter 11 (aircraft performance charts). The numbers in the example are made up to keep the arithmetic easy.</li>
+    <li><b>Pressure altitude:</b> PHAK chapters 8 and 11 (29.92 inHg is standard; 1 inHg is about 1,000 ft).</li>
     <li><b>Rules:</b> 14 CFR 91.103 (preflight action), 91.151 (VFR fuel reserves), 91.153 (VFR flight plan), 91.155 (cloud clearance) and 91.159 (VFR cruising altitudes).</li>
     <li><b>Charts and airport data:</b> the FAA sectional chart (course, distance, variation, checkpoints) and the FAA Chart Supplement (frequencies, field elevation, pattern altitude).</li>
     <li><b>Flight plan:</b> FAA Form 7233-4 and AIM chapter 5, section 1.</li>
@@ -522,11 +523,12 @@ const STEPS=[
      o+=`<p>MC ${deg(L.mc)} is ${odd?'0–179°: odd thousands + 500 (3,500, 5,500, 7,500)':'180–359°: even thousands + 500 (4,500, 6,500, 8,500)'}. `+
        (fit?`<span class="ok">${L.alt.toLocaleString()} ft fits 91.159.</span>`:`<span class="bad">${L.alt.toLocaleString()} ft does not fit</span> (fine only while climbing or descending, or at or below 3,000 ft AGL).`)+'</p>'}
    else o+='<p>Fill TC and variation to check the 91.159 altitude.</p>';return o}},
-{t:'Airspeed and fuel flow from the POH',g:'spd',cols:['cas','tas','gph'],leg:true,goto:[['#interp','How to interpolate']],
- get:['POH airspeed calibration: indicated airspeed → calibrated (KCAS).','E6B: KCAS with pressure altitude and temperature → true airspeed (KTAS).','POH cruise chart: fuel flow (GPH) for your power setting. The climb leg uses the climb chart.'],
+{t:'Airspeed and fuel flow from the POH',g:'spd',cols:['cas','tas','gph'],leg:true,goto:[['#fqbox','Show the altimeter setting'],['#interp','How to interpolate']],
+ get:['POH airspeed calibration: indicated airspeed → calibrated (KCAS).','Altimeter setting: from ATIS, AWOS or the METAR (A2993 means 29.93 inHg), or your briefing. Write it in the airport advisories box.','Pressure altitude = your altitude + (29.92 − altimeter setting) × 1,000. In the airplane: set 29.92 in the altimeter window and read it.','E6B: KCAS with pressure altitude and temperature → true airspeed (KTAS). The POH charts use pressure altitude too.','POH cruise chart: fuel flow (GPH) for your power setting. The climb leg uses the climb chart.'],
  fill:'CAS, TAS and GPH on every leg. GPH repeats down the page until you change it.',
  work:(L,i)=>{if(!need(L,['cas','tas','alt']))return NOLEG;const e=L.cas*(1+.02*L.alt/1000);
-   return `<p>${esc(legName(i))}: ${L.cas} KCAS at ${L.alt.toLocaleString()} ft.</p><p>Quick check (TAS about 2% more per 1,000 ft): ${L.cas} × (1 + 0.02 × ${(L.alt/1000).toFixed(1)}) ≈ <b>${r0(e)} KTAS</b>. Logged from the E6B and POH: <b>${L.tas} KTAS</b>${Math.abs(e-L.tas)>6?' (big gap: recheck the E6B)':''}. Fuel flow ${L.gph??'–'} GPH.</p>`}},
+   const st=i===lastUsed()?num(S.fq.a7)??num(S.fq.d7):num(S.fq.d7)??num(S.fq.a7),pa=st!=null&&st>25&&st<33?Math.round(L.alt+(29.92-st)*1000):null;
+   return `<p>${esc(legName(i))}: ${L.cas} KCAS at ${L.alt.toLocaleString()} ft.</p>${pa!=null?`<p>Pressure altitude: ${L.alt.toLocaleString()} + (29.92 − ${st.toFixed(2)}) × 1,000 = ${L.alt.toLocaleString()} ${pa<L.alt?'−':'+'} ${Math.abs(pa-L.alt)} = <b>${pa.toLocaleString()} ft</b>. Use it with the temperature on the E6B.</p>`:'<p>Pressure altitude: enter the altimeter setting in the airport advisories box to see it worked out.</p>'}<p>Quick check (TAS about 2% more per 1,000 ft): ${L.cas} × (1 + 0.02 × ${(L.alt/1000).toFixed(1)}) ≈ <b>${r0(e)} KTAS</b>. Logged from the E6B and POH: <b>${L.tas} KTAS</b>${Math.abs(e-L.tas)>6?' (big gap: recheck the E6B)':''}. Fuel flow ${L.gph??'–'} GPH.</p>`}},
 {t:'Top of climb (TOC) and top of descent (TOD)',g:'tod',cols:['cp','dist','alt'],
  get:['TOC: the POH time, fuel and distance to climb chart. The distance is your TOC leg.','TOD: cruise altitude minus pattern altitude, divided by your descent rate, gives the minutes. Minutes × groundspeed ÷ 60 gives the distance.','Pattern altitude is the TPA in the Chart Supplement, or 1,000 ft above the field if none is listed. 500 fpm is a common descent rate (a technique, not an FAA figure).'],
  fill:'A TOC box after the departure airport and a TOD box before the destination, each with its leg distance. The last leg’s altitude is the destination’s pattern altitude, rounded to the nearest hundred. The published TPA goes in the airport frequencies.',
