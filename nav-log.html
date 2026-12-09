@@ -37,16 +37,23 @@ textarea{min-height:90px;resize:vertical}
 .sum span{color:var(--mut);font-size:14px}
 .sum .good b{color:var(--ok)}.sum .low b{color:var(--bad)}
 .scroll{overflow-x:auto;border:1px solid var(--line);border-radius:10px}
-table.log{border-collapse:collapse;width:100%;min-width:1280px;font-variant-numeric:tabular-nums}
-.log th{background:var(--head);font-size:15px;font-weight:600;padding:6px 4px;border:1px solid var(--line);line-height:1.1;text-align:center}
-.log th small{display:block;font:500 11px Inter,sans-serif;color:var(--mut)}
-.log td{border:1px solid var(--line);padding:0;text-align:right}
-.log td input{border:0;border-radius:0;background:transparent;text-align:right;padding:8px 5px;min-height:40px;font-size:15px}
-.log td.cp input{text-align:left}
+table.log{border-collapse:collapse;width:100%;min-width:1060px;font-variant-numeric:tabular-nums}
+.log th{background:var(--head);font-size:14px;font-weight:600;padding:4px 3px;border:1px solid var(--line);line-height:1.1;text-align:center}
+.log thead th{background:var(--ink);color:var(--bg);border-color:var(--mut);print-color-adjust:exact;-webkit-print-color-adjust:exact}
+.log th small{display:block;font:500 11px Inter,sans-serif;opacity:.85}
+.log th b{display:block;font-size:15px;color:var(--mag)}
+.log td{border:1px solid var(--line);padding:0;text-align:right;height:36px}
+.log td input{border:0;border-radius:0;background:transparent;text-align:right;padding:5px;min-height:34px;font-size:15px}
+.log td[rowspan="2"] input{min-height:70px;text-align:center}
+.log td.cp input{text-align:left;font-weight:600}
 .log td.c{color:var(--mag);font-weight:600;padding:0 6px;white-space:nowrap;background:light-dark(#fff7fb,#1d1620)}
-.log tbody tr:first-child td{background:light-dark(#eef3f8,#1b2330)}
-.log tfoot td{font-weight:700;padding:8px 6px;background:var(--head)}
+.log td.c[rowspan="2"]{text-align:center;font-size:17px}
+.log tr.a>td,.log td.cp,.log tr.totals>td{border-top:2px solid var(--ink)}
+.log tr.totals td{font-weight:700;padding:8px 6px;background:var(--head);height:36px}
 .log input::placeholder{color:light-dark(#5f6b7c,#9aa6b6);font-style:italic}
+.sheet{display:block}.sheet>aside{margin-top:14px;max-width:560px}
+@media screen and (min-width:1500px){.sheet{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;align-items:start}.sheet>aside{margin-top:0}}
+.fq .fqh{grid-column:1/-1;font-size:17px;color:var(--ink);border-bottom:2px solid var(--ink);padding-bottom:2px;margin-top:6px}.fq .fqh:first-child{margin-top:0}
 .x{border:0;background:none;color:var(--mut);min-height:40px;padding:0 8px;font-size:18px}
 .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px}
 .box{border:1px solid var(--line);border-radius:10px;padding:14px;background:var(--paper)}
@@ -63,12 +70,9 @@ table.log{border-collapse:collapse;width:100%;min-width:1280px;font-variant-nume
 @media(max-width:600px){.fq{grid-template-columns:5.5em 1fr 1fr}}
 /* Teaching run-through */
 :root{--hl:light-dark(#fff0b3,#3b3412);--wind:light-dark(#1f63c6,#79b4ff)}
-.log th.cpH,.log td:first-child{position:sticky;left:0;z-index:2;background:var(--bg);box-shadow:1px 0 0 var(--line)}
-.log th.cpH{background:var(--head)}.log tfoot td:first-child{background:var(--head)}
-.log tr.grp th{font-size:13px;letter-spacing:.07em;text-transform:uppercase;color:var(--mut);background:var(--paper);padding:5px 4px}
-.log tr.grp th.cpH{font-size:15px;letter-spacing:0;text-transform:none;color:var(--ink)}
-.log tr.grp th+th,.log thead tr:nth-child(2) th:nth-child(1),.log thead tr:nth-child(2) th:nth-child(4),.log thead tr:nth-child(2) th:nth-child(7),.log thead tr:nth-child(2) th:nth-child(15),.log thead tr:nth-child(2) th:nth-child(17),.log thead tr:nth-child(2) th:nth-child(21),.log tbody td:nth-child(2),.log tbody td:nth-child(5),.log tbody td:nth-child(8),.log tbody td:nth-child(16),.log tbody td:nth-child(18),.log tbody td:nth-child(22){border-left:2px solid var(--mut)}
-@media screen{.log tr.spare{display:none}textarea{field-sizing:content;min-height:110px;max-height:460px}}
+.log th.cpH,.log td.cp{position:sticky;left:0;z-index:2;background:var(--bg);box-shadow:1px 0 0 var(--line)}
+.log thead th.cpH{background:var(--ink)}
+@media screen{textarea{field-sizing:content;min-height:110px;max-height:460px}}
 .teach{margin:16px 0;border:2px solid var(--ink);border-radius:12px;padding:14px;background:var(--paper)}
 .teach[hidden]{display:none}
 .trow{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between}
@@ -90,7 +94,7 @@ table.log{border-collapse:collapse;width:100%;min-width:1280px;font-variant-nume
 .cap{max-width:640px;margin:8px auto 0;font-size:15px}.cap b{color:var(--mag)}.cap[hidden]{display:none}
 .hlbox{outline:4px solid var(--hl);outline-offset:3px;box-shadow:0 0 0 7px light-dark(#e8c94a,#8a7a2a)}
 button[aria-pressed=true]{background:var(--mag);color:#fff;border-color:var(--mag)}
-.quiz .log td.c:not(.shown),.quiz .log tfoot td[id]:not(.shown){color:transparent!important;cursor:pointer;background-image:repeating-linear-gradient(135deg,transparent 0 6px,light-dark(#f3d3e4,#3a2331) 6px 7px)}
+.quiz .log td.c:not(.shown),.quiz .log td.tot:not(.shown){color:transparent!important;cursor:pointer;background-image:repeating-linear-gradient(135deg,transparent 0 6px,light-dark(#f3d3e4,#3a2331) 6px 7px)}
 .quiz .log td.c:empty{background-image:none;cursor:default}
 .quiz .sum b{filter:blur(10px);cursor:pointer}.quiz .sum div.shown b{filter:none}
 .quiz .log td.c.qok{box-shadow:inset 0 0 0 3px var(--ok);color:var(--ok)!important}.quiz .log td.c.qtry{box-shadow:inset 0 0 0 3px var(--bad)}.quiz .log td.c.qcur{outline:3px solid var(--mag);outline-offset:-3px}
@@ -103,6 +107,8 @@ details.fold>summary::-webkit-details-marker{display:none}details.fold>summary::
 .basics svg{width:100%;height:auto;border:1px solid var(--line);border-radius:10px;background:var(--bg)}.basics figure{margin:0}.basics figcaption{font-size:14px;color:var(--mut);margin-top:6px}
 .basics dl{margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:10px 24px}.basics dt{font:600 18px "Barlow Condensed",Arial Narrow,sans-serif;color:var(--mag)}.basics dd{margin:0;font-size:15px}
 @media(max-width:760px){.basics{grid-template-columns:1fr}}
+a.lnk{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--mag);background:var(--bg);color:var(--mag);font:600 15px Inter,sans-serif;text-decoration:none}a.lnk:focus-visible{outline:3px solid var(--mag);outline-offset:1px}
+.note a{color:var(--mag)}
 .src{margin:0;padding-left:20px;max-width:95ch;font-size:15px}.src li{margin:5px 0}
 .quizinfo{margin:16px 0;border:2px solid var(--mag);border-radius:12px;padding:14px;background:var(--paper)}.quizinfo[hidden]{display:none}.quizinfo .lab{font-size:20px;color:var(--mag)}
 .quizinfo ol{margin:8px 0 6px;padding-left:22px;max-width:90ch}.quizinfo li{margin:4px 0}.qscore{font-variant-numeric:tabular-nums}
@@ -114,15 +120,16 @@ details.fold>summary::-webkit-details-marker{display:none}details.fold>summary::
   body{font-size:10px;background:#fff;color:#000}
   .band{padding:0}.bar,.x,.noprint,.sub{display:none!important}
   .scroll{overflow:visible;border:0}table.log{min-width:0;font-size:9px;table-layout:fixed}.sum{display:none}
-  .log th.cpH{width:1.25in}.log th{font-size:10px;padding:3px 1px}.log td{height:.29in}.log td.c{padding:0 3px}.hdr{padding:6px;gap:4px 10px}
+  .sheet{display:grid;grid-template-columns:minmax(0,1fr) 2.7in;gap:8px;align-items:start}.sheet>aside{margin:0;max-width:none}.fq .fqh{font-size:11px;margin-top:3px}
+  .log th.cpH{width:1.1in}.log th{font-size:8.5px;padding:2px 1px}.log th small{font-size:7px}.log th b{font-size:9px;color:inherit}.log td,.log tr.totals td{height:.27in}.log td.c{padding:0 2px}.log td[rowspan="2"] input{min-height:0}.log tr.totals td{padding:2px 4px}.log td.c[rowspan="2"]{font-size:11px}.hdr{padding:6px;gap:4px 10px}
   .log td input,input,select,textarea{font-size:10px;padding:2px 3px;min-height:0;border-color:#999}
   .log td.c{background:#fff;color:#000}
   h1{font-size:20px}h2{font-size:14px;margin:8px 0 4px}.sum b{font-size:16px}
   .page2{break-before:page}
-  .teach{display:none!important}.hlbox{outline:0;box-shadow:none}.log th.cpH,.log td:first-child{position:static;box-shadow:none}
-  .hdr input,.hdr select{height:.25in}.hdr .lab{font-size:11px}h1{margin:0 0 4px}h2{margin:6px 0 2px}.fp input{height:.25in}.fq input{height:.22in}.fq{gap:2px 6px}textarea{min-height:2.1in}.fp{gap:3px 8px}.fq{grid-template-columns:9em 1fr 1fr}.fq .lab,.fp .lab{font-size:11px}.box{padding:5px 8px}.grid2{gap:10px}
+  .teach{display:none!important}.hlbox{outline:0;box-shadow:none}.log th.cpH,.log td.cp{position:static;box-shadow:none}
+  .hdr input,.hdr select{height:.25in}.hdr .lab{font-size:11px}h1{margin:0 0 4px}h2{margin:6px 0 2px}.fp input{height:.25in}.fq input{height:.22in}.fq{gap:2px 6px}textarea{min-height:2.1in}.fp{gap:3px 8px}.fq{grid-template-columns:6.2em 1fr 1fr}.fq .lab,.fp .lab{font-size:11px}.box{padding:5px 8px}.grid2{gap:10px}
   .key{font-size:9.5px;gap:1px 16px}.note{font-size:9px;margin:4px 0}
-  details.fold{border:0;padding:0;margin:4px 0;background:none;max-width:none}details.fold>summary{min-height:0;font-size:14px}details.fold>summary::before,details.fold[open]>summary::before{content:none}details.fold>.key{padding:0}.log tr.grp th{font-size:9px;padding:2px 1px}
+  details.fold{border:0;padding:0;margin:4px 0;background:none;max-width:none}details.fold>summary{min-height:0;font-size:14px}details.fold>summary::before,details.fold[open]>summary::before{content:none}details.fold>.key{padding:0}
 }
 </style>
 </head>
@@ -224,7 +231,7 @@ details.fold>summary::-webkit-details-marker{display:none}details.fold>summary::
   <section class="quizinfo noprint" id="quizInfo" hidden aria-label="Student mode">
     <div class="trow"><span class="lab">Student mode: the student works the log</span><span id="qScore" class="qscore"></span></div>
     <ol>
-      <li><b>Plain cells are the data</b> the student collected: checkpoints, altitude, winds, airspeeds, GPH, true course, variation, deviation and distance. Fill or change them first.</li>
+      <li><b>Plain cells are the data</b> the student collected: check points, altitude, wind, CAS and TAS, GPH, true course, variation, deviation and leg distance. Fill or change them first.</li>
       <li><b>Striped cells are hidden answers</b> (WCA, headings, groundspeed, time, fuel). Work each one by hand with the E6B and plotter, left to right along a leg.</li>
       <li><b>Tap a striped cell</b>, type the answer and press Check. Green means right (within E6B accuracy, like ±2° or ±2 kt). Red gives a hint; try again or tap Show answer.</li>
       <li><b>Stuck?</b> “Open this step in the run-through” shows how that number is found, with the working folded away until you open it.</li>
@@ -244,26 +251,26 @@ details.fold>summary::-webkit-details-marker{display:none}details.fold>summary::
     <div class="bar" style="margin-bottom:0"><button id="tPrev">Back</button><button class="pri" id="tNext">Next step</button><button id="tClose">Close run-through</button></div>
   </section>
 
+  <div class="sheet">
   <div class="scroll">
   <table class="log" id="log">
-    <thead><tr class="grp">
-      <th class="cpH" rowspan="2" style="width:150px">Checkpoint<small>1st line: starting point</small></th>
-      <th colspan="3">Altitude and wind</th><th colspan="3">Airspeed and fuel flow</th><th colspan="8">Course to heading</th><th colspan="2">Distance</th><th colspan="4">Speed and time</th><th colspan="2">Fuel</th><th class="noprint" rowspan="2"></th>
+    <thead><tr>
+      <th class="cpH" rowspan="2" data-c="cp" style="width:150px">Check points<small>(fixes)</small></th><th data-c="vor">VOR</th>
+      <th rowspan="2" data-c="route">Course<small>(route)</small></th><th rowspan="2" data-c="alt">Altitude</th><th colspan="2" data-c="wd">Wind</th>
+      <th rowspan="2" data-c="cas">CAS</th><th rowspan="2" data-c="tc">TC</th><th rowspan="2" data-c="th">TH</th><th rowspan="2" data-c="mh">MH</th><th rowspan="2" data-c="ch">CH</th>
+      <th data-c="dist">Dist.</th><th data-c="gs">GS</th><th colspan="2">Time off<b id="tOff"></b></th><th rowspan="2" data-c="gph">GPH</th><th rowspan="2" data-c="fu">Fuel</th><th rowspan="2" class="noprint"></th>
     </tr><tr>
-      <th>Alt<small>ft MSL</small></th><th>Wind<small>from °T</small></th><th>Wind<small>kt</small></th>
-      <th>KCAS<small>kt</small></th><th>KTAS<small>kt</small></th><th>GPH</th><th>TC<small>°true</small></th><th>WCA<small>R+ L−</small></th><th>TH</th>
-      <th>Var<small>W+ E−</small></th><th>MH</th><th>Dev<small>±</small></th><th>CH</th><th>MC</th>
-      <th>Leg<small>NM</small></th><th>Cum.<small>NM</small></th><th>GS<small>kt</small></th><th>ETE<small>min</small></th>
-      <th>ETA<small>local</small></th><th>ATA<small>local actual</small></th><th>Leg<small>gal</small></th><th>Left<small>gal</small></th>
+      <th data-c="vor">Ident</th><th data-c="wd">Dir.</th><th data-c="ws">Vel.</th><th data-c="dist">Leg</th><th data-c="gs">Est.</th><th data-c="ete">ETE</th><th data-c="eta">ETA</th>
     </tr></thead>
     <tbody id="rows"></tbody>
-    <tfoot><tr><td style="text-align:left">Totals</td><td colspan="14"></td><td id="tDist"></td><td></td><td></td><td id="tEte"></td><td></td><td></td><td id="tFuel"></td><td></td><td class="noprint"></td></tr></tfoot>
   </table>
   </div>
+  <aside class="box" id="fqbox"><div class="fq" id="freq"></div><p class="note noprint" style="margin:10px 0 0">Take frequencies, field elevation and pattern altitude from the current FAA Chart Supplement. The sample uses the Northwest edition effective 29 Oct to 24 Dec 2026.</p></aside>
+  </div>
   <div class="bar noprint" style="margin:10px 0 0"><button id="bAdd">Add checkpoint</button></div>
-  <p class="note noprint">Variation: type 7E or 10W. Deviation: type +2 or −2 from the card. Winds aloft come from your Flight Service briefing or the winds in the Graphical Forecasts for Aviation (GFA). They are from true north, so the wind correction is worked on the true course first.</p>
+  <p class="note noprint">Each leg is two lines: the top line is planned, and the bottom line holds the corrections and what really happened. Variation: type 7E or 10W. Deviation: type +2 or −2 from the card. GPH repeats down the page, so type the climb rate on the climb leg and the cruise rate on the next. Winds aloft come from your Flight Service briefing or the winds in the Graphical Forecasts for Aviation (GFA). They are from true north, so the wind correction is worked on the true course first.</p>
 
-  <details class="fold" id="key">
+  <details class="fold noprint" id="key">
   <summary>Where each number comes from</summary>
   <div class="key">
     <div><b>TC</b>, true course: plotter on a meridian near the middle of the leg.</div>
@@ -280,14 +287,11 @@ details.fold>summary::-webkit-details-marker{display:none}details.fold>summary::
     <div><b>ETA</b>: time off + ETE, in local time. The flight plan (box 13) still needs UTC (Zulu): the app converts your local time off for you, using this device’s time zone and the date above.</div>
   </div>
   </details>
-  <p class="note">Built from PHAK (FAA-H-8083-25C) chapter 16, Figure 16-26, and FAA Form 7233-4. A planning aid for training: check every number by hand and with an official briefing.</p>
+  <p class="note">Laid out like the standard VFR navigation log sold for flight training, so the paper form will feel familiar. Built from PHAK (FAA-H-8083-25C) chapter 16 and FAA Form 7233-4. A planning aid for training: check every number by hand and with an official briefing.</p>
   <div class="page2">
-  <h2>Airports and frequencies</h2>
-  <div class="grid2">
-    <div class="box" id="fqbox"><div class="fq" id="freq"></div><p class="note noprint" style="margin:10px 0 0">Take these from the current FAA Chart Supplement. The sample uses the Northwest edition effective 29 Oct to 24 Dec 2026.</p></div>
-    <div class="box" id="wxbox"><div class="f"><span class="lab">Weather notes: ceilings, winds aloft, hazards</span><textarea id="wx"></textarea></div>
-      <div class="f" style="margin-top:10px"><span class="lab">Diversion airports along the route</span><input id="alts"></div></div>
-  </div>
+  <h2>Weather notes and diversions</h2>
+  <div class="box" id="wxbox"><div class="f"><span class="lab">Weather notes: ceilings, winds aloft, hazards</span><textarea id="wx"></textarea><span class="note noprint">Winds aloft: <a href="https://aviationweather.gov/gfa/#winds" target="_blank" rel="noopener">Graphical Forecasts for Aviation, winds ↗</a></span></div>
+    <div class="f" style="margin-top:10px"><span class="lab">Diversion airports along the route</span><input id="alts"></div></div>
 
   <h2>VFR flight plan (FAA Form 7233-4, ICAO format)</h2>
   <p class="note noprint">Grey text is filled in from the nav log; type over it to change it. File with Flight Service (1-800-WX-BRIEF) or your EFB, open it after takeoff, close it on arrival.</p>
@@ -303,7 +307,7 @@ details.fold>summary::-webkit-details-marker{display:none}details.fold>summary::
     <li><b>Rules:</b> 14 CFR 91.103 (preflight action), 91.151 (VFR fuel reserves), 91.153 (VFR flight plan), 91.155 (cloud clearance) and 91.159 (VFR cruising altitudes).</li>
     <li><b>Charts and airport data:</b> the FAA sectional chart (course, distance, variation, checkpoints) and the FAA Chart Supplement (frequencies, field elevation, pattern altitude).</li>
     <li><b>Flight plan:</b> FAA Form 7233-4 and AIM chapter 5, section 1.</li>
-    <li><b>Weather:</b> a Flight Service briefing (1-800-WX-BRIEF), the FAA’s briefing service, and the weather products described in AIM chapter 7, section 1, such as the Graphical Forecasts for Aviation.</li>
+    <li><b>Weather:</b> a Flight Service briefing (1-800-WX-BRIEF), the FAA’s briefing service, and the weather products described in AIM chapter 7, section 1, such as the Graphical Forecasts for Aviation. The winds aloft link opens that forecast on aviationweather.gov, the National Weather Service site the AIM points to; the FAA has no winds aloft page of its own, and the old text tables have been retired.</li>
     <li><b>Airplane numbers:</b> speeds, fuel flow, usable fuel and climb figures come from the airplane’s own POH. No FAA publication carries them.</li>
     <li><b>Technique, not an FAA figure:</b> the 500 fpm planning descent. Pattern altitude comes from the Chart Supplement; where none is listed, AC 90-66 recommends 1,000 ft above the field.</li>
   </ul>
@@ -321,25 +325,26 @@ details.fold>summary::-webkit-details-marker{display:none}details.fold>summary::
 {
 const KEY='cfi-navlog-v4';
 const HDR=[['ident','Aircraft ident'],['type','Aircraft type'],['date','Date','date'],['pilot','Pilot'],['dep','Departure point'],['dest','Destination'],['off','Time off (local)'],['usable','Usable fuel (gal)'],['taxi','Taxi and runup fuel (gal)'],['rule','Reserve rule','sel']];
-const FQ=['ATIS','Clearance / Ground','Tower / CTAF','Departure / Approach','FSS','Field elevation','Runway','Altimeter','Wind','Pattern altitude (TPA)'];
+const ADV=[[12,'ATIS code'],[13,'Ceiling and visibility'],[8,'Wind'],[7,'Altimeter'],[14,'Approach'],[6,'Runway'],[15,'Time check']];
+const FRQ=[[0,'ATIS'],[1,'Ground'],[2,'Tower'],[3,'Departure / Approach'],[10,'CTAF'],[4,'FSS'],[11,'UNICOM'],[5,'Field elev.'],[9,'Pattern alt. (TPA)']];
 const FP=[['f7','7 Aircraft identification',2],['f8','8 Flight rules / type',2],['f9','9 Number, type, wake category',2],['f10','10 Equipment (COM/NAV / SUR)',2],
   ['f13','13 Departure aerodrome, time (Z)',2],['f15a','15 Cruising speed',1],['f15b','15 Level',1],['f15c','15 Route',6],['f16a','16 Destination aerodrome',2],
   ['f16b','16 Total EET (hhmm)',1],['f16c','16 Alternate aerodrome',3],['f18','18 Other information',6],['f19a','19 Endurance (hhmm)',1],['f19b','19 Persons on board',1],
   ['f19c','19 Emergency radio (UHF/VHF/ELT)',2],['f19d','19 Survival equipment',2],['f19e','19 Aircraft color and markings',3],['f19g','19 Pilot in command and contact',3],['f19f','19 Remarks',6]];
-const COLS=['cp','alt','wd','ws','cas','tas','gph','tc','var','dev','dist','ata'];
-const INH=['alt','wd','ws','cas','tas','gph','tc','var','dev'];
-const blank=()=>({tz:'local',h:{rule:'day'},rows:Array.from({length:11},()=>({})),fq:{},fp:{},wx:'',alts:''});
+const COLS=['cp','vid','vfq','route','alt','wd','ws','temp','cas','tas','gph','tc','var','dev','dist','gsa','ate','ata'];
+const INH=['alt','wd','ws','temp','cas','tas','gph','tc','var','dev'];
+const blank=()=>({tz:'local',h:{rule:'day'},rows:Array.from({length:9},()=>({})),fq:{},fp:{},wx:'',alts:''});
 const SAMPLE={tz:'local',h:{ident:'N66589',type:'C150',date:'2026-12-04',pilot:'',dep:'Hillsboro (KHIO)',dest:'Eugene (KEUG)',off:'2000',usable:'22.5',taxi:'0.8',rule:'night'},
   rows:[{cp:'Hillsboro (KHIO)',alt:'208'},
-        {cp:'TOC 3,500 (climb)',alt:'3500',wd:'182',ws:'24',cas:'65',tas:'66',gph:'8',tc:'186',var:'15E',dev:'0',dist:'4.2'},
-        {cp:'UBG Newberg VOR',alt:'3500',wd:'182',ws:'24',cas:'91',tas:'95',gph:'4.7',tc:'186',var:'15E',dev:'0',dist:'7.2'},
+        {cp:'TOC 3,500 (climb)',vid:'UBG',vfq:'117.4',route:'Direct',alt:'3500',wd:'182',ws:'24',cas:'65',tas:'66',gph:'8',tc:'186',var:'15E',dev:'0',dist:'4.2'},
+        {cp:'UBG Newberg VOR',alt:'3500',wd:'182',ws:'24',temp:'+1',cas:'91',tas:'95',gph:'4.7',tc:'186',var:'15E',dev:'0',dist:'7.2'},
         {cp:'Salem (KSLE)',alt:'3500',wd:'186',ws:'24',cas:'91',tas:'95',gph:'4.7',tc:'182',var:'15E',dev:'0',dist:'26.7'},
         {cp:'Albany (S12)',alt:'3500',wd:'191',ws:'25',cas:'91',tas:'95',gph:'4.7',tc:'189',var:'15E',dev:'0',dist:'16.5'},
-        {cp:'Harrisburg (town)',alt:'3500',wd:'198',ws:'26',cas:'91',tas:'95',gph:'4.7',tc:'192',var:'15E',dev:'0',dist:'22.4'},
+        {cp:'Harrisburg (town)',vid:'EUG',vfq:'112.9',alt:'3500',wd:'198',ws:'26',cas:'91',tas:'95',gph:'4.7',tc:'192',var:'15E',dev:'0',dist:'22.4'},
         {cp:'TOD',alt:'3500',wd:'203',ws:'26',cas:'91',tas:'95',gph:'4.7',tc:'193',var:'15E',dev:'0',dist:'4.2'},
-        {cp:'Eugene (KEUG)',alt:'374',wd:'203',ws:'26',cas:'87',tas:'89',gph:'4.7',tc:'193',var:'15E',dev:'0',dist:'4.9'}],
-  fq:{d0:'127.65',d1:'121.7',d2:'119.3',d3:'Portland App 126.0',d4:'1-800-WX-BRIEF',d5:'208',d7:'29.93',d8:'100/04',d9:'1208',
-      a0:'125.225',a1:'121.7',a2:'118.9 / 124.15',a3:'Cascade App 119.6',a4:'McMinnville Radio 122.3',a5:'374',a7:'29.91',a8:'140/08',a9:'1174'},
+        {cp:'Eugene (KEUG)',alt:'1200',wd:'203',ws:'26',cas:'87',tas:'89',gph:'4.7',tc:'193',var:'15E',dev:'0',dist:'4.9'}],
+  fq:{d0:'127.65',d1:'121.7',d2:'119.3',d3:'Portland App 126.0',d4:'1-800-WX-BRIEF',d5:'208',d7:'29.93',d8:'100/04',d9:'1208',d10:'119.3',d11:'122.95',d13:'OVC041 10SM',
+      a0:'125.225',a1:'121.7',a2:'118.9 / 124.15',a3:'Cascade App 119.6',a4:'McMinnville Radio 122.3',a5:'374',a7:'29.91',a8:'140/08',a9:'1174',a10:'118.9',a11:'122.95',a13:'OVC047 10SM -RA'},
   fp:{f19c:'ELT'},
   wx:"Sample weather, Dec 4, 2026.\nCeilings: overcast about 4,100 ft above the ground at Hillsboro and Salem, 4,700 ft with light rain at Eugene. Visibility 10 miles.\nWinds aloft at 3,000 ft: from 182–203° at 24–26 kt, a headwind.\nHazard: icing in the clouds above about 4,000 ft. Stay below them at 3,500.",
   alts:'Salem (KSLE), Albany (S12), Corvallis (KCVO)'};
@@ -350,7 +355,8 @@ if(S.tz!=='local'){if(S.h&&S.h.off==='0400'&&S.h.dep==='Hillsboro (KHIO)'){S.h.o
 if(S.fq&&S.fq.d3==='Portland App 118.1'&&S.fq.a2==='118.9'&&S.h&&S.h.dep==='Hillsboro (KHIO)'){Object.assign(S.fq,SAMPLE.fq);if(String(S.wx||'').startsWith('Snapshot Dec 4, 2026 (aviationweather.gov)'))S.wx=SAMPLE.wx;
   if(S.rows[6]&&S.rows[6].cp==='TOD'&&S.rows[6].dist==='4.7'&&S.rows[7]&&S.rows[7].dist==='4.4'){S.rows[6].dist='4.2';S.rows[7].dist='4.9'}}
 if(String(S.wx||'').startsWith('Sample weather snapshot, Dec 4, 2026.\nMETARs 0353'))S.wx=SAMPLE.wx;
-const pad=()=>{while(S.rows.length<11)S.rows.push({})};pad();
+if(S.h&&S.h.dep==='Hillsboro (KHIO)'&&S.rows[7]&&S.rows[7].cp==='Eugene (KEUG)'&&S.rows[7].alt==='374'){S.rows[7].alt='1200';['d10','d11','d13','a10','a11','a13'].forEach(k=>{if(!S.fq[k])S.fq[k]=SAMPLE.fq[k]});[1,2,5].forEach(i=>['vid','vfq','route','temp'].forEach(k=>{if(SAMPLE.rows[i][k]&&S.rows[i]&&!S.rows[i][k])S.rows[i][k]=SAMPLE.rows[i][k]}))}
+const pad=()=>{while(S.rows.length<9)S.rows.push({})};pad();
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -366,22 +372,37 @@ function drawHdr(){
     :`<input data-h="${k}" ${t==='date'?'type="date"':''} ${['usable','taxi'].includes(k)?'inputmode="decimal"':''}>`}</label>`).join('');
   $('hdr').querySelectorAll('[data-h]').forEach(e=>{e.value=S.h[e.dataset.h]||(e.tagName==='SELECT'?'day':'')});
 }
+const inp=(i,k,lab,mode)=>`<input data-r="${i}" data-k="${k}" ${mode?`inputmode="${mode}"`:''} aria-label="${lab} leg ${i}">`;
+const legHTML=i=>`<tr class="a" data-leg="${i}">
+    <td data-c="vor">${inp(i,'vid','VOR ident')}</td><td rowspan="2" data-c="route">${inp(i,'route','course or route')}</td><td rowspan="2" data-c="alt">${inp(i,'alt','altitude','decimal')}</td>
+    <td data-c="wd">${inp(i,'wd','wind direction','decimal')}</td><td data-c="ws">${inp(i,'ws','wind velocity','decimal')}</td><td data-c="cas">${inp(i,'cas','calibrated airspeed','decimal')}</td>
+    <td data-c="tc">${inp(i,'tc','true course','decimal')}</td><td class="c" id="th${i}" data-c="th"></td><td class="c" id="mh${i}" data-c="mh"></td><td class="c" rowspan="2" id="ch${i}" data-c="ch"></td>
+    <td data-c="dist">${inp(i,'dist','leg distance','decimal')}</td><td class="c" id="gs${i}" data-c="gs"></td><td class="c" id="ete${i}" data-c="ete"></td><td class="c" id="eta${i}" data-c="eta"></td>
+    <td rowspan="2" data-c="gph">${inp(i,'gph','gallons per hour','decimal')}</td><td class="c" id="fu${i}" data-c="fu"></td>
+    <td rowspan="2" class="noprint"><button class="x" data-del="${i}" aria-label="Remove leg ${i}">×</button></td></tr>
+  <tr class="b" data-leg="${i}">
+    <td class="cp" rowspan="2" data-c="cp">${inp(i,'cp','check point')}</td><td data-c="vor">${inp(i,'vfq','VOR frequency','decimal')}</td><td colspan="2" data-c="temp">${inp(i,'temp','temperature')}</td>
+    <td data-c="tas">${inp(i,'tas','true airspeed','decimal')}</td><td class="c" id="wca${i}" data-c="wca"></td><td data-c="var">${inp(i,'var','variation')}</td><td data-c="dev">${inp(i,'dev','deviation')}</td>
+    <td class="c" id="drem${i}" data-c="drem"></td><td data-c="gsa">${inp(i,'gsa','actual groundspeed','decimal')}</td><td data-c="ate">${inp(i,'ate','actual time en route','decimal')}</td>
+    <td data-c="ata">${inp(i,'ata','actual time of arrival','numeric')}</td><td class="c" id="rem${i}" data-c="rem"></td></tr>`;
+let PRINT=false;
+const wantLegs=()=>Math.min(S.rows.length-1,PRINT?Math.max(lastUsed(),8):Math.max(lastUsed()+1,3));
+function ensureRows(){const tb=$('rows'),tot=tb.querySelector('tr.totals');if(!tot)return;const have=tb.querySelectorAll('tr.a').length,want=wantLegs();
+  for(let i=have+1;i<=want;i++){tot.insertAdjacentHTML('beforebegin',legHTML(i));tb.querySelectorAll(`[data-r="${i}"]`).forEach(e=>{e.value=S.rows[i][e.dataset.k]||''})}}
 function drawRows(){
-  $('rows').innerHTML=S.rows.map((r,i)=>`<tr>
-    ${COLS.slice(0,8).map(k=>`<td class="${k==='cp'?'cp':''}"><input data-r="${i}" data-k="${k}" ${k==='cp'?'':'inputmode="decimal"'} aria-label="${k} row ${i+1}"></td>`).join('')}
-    <td class="c" id="wca${i}"></td><td class="c" id="th${i}"></td>
-    <td><input data-r="${i}" data-k="var" aria-label="variation row ${i+1}"></td><td class="c" id="mh${i}"></td>
-    <td><input data-r="${i}" data-k="dev" aria-label="deviation row ${i+1}"></td><td class="c" id="ch${i}"></td><td class="c" id="mc${i}"></td>
-    <td><input data-r="${i}" data-k="dist" inputmode="decimal" aria-label="distance row ${i+1}"></td><td class="c" id="cum${i}"></td>
-    <td class="c" id="gs${i}"></td><td class="c" id="ete${i}"></td><td class="c" id="eta${i}"></td>
-    <td><input data-r="${i}" data-k="ata" inputmode="numeric" aria-label="actual time row ${i+1}"></td>
-    <td class="c" id="fu${i}"></td><td class="c" id="rem${i}"></td>
-    <td class="noprint"><button class="x" data-del="${i}" aria-label="Remove row ${i+1}">×</button></td></tr>`).join('');
-  $('rows').querySelectorAll('[data-r]').forEach(e=>{e.value=S.rows[e.dataset.r][e.dataset.k]||''});
+  $('rows').innerHTML=`<tr class="lab3"><td class="cp" rowspan="2" data-c="cp">${inp(0,'cp','departure check point')}</td>
+    <th data-c="vor">Freq.</th><th data-c="route"></th><th data-c="alt"></th><th colspan="2" data-c="temp">Temp</th><th data-c="tas">TAS</th>
+    <th data-c="wca">−L / +R<small>WCA</small></th><th data-c="var">−E / +W<small>Var.</small></th><th data-c="dev">± Dev.</th><th data-c="ch"></th>
+    <th data-c="drem">Rem.<b id="tRem0"></b></th><th data-c="gsa">Act.</th><th data-c="ate">ATE</th><th data-c="ata">ATA</th><th data-c="gph"></th><th data-c="rem">Rem.</th><th class="noprint"></th></tr>
+  <tr class="totals"><td colspan="10" style="text-align:right">Totals »</td><td class="tot" id="tDist"></td><td></td><td class="tot" colspan="2" id="tEte" style="text-align:center"></td><td></td><td class="tot" id="tFuel"></td><td class="noprint"></td></tr>`;
+  $('rows').querySelector('[data-r="0"]').value=S.rows[0].cp||'';
+  ensureRows();
 }
+const fqRows=a=>a.map(([i,l])=>`<span class="lab">${l}</span><input data-q="d${i}" aria-label="Departure ${l}"><input data-q="a${i}" aria-label="Destination ${l}">`).join('');
 function drawFreq(){
-  $('freq').innerHTML='<span></span><span class="lab">Departure</span><span class="lab">Destination</span>'+FQ.map((l,i)=>
-    `<span class="lab">${l}</span><input data-q="d${i}" aria-label="Departure ${l}"><input data-q="a${i}" aria-label="Destination ${l}">`).join('');
+  $('freq').innerHTML='<span class="lab fqh">Airport and ATIS advisories</span><span></span><span class="lab">Departure</span><span class="lab">Destination</span>'+fqRows(ADV)+
+    '<span class="lab fqh">Airport frequencies</span><span></span><span class="lab">Departure</span><span class="lab">Destination</span>'+fqRows(FRQ)+
+    '<span class="lab fqh">Log time</span><span class="lab">Block out</span><input data-q="bo" inputmode="numeric" aria-label="Block out time"><span></span><span class="lab">Block in</span><input data-q="bi" inputmode="numeric" aria-label="Block in time"><span class="lab" id="logT"></span>';
   $('freq').querySelectorAll('[data-q]').forEach(e=>{e.value=S.fq[e.dataset.q]||''});
   $('wx').value=S.wx||'';$('alts').value=S.alts||'';
 }
@@ -394,20 +415,18 @@ function toZ(off,date){const m=String(off||'').match(/^(\d{1,2})(\d{2})$/);if(!m
   const d=/^\d{4}-\d{2}-\d{2}$/.test(date||'')?new Date(date+'T00:00'):new Date();d.setHours(+m[1],+m[2],0,0);
   return String(d.getUTCHours()).padStart(2,'0')+String(d.getUTCMinutes()).padStart(2,'0')+'Z'}
 const lastUsed=()=>{let u=0;S.rows.forEach((r,i)=>{if(COLS.some(k=>r[k]))u=i});return u};
+const setT=(id,t)=>{const e=$(id);if(e)e.textContent=t};
+const ph=(i,k,t)=>{const e=document.querySelector(`[data-r="${i}"][data-k="${k}"]`);if(e)e.placeholder=t};
+const CC=['wca','th','mh','ch','drem','gs','ete','eta','fu','rem'];
 function calc(){
+  ensureRows();
   const h=S.h,usable=num(h.usable),taxi=num(h.taxi)||0;R=[];let cum=0,tmin=0,tfuel=0,prev={},maxAlt=null,lastTas=null,lastGph=null,okAll=true;
   const off=String(h.off||'').match(/^(\d{1,2})(\d{2})$/);const offMin=off?(+off[1])*60+(+off[2]):null;
   S.rows.forEach((r,i)=>{
-    if(i===0){const c=document.querySelector('[data-r="0"][data-k="cp"]');if(c)c.placeholder=h.dep||'Starting point';
-      INH.forEach(k=>{const e=document.querySelector(`[data-r="0"][data-k="${k}"]`);if(e)e.placeholder=''});
-      ['wca','th','mh','ch','mc','cum','gs','ete','fu'].forEach(id=>{$(id+i).textContent=''});
-      $('eta0').textContent=offMin!=null?hhmm(offMin):'';$('rem0').textContent=usable!=null?(usable-taxi).toFixed(1):'';
-      R[0]={cp:r.cp||h.dep||'Start',alt:num(r.alt)};prev={alt:r.alt};return}
-    if(!r.cp&&!r.dist&&!r.ata&&!r.cas&&INH.every(k=>!r[k])){
-      INH.forEach(k=>{const e=document.querySelector(`[data-r="${i}"][data-k="${k}"]`);if(e)e.placeholder=''});
-      ['wca','th','mh','ch','mc','cum','gs','ete','eta','fu','rem'].forEach(id=>{$(id+i).textContent=''});R[i]=null;return}
+    if(i===0){ph(0,'cp',h.dep||'Departure');R[0]={cp:r.cp||h.dep||'Start',alt:num(S.fq.d5)??num(r.alt)};return}
+    if(!r.cp&&!r.dist&&!r.ata&&!r.cas&&INH.every(k=>!r[k])){INH.forEach(k=>ph(i,k,''));ph(i,'gsa','');CC.forEach(id=>setT(id+i,''));R[i]=null;return}
     const v={};INH.forEach(k=>{v[k]=(r[k]!==undefined&&r[k]!=='')?r[k]:prev[k]});
-    INH.forEach(k=>{const e=document.querySelector(`[data-r="${i}"][data-k="${k}"]`);if(e)e.placeholder=(r[k]===undefined||r[k]==='')&&v[k]!=null?v[k]:''});
+    INH.forEach(k=>ph(i,k,(r[k]===undefined||r[k]==='')&&v[k]!=null?v[k]:''));
     prev=v;
     const tc=num(v.tc),wd=num(v.wd),ws=num(v.ws)||0,tas=num(v.tas),gph=num(v.gph),va=parseVar(v.var),dv=num(v.dev),dist=num(r.dist);
     let wca=null,th=null,gs=null,mh=null,ch=null,mc=null,ete=null,fu=null;
@@ -417,15 +436,18 @@ function calc(){
     if(tc!=null&&va!=null)mc=tc+va;
     if(dist!=null&&dist>0){cum+=dist;if(gs>0){ete=dist/gs*60;tmin+=ete;if(gph){fu=ete/60*gph;tfuel+=fu}}else okAll=false}
     if(num(v.alt))maxAlt=Math.max(maxAlt??0,num(v.alt));if(tas)lastTas=Math.max(lastTas??0,tas);if(gph)lastGph=gph;
-    const set=(id,t)=>{$(id+i).textContent=t};
+    const set=(id,t)=>setT(id+i,t);
     set('wca',wca==null?'':Math.round(Math.abs(wca))+(Math.round(wca)===0?'':wca>0?' R':' L'));
-    set('th',th==null?'':d3(th));set('mh',mh==null?'':d3(mh));set('ch',ch==null?'':d3(ch));set('mc',mc==null?'':d3(mc));
-    set('cum',dist?+cum.toFixed(1):'');set('gs',gs==null?'':Math.round(gs));set('ete',ete==null?'':Math.round(ete));
+    set('th',th==null?'':d3(th));set('mh',mh==null?'':d3(mh));set('ch',ch==null?'':d3(ch));
+    set('gs',gs==null?'':Math.round(gs));set('ete',ete==null?'':Math.round(ete));
     set('eta',ete!=null&&offMin!=null?hhmm((offMin+tmin)%1440):'');
     set('fu',fu==null?'':fu.toFixed(1));set('rem',fu!=null&&usable!=null?(usable-taxi-tfuel).toFixed(1):'');
+    const ate=num(r.ate);ph(i,'gsa',dist>0&&ate>0?Math.round(dist/ate*60):'');
     R[i]={cp:r.cp||'',alt:num(v.alt),wd,ws,cas:num(v.cas),tas,gph,tc,va,dv,dist,wca,th,mh,ch,mc,gs,ete,fu,cum,tmin,eta:ete!=null&&offMin!=null?(offMin+tmin)%1440:null,ata:r.ata||'',rem:fu!=null&&usable!=null?usable-taxi-tfuel:null};
   });
-  const lastU=lastUsed();[...$('rows').rows].forEach((tr,i)=>tr.classList.toggle('spare',i>Math.max(lastU+1,3)));
+  R.forEach((x,i)=>{if(i&&x){x.drem=x.dist?cum-x.cum:null;setT('drem'+i,x.dist?+Math.max(cum-x.cum,0).toFixed(1):'')}});
+  setT('tRem0',cum?+cum.toFixed(1):'');setT('tOff',h.off||'');
+  {const bo=tMin(S.fq.bo),bi=tMin(S.fq.bi);setT('logT',bo!=null&&bi!=null?'Log time '+hm(((bi-bo)%1440+1440)%1440):'')}
   $('tDist').textContent=cum?+cum.toFixed(1):'';$('tEte').textContent=tmin?hm(tmin):'';$('tFuel').textContent=tfuel?tfuel.toFixed(1):'';
   const need=h.rule==='night'?45:30,left=usable!=null&&lastGph?(usable-taxi-tfuel)/lastGph*60:null,good=left!=null&&left>=need;
   $('sum').innerHTML=`<div><b>${cum?+cum.toFixed(1)+' NM':'–'}</b><span>total distance</span></div>
@@ -482,38 +504,38 @@ const STEPS=[
  fill:'The boxes at the top, except fuel. Fuel comes last because it needs the flight time.',
  work:()=>{const h=S.h;
    return `<p>${esc(h.ident||'–')} ${esc(h.type||'')}, ${esc(h.dep||'–')} to ${esc(h.dest||'–')}. Off at ${esc(h.off||'–')} local${toZ(h.off,h.date)?' = '+toZ(h.off,h.date)+' (Zulu, for the flight plan)':''}.</p>`}},
-{t:'Route and checkpoints',g:'profile',cols:[0],
+{t:'Route and checkpoints',g:'profile',cols:['cp','route','vor'],
  get:['Draw the course line on the sectional, from start to destination.','Pick checkpoints you can see from the air: towns, highways, rivers, lakes, airports.','Each stretch between two checkpoints is a leg. The next step measures it.'],
- fill:'The Checkpoint column, in flying order: start airport, TOC, checkpoints, TOD, destination. On the start line, type only the field elevation in Alt.',
+ fill:'The Check points column, in flying order: the top box is the departure airport, then TOC, checkpoints, TOD and the destination. Each box sits between two legs, just like on the paper log.',
  work:()=>{const c=R.filter(Boolean).map(x=>x.cp).filter(Boolean);return c.length?`<p>${c.map(esc).join(' → ')}</p><p>${c.length-1} legs. Diversions noted: ${esc(S.alts||'none yet')}.</p>`:'<p>No checkpoints yet.</p>'}},
-{t:'True course and distance',g:'tc',cols:[7,15,16],leg:true,goto:[['#basics','The basics: meridians and true north']],
+{t:'True course and distance',g:'tc',cols:['tc','dist','drem'],leg:true,goto:[['#basics','The basics: meridians and true north']],
  get:['Lay the plotter along the course line with its centre hole on a meridian near the middle of the leg. Read the true course.','Sanity check: which way are you really going? A plotter read backwards is 180° off.','Measure the leg with the plotter’s sectional scale (nautical miles).'],
- fill:'TC and the leg distance on every leg.',
- work:(L,i)=>need(L,['tc','dist'])?`<p>${esc(legName(i))}: TC <b>${deg(L.tc)}</b>, <b>${L.dist} NM</b>. Distance so far: ${f1(L.cum)} NM.</p>`:NOLEG},
-{t:'Weather, cruising altitude and winds aloft',g:'alt',cols:[1,2,3],leg:true,box:['#wxbox'],goto:[['#wxbox','Show the weather notes box'],['#interp','How to interpolate']],
- get:['Get a briefing from Flight Service (1-800-WX-BRIEF). Note ceilings, visibility and any hazards in the weather notes box.','Winds aloft at your altitude: direction (true) and speed. Between two levels? Interpolate.','Pick an altitude clear of clouds and terrain. Above 3,000 ft AGL (91.159): magnetic course 0–179° odd thousands + 500, 180–359° even thousands + 500.'],
- fill:'Alt, wind direction and wind speed on each leg. A blank cell repeats the line above.',
+ fill:'TC and the leg distance on every leg. The remaining distance counts down by itself.',
+ work:(L,i)=>need(L,['tc','dist'])?`<p>${esc(legName(i))}: TC <b>${deg(L.tc)}</b>, <b>${L.dist} NM</b>. Still to go after this leg: ${f1(L.drem??0)} NM.</p>`:NOLEG},
+{t:'Weather, cruising altitude and winds aloft',g:'alt',cols:['alt','wd','ws','temp'],leg:true,box:['#wxbox'],links:[['https://aviationweather.gov/gfa/#winds','Open the winds aloft forecast']],goto:[['#wxbox','Show the weather notes box'],['#interp','How to interpolate']],
+ get:['Get a briefing from Flight Service (1-800-WX-BRIEF). Note ceilings, visibility and any hazards in the weather notes box.','Winds aloft at your altitude: direction (true) and speed, from the briefing or the winds forecast linked here. Between two levels? Interpolate.','Pick an altitude clear of clouds and terrain. Above 3,000 ft AGL (91.159): magnetic course 0–179° odd thousands + 500, 180–359° even thousands + 500.'],
+ fill:'Altitude, wind direction and velocity, and the temperature on each leg. A blank cell repeats the leg above.',
  work:(L,i)=>{if(!need(L,['alt']))return NOLEG;let o=`<p>${esc(legName(i))}: ${L.alt.toLocaleString()} ft, wind ${L.wd!=null?deg(L.wd)+' true at '+L.ws+' kt':'not entered'}.</p>`;
    if(L.mc!=null){const m=((L.mc%360)+360)%360,odd=m<180,th=Math.floor(L.alt/1000),fit=L.alt%1000===500&&th%2===(odd?1:0);
      o+=`<p>MC ${deg(L.mc)} is ${odd?'0–179°: odd thousands + 500 (3,500, 5,500, 7,500)':'180–359°: even thousands + 500 (4,500, 6,500, 8,500)'}. `+
        (fit?`<span class="ok">${L.alt.toLocaleString()} ft fits 91.159.</span>`:`<span class="bad">${L.alt.toLocaleString()} ft does not fit</span> (fine only while climbing or descending, or at or below 3,000 ft AGL).`)+'</p>'}
    else o+='<p>Fill TC and variation to check the 91.159 altitude.</p>';return o}},
-{t:'Airspeed and fuel flow from the POH',g:'spd',cols:[4,5,6],leg:true,goto:[['#interp','How to interpolate']],
+{t:'Airspeed and fuel flow from the POH',g:'spd',cols:['cas','tas','gph'],leg:true,goto:[['#interp','How to interpolate']],
  get:['POH airspeed calibration: indicated airspeed → calibrated (KCAS).','E6B: KCAS with pressure altitude and temperature → true airspeed (KTAS).','POH cruise chart: fuel flow (GPH) for your power setting. The climb leg uses the climb chart.'],
- fill:'KCAS, KTAS and GPH on every leg.',
+ fill:'CAS, TAS and GPH on every leg. GPH repeats down the page until you change it.',
  work:(L,i)=>{if(!need(L,['cas','tas','alt']))return NOLEG;const e=L.cas*(1+.02*L.alt/1000);
    return `<p>${esc(legName(i))}: ${L.cas} KCAS at ${L.alt.toLocaleString()} ft.</p><p>Quick check (TAS about 2% more per 1,000 ft): ${L.cas} × (1 + 0.02 × ${(L.alt/1000).toFixed(1)}) ≈ <b>${r0(e)} KTAS</b>. Logged from the E6B and POH: <b>${L.tas} KTAS</b>${Math.abs(e-L.tas)>6?' (big gap: recheck the E6B)':''}. Fuel flow ${L.gph??'–'} GPH.</p>`}},
-{t:'Top of climb (TOC) and top of descent (TOD)',g:'tod',cols:[0,15],
+{t:'Top of climb (TOC) and top of descent (TOD)',g:'tod',cols:['cp','dist','alt'],
  get:['TOC: the POH time, fuel and distance to climb chart. The distance is your TOC leg.','TOD: cruise altitude minus pattern altitude, divided by your descent rate, gives the minutes. Minutes × groundspeed ÷ 60 gives the distance.','Pattern altitude is the TPA in the Chart Supplement, or 1,000 ft above the field if none is listed. 500 fpm is a common descent rate (a technique, not an FAA figure).'],
- fill:'A TOC line after the start airport and a TOD line before the destination, each with its leg distance. Put the destination’s TPA in the airports table.',
+ fill:'A TOC box after the departure airport and a TOD box before the destination, each with its leg distance. The last leg’s altitude is the destination’s pattern altitude, rounded to the nearest hundred. The published TPA goes in the airport frequencies.',
  work:()=>{let o='';const ti=R.findIndex((x,i)=>i>0&&x&&/^TOC/i.test(x.cp));
    if(ti>0){const L=R[ti];o+=`<p><b>TOC:</b> ${L.dist??'–'} NM from ${esc(prevName(ti))}, climbing at ${L.cas??'–'} KCAS, ${L.gph??'–'} GPH${L.ete!=null?`: ${r0(L.ete)} min and ${f1(L.fu??0)} gal with this wind`:''}.</p>`}else o+='<p>No TOC line yet: add one after the start airport.</p>';
    const di=R.findIndex((x,i)=>i>0&&x&&/^TOD/i.test(x.cp));let de=-1;for(let j=R.length-1;j>di;j--)if(R[j]){de=j;break}
-   if(di>0&&de>di&&R[di].alt!=null&&R[de].alt!=null){const fe=R[de].alt,tpa=num(S.fq.a9),pat=tpa??fe+1000,ft=R[di].alt-pat,mn=ft/500,gs=R[de].gs;
-     o+=`<p><b>TOD:</b> ${R[di].alt.toLocaleString()} − ${pat.toLocaleString()} (${tpa!=null?'pattern altitude from the Chart Supplement':'pattern: '+fe.toLocaleString()+' + 1,000; no TPA entered'}) = ${ft.toLocaleString()} ft ÷ 500 fpm = <b>${f1(mn)} min</b>.`+
+   if(di>0&&de>di&&R[di].alt!=null&&(num(S.fq.a5)??R[de].alt)!=null){const fe=num(S.fq.a5)??R[de].alt,tpa=num(S.fq.a9),la=R[de].alt,useLeg=la!=null&&fe!=null&&la>fe,pat=useLeg?la:tpa??fe+1000,ft=R[di].alt-pat,mn=ft/500,gs=R[de].gs;
+     o+=`<p><b>TOD:</b> ${R[di].alt.toLocaleString()} − ${pat.toLocaleString()} (${useLeg?'the last leg’s altitude'+(tpa!=null&&tpa!==la?': the '+tpa.toLocaleString()+' ft pattern altitude, rounded':''):tpa!=null?'pattern altitude from the Chart Supplement':'pattern: '+fe.toLocaleString()+' + 1,000; no TPA entered'}) = ${ft.toLocaleString()} ft ÷ 500 fpm = <b>${f1(mn)} min</b>.`+
        (gs?` At ${r0(gs)} kt groundspeed: ${r0(gs)} × ${f1(mn)} ÷ 60 = <b>${f1(gs*mn/60)} NM</b> before ${esc(R[de].cp||'the destination')} (the log has ${R[de].dist??'–'} NM).`:'')+'</p>'}
    else o+='<p>For TOD: add a TOD line before the destination, and the destination’s field elevation in its Alt cell.</p>';return o}},
-{t:'Wind triangle: WCA, true heading and groundspeed',cols:[8,9,17],leg:true,wt:true,g:'wind',
+{t:'Wind triangle: WCA, true heading and groundspeed',cols:['wca','th','gs'],leg:true,wt:true,g:'wind',
  get:['E6B wind side: true course, KTAS, wind direction and wind speed.','Wind from the right: add the WCA. Wind from the left: subtract it.'],
  fill:'Nothing to type. Have the student work one leg on the E6B and check it against the magenta numbers.',
  work:(L,i)=>{L=whatIf(L);if(!need(L,['tc','tas','wd','wca','gs']))return NOLEG;const a=a180(L.wd-L.tc),xw=L.ws*Math.sin(a*Math.PI/180),hw=L.ws*Math.cos(a*Math.PI/180),w=Math.abs(L.wca);
@@ -521,15 +543,15 @@ const STEPS=[
    <p>Crosswind = ${L.ws} × sin ${Math.abs(r0(a))}° = ${f1(Math.abs(xw))} kt. ${hw>=0?'Headwind':'Tailwind'} = ${L.ws} × cos ${Math.abs(r0(a))}° = ${f1(Math.abs(hw))} kt.</p>
    <p>WCA = arcsin(${f1(Math.abs(xw))} ÷ ${L.tas}) = <b>${r0(w)}° ${L.wca>=0?'right':'left'}</b>. TH = ${deg(L.tc)} ${L.wca>=0?'+':'−'} ${r0(w)}° = <b>${deg(L.th)}</b>.</p>
    <p>GS = ${L.tas} × cos ${r0(w)}° ${hw>=0?'−':'+'} ${f1(Math.abs(hw))} = <b>${r0(L.gs)} kt</b>.</p>${T.wi?'<p><b>What-if wind</b>: the log itself is unchanged.</p>':''}`}},
-{t:'Magnetic and compass heading',g:'hdg',cols:[10,11,12,13,14],leg:true,goto:[['#basics','The basics: variation and deviation']],
+{t:'Magnetic and compass heading',g:'hdg',cols:['var','mh','dev','ch'],leg:true,goto:[['#basics','The basics: variation and deviation']],
  get:['Variation: the dashed magenta line on the sectional nearest the leg.','Deviation: the compass card in the airplane.','East is least (subtract), west is best (add).'],
- fill:'Var (like 15E or 10W) and Dev (like +2 or −2) on every leg.',
+ fill:'Var. (like 15E or 10W) and Dev. (like +2 or −2) on the bottom line of every leg.',
  work:(L,i)=>{if(!need(L,['th','va','mh']))return NOLEG;const vs=L.va<0?'− '+Math.abs(L.va)+'° (E)':'+ '+L.va+'° (W)';
    return `<p>${esc(legName(i))}: TH ${deg(L.th)} ${vs} = MH <b>${deg(L.mh)}</b>${L.ch!=null?`; MH ${L.dv<0?'−':'+'} ${Math.abs(L.dv)}° deviation = CH <b>${deg(L.ch)}</b> (what you steer)`:''}.</p>
    <p>MC = TC ${deg(L.tc)} ${vs} = <b>${deg(L.mc)}</b> (for the 91.159 altitude).</p>`}},
-{t:'Time: ETE, ETA and ATA',g:'time',cols:[18,19,20],leg:true,
+{t:'Time: ETE, ETA and ATA',g:'time',cols:['ete','eta','ate','ata','gsa'],leg:true,
  get:['Distance and groundspeed give the time for each leg.','In flight: note the clock as you pass each checkpoint.'],
- fill:'ETE and ETA fill themselves in. In flight, write the actual time (ATA) at each checkpoint and compare it with the ETA.',
+ fill:'ETE and ETA fill themselves in. In flight, write the actual time en route (ATE) and arrival time (ATA) underneath and compare.',
  work:(L,i)=>{if(!need(L,['dist','gs','ete']))return NOLEG;let o=`<p>${esc(legName(i))}: ETE = ${L.dist} NM ÷ ${r0(L.gs)} kt × 60 = <b>${f1(L.ete)} min</b>.</p>`;
    if(L.eta!=null){o+=`<p>ETA = time off ${esc(S.h.off)} + ${r0(L.tmin)} min en route = <b>${hhmm(L.eta)}</b> local.</p>`;const a=tMin(L.ata);
      if(a!=null){const d=((a-r0(L.eta))%1440+2160)%1440-720;o+=`<p>ATA ${esc(L.ata)}: <span class="${d>0?'bad':'ok'}">${d===0?'right on time':Math.abs(d)+' min '+(d>0?'behind':'ahead')}</span>. Later ETAs move by the same amount; check the fuel.</p>`}
@@ -537,11 +559,11 @@ const STEPS=[
    else o+='<p>Type the time off in the header to get ETAs.</p>';return o}},
 {t:'Frequencies and the flight plan',box:['#fqbox','#fp'],goto:[['#fqbox','Show the frequencies'],['#fp','Show the flight plan']],
  get:['FAA Chart Supplement: frequencies, field elevation, pattern altitude and runways for both airports.','Just before departure: ATIS for the wind, altimeter and runway.','File the flight plan with Flight Service. Open it after takeoff and close it on landing.'],
- fill:'The airports table and the flight plan. Grey flight plan text comes from the log; type over it to change it. Box 19 (endurance) fills in after the fuel step.',
+ fill:'The airport advisories and frequencies, then the flight plan. Grey flight plan text comes from the log; type over it to change it. Box 19 (endurance) fills in after the fuel step.',
  work:()=>`<p>Cruising speed ${esc(AUTO.f15a||'–')}, level ${esc(AUTO.f15b||'–')}, total EET ${esc(AUTO.f16b||'–')}, endurance ${esc(AUTO.f19a||'–')} (usable fuel after taxi ÷ cruise GPH).</p><p>Route: ${esc(AUTO.f15c||'–')}.</p>`},
-{t:'Fuel: each leg and the reserve',g:'fuel',cols:[6,21,22],leg:true,box:['#hdr'],
+{t:'Fuel: each leg and the reserve',g:'fuel',cols:['gph','fu','rem'],leg:true,box:['#hdr'],
  get:['Usable fuel and taxi fuel: the POH.','Reserve: 30 min by day, 45 min at night (91.151).','Leg fuel = leg time × GPH. That is why fuel comes last.'],
- fill:'Usable fuel, taxi fuel and the reserve rule in the boxes at the top. Leg fuel and fuel left fill themselves in. Check the reserve box above the log.',
+ fill:'Usable fuel, taxi fuel and the reserve rule in the boxes at the top. Leg fuel and fuel remaining fill themselves in. Check the reserve box above the log.',
  work:(L,i)=>{const h=S.h,u=num(h.usable),tx=num(h.taxi)||0,top=u!=null?`<p>Fuel at takeoff: ${u} usable − ${tx} taxi = <b>${f1(u-tx)} gal</b>. ${h.rule==='night'?'Night: keep 45 min in reserve.':'Day: keep 30 min in reserve.'}</p>`:'<p>Type the usable fuel in the header to see the fuel at takeoff.</p>';if(!need(L,['ete','gph','fu']))return top+NOLEG;const s=SUMM;
    let o=top+`<p>${esc(legName(i))}: ${f1(L.ete)} min ÷ 60 × ${L.gph} GPH = <b>${f1(L.fu)} gal</b>.${L.rem!=null?` Left after this leg: ${f1(L.rem)} gal.`:''}</p>`;
    if(s.left!=null)o+=`<p>At the destination: ${f1(s.usable-s.taxi-s.tfuel)} gal ÷ ${s.lastGph} GPH = <b>${hm(Math.max(s.left,0))}</b> of fuel. Needed: ${s.need} min (${s.night?'night':'day'}). <span class="${s.left>=s.need?'ok':'bad'}">${s.left>=s.need?'Legal.':'Not legal: plan a fuel stop.'}</span></p>`;return o}}
@@ -559,15 +581,15 @@ function renderTeach(){
   $('tTitle').textContent=`Step ${T.step+1} of ${STEPS.length}: ${st.t}`;
   const old=$('tBody').querySelector('details'),open=T.open===T.step&&old?old.open:!document.body.classList.contains('quiz');
   $('tBody').innerHTML=`<div class="tcols"><div><h4>Collect it</h4><ul>${st.get.map(g=>`<li>${g}</li>`).join('')}</ul></div>
-    <div><h4>Fill it in</h4><p>${st.fill}</p>${st.goto?`<div class="bar">${st.goto.map(([s,l])=>`<button data-goto="${s}">${l}</button>`).join('')}</div>`:''}</div></div>
+    <div><h4>Fill it in</h4><p>${st.fill}</p>${st.goto||st.links?`<div class="bar">${(st.links||[]).map(([u,l])=>`<a class="lnk" href="${u}" target="_blank" rel="noopener">${l} ↗</a>`).join('')}${(st.goto||[]).map(([s,l])=>`<button data-goto="${s}">${l}</button>`).join('')}</div>`:''}</div></div>
     ${st.wt&&L&&L.tc!=null?`<div class="box" style="margin-top:10px;background:var(--bg)"><span class="lab">What-if wind (for showing a student; the log is unchanged)</span>
       <label class="f">Direction from <b id="wiDv"></b><input type="range" id="wiD" min="0" max="355" step="5" style="padding:8px 0"></label>
       <label class="f">Speed <b id="wiSv"></b><input type="range" id="wiS" min="0" max="40" step="1" style="padding:8px 0"></label>
       <button id="wiR">Back to the logged wind</button></div>`:''}
     <details class="work" ${open?'open':''}><summary>${document.body.classList.contains('quiz')?'Show the working (after the student has tried)':st.leg?'Worked on the chosen leg':'Worked on this plan'}</summary>${st.leg?(L?st.work(L,T.leg):NOLEG):st.work()}</details>`;
   T.open=T.step;
-  hlCss.textContent=(st.cols||[]).map(n=>(n?`#log thead tr:nth-child(2) th:nth-child(${n})`:'#log th.cpH')+`,#rows td:nth-child(${n+1})`).join(',')+(st.cols?'{background-color:var(--hl)!important}':'')+
-    (st.leg&&T.leg!=null?`#rows tr:nth-child(${T.leg+1}) td{box-shadow:inset 0 3px 0 var(--mag),inset 0 -3px 0 var(--mag)}`:'');
+  hlCss.textContent=(st.cols?st.cols.map(k=>`#log [data-c="${k}"]`).join(',')+'{background-color:var(--hl)!important}'+st.cols.map(k=>`#log th[data-c="${k}"]`).join(',')+'{color:var(--ink)!important}':'')+
+    (st.leg&&T.leg!=null?`#rows tr.a[data-leg="${T.leg}"]>td{box-shadow:inset 0 3px 0 var(--mag)}#rows tr.a[data-leg="${T.leg}"]>td[rowspan],#rows tr.a[data-leg="${T.leg}"]>td.c[rowspan]{box-shadow:inset 0 3px 0 var(--mag),inset 0 -3px 0 var(--mag)}#rows tr.b[data-leg="${T.leg}"]>td:not(.cp){box-shadow:inset 0 -3px 0 var(--mag)}`:'');
   document.querySelectorAll('.hlbox').forEach(e=>e.classList.remove('hlbox'));(st.box||[]).forEach(s=>document.querySelector(s)?.classList.add('hlbox'));
   $('tPrev').disabled=T.step===0;$('tNext').textContent=T.step===STEPS.length-1?'Start again':'Next step';
   $('wt').hidden=!st.g;$('tCap').hidden=!st.g;if(st.g)$('tCap').innerHTML='<b>Point out:</b> '+GCAP[st.g];if(st.wt)wiSync(L);drawG();
@@ -576,9 +598,10 @@ function wiSync(L){if(!$('wiD'))return;const w=T.wi||{wd:L.wd??0,ws:L.ws??0};$('
   $('wiDv').textContent=d3(w.wd)+'° true';$('wiSv').textContent=w.ws+' kt';$('wiR').disabled=!T.wi}
 function wiInput(){const L=R[T.leg];T.wi={wd:+$('wiD').value,ws:+$('wiS').value};wiSync(L);const st=STEPS[T.step];
   $('tBody').querySelector('.work').innerHTML='<summary>Worked on the chosen leg</summary>'+st.work(L,T.leg);drawWT(whatIf(L))}
-function scrollCols(){const st=STEPS[T.step],cols=(st.cols||[]).filter(n=>n>0),sc=document.querySelector('.scroll');
-  if(!st.cols)return;const hd=$('log').tHead,ths=hd.rows[1].cells,c=cols.length?Math.min(...cols):0;
-  const left=c?ths[c-1].offsetLeft-hd.rows[0].cells[0].offsetWidth-8:0;try{sc.scrollTo({left:Math.max(0,left),behavior:'smooth'})}catch(e){sc.scrollLeft=Math.max(0,left)}}
+function scrollCols(){const st=STEPS[T.step],sc=document.querySelector('.scroll');if(!st.cols)return;
+  const ths=st.cols.filter(k=>k!=='cp').map(k=>document.querySelector(`#log thead th[data-c="${k}"],#rows tr.lab3 th[data-c="${k}"]`)).filter(Boolean);
+  const left=ths.length&&!st.cols.includes('cp')?Math.min(...ths.map(t=>t.offsetLeft))-document.querySelector('#log th.cpH').offsetWidth-8:0;
+  try{sc.scrollTo({left:Math.max(0,left),behavior:'smooth'})}catch(e){sc.scrollLeft=Math.max(0,left)}}
 function go(k){T.step=(k+STEPS.length)%STEPS.length;renderTeach();scrollCols()}
 const probe=document.createElement('span');probe.hidden=true;document.body.appendChild(probe);
 const cssCol=v=>{probe.style.color=`var(${v})`;return getComputedStyle(probe).color};
@@ -775,7 +798,7 @@ $('tLeg').addEventListener('change',e=>{T.leg=+e.target.value;T.wi=null;renderTe
 $('teach').addEventListener('input',e=>{if(e.target.id==='wiD'||e.target.id==='wiS')wiInput()});
 $('teach').addEventListener('click',e=>{if(e.target.id==='wiR'){T.wi=null;renderTeach()}});
 $('teach').addEventListener('click',e=>{const b=e.target.closest('[data-goto]');if(b){const el=document.querySelector(b.dataset.goto);if(el.tagName==='DETAILS'){el.open=true;el.scrollIntoView({behavior:'smooth',block:'start'})}else el.scrollIntoView({behavior:'smooth',block:'center'})}});
-addEventListener('beforeprint',()=>{const k=$('key');k.dataset.was=k.open?'1':'';k.open=true});addEventListener('afterprint',()=>{const k=$('key');k.open=!!k.dataset.was});
+addEventListener('beforeprint',()=>{PRINT=true;pad();calc()});addEventListener('afterprint',()=>{PRINT=false;drawRows();calc()});
 document.fonts?.ready.then(()=>drawG());
 let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(drawG,150)});
 matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change',()=>setTimeout(drawG,50));
@@ -785,8 +808,7 @@ const QC={wca:{n:'Wind correction angle',u:'degrees, with R or L (like 3 R)',tol
   th:{n:'True heading',u:'degrees',tol:2,k:'deg',st:6,h:'TH = TC + WCA right, or TC − WCA left.'},
   mh:{n:'Magnetic heading',u:'degrees',tol:2,k:'deg',st:7,h:'MH = TH ± variation: east is least (subtract), west is best (add).'},
   ch:{n:'Compass heading',u:'degrees',tol:2,k:'deg',st:7,h:'CH = MH ± deviation from the compass card.'},
-  mc:{n:'Magnetic course',u:'degrees',tol:2,k:'deg',st:7,h:'MC = TC ± variation (no wind correction).'},
-  cum:{n:'Distance so far',u:'NM',tol:.3,k:'num',st:2,h:'Add this leg’s distance to the total at the last checkpoint.'},
+  drem:{n:'Distance remaining',u:'NM',tol:.3,k:'num',st:2,h:'Total distance minus every leg flown so far, this one included.'},
   gs:{n:'Groundspeed',u:'knots',tol:2,k:'num',st:6,h:'E6B wind side, or GS = TAS × cos WCA − headwind.'},
   ete:{n:'Time en route for the leg',u:'minutes',tol:1,k:'num',st:8,h:'ETE = distance ÷ GS × 60.'},
   eta:{n:'ETA',u:'local time, like 2012',tol:1,k:'time',st:8,h:'ETA = time off + all the ETEs so far.'},
@@ -815,18 +837,18 @@ function qCheck(){if(!qCell)return;const k=qKey(qCell.id),c=QC[k],truth=qParse(c
 function qNext(){const cells=[...document.querySelectorAll('#rows td.c')].filter(td=>td.textContent.trim()),i=cells.indexOf(qCell);
   const nx=cells.slice(i+1).concat(cells.slice(0,i+1)).find(td=>Q[td.id]!=='ok'&&Q[td.id]!=='shown');if(nx)qOpen(nx);else{qClose();msg('Every cell is worked. Nice job.')}}
 function setQuiz(on){document.body.classList.toggle('quiz',on);$('bQuiz').setAttribute('aria-pressed',on);$('bQuiz').textContent=on?'Leave student mode':'Student mode: practice';$('quizInfo').hidden=!on;
-  document.querySelectorAll('#sum .shown,.log tfoot .shown').forEach(e=>e.classList.remove('shown'));if(!on)qClose();else{qApply();$('quizInfo').scrollIntoView({behavior:'smooth',block:'start'})}
+  document.querySelectorAll('#sum .shown,.log td.tot.shown').forEach(e=>e.classList.remove('shown'));if(!on)qClose();else{qApply();$('quizInfo').scrollIntoView({behavior:'smooth',block:'start'})}
   if(T.on){T.open=null;renderTeach()}}
 $('bQuiz').onclick=()=>setQuiz(!quizOn());
 $('qOff').onclick=()=>setQuiz(false);
-$('qReset').onclick=()=>{for(const k in Q)delete Q[k];document.querySelectorAll('#sum .shown,.log tfoot .shown').forEach(e=>e.classList.remove('shown'));qClose();msg('All answers hidden again.')};
+$('qReset').onclick=()=>{for(const k in Q)delete Q[k];document.querySelectorAll('#sum .shown,.log td.tot.shown').forEach(e=>e.classList.remove('shown'));qClose();msg('All answers hidden again.')};
 $('qAll').onclick=()=>{document.querySelectorAll('#rows td.c').forEach(td=>{if(td.textContent.trim()&&Q[td.id]!=='ok')Q[td.id]='shown'});qClose();msg('All answers shown. Green cells were worked right.')};
 $('qGo').onclick=qCheck;$('qX').onclick=qClose;$('qNext').onclick=qNext;
 $('qShow').onclick=()=>{if(!qCell)return;Q[qCell.id]='shown';const c=QC[qKey(qCell.id)];$('qR').className='';$('qR').innerHTML=`Answer: <b>${esc(qCell.textContent.trim())}</b>. ${esc(c.h)}`;$('qShow').disabled=true;qApply()};
 $('qStep').onclick=()=>{if(!qCell)return;const c=QC[qKey(qCell.id)],row=+qCell.id.match(/\d+$/)[0];qClose();T.leg=row;T.step=c.st;T.wi=null;if(!T.on)teachOpen(true);else{renderTeach();scrollCols();$('teach').scrollIntoView({behavior:'smooth',block:'start'})}};
 $('qIn').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();qCheck()}else if(e.key==='Escape')qClose()});
 $('log').addEventListener('click',e=>{if(!quizOn())return;const td=e.target.closest('#rows td.c');if(td&&td.textContent.trim()){qOpen(td);return}
-  const f=e.target.closest('tfoot td[id]');if(f)f.classList.toggle('shown')});
+  const f=e.target.closest('td.tot');if(f)f.classList.toggle('shown')});
 $('sum').addEventListener('click',e=>{if(!quizOn())return;const d=e.target.closest('#sum>div');if(d)d.classList.toggle('shown')});
 all();
 }
