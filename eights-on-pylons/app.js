@@ -97,6 +97,7 @@ function simEight(p) {
 }
 
 const GS_ERR = 10; // kt: the groundspeed error shown by the "too high / too low" lab cases
+const PITCH_KT = 1.5; // kt of airspeed traded per 100 fpm of climb or descent in the lab correction (power set, pitch only)
 const LAB_DH = 200; // ft: the altitude error shown by the Above / Below lab cases
 const gsErr = lab => lab === 'fast' ? GS_ERR : lab === 'slow' ? -GS_ERR : 0;
 function simLab(p) {
@@ -109,9 +110,9 @@ function simLab(p) {
   const dur = desc ? 2 * PI * 1.15 / om : 0.92 * PI / om;
   const hOf = t => p.lab === 'above' ? PA + LAB_DH : p.lab === 'below' ? PA - LAB_DH : p.lab === 'at' ? PA : gsErr(p.lab) ? planPA : PA + 450 - 900 * (t / dur);
   const pyl = { x: -2600, y: 0, i: 0 }, h0 = hOf(0), r = desc ? Rt : h0 / Math.tan(phi0);
-  let psi = PI / 2, x = pyl.x, y = pyl.y - r, h = h0, phi = phi0, vs = 0; const raw = [];
+  let psi = PI / 2, x = pyl.x, y = pyl.y - r, h = h0, phi = phi0, vs = 0, Vc = V; const raw = []; // Vc: the speed right now (it changes with pitch during the correction)
   const push = (fx) => { const u = U(psi), n = RN(psi), d = h / Math.tan(phi); // d: where the reference line meets the ground
-    raw.push({ x, y, psi, r: Math.hypot(pyl.x - x, pyl.y - y), vx: V * u.x, vy: V * u.y, kind: 'turn', pyl: 0, s, h, vs: vs * 60, phi: s * phi, rx: x + s * n.x * d, ry: y + s * n.y * d, labFix: fx }); };
+    raw.push({ x, y, psi, r: Math.hypot(pyl.x - x, pyl.y - y), vx: Vc * u.x, vy: Vc * u.y, kind: 'turn', pyl: 0, s, h, vs: vs * 60, phi: s * phi, rx: x + s * n.x * d, ry: y + s * n.y * d, labFix: fx, pal: Vc * Vc / G }); };
   const fly = () => { const u = U(psi); psi += s * G * Math.tan(phi) / V * DT; x += V * u.x * DT; y += V * u.y * DT; h += vs * DT; };
   const total = p.labDur || dur;
   // With the bank held, the pylon slides ahead or behind the line for about the first quarter turn; after that the same
@@ -135,28 +136,32 @@ function simLab(p) {
     const u0 = U(psi), n0 = RN(psi), rx0 = pyl.x - x, ry0 = pyl.y - y;
     const a0 = rx0 * u0.x + ry0 * u0.y, lat0 = (rx0 * n0.x + ry0 * n0.y) * s, hS = h, sgn = PA > hS ? 1 : -1;
     const R1 = 700 / 60, R2 = 500 / 60, TAU = 4, sm = f => f * f * (3 - 2 * f);
+    // Power stays set, so pitch trades airspeed for altitude: about PITCH_KT knots lost per 100 fpm of climb, gained per 100 fpm
+    // of descent. Calm wind, so groundspeed changes with it, and so does pivotal altitude (AFH p. 7-16).
+    const vOf = dh => V - PITCH_KT * KT * dh / (100 / 60);
     // one altitude change: vertical speed ramps up over TAU seconds, holds, ramps down over TAU seconds
     const seg = (dh, R) => { const D = Math.abs(dh), Rp = Math.max(1e-6, Math.min(R, D / TAU)), T = D / Rp + TAU, sg = Math.sign(dh);
       return { T, f: t => sg * (t <= 0 ? 0 : t < TAU ? Rp * t * t / (2 * TAU) : t < T - TAU ? Rp * TAU / 2 + Rp * (t - TAU) : t < T ? D - Rp * (T - t) * (T - t) / (2 * TAU) : D) }; };
     const prof = hp => { const A = seg(hp - hS, R1), B = seg(PA - hp, R2), T1 = A.T, T2 = B.T;
       return { T1, T2, h: t => t < T1 ? hS + A.f(t) : hp + B.f(t - T1) }; };
-    const endA = hp => { const P2 = prof(hp); let a = a0; for (let t = 0; t < P2.T1 + P2.T2; t += DT) a += V * (P2.h(t) / PA - 1) * DT; return a; };
-    let lo = PA, hi = PA + sgn * 900; // bisect on how far past pivotal altitude to go
+    const endA = hp => { const P2 = prof(hp); let a = a0; for (let t = 0; t < P2.T1 + P2.T2; t += DT) { const hn = P2.h(t), v = vOf((P2.h(t + DT) - hn) / DT); a += v * (hn / (v * v / G) - 1) * DT; } return a; };
+    let lo = hS, hi = PA + sgn * 900; // bisect on how far to climb or descend before levelling at pivotal altitude
     for (let it = 0; it < 40; it++) { const mid = (lo + hi) / 2; if (Math.sign(endA(mid)) === Math.sign(a0)) lo = mid; else hi = mid; }
     const PR = prof((lo + hi) / 2), Tc = PR.T1 + PR.T2;
     let a = a0;
     for (let t = 0; t < Tc + 12; t += DT) {
       const hn = PR.h(t), dh = (PR.h(t + DT) - hn) / DT, f = sm(Math.min(1, t / Math.max(1, PR.T1)));
-      h = hn; vs = dh;
+      h = hn; vs = dh; Vc = vOf(dh);
       const lat = lat0 + (h / Math.tan(phi) - lat0) * f; // the pylon also comes back level with the wingtip line
       const u = U(psi), n = RN(psi);
       x = pyl.x - a * u.x - s * lat * n.x; y = pyl.y - a * u.y - s * lat * n.y;
       if (fixOk < 0 && t >= Tc) fixOk = raw.length;
       push(t < Tc ? 1 : 2);
-      a += V * (h / PA - 1) * DT; psi += s * G * Math.tan(phi) / V * DT;
+      a += Vc * (h / (Vc * Vc / G) - 1) * DT; psi += s * G * Math.tan(phi) / Vc * DT;
     }
     if (fixOk < 0) fixOk = raw.length - 1;
   }
+  Vc = V;
   while (p.labDur && raw.length * DT < p.labDur - DT / 2) { vs = 0; push(0); fly(); } // the comparison airplane runs as long as the one it is compared with
   const out = finish(raw, Object.assign({}, p, { wind: 0 }), [pyl, { x: 2600, y: 0, i: 1 }], 'lab', PA);
   out.fix0 = fix0; out.fixOk = fixOk; out.planPA = planPA;
@@ -1221,7 +1226,7 @@ function drawProfile() {
   const w = prof.clientWidth, h = prof.clientHeight; if (prof.width !== w * DPR) { prof.width = w * DPR; prof.height = h * DPR; }
   pctx.setTransform(DPR, 0, 0, DPR, 0, 0); pctx.clearRect(0, 0, w, h); if (!SIM) return;
   const S = SIM.S, N = SIM.N, L = 54, Rr = 46, T = 10, B = 20, pw = w - L - Rr, ph = h - T - B;
-  const hmin = SIM.hMin + P.elev, hmax = SIM.hMax + P.elev, hpad = Math.max(60, (hmax - hmin) * 0.15), a0 = hmin - hpad, a1 = hmax + hpad;
+  const lab = SIM.kind === 'lab', hmin = (lab ? Math.min(SIM.hMin, ...S.map(q => q.pal)) : SIM.hMin) + P.elev, hmax = (lab ? Math.max(SIM.hMax, ...S.map(q => q.pal)) : SIM.hMax) + P.elev, hpad = Math.max(60, (hmax - hmin) * 0.15), a0 = hmin - hpad, a1 = hmax + hpad;
   const g0 = SIM.gsMin - 5, g1 = SIM.gsMax + 5;
   const X = i => L + i / (N - 1) * pw, YA = v => T + (1 - (v - a0) / (a1 - a0)) * ph, YG = v => T + (1 - (v - g0) / (g1 - g0)) * ph;
   // phase bands
@@ -1230,7 +1235,7 @@ function drawProfile() {
   const stepA = (a1 - a0) > 800 ? 200 : 100; for (let v = Math.ceil(a0 / stepA) * stepA; v <= a1; v += stepA) { pctx.beginPath(); pctx.moveTo(L, YA(v)); pctx.lineTo(L + pw, YA(v)); pctx.stroke(); pctx.fillText(fmt(v), L - 6, YA(v) + 4); }
   pctx.textAlign = 'left'; pctx.fillStyle = '#7fd3ff'; for (let v = Math.ceil(g0 / 10) * 10; v <= g1; v += 10) pctx.fillText(v + ' kt', L + pw + 6, YG(v) + 4);
   pctx.strokeStyle = '#7fd3ff'; pctx.lineWidth = 1.6; pctx.setLineDash([5, 4]); pctx.beginPath(); S.forEach((q, i) => i ? pctx.lineTo(X(i), YG(q.gs)) : pctx.moveTo(X(i), YG(q.gs))); pctx.stroke(); pctx.setLineDash([]);
-  if (SIM.kind === 'lab') { pctx.strokeStyle = '#43d17a'; pctx.lineWidth = 1.5; pctx.beginPath(); pctx.moveTo(L, YA(SIM.labPA + P.elev)); pctx.lineTo(L + pw, YA(SIM.labPA + P.elev)); pctx.stroke(); pctx.fillStyle = '#43d17a'; pctx.fillText('pivotal altitude', L + 6, YA(SIM.labPA + P.elev) - 5); }
+  if (SIM.kind === 'lab') { pctx.strokeStyle = '#43d17a'; pctx.lineWidth = 1.5; pctx.beginPath(); S.forEach((q, i) => i ? pctx.lineTo(X(i), YA(q.pal + P.elev)) : pctx.moveTo(X(i), YA(q.pal + P.elev))); pctx.stroke(); pctx.fillStyle = '#43d17a'; pctx.fillText('pivotal altitude', L + 6, YA(SIM.labPA + P.elev) - 5); }
   const grd = pctx.createLinearGradient(0, YA(hmax), 0, YA(hmin)); grd.addColorStop(0, '#ff8a2a'); grd.addColorStop(1, '#4aa3ff');
   pctx.strokeStyle = grd; pctx.lineWidth = 3; pctx.beginPath(); S.forEach((q, i) => i ? pctx.lineTo(X(i), YA(q.h + P.elev)) : pctx.moveTo(X(i), YA(q.h + P.elev))); pctx.stroke();
   if (cur) { const x = X(cur.i); pctx.strokeStyle = '#fff'; pctx.lineWidth = 1.5; pctx.beginPath(); pctx.moveTo(x, T); pctx.lineTo(x, T + ph); pctx.stroke(); pctx.fillStyle = '#fff'; pctx.beginPath(); pctx.arc(x, YA(cur.h + P.elev), 5, 0, 2 * PI); pctx.fill(); }
@@ -1249,16 +1254,17 @@ const paFt = gs => gs * gs / 11.3;
 function nowCard(q) {
   const ph = PH[q.phase], el = $('#now');
   if (SIM.kind === 'lab') {
-    const rel = pylonRel(q), d = q.h - SIM.labPA, st = Math.abs(d) < 40 ? 'at' : d > 0 ? 'above' : 'below';
+    const rel = pylonRel(q), d = q.h - q.pal, st = Math.abs(d) < 40 ? 'at' : d > 0 ? 'above' : 'below';
     const mv = P.lab === 'descend' ? (Math.abs(rel.above) < 1 ? 'is on the reference line' : rel.above < 0 ? `is ${Math.abs(rel.above).toFixed(0)}° below the reference line` : `is ${Math.abs(rel.above).toFixed(0)}° above the reference line`) : Math.abs(rel.ahead) < 1 ? 'is on the reference line' : rel.ahead > 0 ? `has moved ${Math.abs(rel.ahead).toFixed(0)}° ahead of the reference line` : `has moved ${Math.abs(rel.ahead).toFixed(0)}° behind the reference line`;
     if (q.labFix) {
-      const climb = SIM.S[SIM.fix0].h < SIM.labPA, done = q.labFix === 2, ga = Math.round(q.gs);
+      const climb = SIM.S[SIM.fix0].h < SIM.labPA, done = q.labFix === 2, ga = Math.round(q.gs), g0 = Math.round(SIM.S[SIM.fix0 - 1].gs);
       el.innerHTML = `<span class="tag">Pivotal altitude lab · the correction</span><h2>${done ? 'Corrected: back on the pylon' : climb ? 'Pylon behind the line: climb' : 'Pylon ahead of the line: descend'}</h2>
         <p>${climb ? 'The pylon has slid <b>behind</b> the reference line because the airplane is <b>below</b> pivotal altitude. Raise the nose with elevator, keep the power set, and <b>climb</b>.' : 'The pylon has moved <b>ahead of</b> the reference line because the airplane is <b>above</b> pivotal altitude. Lower the nose with elevator, keep the power set, and <b>descend</b>.'}</p>
-        <div class="cue">Now: ${fmt(q.h + P.elev)} ft MSL, ${d >= 0 ? '+' : '−'}${fmt(Math.abs(d))} ft from pivotal altitude (${fmt(SIM.labPA + P.elev)} ft MSL for ${ga} kt) · ${done ? 'level' : (q.vs > 0 ? 'climbing ' : 'descending ') + fmt(Math.abs(Math.round(q.vs / 10) * 10)) + ' fpm'} · bank ${Math.abs(q.phi * R2D).toFixed(0)}°. The pylon ${mv}.</div>
+        <div class="cue">Now: ${fmt(q.h + P.elev)} ft MSL, ${d >= 0 ? '+' : '−'}${fmt(Math.abs(d))} ft from pivotal altitude (${fmt(q.pal + P.elev)} ft MSL for ${ga} kt) · ${done ? 'level' : (q.vs > 0 ? 'climbing ' : 'descending ') + fmt(Math.abs(Math.round(q.vs / 10) * 10)) + ' fpm'} · bank ${Math.abs(q.phi * R2D).toFixed(0)}°. The pylon ${mv}.</div>
         <p>${done ? 'At pivotal altitude the reference line stops moving across the ground, so the pylon stays put. Hold this altitude as long as the groundspeed stays the same.' : `Watch the pink trail: as you ${climb ? 'climb' : 'descend'} past pivotal altitude the reference line reverses and walks back to the pylon. You go a little past pivotal altitude to bring it back, then ease the nose ${climb ? 'down' : 'up'} and level off as the line reaches the pylon.`}</p>
+        ${done ? '' : `<div class="cue">Airspeed ${ga} kt, ${ga === g0 ? 'same as' : ga < g0 ? (g0 - ga) + ' kt slower than' : (ga - g0) + ' kt faster than'} when you started (${g0} kt). ${climb ? 'Pitching up with the power set trades airspeed for altitude: groundspeed drops, so pivotal altitude comes down toward you while you climb.' : 'Pitching down with the power set trades altitude for airspeed: groundspeed rises, so pivotal altitude comes up toward you while you descend.'} The correction works from both ends, which is why small pitch changes are enough.</div>`}
         <p>Use elevator, not rudder: skidding or slipping the pylon back onto the wingtip is a common error (ACS). The bank changes a little on its own as the airplane moves back to the right distance from the pylon.</p>
-        <p class="src">Calm wind, ${ga} kt groundspeed, pivotal altitude ${fmt(SIM.labPA)} ft above the pylon (${ga}² ÷ 11.3). Climb or descent limited to 700 fpm. AFH FAA-H-8083-3C p. 7-16 to 7-17.</p>`;
+        <p class="src">Calm wind, so groundspeed equals airspeed. At ${g0} kt pivotal altitude is ${fmt(SIM.labPA)} ft above the pylon (${g0}² ÷ 11.3)${ga === g0 ? '' : `; at ${ga} kt right now it is ${fmt(q.pal)} ft`}. Climb or descent limited to 700 fpm; the airspeed change is a rule of thumb, about ${PITCH_KT} kt per 100 fpm. AFH FAA-H-8083-3C p. 7-16 to 7-17.</p>`;
       return;
     }
     el.innerHTML = `<span class="tag">Pivotal altitude lab</span><h2>${st === 'at' ? 'At pivotal altitude' : st === 'above' ? 'Above pivotal altitude' : 'Below pivotal altitude'}</h2>
@@ -1381,7 +1387,7 @@ function keysBar() {
 /* ---------------- HUD ---------------- */
 function hud(q) {
   $('#hAlt').textContent = fmt(q.h + P.elev);
-  $('#hPa').textContent = fmt((SIM.kind === 'lab' ? SIM.labPA : q.pa) + P.elev);
+  $('#hPa').textContent = fmt((SIM.kind === 'lab' ? q.pal : q.pa) + P.elev);
   $('#hGs').textContent = Math.round(q.gs) + ' kt';
   $('#hVs').textContent = (q.vs > 30 ? '+' : q.vs < -30 ? '−' : '') + fmt(Math.abs(Math.round(q.vs / 10) * 10));
   $('#hBank').textContent = Math.abs(q.phi * R2D).toFixed(0) + '°' + (Math.abs(q.phi) > 0.02 ? (q.phi > 0 ? ' R' : ' L') : '');
@@ -1389,7 +1395,7 @@ function hud(q) {
   if (SIM.kind === 'lab' && P.lab === 'descend') { const d = q.h - SIM.labPA; el.className = Math.abs(d) < 40 ? 'ok' : 'off'; el.textContent = Math.abs(d) < 40 ? '✓ At pivotal altitude: the reference line has stopped moving across the ground' : d > 0 ? `Above pivotal altitude by ${fmt(d)} ft: the reference line slides rearward` : `Below pivotal altitude by ${fmt(-d)} ft: the reference line slides forward`; }
   else if (q.kind === 'exit') { el.className = ''; el.textContent = `Wings level · exiting ${Math.round(Math.abs(SIM.diag - 180))}° to downwind`; }
   else if (q.kind !== 'turn') { el.className = ''; el.textContent = `Wings level · next: Pylon ${rel.pi + 1}`; }
-  else if (SIM.kind === 'lab' && q.labFix === 1 && Math.abs(rel.ahead) >= 1.5 && (SIM.S[SIM.fix0].h < SIM.labPA ? q.h > SIM.labPA : q.h < SIM.labPA)) { el.className = 'off'; el.textContent = `Pylon ${Math.abs(rel.ahead).toFixed(0)}° ${rel.ahead < 0 ? 'behind' : 'ahead'}, coming back → ease ${q.h > SIM.labPA ? 'down' : 'up'} to pivotal altitude`; }
+  else if (SIM.kind === 'lab' && q.labFix === 1 && Math.abs(rel.ahead) >= 1.5 && (SIM.S[SIM.fix0].h < SIM.labPA ? q.h > q.pal : q.h < q.pal)) { el.className = 'off'; el.textContent = `Pylon ${Math.abs(rel.ahead).toFixed(0)}° ${rel.ahead < 0 ? 'behind' : 'ahead'}, coming back → ease ${q.h > q.pal ? 'down' : 'up'} to pivotal altitude`; }
   else if (Math.abs(rel.ahead) < 1.5) { el.className = 'ok'; el.textContent = `✓ Pylon ${SIM.kind === 'lab' ? '' : rel.pi + 1} on the reference line`; }
   else { el.className = 'off'; el.textContent = rel.ahead > 0 ? `Pylon ${Math.abs(rel.ahead).toFixed(0)}° ahead of the line → ${SIM.kind === 'lab' ? (q.labFix ? 'descend' : 'airplane is above pivotal altitude') : 'descend'}` : `Pylon ${Math.abs(rel.ahead).toFixed(0)}° behind the line → ${SIM.kind === 'lab' ? (q.labFix ? 'climb' : 'airplane is below pivotal altitude') : 'climb'}`; }
   const m = Math.floor(tNow / 60), s = Math.floor(tNow % 60); $('#tlab').textContent = `${m}:${String(s).padStart(2, '0')} / ${Math.floor(SIM.dur / 60)}:${String(Math.floor(SIM.dur % 60)).padStart(2, '0')}`;
