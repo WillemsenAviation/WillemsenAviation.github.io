@@ -12,7 +12,7 @@ const norm = a => ((a % (2 * PI)) + 2 * PI) % (2 * PI);
 const hdgTxt = r => String(Math.round(norm(r) * R2D) % 360 || 360).padStart(3, '0') + '°';
 
 /* ---------------- settings ---------------- */
-const P = { mode: 'eight', tas: 100, wind: 15, wdir: 360, elev: 300, r0: 2200, lab: 'above', labBank: 30, compare: true, fix: true, seat: 'L', spacing: '45', ref: 'tip', first: 'R' };
+const P = { mode: 'eight', tas: 100, wind: 15, wdir: 360, elev: 300, r0: 2200, lab: 'above', labBank: 30, compare: true, fix: true, seat: 'L', spacing: '45', ref: 'tip', first: 'R', unit: 'kt' };
 
 /* ---------------- simulation ---------------- */
 const DT = 0.05;
@@ -1234,25 +1234,36 @@ function nowCard(q) {
       : `<div class="cue">Heading ${hdgTxt(q.psi)} · wings level · ${Math.round(q.gs)} kt groundspeed. Next: Pylon ${pylonFor(q) + 1}, ${SIM.S[nextTurn(q.i)].s > 0 ? 'right' : 'left'} turn into the wind.</div>`}
     <p class="src">If the reference line moves ahead of the pylon, climb; if it moves behind, descend. Use rudder only for coordination. AFH p. 7-17.</p>`;
 }
+const MPH = 1.15078; // statute miles per hour in one knot
 function mathCard(q) {
-  const el = $('#math'), E = P.elev;
+  const box = $('#math'), E = P.elev;
+  if (!$('#mathBody')) {
+    box.innerHTML = `<h3 id="mathH"></h3><div class="seg" id="unitSeg" role="group" aria-label="Groundspeed units for the math"><button data-unit="kt">Knots (÷ 11.3)</button><button data-unit="mph">MPH (÷ 15)</button></div><div id="mathBody"></div>`;
+    box.querySelectorAll('[data-unit]').forEach(b => b.onclick = () => { P.unit = b.dataset.unit; mathCard(cur); });
+  }
+  const mph = P.unit === 'mph', u = mph ? 'mph' : 'kt', K = mph ? 15 : 11.3, cv = k => Math.round(mph ? k * MPH : k), paU = g => g * g / K;
+  box.querySelectorAll('[data-unit]').forEach(b => b.setAttribute('aria-pressed', b.dataset.unit === u));
+  const el = $('#mathBody'), note = mph ? 'Groundspeed in miles per hour (use ÷ 11.3 for knots). The mph answer can differ from the knots answer by a few feet: both are rounded rules of thumb. AFH p. 7-15.' : 'Groundspeed in knots (use ÷ 15 for mph). AFH p. 7-15.';
+  const both = k => mph ? `${cv(k)} mph (${Math.round(k)} kt)` : `${Math.round(k)} kt`;
   if (SIM.kind === 'lab') {
-    const gs = P.tas + gsErr(P.lab), pa = paFt(gs);
-    el.innerHTML = `<h3>Pivotal altitude</h3><div class="f"><em>PA</em> = GS² ÷ 11.3 + pylon elevation</div>
-      <div class="steps"><span>Groundspeed</span><b>${gs} kt (calm wind)</b><span>Square it</span><b>${gs} × ${gs} = ${fmt(gs * gs)}</b><span>÷ 11.3</span><b>${fmt(pa)} ft above the pylon</b><span>+ elevation</span><b>${fmt(pa)} + ${fmt(E)} = <em style="color:var(--acc);font-style:normal">${fmt(pa + E)} ft MSL</em></b></div>
+    const gs = cv(P.tas + gsErr(P.lab)), pa = paU(gs);
+    $('#mathH').textContent = 'Pivotal altitude';
+    el.innerHTML = `<div class="f"><em>PA</em> = GS² ÷ ${K} + pylon elevation</div>
+      <p class="src" style="margin-top:0">${note}</p>
+      <div class="steps"><span>Groundspeed</span><b>${both(P.tas + gsErr(P.lab))} (calm wind)</b><span>Square it</span><b>${gs} × ${gs} = ${fmt(gs * gs)}</b><span>÷ ${K}</span><b>${fmt(pa)} ft above the pylon</b><span>+ elevation</span><b>${fmt(pa)} + ${fmt(E)} = <em style="color:var(--acc);font-style:normal">${fmt(pa + E)} ft MSL</em></b></div>
       <p>Bank angle does not change pivotal altitude. Only groundspeed does. AFH p. 7-15.</p>`;
     return;
   }
-  const gs = q.gs, pa = paFt(gs), W = SIM.wind, V = P.tas;
-  const row = (n, g) => `<tr><td>${n}</td><td>${Math.round(g)} kt</td><td>${fmt(g * g)}</td><td class="pa">${fmt(paFt(g) + E)}</td></tr>`;
-  el.innerHTML = `<h3>Pivotal altitude: the math</h3>
-    <div class="f"><em>PA</em> = GS² ÷ 11.3 + pylon elevation</div>
-    <p class="src" style="margin-top:0">Groundspeed in knots (use ÷ 15 for mph). AFH p. 7-15.</p>
-    <div class="steps"><span>Groundspeed now</span><b>${gs.toFixed(0)} kt</b><span>Square it</span><b>${gs.toFixed(0)} × ${gs.toFixed(0)} = ${fmt(Math.round(gs) ** 2)}</b><span>÷ 11.3</span><b>${fmt(Math.round(gs) ** 2 / 11.3)} ft above the pylon</b><span>+ pylon elevation</span><b>+ ${fmt(E)} ft = <span style="color:var(--acc)">${fmt(Math.round(gs) ** 2 / 11.3 + E)} ft MSL</span></b></div>
-    <p style="margin-bottom:0"><b>Preflight plan</b> · ${V} kt airspeed, wind ${String(P.wdir).padStart(3, '0')}° at ${W} kt. Work out all three before you fly (AFH p. 7-16):</p>
+  const gs = cv(q.gs), W = SIM.wind, V = P.tas;
+  const row = (n, k) => { const g = cv(k); return `<tr><td>${n}</td><td>${g} ${u}</td><td>${fmt(g * g)}</td><td class="pa">${fmt(paU(g) + E)}</td></tr>`; };
+  $('#mathH').textContent = 'Pivotal altitude: the math';
+  el.innerHTML = `<div class="f"><em>PA</em> = GS² ÷ ${K} + pylon elevation</div>
+    <p class="src" style="margin-top:0">${note}</p>
+    <div class="steps"><span>Groundspeed now</span><b>${both(q.gs)}</b><span>Square it</span><b>${gs} × ${gs} = ${fmt(gs * gs)}</b><span>÷ ${K}</span><b>${fmt(paU(gs))} ft above the pylon</b><span>+ pylon elevation</span><b>+ ${fmt(E)} ft = <span style="color:var(--acc)">${fmt(paU(gs) + E)} ft MSL</span></b></div>
+    <p style="margin-bottom:0"><b>Preflight plan</b> · ${both(V)} airspeed, wind ${String(P.wdir).padStart(3, '0')}° at ${both(W)}. Work out all three before you fly (AFH p. 7-16):</p>
     <table><tr><th>Position</th><th>GS</th><th>GS²</th><th>PA MSL</th></tr>
       ${row('Upwind (headwind)', V - W)}${row('Crosswind (≈ airspeed)', V)}${row('Downwind (tailwind)', V + W)}</table>
-    <p class="src">Spread from upwind to downwind: ${fmt(paFt(V + W) - paFt(V - W))} ft. The stronger the wind, the more you climb and descend around each pylon.</p>`;
+    <p class="src">Spread from upwind to downwind: ${fmt(paU(cv(V + W)) - paU(cv(V - W)))} ft. The stronger the wind, the more you climb and descend around each pylon.</p>`;
 }
 function setupCard() {
   const el = $('#setup');
