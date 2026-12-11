@@ -952,6 +952,52 @@ function modelSource(onLoad, onProg, onErr) {
   };
   document.head.appendChild(s);
 }
+/* Keeps the cabin inside the fuselage. The exported cabin parts (glareshield, floor, rear seat) are simple boxes that are
+   wider than the fuselage where it narrows (at the cowl and behind the rear seat), so their corners showed through the skin.
+   This measures the half-width of the fuselage skin at every station and height, then pulls any cabin vertex that is
+   outside it back to just inside. Run once at load, before the static merge. */
+function fitCabin(root, single = true) {
+  root.updateMatrixWorld(true);
+  const inv = new THREE.Matrix4().copy(root.matrixWorld).invert(), bb = new THREE.Box3(), v = new THREE.Vector3(), m = new THREE.Matrix4();
+  const box = o => { if (!o.geometry.boundingBox) o.geometry.computeBoundingBox(); return bb.copy(o.geometry.boundingBox).applyMatrix4(m.multiplyMatrices(inv, o.matrixWorld)); };
+  const hull = [], inside = [];
+  root.traverse(o => {
+    if (!o.isMesh || !o.geometry.attributes.position || o.material.transparent) return;
+    const b = box(o), dx = b.max.x - b.min.x, dy = b.max.y - b.min.y, dz = b.max.z - b.min.z;
+    if (dx > 6 && dz > 0.9 && dz < 1.3 && dy > 1.1 && dy < 1.6) hull.push(o);
+    else if (b.min.x > -1.7 && b.max.x < 1.2 && b.min.y > -0.56 && b.max.y < 0.62 && Math.max(-b.min.z, b.max.z) < 0.6) inside.push(o);
+  });
+  if (!hull.length) return 0;
+  const B = 0.03, W = new Map(), kx = x => Math.round(x / B), A = new THREE.Vector3(), Bv = new THREE.Vector3(), C = new THREE.Vector3();
+  hull.forEach(h => {
+    m.multiplyMatrices(inv, h.matrixWorld); const p = h.geometry.attributes.position, ix = h.geometry.index, n = ix ? ix.count : p.count;
+    for (let i = 0; i < n; i += 3) {
+      A.fromBufferAttribute(p, ix ? ix.getX(i) : i).applyMatrix4(m); Bv.fromBufferAttribute(p, ix ? ix.getX(i + 1) : i + 1).applyMatrix4(m); C.fromBufferAttribute(p, ix ? ix.getX(i + 2) : i + 2).applyMatrix4(m);
+      if (Math.max(A.x, Bv.x, C.x) < -1.8 || Math.min(A.x, Bv.x, C.x) > 1.3) continue;
+      const N = Math.min(60, Math.max(2, Math.ceil(Math.max(A.distanceTo(Bv), Bv.distanceTo(C), C.distanceTo(A)) / 0.015)));
+      for (let a = 0; a <= N; a++) for (let b = 0; b <= N - a; b++) {
+        const s = a / N, t = b / N, r = 1 - s - t, k = kx(s * A.x + t * Bv.x + r * C.x) + ',' + kx(s * A.y + t * Bv.y + r * C.y), z = Math.abs(s * A.z + t * Bv.z + r * C.z);
+        if (!(W.get(k) >= z)) W.set(k, z);
+      }
+    }
+  });
+  // half-width of the skin at (x, y): the narrowest of the cell and its neighbours, so a steep part of the skin is not overestimated
+  const wAt = (x, y) => { let w = Infinity; const i = kx(x), j = kx(y); for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) { const z = W.get((i + a) + ',' + (j + b)); if (z !== undefined && z < w) w = z; } return w; };
+  let moved = 0; const back = new THREE.Matrix4();
+  inside.forEach(o => {
+    m.multiplyMatrices(inv, o.matrixWorld); const src = o.geometry.attributes.position, ob = box(o); m.multiplyMatrices(inv, o.matrixWorld); let p = null, deep = single && ob.min.z < -0.06 && ob.max.z > 0.06; const fix = []; // a single part that spans the centreline is a cabin part
+    for (let i = 0; i < src.count; i++) {
+      v.fromBufferAttribute(src, i).applyMatrix4(m); const w = wAt(v.x, v.y); if (w === Infinity) continue;
+      if (Math.abs(v.z) < w - 0.06) deep = true;
+      if (Math.abs(v.z) > w - 0.012) fix.push(i, Math.sign(v.z) * Math.max(0, w - 0.012));
+    }
+    if (!deep || !fix.length) return; // parts that sit on the skin (handles, vents, steps) are left alone
+    o.geometry = o.geometry.clone(); p = o.geometry.attributes.position; back.copy(m).invert();
+    for (let k = 0; k < fix.length; k += 2) { v.fromBufferAttribute(p, fix[k]).applyMatrix4(m); v.z = fix[k + 1]; v.applyMatrix4(back); p.setXYZ(fix[k], v.x, v.y, v.z); }
+    p.needsUpdate = true; o.geometry.computeBoundingBox(); o.geometry.computeBoundingSphere(); moved += fix.length / 2;
+  });
+  return moved;
+}
 function loadModel() {
   return new Promise((res, rej) => {
     modelSource(g => {
@@ -976,6 +1022,7 @@ function loadModel() {
       { let pm = null; model.traverse(o => { const im = o.isMesh && o.material.map && o.material.map.image; if (im && im.width >= 4096 && Math.abs(im.width / im.height - 2.212) < 0.02) pm = o.material; });
         if (pm) buildLiveInstruments(pm); }
       } catch (e) { console.warn('panel extras skipped', e); }
+      try { fitCabin(model); } catch (e) { console.warn('cabin fit skipped', e); }
       // front seats: the empty one is hidden in the cockpit view so it does not block the view across the cabin
       try { model.updateMatrixWorld(true); const bb = new THREE.Box3();
       model.traverse(o => { if (!o.isMesh) return; bb.setFromObject(o);
@@ -983,6 +1030,7 @@ function loadModel() {
           SEATS[(bb.min.z + bb.max.z) > 0 ? 'R' : 'L'].push(o); }); } catch (e) { console.warn('seat detection skipped', e); }
       try { const live = new Set(LIVE.map(L => L.mat)), seats = new Set([...SEATS.L, ...SEATS.R]);
         mergeStatic(model, o => o === propG || o === propDisc || YOKES.includes(o) || seats.has(o) || (o.material && live.has(o.material))); } catch (e) { console.warn('merge skipped', e); }
+      try { fitCabin(model, false); } catch (e) { console.warn('cabin fit (merged parts) skipped', e); } // second pass: parts that only span the cabin once merged
       if (propDisc) { propDisc.material = new THREE.MeshBasicMaterial({ color: 0x222222, transparent: true, opacity: 0.22, depthWrite: false, side: THREE.DoubleSide }); }
       if (propG) propG.children.forEach(ch => { if (ch !== propDisc && ch.isMesh && ch.geometry.boundingSphere === null) ch.geometry.computeBoundingSphere(); });
       plane.add(model); res();
