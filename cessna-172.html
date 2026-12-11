@@ -729,7 +729,7 @@ const busOn=()=>S.bat,flowing=()=>S.var==='carb'?(A.rpm>80?.25+S.thr*.5:0):S.shu
  line('vent',C.steel,[[-.5,.09,.72],[-.5,.09,0]],g,null,{r:.009});
  [[-.65,.75],[-.4,.75],[-.9,.75],[-.65,1.35],[-.4,1.95],[-.9,1.95]].forEach((q,i)=>{if(i===1)VAR='inj';if(i===0)VAR='carb';cyl('drains',C.trim,.015,.03,'y',[q[0],-.08,q[1]],g);cyl('drains',C.steel,.005,.02,'y',[q[0],-.1,q[1]],g);});VAR=null;
  /* fuselage side of the runs */
- line('ailc',C.ail,[[.941,-.467,sg*.058],[-.33,-.46,sg*.4],[-.45,-.3,sg*.46],[-.45,.53,sg*.43]],P,()=>sg*A.r*.12,{pulleys:1});
+ line('ailc',C.ail,[[1.081,-.527,sg*.058],[-.33,-.46,sg*.4],[-.45,-.3,sg*.46],[-.45,.53,sg*.43]],P,()=>sg*A.r*.12,{pulleys:1});
  line('lines',C.fuel,[[.17,.49,sg*.48],[.5,.45,sg*.45],[.5,-.4,sg*.45],[.3,-.5,sg*.3],[.25,-.5,sg*.09]],P,tf,{flow:1,r:.011,smooth:.08});
  line('lines',C.fuel,[[-.37,.49,sg*.48],[-.5,.45,sg*.45],[-.5,-.4,sg*.45],[-.3,-.52,sg*.2],[.15,-.52,sg*.2],[.25,-.5,sg*.09]],P,tf,{flow:1,r:.011,smooth:.08});
  /* strut and main gear */
@@ -940,7 +940,7 @@ function setCab(on){if(cab===on)return;cab=on;M.fus.side=on?THREE.FrontSide:THRE
 hooks.cab=setCab;
 /* yokes, column, elevator */
 /* yoke: chrome shaft through a panel bushing, padded hub with a clip, two horns with ribbed grips and a push-to-talk button */
-const yokes=[-1,1].map(s=>{const g=new THREE.Group();g.position.set(.55,-.076,s*.27);P.add(g);rod('yoke',0xd9dde2,[0,0,0],[.373,0,0],.012,g,CH2);cyl('yoke',LC(0x15171a),.021,.05,'x',[.012,0,0],g,GRP);
+const yokes=[-1,1].map(s=>{const g=new THREE.Group();g.position.set(.55,-.076,s*.27);P.add(g);rod('yoke',0xd9dde2,[0,0,0],[.513,0,0],.012,g,CH2);cyl('yoke',LC(0x15171a),.021,.05,'x',[.012,0,0],g,GRP);
  box('yoke',LC(0x15171a),[.05,.078,.13],[-.012,0,0],g,GRP);box('yoke',LC(0x26292e),[.012,.052,.092],[-.04,0,0],g,GRP);box('yoke',0xd9dde2,[.006,.014,.06],[-.047,.013,0],g,CH2);
  [1,-1].forEach(q=>{tube('yoke',LC(0x15171a),[[-.012,-.004,q*.05],[-.012,-.022,q*.1],[-.014,-.024,q*.15],[-.019,-.004,q*.173],[-.023,.04,q*.177]],.0145,g,GRP);
   cap('yoke',LC(0x0b0c0d),.019,.085,'y',[-.024,.082,q*.177],g,GRP);[.05,.072,.094,.116].forEach(y=>tor('yoke',LC(0x1f2226),.0185,.0034,'y',[-.024,y,q*.177],g,GRP));});
@@ -948,20 +948,20 @@ const yokes=[-1,1].map(s=>{const g=new THREE.Group();g.position.set(.55,-.076,s*
  cyl('yoke',LC(0x15171a),.026,.006,'x',[.836,-.076,s*.27],null,GRP);cyl('yoke',0xd9dde2,.021,.018,'x',[.829,-.076,s*.27],null,CH2);return g;});
 
 /* control "U" as in the 172 service manual, figure 6-2: a U-shaped tube with a sprocket at the top of each arm and a centre leg down to the pivot bolt at the floor. Chains on the sprockets pull the primary cable, which is wrapped once round the cable drum; the secondary cable ties the two wheels together; the transition cable leaves the drum for the two direct cables to the wings. */
-const col=new THREE.Group();col.position.set(1,-.5,0);P.add(col);
+const col=new THREE.Group();col.position.set(1.14,-.5,0);P.add(col);
 {const CB=C.ail,TB=0xc9a227,CH=0x23272b,DK=0x30343a,YS=.424,YB=.15,xc=-.04,xpr=-.046,xse=-.034,xt=-.032,PY=.185,PZ=.235,PR=.05,DY=.215,DR=.058;
  /* the "U": one fat tube with wide bends, and a horizontal sleeve across the top of each arm for the sprocket shaft */
  tube('column',C.steel,[[0,YS,-.27],[0,.25,-.27],[0,.195,-.262],[0,.163,-.238],[0,YB,-.195],[0,YB,-.1],[0,YB,0],[0,YB,.1],[0,YB,.195],[0,.163,.238],[0,.195,.262],[0,.25,.27],[0,YS,.27]],.022,col);
  /* centre leg: a flat-sided member welded to the middle of the "U", kinked and tapered down to the two bolt holes. The upper hole is the pivot; the elevator push-pull tube bolts to the lower one */
  plate('column',C.steel,[[-.03,.24],[.03,.24],[.03,.13],[.02,.06],[.02,-.062],[.012,-.076],[-.012,-.076],[-.02,-.062],[-.02,.06],[-.03,.13]],.018,col);
  cyl('column',DK,.012,.09,'z',[0,0,0],col);[1,-1].forEach(q=>nut('column',0x9aa3ad,.016,.008,'z',[0,0,q*.045],col));cyl('column',DK,.009,.05,'z',[0,-.05,0],col);
- [-1,1].forEach(s=>box('column',0x6b7480,[.05,.05,.012],[1,-.5,s*.024]));
+ [-1,1].forEach(s=>box('column',0x6b7480,[.05,.05,.012],[1.14,-.5,s*.024]));
  const arc=(x,s,a0,a1)=>{const n=Math.max(2,Math.ceil(Math.abs(a1-a0)/.2)),q=[];for(let i=0;i<=n;i++){const a=a0+(a1-a0)*i/n;q.push([x,PY-PR*Math.sin(a),s*(PZ+PR*Math.cos(a))]);}return q;},
   tanA=(qy,qz)=>{const dz=qz-PZ,dy=qy-PY;return Math.atan2(-dy,dz)+Math.acos(PR/Math.hypot(dz,dy));};
  AN.spk=[-1,1].map(s=>{const zc=s*.27,g=new THREE.Group();g.position.set(xc,YS,zc);col.add(g);
   /* sprocket on its shaft; universal joint aft for the control wheel tube, washers on the forward end */
   cyl('column',C.alu,.034,.008,'x',[0,0,0],g);for(let q=0;q<16;q++){const a=q*PI/8;box('column',C.alu,[.008,.009,.009],[0,Math.sin(a)*.037,Math.cos(a)*.037],g);}
-  cyl('column',DK,.011,.125,'x',[.0425,0,0],g);cyl('column',0xd9dde2,.018,.005,'x',[.073,0,0],g);cyl('column',0xd9dde2,.015,.012,'x',[.083,0,0],g);
+  cyl('column',DK,.011,.085,'x',[.0225,0,0],g);cyl('column',0xd9dde2,.018,.005,'x',[.048,0,0],g);cyl('column',0xd9dde2,.015,.01,'x',[.057,0,0],g);
   sph('column',DK,.019,[-.037,0,0],g);cyl('column',0xd9dde2,.006,.042,'z',[-.037,0,0],g);cyl('column',0xd9dde2,.006,.042,'y',[-.037,0,0],g);
   cyl('column',C.steel,.028,.064,'x',[0,YS,zc],col);
   /* roller chain over the sprocket, both ends hanging down the arm */
@@ -974,9 +974,9 @@ const col=new THREE.Group();col.position.set(1,-.5,0);P.add(col);
   /* secondary cable: inboard chain end, round the other groove and straight across behind the "U" to the single turnbuckle at the centre */
   {const y0=YS-.085,z0=.229,a0=tanA(y0,z0),pa=arc(xse,s,a0,PI/2);rod('column',CB,[xc,y0,s*z0],pa[0],.005,col);tube('column',CB,pa,.005,col);rod('column',CB,pa[pa.length-1],[xse,PY-PR,s*.035],.005,col);}
   /* transition cable: off the forward groove of the drum, down each side of the leg, through a turnbuckle to the direct cable */
-  rod('column',CB,[xt,DY,s*DR],[xt,.13,s*DR],.005,col);rod('turnb',TB,[xt,.13,s*DR],[xt,.08,s*DR],.011,col);[.13,.08].forEach(y=>sph('turnb',C.steel,.009,[xt,y,s*DR],col));rod('column',CB,[xt,.08,s*DR],[xt,.062,s*DR],.005,col);
+  rod('column',CB,[xt,DY,s*DR],[xt,.13,s*DR],.005,col);rod('turnb',TB,[xt,.13,s*DR],[xt,.08,s*DR],.011,col);[.13,.08].forEach(y=>sph('turnb',C.steel,.009,[xt,y,s*DR],col));rod('column',CB,[xt,.08,s*DR],[xt,0,s*DR],.005,col);
   /* fixed pulley at the foot of the "U" that turns the direct cable aft under the floor */
-  cyl('pulley',0xe3e6ea,.027,.008,'z',[.941,-.44,s*DR]);[1,-1].forEach(d=>cyl('pulley',0x8d96a0,.032,.003,'z',[.941,-.44,s*DR+d*.0055]));cyl('pulley',DK,.007,.03,'z',[.941,-.44,s*DR]);box('pulley',0x6b7480,[.012,.07,.004],[.941,-.475,s*(DR+.014)]);
+  cyl('pulley',0xe3e6ea,.027,.008,'z',[1.081,-.5,s*DR]);[1,-1].forEach(d=>cyl('pulley',0x8d96a0,.032,.003,'z',[1.081,-.5,s*DR+d*.0055]));cyl('pulley',DK,.007,.03,'z',[1.081,-.5,s*DR]);box('pulley',0x6b7480,[.012,.07,.004],[1.081,-.535,s*(DR+.014)]);
   return g;});
  rod('turnb',TB,[xse,PY-PR,-.035],[xse,PY-PR,.035],.011,col);[-.035,.035].forEach(z=>sph('turnb',C.steel,.009,[xse,PY-PR,z],col));
  /* guide bearing on top of the pilot's arm */
@@ -985,18 +985,18 @@ const col=new THREE.Group();col.position.set(1,-.5,0);P.add(col);
  AN.drum=new THREE.Group();AN.drum.position.set(-.04,DY,0);col.add(AN.drum);cyl('column',C.alu,DR-.004,.032,'x',[0,0,0],AN.drum);[-.016,.001,.016].forEach(x=>cyl('column',0x8d96a0,DR+.007,.003,'x',[x,0,0],AN.drum));
  tor('column',CB,DR,.005,'x',[-.006,0,0],AN.drum);tor('column',CB,DR,.005,'x',[.008,0,0],AN.drum);box('column',DK,[.012,.016,.02],[-.006,-DR-.008,0],AN.drum);box('column',DK,[.012,.016,.02],[.008,DR+.008,0],AN.drum);
  cyl('column',DK,.011,.09,'x',[-.012,DY,0],col);}
-AN.ep=new THREE.Group();P.add(AN.ep);rod('elevc',C.elev,[1,-.55,0],[.3,-.54,0],.013,AN.ep);
-AN.fb=new THREE.Group();AN.fb.position.set(.3,-.5,0);P.add(AN.fb);plate('elevc',C.alu,[[-.03,-.085],[.03,-.085],[.03,.085],[-.03,.085],[-.065,0]],.012,AN.fb);cyl('elevc',0x30343a,.012,.04,'z',[0,0,0],AN.fb);sph('elevc',C.steel,.016,[1,-.55,0],AN.ep);sph('elevc',C.steel,.016,[.3,-.54,0],AN.ep);
+AN.ep=new THREE.Group();P.add(AN.ep);rod('elevc',C.elev,[1.14,-.55,0],[.3,-.54,0],.013,AN.ep);
+AN.fb=new THREE.Group();AN.fb.position.set(.3,-.5,0);P.add(AN.fb);plate('elevc',C.alu,[[-.03,-.085],[.03,-.085],[.03,.085],[-.03,.085],[-.065,0]],.012,AN.fb);cyl('elevc',0x30343a,.012,.04,'z',[0,0,0],AN.fb);sph('elevc',C.steel,.016,[1.14,-.55,0],AN.ep);sph('elevc',C.steel,.016,[.3,-.54,0],AN.ep);
 line('elevc',C.elev,[[.3,-.44,.03],[-1.6,-.4,.03],[-4.6,.17,.02]],P,()=>A.p*.12,{pulleys:1,tb:1});line('elevc',C.elev,[[.3,-.56,-.03],[-1.6,-.45,-.03],[-4.6,.05,-.02]],P,()=>-A.p*.12,{pulleys:1,tb:1});
 AN.rb=new THREE.Group();AN.rb.position.set(-4.6,.11,0);P.add(AN.rb);plate('elevb',C.alu,[[-.025,-.07],[.025,-.07],[.025,.07],[-.025,.07],[-.07,.05]],.012,AN.rb);cyl('elevb',0x30343a,.012,.04,'z',[0,0,0],AN.rb);box('rudc',C.steel,[.03,.014,.2],[-4.76,.07,0]);
 /* rudder */
 /* rudder bars in bearing blocks; each pedal is a ribbed plate with side flanges that hinges at the bottom for the toe brake */
-[1.05,1.12].forEach(x=>{rod('pedals',C.steel,[x,-.42,-.45],[x,-.42,.45],.014);[-.46,0,.46].forEach(z=>box('pedals',0x6b7480,[.045,.045,.022],[x,-.42,z]));});
+[1.02,1.065].forEach(x=>{rod('pedals',C.steel,[x,-.42,-.45],[x,-.42,.45],.014);[-.46,0,.46].forEach(z=>box('pedals',0x6b7480,[.04,.045,.022],[x,-.42,z]));});
 [[-.37,'pedL'],[-.17,'pedR'],[.17,'pedL'],[.37,'pedR']].forEach(([z,k])=>{const g=new THREE.Group();P.add(g);const pg=new THREE.Group();pg.position.set(.97,-.27,z);pg.rotation.z=-.3;g.add(pg);const PD={roughness:.55,metalness:.6};
  box('pedals',LC(0x1b1d21),[.014,.135,.092],[0,0,0],pg,PD);[1,-1].forEach(q=>box('pedals',LC(0x1b1d21),[.03,.135,.008],[.008,0,q*.046],pg,PD));box('pedals',0xaab1b9,[.022,.012,.098],[-.003,.066,0],pg,CH2);
  [-.046,-.026,-.006,.014,.034].forEach(d=>box('pedals',0xaab1b9,[.007,.008,.076],[-.009,d,0],pg,{roughness:.35,metalness:.85}));cyl('pedals',0xd9dde2,.006,.112,'z',[.014,-.062,0],pg,CH2);
- [1,-1].forEach(q=>rod('pedals',C.steel,[.988,-.33,z+q*.038],[1.06,-.42,z+q*.038],.008,g));AN[k].push(g);});
-[1,-1].forEach(s=>{line('rudc',C.rud,[[1.05,-.48,s*.12],[-1.5,-.44,s*.1],[-4.6,.04,s*.04],[-4.76,.07,s*.08]],P,()=>-s*A.y*.12,{pulleys:1,tb:1});rod('steer',C.steel,[1.12,-.44,s*.06],[1.32,-.52,s*.03],.01);});
+ [1,-1].forEach(q=>rod('pedals',C.steel,[.988,-.33,z+q*.038],[1.042,-.42,z+q*.038],.008,g));AN[k].push(g);});
+[1,-1].forEach(s=>{line('rudc',C.rud,[[1.02,-.48,s*.12],[-1.5,-.44,s*.1],[-4.6,.04,s*.04],[-4.76,.07,s*.08]],P,()=>-s*A.y*.12,{pulleys:1,tb:1});rod('steer',C.steel,[1.065,-.44,s*.1],[1.32,-.52,s*.03],.01);});
 /* trim */
 /* trim wheel: knurled rim, dished sides with finger holes, in a housing with a pointer that shows the setting */
 AN.tw=new THREE.Group();AN.tw.position.set(.8,-.25,0);P.add(AN.tw);cyl('trimw',LC(0x121416),.071,.024,'z',[0,0,0],AN.tw,GRP);for(let q=0;q<40;q++){const a=q*PI/20;cyl('trimw',LC(0x1f2226),.0052,.024,'z',[Math.cos(a)*.072,Math.sin(a)*.072,0],AN.tw,GRP);}
@@ -1479,7 +1479,7 @@ function frame(){
  /* linkages */
  yokes.forEach(g=>{g.position.x=.55-(p>0?p*.09:p*.07);g.rotation.x=r*75*D;});col.rotation.z=(p>0?p*12.3:p*9.6)*D;AN.spk.forEach(g=>g.rotation.x=r*75*D);AN.drum.rotation.x=r*63*D;
  AN.ep.position.x=p*.011;AN.fb.rotation.z=p*.3;AN.rb.rotation.z=el*D;
- AN.pedL.forEach(g=>g.position.x=-A.y*.06);AN.pedR.forEach(g=>g.position.x=A.y*.06);
+ AN.pedL.forEach(g=>g.position.x=-A.y*.045);AN.pedR.forEach(g=>g.position.x=A.y*.045);
  AN.tw.rotation.z=A.t*2.2;AN.nut.position.z=1.1+f*.3;AN.fp.forEach(g=>g.rotation.y=f*.9);AN.fpr.forEach(g=>g.position.x=-f*.12);
  AN.abR.rotation.y=r*.4;AN.abL.rotation.y=-r*.4;AN.apR.position.x=r*.03;AN.apL.position.x=-r*.03;
  AN.fsw.rotation.z=f*.7;AN.apC[0].rotation.y=r*1.4;AN.apC[1].rotation.y=p*1.4;AN.apLed.forEach(m=>m.color.setHex(S.ap?0x35ff6e:0x30343a));AN.ti.position.y=-.25-A.t*.045;{const bv=S.bat?(S.alt&&A.rpm>500&&!S.ov?14:12.2):0,v=bv?[String(Math.round(Math.max(0,A.rpm)/10)*10),(performance.now()/3500|0)%2?'T'+Math.round(A.ot):'P '+oilP(),bv.toFixed(1)]:['','',''];AN.lcd.forEach((L,i)=>{if(L.v!==v[i]){L.v=v[i];L.d(v[i]);}});
