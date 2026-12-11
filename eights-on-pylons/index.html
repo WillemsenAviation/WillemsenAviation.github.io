@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Eights on Pylons">
+<meta name="theme-color" content="#12355b">
+<title>Eights on Pylons · Cessna 172</title>
+<meta name="claude:search" content="A 3D flight training simulator of the eights on pylons ground reference maneuver in a Cessna 172 over farmland. Drag the airplane around the figure eight, switch between cockpit, top, chase and pylon views, and change wind, airspeed and pylon elevation. Shows pivotal altitude math, a reference line to the wingtip, and a lab for flying above or below pivotal altitude.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0d1218;--ink:#eef2f6;--mut:#9aa7b4;--line:#243040;--card:#141c26;--card2:#1a2430;--acc:#ff7a1a;--blue:#6fb2ff;--good:#43d17a;--bad:#ff5a5a;--lo:#4aa3ff;--hi:#ff9a3c}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Barlow,system-ui,sans-serif}
+h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;line-height:1.1;margin:0}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+header{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:10px max(2vw,14px)}
+header h1{font-size:clamp(24px,3vw,34px)}
+header .sub{color:var(--mut);font-size:14px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tabs button{min-height:38px;padding:0 14px;border-radius:8px;border:1px solid var(--line);background:var(--card);font-weight:600}
+.tabs button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#1a0d00}
+#modes{margin-left:auto}
+.app{display:grid;grid-template-columns:minmax(0,1fr) 400px;border-top:1px solid var(--line)}
+@media(max-width:980px){.app{grid-template-columns:minmax(0,1fr)}}
+.stage{display:flex;flex-direction:column;min-width:0}
+#view{position:relative;height:min(74vh,860px);min-height:420px;background:#9cc3e6;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+@media(max-width:700px){#view{height:58vh;min-height:330px}}
+#view canvas.gl{position:absolute;inset:0;width:100%;height:100%;display:block}
+#ov{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#views{position:absolute;left:10px;top:10px;z-index:3}
+#views button{background:rgba(13,18,24,.72);backdrop-filter:blur(6px);border-color:rgba(255,255,255,.15)}
+#views button[aria-pressed=true]{background:var(--acc);color:#1a0d00}
+#tog{position:absolute;right:10px;top:10px;z-index:3;display:flex;flex-direction:column;gap:6px;align-items:flex-end}
+.pill{display:flex;align-items:center;gap:6px;background:rgba(13,18,24,.72);backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,.15);border-radius:8px;padding:5px 10px;font-size:13px;font-weight:600}
+.pill input{accent-color:var(--acc)}
+#wind{position:absolute;right:10px;bottom:10px;z-index:3;display:flex;align-items:center;gap:8px}
+#windArrow{width:34px;height:34px}
+#mini{position:absolute;left:10px;top:60px;z-index:3;width:190px;height:190px;border-radius:10px;background:rgba(13,18,24,.7);border:1px solid rgba(255,255,255,.15);touch-action:none;cursor:grab}
+@media(max-width:700px){#mini{width:120px;height:120px;top:96px}}
+#hud{position:absolute;left:50%;transform:translateX(-50%);bottom:10px;z-index:3;display:flex;gap:4px;background:rgba(10,14,20,.78);backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,.14);border-radius:10px;padding:6px 8px;pointer-events:none}
+@media(max-width:700px){#hud{bottom:52px;flex-wrap:wrap;justify-content:center;width:290px}#hud div{min-width:52px}}
+#hud div{min-width:62px;text-align:center;line-height:1.1}
+#hud b{display:block;font:700 19px "Barlow Condensed",sans-serif}
+#hud span{font-size:11px;color:var(--mut);text-transform:uppercase;letter-spacing:.5px}
+#hud .pa b{color:var(--acc)}
+#pyl{position:absolute;left:50%;bottom:74px;transform:translateX(-50%);z-index:3;padding:6px 12px;border-radius:8px;font-weight:600;font-size:14px;background:rgba(10,14,20,.78);border:1px solid rgba(255,255,255,.14);pointer-events:none;white-space:nowrap}
+#pyl.ok{color:var(--good)}#pyl.off{color:#ffd166}
+.cmpTag{position:absolute;transform:translateX(-50%);z-index:3;padding:5px 10px;border-radius:8px;background:rgba(10,14,20,.8);border:1px solid rgba(255,255,255,.14);pointer-events:none;text-align:center;max-width:46%;line-height:1.25}
+.cmpTag b{display:block;font-size:13px}.cmpTag span{font-size:11.5px;color:var(--mut)}.cmpTag.good b{color:var(--good)}.cmpTag.bad b{color:#ff8a6a}
+@media(max-width:700px){.cmpTag{max-width:90%}.cmpTag b{font-size:12px}}
+@media(max-width:700px){#pyl{bottom:118px;font-size:12px}}
+.lbl{position:absolute;transform:translate(-50%,-100%);font:700 13px Barlow,sans-serif;color:#fff;text-shadow:0 1px 3px #000,0 0 6px #000;white-space:nowrap;pointer-events:none;z-index:2}
+#load{position:absolute;inset:0;display:grid;place-items:center;background:linear-gradient(#8fb9e0,#d9e7f2);color:#12355b;z-index:9;font:600 18px Barlow,sans-serif;text-align:center}
+#load small{display:block;font-weight:400;font-size:14px;margin-top:6px}
+#load .bar{width:220px;height:6px;background:rgba(18,53,91,.2);border-radius:3px;margin:12px auto 0;overflow:hidden}
+#load .bar i{display:block;height:100%;width:0;background:#12355b;transition:width .2s}
+.time{display:grid;grid-template-columns:auto auto auto minmax(0,1fr) auto auto;gap:8px;align-items:center;padding:10px max(1.5vw,12px);border-bottom:1px solid var(--line);background:var(--card)}
+.time button{width:40px;height:40px;border-radius:8px;border:1px solid var(--line);background:var(--card2);font-size:16px;display:grid;place-items:center}
+#play{background:var(--acc)!important;color:#1a0d00;border-color:var(--acc)!important}
+.scrub{position:relative;height:40px}
+#bands{position:absolute;left:0;right:0;top:4px;height:14px;width:100%;border-radius:4px}
+#tl{position:absolute;left:0;right:0;bottom:0;width:100%;margin:0;accent-color:var(--acc);height:22px}
+#tlab{font:600 14px "Barlow Condensed",sans-serif;color:var(--mut);min-width:64px;text-align:right}
+select{background:var(--card2);border:1px solid var(--line);border-radius:8px;height:40px;padding:0 8px}
+.keys{display:flex;gap:6px;flex-wrap:wrap;padding:8px max(1.5vw,12px);border-bottom:1px solid var(--line)}
+.keys button{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:4px 12px;font-size:13px;font-weight:600}
+.keys button:hover{border-color:var(--acc)}
+.prof{padding:8px max(1.5vw,12px) 12px}
+.prof h3{font-size:16px;color:var(--mut);margin-bottom:4px;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.prof h3 i{font-style:normal;font-family:Barlow;font-size:12px;display:inline-flex;align-items:center;gap:5px}
+.prof h3 i::before{content:"";width:14px;height:3px;border-radius:2px;background:var(--c)}
+#profile{width:100%;height:150px;display:block;touch-action:none;cursor:crosshair}
+aside{border-left:1px solid var(--line);padding:12px;display:flex;flex-direction:column;gap:12px;max-height:calc(min(74vh,860px) + 230px);overflow:auto}
+@media(max-width:980px){aside{border-left:0;max-height:none}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.card h2{font-size:22px;margin-bottom:4px}
+.card h3{font-size:17px;margin:2px 0 6px;color:var(--blue)}
+.card p{margin:6px 0}
+.cue{display:flex;gap:8px;align-items:flex-start;margin:6px 0;padding:7px 10px;border-radius:8px;background:var(--card2);font-weight:500}
+.cue b{color:var(--acc)}
+.tag{display:inline-block;font:700 12px Barlow;letter-spacing:.6px;text-transform:uppercase;color:var(--acc)}
+.src{font-size:12px;color:var(--mut)}
+.math{font:600 15px/1.6 Barlow,sans-serif}
+.math .f{font:700 20px "Barlow Condensed",sans-serif;background:var(--card2);border-radius:8px;padding:8px 10px;text-align:center;margin:6px 0}
+.math .f em{font-style:normal;color:var(--acc)}
+.steps{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;background:var(--card2);border-radius:8px;padding:8px 10px}
+.steps span{color:var(--mut)}
+table{width:100%;border-collapse:collapse;font-size:14px;margin-top:8px}
+th,td{padding:5px 6px;border-bottom:1px solid var(--line);text-align:right}
+th:first-child,td:first-child{text-align:left}
+th{color:var(--mut);font-weight:600;font-size:12px;text-transform:uppercase}
+td.pa{color:var(--acc);font-weight:700}
+.rg{display:grid;grid-template-columns:1fr auto;gap:2px 8px;margin:10px 0;font-weight:600}
+.rg output{font:700 16px "Barlow Condensed",sans-serif;color:var(--acc)}
+.rg input{grid-column:1/-1;width:100%;accent-color:var(--acc)}
+.rg small{grid-column:1/-1;color:var(--mut);font-weight:400;font-size:12px}
+.warn{color:#ffd166}
+.seg{display:flex;gap:4px;flex-wrap:wrap;margin:6px 0}
+.seg button{flex:1;min-height:36px;border-radius:8px;border:1px solid var(--line);background:var(--card2);font-weight:600;font-size:13px}
+.seg button[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#06121f}
+details{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+details summary{cursor:pointer;font:700 17px "Barlow Condensed",sans-serif}
+details li{margin:4px 0}
+details ol,details ul{padding-left:20px;margin:8px 0}
+@media(max-width:700px){
+ #views{right:10px;flex-wrap:nowrap;overflow-x:auto}#views button{min-height:32px;padding:0 10px;font-size:13px;flex:none}
+ #tog{top:50px;left:10px;right:10px;flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:flex-start;gap:4px}
+ #tog .pill{padding:3px 7px;font-size:11px}
+ #mini{top:136px;width:104px;height:104px}
+ #pyl{bottom:104px}
+ #hud{bottom:50px;width:auto;flex-wrap:nowrap;padding:4px 6px}#hud div{min-width:50px}#hud b{font-size:15px}#hud span{font-size:9px}
+ #pyl{bottom:100px}
+ #wind{bottom:8px;right:8px;font-size:11px}#windArrow{width:24px;height:24px}
+ .time{grid-template-columns:auto auto auto 1fr auto}.time .scrub{grid-column:1/-1;order:9}
+}
+footer{padding:14px max(2vw,14px);color:var(--mut);font-size:12px;border-top:1px solid var(--line)}
+.hide{display:none!important}
+</style>
+</head>
+<body>
+<header>
+  <h1>Eights on Pylons</h1>
+  <span class="sub">Cessna 172 · pivotal altitude · FAA AFH Chapter 7 and Commercial ACS Area V</span>
+  <div class="tabs" id="modes" role="group" aria-label="Mode">
+    <button data-mode="eight" aria-pressed="true">Fly the eight</button>
+    <button data-mode="lab" aria-pressed="false">Pivotal altitude lab</button>
+  </div>
+</header>
+<main class="app">
+  <section class="stage">
+    <div id="view" aria-label="3D view of the maneuver">
+      <canvas id="ov"></canvas>
+      <div class="tabs" id="views" role="group" aria-label="View">
+        <button data-v="cockpit" data-seat="L" aria-pressed="true">Left seat</button>
+        <button data-v="cockpit" data-seat="R" aria-pressed="false">Right seat</button>
+        <button data-v="top" aria-pressed="false">Top</button>
+        <button data-v="chase" aria-pressed="false">Chase</button>
+        <button data-v="pylon" aria-pressed="false">From the pylon</button>
+      </div>
+      <div id="tog">
+        <label class="pill"><input type="checkbox" id="tTrack" checked> Ground track</label>
+        <label class="pill"><input type="checkbox" id="tWall" checked> Altitude wall</label>
+        <label class="pill"><input type="checkbox" id="tLines" checked> Sight lines</label>
+        <label class="pill">Graphics
+          <select id="qual" style="height:26px;padding:0 4px"><option value="ultra">Ultra</option><option value="high">High</option><option value="light">Light</option></select></label>
+      </div>
+      <div id="pyl"></div>
+      <canvas id="mini" title="Drag the airplane around the eight"></canvas>
+      <div id="hud">
+        <div><b id="hAlt">-</b><span>Alt MSL</span></div>
+        <div class="pa"><b id="hPa">-</b><span>Pivotal alt</span></div>
+        <div><b id="hGs">-</b><span>Groundspd</span></div>
+        <div><b id="hVs">-</b><span>Vert spd</span></div>
+        <div><b id="hBank">-</b><span>Bank</span></div>
+      </div>
+      <div id="wind" class="pill"><svg id="windArrow" viewBox="-20 -20 40 40" aria-hidden="true"><g id="wa"><path d="M0-15 L0 9" stroke="#fff" stroke-width="3.2" stroke-linecap="round"/><path d="M-7 3 L0 14 L7 3 Z" fill="#fff"/></g></svg><span id="windTxt"></span></div>
+      <div id="load"><div>Loading the Cessna 172…<small>High-detail model and farmland, about 20 MB</small><div class="bar"><i id="loadBar"></i></div></div></div>
+    </div>
+    <div class="time">
+      <button id="back" title="Back 1 second" aria-label="Back 1 second">&#9664;&#9664;</button>
+      <button id="play" title="Play or pause (space)" aria-label="Play">&#9654;</button>
+      <button id="fwd" title="Forward 1 second" aria-label="Forward 1 second">&#9654;&#9654;</button>
+      <div class="scrub"><canvas id="bands"></canvas><input type="range" id="tl" min="0" max="1000" value="0" step="1" aria-label="Position in the maneuver"></div>
+      <span id="tlab">0:00</span>
+      <select id="speed" aria-label="Playback speed"><option value=".25">¼×</option><option value=".5">½×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option><option value="8">8×</option></select>
+    </div>
+    <div class="keys" id="keys"></div>
+    <div class="prof">
+      <h3>Altitude around the maneuver <i style="--c:var(--hi)">Altitude MSL (= pivotal altitude)</i><i style="--c:#7fd3ff">Groundspeed</i></h3>
+      <canvas id="profile" aria-label="Altitude and groundspeed profile. Drag to move the airplane."></canvas>
+    </div>
+  </section>
+  <aside>
+    <div class="card" id="now"></div>
+    <div class="card math" id="math"></div>
+    <div class="card" id="setup"></div>
+    <details>
+      <summary>Commercial Pilot ACS · Task V.E Eights on Pylons</summary>
+      <p class="src">FAA-S-ACS-7B (November 2023), Area of Operation V, Task E (ASEL, ASES). The applicant exhibits the skill to:</p>
+      <ol>
+        <li>Clear the area.</li>
+        <li>Determine the approximate pivotal altitude.</li>
+        <li>Select suitable pylons that permit straight-and-level flight between the pylons.</li>
+        <li>Enter the maneuver in the correct direction and position using an appropriate altitude and airspeed.</li>
+        <li>Establish the correct bank angle for the conditions, not to exceed 40°.</li>
+        <li>Apply smooth and continuous corrections so that the line-of-sight reference line remains on the pylon.</li>
+        <li>Divide attention between accurate, coordinated airplane control and outside visual references.</li>
+        <li>Maintain pylon position using appropriate pivotal altitude, avoiding slips and skids.</li>
+      </ol>
+      <p class="src">Knowledge: purpose; aerodynamics including coordinated and uncoordinated flight; pivotal altitude and factors that affect it; effect of wind on ground track; phases from entry to recovery. Risk: division of attention, collision hazards, low-altitude maneuvering (stall, spin, CFIT), distractions, uncoordinated flight, energy management, emergency landing considerations.</p>
+    </details>
+    <details>
+      <summary>Common errors (AFH)</summary>
+      <p>The most common error is using rudder to hold the pylon: yawing the wing back when the reference line moves ahead, or forward when it falls behind. Use rudder only for coordination.</p>
+      <ol>
+        <li>Failure to clear the area, initially and throughout the maneuver.</li>
+        <li>Skidding or slipping in turns.</li>
+        <li>Excessive gain or loss of altitude.</li>
+        <li>Poor choice of pylons.</li>
+        <li>Not entering the pylon turns into the wind.</li>
+        <li>No heading between pylons that corrects for drift.</li>
+        <li>Bank not timed so the turn entry is completed with the pylon in position.</li>
+        <li>Abrupt control usage.</li>
+        <li>Inability to select pivotal altitude.</li>
+      </ol>
+    </details>
+    <details>
+      <summary>How this model works</summary>
+      <p>The airplane holds the pylon exactly on the pilot's reference line: by default the line from the pilot's eye through the centre of the wingtip, or the AFH line parallel to the lateral axis. Its altitude is the FAA rule of thumb: groundspeed squared ÷ 11.3 (knots) above the pylon. Bank comes from that height and the distance to the pylon, so it follows the geometry. In the 172 the wingtip is a little above eye level, so holding the pylon on the wingtip takes about 4° more bank than the lateral-axis line.</p>
+      <p>The Pivotal altitude lab flies a constant-bank turn in calm wind so you can see the pylon drift when the airplane is above or below pivotal altitude.</p>
+      <p>Airplane: the 3D Cessna 172 from the Cessna 172 Controls and Systems trainer. Not to be used for flight; follow your POH and instructor.</p>
+    </details>
+  </aside>
+</main>
+<footer>
+  Sources: FAA Airplane Flying Handbook (FAA-H-8083-3C), Chapter 7 Ground Reference Maneuvers, “Eights on Pylons”, pages 7-14 to 7-18 (Figures 7-10 to 7-14). FAA Commercial Pilot for Airplane Category ACS (FAA-S-ACS-7B), Area V Task E (CA.V.E). Maneuvering speed from the Cessna 172S POH (105 KIAS at 2,550 lb, lower at lighter weights). A teaching aid, not a substitute for instruction.
+</footer>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/utils/BufferGeometryUtils.js"></script>
+<script>window.C172_MODEL_JS="c172model.js";</script>
+<script src="app.js"></script>
+<style>wa-mark{display:block;position:absolute;top:calc(env(safe-area-inset-top,0px) + 3px);right:calc(env(safe-area-inset-right,0px) + 8px);z-index:2147483647;pointer-events:none;-webkit-user-select:none;user-select:none;font:600 10px/1 system-ui,-apple-system,sans-serif;letter-spacing:.4px;text-transform:none;color:#8a8f99;opacity:.75;white-space:nowrap}@media (max-width:600px){wa-mark{top:calc(env(safe-area-inset-top,0px) + 1px);font-size:8.5px}}@media screen and (min-width:601px){wa-mark{position:fixed;top:4px;font-size:12px;padding:3px 7px;border-radius:5px;background:rgba(22,35,58,.6);color:#fff;opacity:.9}}@media print{wa-mark{display:none}}</style>
+<wa-mark>WillemsenAviation&#8482;</wa-mark>
+</body>
+</html>
