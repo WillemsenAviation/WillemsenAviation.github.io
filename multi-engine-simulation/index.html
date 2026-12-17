@@ -87,7 +87,7 @@ p{font-size:clamp(17px,2.6vw,19px);line-height:1.55;margin:0 auto;max-width:30em
 </svg>
 
 <!-- A 1930s biplane towing a banner -->
-<div class="stage" role="img" aria-label="A vintage biplane towing a banner that says We've moved">
+<div class="stage" role="img" aria-label="A vintage biplane flown by a little otter in aviator goggles, towing a banner that says We've moved">
 <svg viewBox="0 0 980 330">
   <g class="bob">
     <!-- tow rope -->
@@ -113,12 +113,23 @@ p{font-size:clamp(17px,2.6vw,19px);line-height:1.55;margin:0 auto;max-width:30em
       <!-- fuselage -->
       <path d="M36 140 L150 122 L330 112 Q382 110 404 118 L420 128 L422 168 L404 178 L330 184 L150 168 L36 156 Z" fill="#24365a" stroke="#101a2c" stroke-width="2"/>
       <path d="M60 148 L400 146" stroke="#e5b324" stroke-width="5"/>
-      <!-- cockpit and pilot -->
-      <path d="M232 118 Q252 100 280 114" fill="none" stroke="#c9d6e0" stroke-width="3" opacity=".9"/>
-      <circle cx="252" cy="104" r="13" fill="#6b4a2e"/>
-      <path d="M239 101 h26" stroke="#2a1c10" stroke-width="5" stroke-linecap="round"/>
-      <circle cx="259" cy="101" r="4" fill="#b9d7e8" stroke="#2a1c10" stroke-width="1.5"/>
-      <path d="M241 110 C215 108 190 116 168 110 C185 120 210 120 240 116Z" fill="#fbf3e2"/>
+      <!-- cockpit and pilot: a little otter in aviator goggles -->
+      <path d="M236 116 C205 104 175 118 140 104 C164 126 204 126 240 122Z" fill="#fbf3e2" stroke="#d9c4a0" stroke-width="1"/>
+      <g transform="translate(250 116) scale(1.8) translate(-250 -116)">
+        <circle cx="241" cy="86" r="4.5" fill="#5e3a20"/><circle cx="241" cy="86" r="2" fill="#c99a6e"/>
+        <circle cx="256" cy="84" r="4.5" fill="#5e3a20"/><circle cx="256" cy="84" r="2" fill="#c99a6e"/>
+        <ellipse cx="250" cy="100" rx="16" ry="15" fill="#7a4e2d"/>
+        <ellipse cx="263" cy="106" rx="10" ry="7.5" fill="#ecd5ae"/>
+        <ellipse cx="271" cy="102.5" rx="3.4" ry="2.5" fill="#2a1c10"/>
+        <path d="M268 108 q-3 3 -6 1" fill="none" stroke="#2a1c10" stroke-width="1.3" stroke-linecap="round"/>
+        <path d="M266 106 L282 103 M266 108 L282 109 M265 110 L279 114" stroke="#3a2a1c" stroke-width=".8" stroke-linecap="round"/>
+        <path d="M235 93 Q250 89 269 93" fill="none" stroke="#3a2a1c" stroke-width="5" stroke-linecap="round"/>
+        <circle cx="255" cy="93" r="5.2" fill="#b9d7e8" stroke="#c9a24a" stroke-width="2.2"/>
+        <circle cx="266" cy="92.5" r="5.2" fill="#b9d7e8" stroke="#c9a24a" stroke-width="2.2"/>
+        <path d="M253 91 l2 -1.5 M264 90.5 l2 -1.5" stroke="#fff" stroke-width="1.2" stroke-linecap="round"/>
+        <ellipse cx="276" cy="114" rx="5" ry="4" fill="#7a4e2d"/>
+      </g>
+      <path d="M226 118 Q252 104 286 116" fill="none" stroke="#c9d6e0" stroke-width="3" opacity=".9"/>
       <!-- radial engine cowling -->
       <rect x="400" y="112" width="34" height="72" rx="10" fill="#9aa3ad" stroke="#4a525b" stroke-width="2"/>
       <path d="M406 120 v56 M414 118 v60 M422 118 v60" stroke="#5d656e" stroke-width="2"/>
