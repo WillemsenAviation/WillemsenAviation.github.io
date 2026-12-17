@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2b3a55">
+<meta name="robots" content="noindex">
+<title>Willemsen Aviation – We've moved</title>
+<style>
+:root{--ink:#2a2118;--paper:#fbf3e2;--edge:#d9c4a0;--red:#a8322b;--navy:#24365a}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;
+  font-family:Georgia,"Iowan Old Style","Palatino Linotype",Palatino,serif;color:var(--ink);overflow-x:hidden;
+  background:#e9b77c;padding:env(safe-area-inset-top) 16px env(safe-area-inset-bottom)}
+.sky{position:fixed;inset:0;z-index:-1;width:100%;height:100%}
+.stage{width:100%;max-width:980px;margin-top:clamp(8px,4vh,48px)}
+.stage svg{width:100%;height:auto;display:block;overflow:visible}
+.card{position:relative;max-width:560px;width:100%;margin:clamp(4px,2vh,24px) auto 40px;background:var(--paper);
+  border:1px solid var(--edge);border-radius:6px;padding:30px 30px 26px;text-align:center;
+  box-shadow:0 1px 0 #fff inset,0 18px 40px rgba(60,30,10,.28),0 3px 8px rgba(60,30,10,.18)}
+.card:before,.card:after{content:"";position:absolute;left:14px;right:14px;height:0;border-top:2px dashed rgba(168,50,43,.45)}
+.card:before{top:10px}.card:after{bottom:10px}
+.stamp{display:inline-block;font:700 12px/1 Georgia,serif;letter-spacing:.28em;text-transform:uppercase;color:var(--red);
+  border:2px solid var(--red);border-radius:3px;padding:7px 10px 6px;transform:rotate(-3deg);margin-bottom:14px}
+h1{font-size:clamp(30px,6.2vw,44px);line-height:1.05;margin:0 0 14px;color:var(--navy);letter-spacing:.01em}
+p{font-size:clamp(17px,2.6vw,19px);line-height:1.55;margin:0 auto;max-width:30em}
+.sig{margin-top:20px;font-size:14px;letter-spacing:.2em;text-transform:uppercase;color:#7a6650}
+.prop{transform-box:fill-box;transform-origin:center;animation:spin .12s linear infinite}
+.bob{animation:bob 5s ease-in-out infinite}
+.flag{animation:wave 1.6s ease-in-out infinite;transform-box:fill-box;transform-origin:right center}
+.drift1{animation:drift 70s linear infinite}.drift2{animation:drift 110s linear infinite reverse}
+@keyframes spin{0%{transform:scaleY(1)}50%{transform:scaleY(.25)}100%{transform:scaleY(1)}}
+@keyframes bob{0%,100%{transform:translate(0,0) rotate(0)}50%{transform:translate(0,-10px) rotate(-1deg)}}
+@keyframes wave{0%,100%{transform:skewY(0)}50%{transform:skewY(-2deg)}}
+@keyframes drift{from{transform:translateX(-120px)}to{transform:translateX(120px)}}
+@media (prefers-reduced-motion:reduce){.prop,.bob,.flag,.drift1,.drift2{animation:none}}
+</style>
+</head>
+<body>
+
+<!-- Sky: a warm, old-postcard sunset with paper grain -->
+<svg class="sky" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3b4c6e"/>
+      <stop offset=".38" stop-color="#9b7a86"/>
+      <stop offset=".62" stop-color="#e3a06a"/>
+      <stop offset=".82" stop-color="#f2c98a"/>
+      <stop offset="1" stop-color="#f6dcae"/>
+    </linearGradient>
+    <radialGradient id="sun" cx=".5" cy=".5" r=".5">
+      <stop offset="0" stop-color="#fff4d6"/>
+      <stop offset=".55" stop-color="#ffd99a" stop-opacity=".9"/>
+      <stop offset="1" stop-color="#f6b46e" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="grain" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" stitchTiles="stitch"/>
+      <feColorMatrix values="0 0 0 0 .35  0 0 0 0 .25  0 0 0 0 .15  0 0 0 .09 0"/>
+    </filter>
+    <radialGradient id="vig" cx=".5" cy=".45" r=".75">
+      <stop offset=".6" stop-color="#000" stop-opacity="0"/>
+      <stop offset="1" stop-color="#2a1608" stop-opacity=".45"/>
+    </radialGradient>
+  </defs>
+  <rect width="1200" height="800" fill="url(#sky)"/>
+  <circle cx="860" cy="560" r="230" fill="url(#sun)"/>
+  <circle cx="860" cy="560" r="70" fill="#fff1cf" opacity=".9"/>
+  <g fill="#fbe6c4" opacity=".75" class="drift1">
+    <ellipse cx="220" cy="210" rx="150" ry="22"/><ellipse cx="300" cy="196" rx="90" ry="20"/>
+    <ellipse cx="980" cy="160" rx="170" ry="18"/><ellipse cx="1060" cy="148" rx="80" ry="16"/>
+  </g>
+  <g fill="#f7d2a3" opacity=".6" class="drift2">
+    <ellipse cx="600" cy="300" rx="220" ry="14"/><ellipse cx="140" cy="380" rx="160" ry="12"/>
+    <ellipse cx="1100" cy="330" rx="140" ry="12"/>
+  </g>
+  <!-- distant hills and a little airfield -->
+  <path d="M0 640 C150 600 260 620 380 600 S620 560 760 600 1000 610 1200 580 V800 H0Z" fill="#8c6a5e" opacity=".55"/>
+  <path d="M0 690 C200 660 330 680 520 665 S860 650 1200 670 V800 H0Z" fill="#5e4a45"/>
+  <g fill="#3f302c">
+    <path d="M150 668 h70 l-6 -26 h-58z"/><rect x="164" y="652" width="10" height="10" fill="#f2c98a" opacity=".8"/>
+    <rect x="240" y="650" width="3" height="20"/><path d="M243 650 l22 5 -22 5z" fill="#c8553d"/>
+  </g>
+  <path d="M0 735 C300 720 600 740 1200 725 V800 H0Z" fill="#3a2d29"/>
+  <rect width="1200" height="800" fill="url(#vig)"/>
+  <rect width="1200" height="800" filter="url(#grain)"/>
+</svg>
+
+<!-- A 1930s biplane towing a banner -->
+<div class="stage" role="img" aria-label="A vintage biplane towing a banner that says We've moved">
+<svg viewBox="0 0 980 330">
+  <g class="bob">
+    <!-- tow rope -->
+    <path d="M520 196 C470 204 430 200 392 190" fill="none" stroke="#3a2d22" stroke-width="2"/>
+    <!-- banner -->
+    <g class="flag">
+      <path d="M20 150 C120 138 250 162 392 150 L392 230 C250 242 120 218 20 230 Z" fill="#fbf3e2" stroke="#7a5a3c" stroke-width="2"/>
+      <path d="M20 150 C120 138 250 162 392 150" fill="none" stroke="#a8322b" stroke-width="6"/>
+      <path d="M20 230 C120 218 250 242 392 230" fill="none" stroke="#a8322b" stroke-width="6"/>
+      <text x="206" y="204" text-anchor="middle" font-family="Georgia,serif" font-weight="700" font-size="40" letter-spacing="3" fill="#24365a">WE'VE MOVED</text>
+      <line x1="392" y1="150" x2="392" y2="230" stroke="#3a2d22" stroke-width="4"/>
+    </g>
+
+    <!-- biplane, facing right -->
+    <g transform="translate(500 40)">
+      <!-- lower wing (far side shadow) -->
+      <ellipse cx="250" cy="250" rx="150" ry="10" fill="#000" opacity=".12"/>
+      <!-- tailplane -->
+      <path d="M8 150 Q30 142 112 146 L112 156 Q40 160 8 156Z" fill="#e5b324" stroke="#6b4a12" stroke-width="1.5"/>
+      <!-- fin and rudder -->
+      <path d="M40 150 L22 84 Q24 72 38 74 Q60 80 92 140 Z" fill="#a8322b" stroke="#5a1f18" stroke-width="1.5"/>
+      <path d="M30 98 L80 128" stroke="#fbf3e2" stroke-width="3" opacity=".8"/>
+      <!-- fuselage -->
+      <path d="M36 140 L150 122 L330 112 Q382 110 404 118 L420 128 L422 168 L404 178 L330 184 L150 168 L36 156 Z" fill="#24365a" stroke="#101a2c" stroke-width="2"/>
+      <path d="M60 148 L400 146" stroke="#e5b324" stroke-width="5"/>
+      <!-- cockpit and pilot -->
+      <path d="M232 118 Q252 100 280 114" fill="none" stroke="#c9d6e0" stroke-width="3" opacity=".9"/>
+      <circle cx="252" cy="104" r="13" fill="#6b4a2e"/>
+      <path d="M239 101 h26" stroke="#2a1c10" stroke-width="5" stroke-linecap="round"/>
+      <circle cx="259" cy="101" r="4" fill="#b9d7e8" stroke="#2a1c10" stroke-width="1.5"/>
+      <path d="M241 110 C215 108 190 116 168 110 C185 120 210 120 240 116Z" fill="#fbf3e2"/>
+      <!-- radial engine cowling -->
+      <rect x="400" y="112" width="34" height="72" rx="10" fill="#9aa3ad" stroke="#4a525b" stroke-width="2"/>
+      <path d="M406 120 v56 M414 118 v60 M422 118 v60" stroke="#5d656e" stroke-width="2"/>
+      <path d="M376 182 q8 10 22 6" fill="none" stroke="#4a525b" stroke-width="3"/>
+      <!-- propeller (spinning) -->
+      <ellipse class="prop" cx="446" cy="148" rx="5" ry="72" fill="#3a2d22" opacity=".55"/>
+      <ellipse cx="446" cy="148" rx="7" ry="72" fill="none" stroke="#3a2d22" stroke-width="1" opacity=".25"/>
+      <circle cx="446" cy="148" r="9" fill="#c0c7cf" stroke="#4a525b" stroke-width="2"/>
+      <!-- landing gear -->
+      <path d="M320 182 L344 236 M372 180 L348 236" stroke="#101a2c" stroke-width="5" stroke-linecap="round"/>
+      <circle cx="346" cy="244" r="22" fill="#2a2420"/><circle cx="346" cy="244" r="8" fill="#c0c7cf"/>
+      <path d="M48 156 L36 176" stroke="#101a2c" stroke-width="4" stroke-linecap="round"/>
+      <!-- lower wing -->
+      <path d="M262 176 Q264 168 300 168 L392 170 Q402 172 400 180 L396 186 L266 186 Q260 184 262 176Z" fill="#e5b324" stroke="#6b4a12" stroke-width="2"/>
+      <!-- interplane struts (N) and cabane struts -->
+      <path d="M286 58 L286 170 M372 58 L372 172 M286 58 L372 172" stroke="#4a3418" stroke-width="4"/>
+      <path d="M300 60 L316 116 M346 60 L340 114" stroke="#4a3418" stroke-width="3"/>
+      <path d="M286 66 L372 166" stroke="#7a6650" stroke-width="1"/>
+      <!-- upper wing -->
+      <path d="M262 52 Q266 40 304 40 L396 42 Q410 44 408 54 L402 62 L268 62 Q258 60 262 52Z" fill="#e5b324" stroke="#6b4a12" stroke-width="2"/>
+      <path d="M270 50 L398 52" stroke="#a8322b" stroke-width="3"/>
+      <!-- roundel on the rudder -->
+      <circle cx="54" cy="116" r="9" fill="#fbf3e2" stroke="#24365a" stroke-width="3"/>
+      <!-- exhaust puffs -->
+      <g fill="#fbf3e2" opacity=".55"><circle cx="370" cy="200" r="6"/><circle cx="352" cy="206" r="8"/><circle cx="330" cy="210" r="10" opacity=".7"/></g>
+    </g>
+  </g>
+</svg>
+</div>
+
+<main class="card">
+  <div class="stamp">Notice to Airmen</div>
+  <h1>Sorry, we've moved.</h1>
+  <p>We have moved the aviation apps to a different account. Please send Bryan your email for access to the apps.</p>
+  <div class="sig">Willemsen Aviation</div>
+</main>
+
+</body>
+</html>
