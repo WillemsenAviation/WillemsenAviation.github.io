@@ -14,7 +14,7 @@ body{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;align
   font-family:Georgia,"Iowan Old Style","Palatino Linotype",Palatino,serif;color:var(--ink);overflow-x:hidden;
   background:#e9b77c;padding:env(safe-area-inset-top) 16px env(safe-area-inset-bottom)}
 .sky{position:fixed;inset:0;z-index:-1;width:100%;height:100%}
-.stage{width:100%;max-width:980px;margin-top:clamp(8px,4vh,48px)}
+.stage{width:100%;max-width:1150px;margin-top:clamp(8px,4vh,48px)}
 .stage svg{width:100%;height:auto;display:block;overflow:visible}
 .card{position:relative;max-width:560px;width:100%;margin:clamp(4px,2vh,24px) auto 40px;background:var(--paper);
   border:1px solid var(--edge);border-radius:6px;padding:30px 30px 26px;text-align:center;
@@ -88,21 +88,21 @@ p{font-size:clamp(17px,2.6vw,19px);line-height:1.55;margin:0 auto;max-width:30em
 
 <!-- A 1930s biplane towing a banner -->
 <div class="stage" role="img" aria-label="A vintage biplane flown by a little otter in aviator goggles, towing a banner that says We've moved">
-<svg viewBox="0 0 980 330">
+<svg viewBox="0 0 1100 410">
   <g class="bob">
     <!-- tow rope -->
-    <path d="M520 196 C470 204 430 200 392 190" fill="none" stroke="#3a2d22" stroke-width="2"/>
+    <path d="M418 200 C390 210 360 208 333 201" fill="none" stroke="#3a2d22" stroke-width="2"/>
     <!-- banner -->
-    <g class="flag">
+    <g transform="translate(0 40) scale(.85)"><g class="flag">
       <path d="M20 150 C120 138 250 162 392 150 L392 230 C250 242 120 218 20 230 Z" fill="#fbf3e2" stroke="#7a5a3c" stroke-width="2"/>
       <path d="M20 150 C120 138 250 162 392 150" fill="none" stroke="#a8322b" stroke-width="6"/>
       <path d="M20 230 C120 218 250 242 392 230" fill="none" stroke="#a8322b" stroke-width="6"/>
       <text x="206" y="204" text-anchor="middle" font-family="Georgia,serif" font-weight="700" font-size="40" letter-spacing="3" fill="#24365a">WE'VE MOVED</text>
       <line x1="392" y1="150" x2="392" y2="230" stroke="#3a2d22" stroke-width="4"/>
-    </g>
+    </g></g>
 
     <!-- biplane, facing right -->
-    <g transform="translate(500 40)">
+    <g transform="translate(360 -40) scale(1.6)">
       <!-- lower wing (far side shadow) -->
       <ellipse cx="250" cy="250" rx="150" ry="10" fill="#000" opacity=".12"/>
       <!-- tailplane -->
